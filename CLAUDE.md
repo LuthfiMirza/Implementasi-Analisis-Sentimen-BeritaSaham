@@ -60,9 +60,17 @@ Fitur Gabungan (technical + sentiment) → Model Prediksi (V6A/V6B, RF/LogReg) �
   `prediction:retrain-production` (V6A/V6B) never overwrite a production model that regresses
   macro-F1 by more than 0.05 — they save a `*_candidate.joblib` instead. Don't bypass this gate
   manually; if a model needs forcing through, that's a decision to discuss, not a default.
-- **MySQL is manual, not a LaunchDaemon** — this was explicitly decided (session tradeoff:
-  simplicity over always-on). `news:auto-recover-gap` (every 30 min) exists specifically to backfill
-  news gaps caused by MySQL/scheduler being off, so an outage self-heals once it's back up.
+- **MySQL auto-starts at login via a user-level LaunchAgent, not a LaunchDaemon**
+  (`~/Library/LaunchAgents/com.luthfimirza.mariadb.autostart.plist`, runs
+  `mysql.server start`). The plist needs `AbandonProcessGroup = true` — without it launchd kills
+  mysqld right after the start script exits (log shows "Normal shutdown (initiated by: unknown)"
+  ~1s after "ready for connections"). If MySQL is down, start it with
+  `launchctl kickstart -k gui/$(id -u)/com.luthfimirza.mariadb.autostart`, not `nohup` — a stale
+  pid file can make `mysql.server stop` fail and a second start spawn a duplicate mysqld on the
+  same datadir; check `pgrep -fl mysqld` shows one instance, and stop it with
+  `mysqladmin -uroot -h127.0.0.1 shutdown`. Don't remove the agent or switch to a LaunchDaemon
+  without asking. `news:auto-recover-gap` (every 30 min) still backfills news gaps from any
+  MySQL/scheduler outage, so it self-heals once MySQL is back up.
 - **`source='seed'` rows in `stock_prices`** are leftover synthetic data — filter them out
   (`WHERE source <> 'seed'`) in any query that must reflect real market data.
 - Don't build backtest/trading-signal features on top of a metric that hasn't itself been
