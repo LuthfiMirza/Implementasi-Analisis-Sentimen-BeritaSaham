@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Trade;
+use App\Services\System\SchedulerProbe;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -14,7 +15,7 @@ class HealthController extends Controller
      * Endpoint Healthcheck: memeriksa kondisi database, servis Python ML,
      * dan scheduler sistem Sentimena.
      */
-    public function index(): JsonResponse
+    public function index(SchedulerProbe $schedulerProbe): JsonResponse
     {
         $services = [];
         $overallHealthy = true;
@@ -76,12 +77,8 @@ class HealthController extends Controller
         }
 
         // 4. Cek Scheduler / Cron Process
-        $schedulerPid = exec("pgrep -f 'artisan schedule:work'");
-        $services['scheduler'] = [
-            'status' => ! empty($schedulerPid) ? 'ok' : 'inactive',
-            'pid' => ! empty($schedulerPid) ? (int) $schedulerPid : null,
-        ];
-        if (empty($schedulerPid)) {
+        $services['scheduler'] = $schedulerProbe->status();
+        if ($services['scheduler']['status'] !== 'ok') {
             $overallHealthy = false;
         }
 
@@ -97,4 +94,3 @@ class HealthController extends Controller
         ], $statusCode);
     }
 }
-
