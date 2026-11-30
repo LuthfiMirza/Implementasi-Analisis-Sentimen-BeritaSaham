@@ -484,58 +484,58 @@
             </script>
         @endpush
     @endif
-</x-app-layout>
 
-@push('scripts')
-<script>
-function newsRefresh(stockCode) {
-    return {
-        loading: false,
-        refreshed: false,
-        articles: [],
-        savedCount: null,
-        error: null,
-        lastRefreshed: 'Terakhir: baru saja',
+    @push('scripts')
+    <script>
+    function newsRefresh(stockCode) {
+        return {
+            loading: false,
+            refreshed: false,
+            articles: [],
+            savedCount: null,
+            error: null,
+            lastRefreshed: 'Terakhir: baru saja',
 
-        async refresh() {
-            this.loading = true;
-            this.error = null;
-            this.savedCount = null;
+            async refresh() {
+                this.loading = true;
+                this.error = null;
+                this.savedCount = null;
 
-            try {
-                const res = await fetch(`/api/news/refresh/${stockCode}`, {
-                    method: 'POST',
-                    headers: {
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                        'Accept': 'application/json',
-                        'Content-Type': 'application/json',
-                    },
-                });
+                try {
+                    const res = await fetch(`/api/news/refresh/${stockCode}`, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json',
+                        },
+                    });
 
-                if (!res.ok) throw new Error('Gagal fetch berita');
+                    if (!res.ok) throw new Error('Gagal fetch berita');
 
-                const data = await res.json();
-                this.articles = data.articles || [];
-                this.savedCount = data.saved;
-                this.refreshed = true;
-                const srv = document.getElementById('serverArticles');
-                const alp = document.getElementById('alpineArticles');
-                if (srv) srv.style.display = 'none';
-                if (alp) alp.style.display = 'block';
+                    const data = await res.json();
+                    this.articles = data.articles || [];
+                    this.savedCount = data.saved;
+                    this.refreshed = true;
+                    const srv = document.getElementById('serverArticles');
+                    const alp = document.getElementById('alpineArticles');
+                    if (srv) srv.style.display = 'none';
+                    if (alp) alp.style.display = 'block';
 
-                const now = new Date();
-                this.lastRefreshed = 'Diperbarui: ' +
-                    now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' }) +
-                    ' ' + now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+                    const now = new Date();
+                    this.lastRefreshed = 'Diperbarui: ' +
+                        now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' }) +
+                        ' ' + now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
 
-                setTimeout(() => { this.savedCount = null; }, 5000);
-            } catch (e) {
-                this.error = e.message || 'Terjadi kesalahan saat refresh berita';
-            } finally {
-                this.loading = false;
+                    setTimeout(() => { this.savedCount = null; }, 5000);
+                } catch (e) {
+                    this.error = e.message || 'Terjadi kesalahan saat refresh berita';
+                } finally {
+                    this.loading = false;
+                }
             }
         }
     }
-}
-</script>
-@endpush
+    </script>
+    @endpush
+</x-app-layout>
