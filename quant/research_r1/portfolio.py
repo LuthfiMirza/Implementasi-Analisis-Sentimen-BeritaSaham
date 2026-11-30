@@ -59,6 +59,7 @@ class PortfolioConfig:
     ts_act_pct: float = 0.02
     ts_pullback_pct: float = 0.02
     target_hold_days: int = 10
+    priority_mode: str = "gabungan"
 
 
 def simulate_portfolio(
@@ -83,9 +84,12 @@ def simulate_portfolio(
     for s in signals:
         sigs_by_entry.setdefault(s.entry_date, []).append(s)
     for dt in sigs_by_entry:
-        sigs_by_entry[dt].sort(
-            key=lambda s: (0 if s.signal_type == "ganda" else 1, s.ret_2d, s.ticker)
-        )
+        if cfg.priority_mode == "momentum_rsi":
+            sigs_by_entry[dt].sort(key=lambda s: (-s.rsi14, s.ticker))
+        else:
+            sigs_by_entry[dt].sort(
+                key=lambda s: (0 if s.signal_type == "ganda" else 1, s.ret_2d, s.ticker)
+            )
 
     cash = float(cfg.initial_capital)
     open_positions: list[dict[str, Any]] = []

@@ -333,6 +333,22 @@ Implementasi produksi terbatas ketat pada temuan yang lolos OOS (`TradeQualityGr
 - **Sensitivitas (§7):** **`RAPUH`** (`0/17` sel mencapai `PF ≥ 1,2`, bahkan pada biaya `0,4%` tetap `PF 0,95` / `−23,70%`).
 - **Keputusan:** Challenge modal riil Rp18 juta tetap **DITUNDA**; `10/10` unit test `pytest quant/research_r1/` hijau.
 
+---
+
+### Fase R4 — Uji Momentum 2021-2025 (Akun Rp18 Juta) — VONIS: TIDAK LAYAK (30 Nov 2026)
+
+- **Laporan lengkap:** [`reports/research_r4_momentum_oos_2021_2025.md`](reports/research_r4_momentum_oos_2021_2025.md) | **Amandemen terkunci sebelum uji:** `60359ee`, dikoreksi agar sama dengan gate §5.3 oleh `e776b10`.
+- **Aturan dibekukan:** U1 (`BUMI`, `DEWA`, `BRPT`, `DSSA`), RSI14 Wilder `>60`, entry close hari berikutnya, exit `D-close` dengan stop loss `-3,5%`, trailing aktivasi `+2%`/pullback `2%`, Rp18 jt `3×Rp6 jt`, biaya `0,8%`.
+- **Sanity 15 menit forward:** `25` sinyal, korelasi `0,6511`, selisih rata-rata `-0,746 pp`, kecocokan arah `80,00%`; **lanjut**. Replay `14` jurnal `trades` cocok hingga maksimum `0,0005 pp`.
+- **H7 P-OOS 2021-2023 GAGAL:** U1 `158` trade, PF **`1,27`** (<`1,30`), Rp18 jt → **Rp24.403.175 (`+35,57%`)**. Karena U1 dan RSI 60 dipilih dari data 2024+, H7 adalah bukti utama dan gerbang wajib.
+- **P-SEL 2024-2025 hanya informasi:** U1 `246` trade, PF `1,54`, return akun `+89,08%`; tidak dipakai sebagai bukti kelayakan.
+- **P-ALL 2021-2025:** U1 `404` trade, PF `1,36`, Rp18 jt → **Rp36.934.039 (`+105,19%`)**, max DD `-20,04%` (`-Rp4.474.098`); H1 gagal karena PF <`1,50`, H2/H6 lulus.
+- **Pembanding gagal:** H3 selisih vs entry acak hanya `+0,254 pp` dengan CI95 `[−0,510, +1,026]`; H4 trade `+0,794%` kalah beli-diam `+0,947%`, walau akun mengalahkan IHSG `+39,99%`.
+- **Kontrol luas gagal:** U2 `>=Rp100 miliar` P-ALL PF **`1,00`**, return `+0,60%` (H5 gagal); U1-ext dilaporkan sebagai informasi pembanding.
+- **Sensitivitas:** **RAPUH**; tidak semua dari 17 sel mencapai PF `>=1,20`. Tidak ada parameter/filter regime baru dipilih dari hasil ini.
+- **Data dan batasan:** cache riset memakai `price_adjustments.json` (11 aturan), audit tetap mencatat lompatan `|ret| >=15%`; hasil memakai bar harian D-close, sedangkan sanity memakai 15 menit dan U2 mengandung survivorship bias.
+- **Keputusan:** Challenge Rp18 jt tetap **DITUNDA**; jangan ubah kode live/DB/scheduler/Telegram atau mengaktifkan Momentum dengan uang sungguhan. `pytest quant/research_r1/` lulus `12/12`.
+
 
 
 

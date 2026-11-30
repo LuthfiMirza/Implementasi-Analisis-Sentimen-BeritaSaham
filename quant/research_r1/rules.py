@@ -55,6 +55,7 @@ class RawSignal:
     ret_2d: float
     dd_20d: float
     avg_val_20d: float
+    rsi14: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -82,6 +83,67 @@ def compute_indicators(df: pd.DataFrame) -> pd.DataFrame:
     g["turnover"] = close * vol
     g["avg_val_20d_prev"] = g["turnover"].shift(1).rolling(20, min_periods=20).mean()
     return g
+
+
+def rsi14_wilder(close: pd.Series, period: int = 14) -> pd.Series:
+    """Match the live Momentum RSI calculation exactly."""
+    delta = close.astype(float).diff()
+    gain = delta.clip(lower=0).ewm(alpha=1 / period, adjust=False).mean()
+    loss = (-delta.clip(upper=0)).ewm(alpha=1 / period, adjust=False).mean()
+    return 100.0 - (100.0 / (1.0 + gain / loss))
+
+
+def momentum_signals(
+    ticker: str,
+    ticker_df: pd.DataFrame,
+    trigger_start: str,
+    trigger_end: str,
+    threshold: float = 60.0,
+    warmup_bars: int = 150,
+    min_avg_val_20d: float = 0.0,
+) -> list[RawSignal]:
+    """Return frozen live Momentum signals: RSI14 > threshold, entered next close."""
+    g = ticker_df.sort_values("date").reset_index(drop=True).copy()
+    if len(g) <= warmup_bars + 1:
+        return []
+
+    close = g["close"].astype(float)
+    g["rsi14"] = rsi14_wilder(close)
+    g["turnover"] = close * g["volume"].astype(float)
+    g["avg_val_20d_prev"] = g["turnover"].shift(1).rolling(20, min_periods=20).mean()
+
+    signals: list[RawSignal] = []
+    for index in range(warmup_bars, len(g) - 1):
+        row = g.iloc[index]
+        trigger_date = str(row["date"])
+        if trigger_date < trigger_start or trigger_date > trigger_end:
+            continue
+        rsi14 = float(row["rsi14"])
+        if np.isnan(rsi14) or not rsi14 > threshold:
+            continue
+
+        entry_index = index + 1
+        liquidity = float(g.iloc[entry_index]["avg_val_20d_prev"])
+        if min_avg_val_20d > 0 and (np.isnan(liquidity) or liquidity < min_avg_val_20d):
+            continue
+        entry_price = float(g.iloc[entry_index]["close"])
+        if np.isnan(entry_price) or entry_price <= 0:
+            continue
+        signals.append(
+            RawSignal(
+                ticker=ticker,
+                trigger_date=trigger_date,
+                entry_date=str(g.iloc[entry_index]["date"]),
+                entry_idx=entry_index,
+                entry_price=entry_price,
+                signal_type="momentum",
+                ret_2d=0.0,
+                dd_20d=0.0,
+                avg_val_20d=0.0 if np.isnan(liquidity) else liquidity,
+                rsi14=rsi14,
+            )
+        )
+    return signals
 
 
 def detect_signals_for_ticker(

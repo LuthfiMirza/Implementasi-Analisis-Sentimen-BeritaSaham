@@ -6,7 +6,14 @@ import pytest
 
 from load_data import apply_price_adjustments
 from portfolio import PortfolioConfig, simulate_portfolio
-from rules import RawSignal, apply_max_concurrent_cap, detect_signals_for_ticker, simulate_exit
+from rules import (
+    RawSignal,
+    apply_max_concurrent_cap,
+    detect_signals_for_ticker,
+    momentum_signals,
+    rsi14_wilder,
+    simulate_exit,
+)
 
 
 def _make_df(rows: list[tuple[str, float, float, float, float, float]]) -> pd.DataFrame:
@@ -16,6 +23,46 @@ def _make_df(rows: list[tuple[str, float, float, float, float, float]]) -> pd.Da
 def _flat_warmup(n: int = 25, px: float = 1000.0, vol: float = 1_000_000.0) -> list[tuple[str, float, float, float, float, float]]:
     dates = pd.bdate_range("2023-01-02", periods=n)
     return [(d.strftime("%Y-%m-%d"), px, px, px, px, vol) for d in dates]
+
+
+def test_momentum_rsi_trigger_entry_and_warmup():
+    dates = pd.bdate_range("2022-01-03", periods=153)
+    closes = [100.0 + index for index in range(153)]
+    df = pd.DataFrame({
+        "date": dates.strftime("%Y-%m-%d"),
+        "open": closes,
+        "high": closes,
+        "low": closes,
+        "close": closes,
+        "volume": 1_000_000.0,
+    })
+    rsi = rsi14_wilder(df["close"])
+    assert rsi.iloc[-2] > 60.0
+
+    signals = momentum_signals(
+        "BUMI", df, "2022-01-03", "2022-12-31", threshold=60.0, warmup_bars=150,
+    )
+    assert len(signals) == 2
+    assert signals[0].trigger_date == df.iloc[150]["date"]
+    assert signals[0].entry_date == df.iloc[151]["date"]
+    assert signals[0].entry_price == pytest.approx(df.iloc[151]["close"])
+    assert signals[0].rsi14 > 60.0
+
+
+def test_momentum_portfolio_uses_highest_rsi_priority():
+    df = _make_df([
+        ("2023-06-01", 100, 100, 100, 100, 1e8),
+        ("2023-06-02", 100, 103, 99, 102, 1e8),
+    ])
+    low_rsi = RawSignal("BUMI", "2023-05-31", "2023-06-01", 0, 100.0, "momentum", 0, 0, 2e11, 61.0)
+    high_rsi = RawSignal("DEWA", "2023-05-31", "2023-06-01", 0, 100.0, "momentum", 0, 0, 2e11, 70.0)
+    result = simulate_portfolio(
+        [low_rsi, high_rsi],
+        {"BUMI": df, "DEWA": df},
+        calendar_dates=["2023-06-01", "2023-06-02"],
+        cfg=PortfolioConfig(max_slots=1, priority_mode="momentum_rsi"),
+    )
+    assert result["trades"].iloc[0]["ticker"] == "DEWA"
 
 
 def test_trigger_ret2d_and_entry_t_plus_1():

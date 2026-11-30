@@ -1,0 +1,7361 @@
+{
+  "sanity": {
+    "n": 25,
+    "correlation": 0.6511,
+    "mean_diff_pp": -0.746,
+    "sign_match_pct": 80.0,
+    "passed": true,
+    "weak_small_sample": false,
+    "honest_trades_checked": 14,
+    "honest_replay_max_diff_pp": 0.0005
+  },
+  "results": {
+    "u1_oos": {
+      "raw": {
+        "n_raw_signals": 435,
+        "by_ticker": {
+          "BRPT": 85,
+          "BUMI": 89,
+          "DEWA": 93,
+          "DSSA": 168
+        },
+        "by_year": {
+          "2022": 186,
+          "2023": 248,
+          "2024": 1
+        },
+        "by_ticker_year": [
+          {
+            "ticker": "BRPT",
+            "year": "2022",
+            "n": 21
+          },
+          {
+            "ticker": "BRPT",
+            "year": "2023",
+            "n": 64
+          },
+          {
+            "ticker": "BUMI",
+            "year": "2022",
+            "n": 68
+          },
+          {
+            "ticker": "BUMI",
+            "year": "2023",
+            "n": 21
+          },
+          {
+            "ticker": "DEWA",
+            "year": "2022",
+            "n": 38
+          },
+          {
+            "ticker": "DEWA",
+            "year": "2023",
+            "n": 55
+          },
+          {
+            "ticker": "DSSA",
+            "year": "2022",
+            "n": 59
+          },
+          {
+            "ticker": "DSSA",
+            "year": "2023",
+            "n": 108
+          },
+          {
+            "ticker": "DSSA",
+            "year": "2024",
+            "n": 1
+          }
+        ],
+        "win_rate_pct": 52.18,
+        "avg_net_ret_pct": 2.128,
+        "median_net_ret_pct": 0.101,
+        "profit_factor": 2.11,
+        "avg_hold_days": 4.83,
+        "exit_dist": {
+          "trailing_stop": 206,
+          "time_target": 116,
+          "stop_loss": 113
+        },
+        "episodes": {
+          "n": 23,
+          "avg_net_ret_pct": -1.207,
+          "win_rate_pct": 26.09
+        }
+      },
+      "metrics": {
+        "n_trades": 158,
+        "wins": 79,
+        "losses": 79,
+        "win_rate_pct": 50.0,
+        "avg_net_ret_pct": 0.68,
+        "median_net_ret_pct": 0.01,
+        "profit_factor": 1.27,
+        "expectancy_rp": 40526.0,
+        "total_pnl_rp": 6403175.0,
+        "final_equity": 24403175.0,
+        "total_return_pct": 35.57,
+        "cagr_pct": 13.46,
+        "max_dd_pct": -20.04,
+        "max_dd_rp": -3813768.0,
+        "calmar": 0.67,
+        "sharpe_daily": 0.79,
+        "max_losing_streak": 7,
+        "max_underwater_days": 375,
+        "avg_hold_days": 3.41,
+        "exit_dist": {
+          "trailing_stop": 88,
+          "stop_loss": 55,
+          "time_target": 15
+        },
+        "skip_counts": {
+          "skip_same_ticker": 272,
+          "skip_cluster": 0,
+          "skip_slots_full": 5,
+          "skip_cash": 0
+        },
+        "annual_returns": {
+          "2021": {
+            "start_equity": 18000000.0,
+            "end_equity": 18000000.0,
+            "return_pct": 0.0,
+            "pnl_rp": 0.0,
+            "n_trades": 0,
+            "win_rate_pct": 0.0,
+            "pf": 0.0
+          },
+          "2022": {
+            "start_equity": 18000000.0,
+            "end_equity": 19087894.0,
+            "return_pct": 6.04,
+            "pnl_rp": 1087894.0,
+            "n_trades": 73,
+            "win_rate_pct": 50.7,
+            "pf": 1.09
+          },
+          "2023": {
+            "start_equity": 19087894.0,
+            "end_equity": 22050533.0,
+            "return_pct": 15.52,
+            "pnl_rp": 2962638.0,
+            "n_trades": 84,
+            "win_rate_pct": 48.8,
+            "pf": 1.24
+          },
+          "2024": {
+            "start_equity": 22050533.0,
+            "end_equity": 24403175.0,
+            "return_pct": 10.67,
+            "pnl_rp": 2352643.0,
+            "n_trades": 1,
+            "win_rate_pct": 100.0,
+            "pf": 99.99
+          }
+        },
+        "by_ticker": [
+          {
+            "ticker": "DSSA",
+            "n_trades": 24,
+            "win_rate_pct": 37.5,
+            "avg_net_ret_pct": 4.83,
+            "median_net_ret_pct": -0.67,
+            "pf": 3.58,
+            "total_pnl_rp": 6911525.0
+          },
+          {
+            "ticker": "BUMI",
+            "n_trades": 41,
+            "win_rate_pct": 51.2,
+            "avg_net_ret_pct": 0.93,
+            "median_net_ret_pct": 0.53,
+            "pf": 1.34,
+            "total_pnl_rp": 2269469.0
+          },
+          {
+            "ticker": "BRPT",
+            "n_trades": 40,
+            "win_rate_pct": 65.0,
+            "avg_net_ret_pct": -0.1,
+            "median_net_ret_pct": 0.57,
+            "pf": 0.94,
+            "total_pnl_rp": -251761.0
+          },
+          {
+            "ticker": "DEWA",
+            "n_trades": 53,
+            "win_rate_pct": 43.4,
+            "avg_net_ret_pct": -0.81,
+            "median_net_ret_pct": -0.8,
+            "pf": 0.73,
+            "total_pnl_rp": -2526058.0
+          }
+        ],
+        "by_cluster": [
+          {
+            "cluster": "DSSA",
+            "n_trades": 24,
+            "win_rate_pct": 37.5,
+            "avg_net_ret_pct": 4.83,
+            "median_net_ret_pct": -0.67,
+            "pf": 3.58,
+            "total_pnl_rp": 6911525.0
+          },
+          {
+            "cluster": "BARITO",
+            "n_trades": 40,
+            "win_rate_pct": 65.0,
+            "avg_net_ret_pct": -0.1,
+            "median_net_ret_pct": 0.57,
+            "pf": 0.94,
+            "total_pnl_rp": -251761.0
+          },
+          {
+            "cluster": "BAKRIE",
+            "n_trades": 94,
+            "win_rate_pct": 46.8,
+            "avg_net_ret_pct": -0.05,
+            "median_net_ret_pct": -0.8,
+            "pf": 0.98,
+            "total_pnl_rp": -256589.0
+          }
+        ],
+        "by_signal_type": [
+          {
+            "signal_type": "momentum",
+            "n_trades": 158,
+            "win_rate_pct": 50.0,
+            "avg_net_ret_pct": 0.68,
+            "median_net_ret_pct": 0.01,
+            "pf": 1.27,
+            "total_pnl_rp": 6403175.0
+          }
+        ],
+        "episodes": {
+          "n_episodes": 30,
+          "episode_win_rate_pct": 40.0,
+          "episode_avg_net_ret_pct": 0.86,
+          "episode_median_net_ret_pct": -0.59
+        },
+        "concentration": {
+          "top3_tickers": [
+            [
+              "DSSA",
+              6911525.0
+            ],
+            [
+              "BUMI",
+              2269469.0
+            ],
+            [
+              "BRPT",
+              -251761.0
+            ]
+          ],
+          "top3_tickers_pnl_rp": 8929233.0,
+          "top3_tickers_share_pct": 139.5,
+          "top5_trades_pnl_rp": 10454898.0,
+          "top5_trades_share_pct": 163.3
+        }
+      },
+      "paper_live": {
+        "n_trades": 309,
+        "avg_net_ret_pct": 0.782,
+        "win_rate_pct": 48.87,
+        "total_pnl_rp": 24178682.28
+      },
+      "benchmarks": {
+        "ihsg": {
+          "start_date": "2021-09-02",
+          "end_date": "2023-12-29",
+          "start_close": 6078.23,
+          "end_close": 7272.8,
+          "total_return_pct": 19.65,
+          "cagr_pct": 8.03,
+          "max_dd_pct": -10.28,
+          "annual_returns": {
+            "2021": {
+              "start_close": 6078.23,
+              "end_close": 6581.48,
+              "return_pct": 8.28
+            },
+            "2022": {
+              "start_close": 6581.48,
+              "end_close": 6850.62,
+              "return_pct": 4.09
+            },
+            "2023": {
+              "start_close": 6850.62,
+              "end_close": 7272.8,
+              "return_pct": 6.16
+            }
+          }
+        },
+        "buy_hold": {
+          "n_trades": 158,
+          "bh_same_window_avg_net_pct": 0.741,
+          "bh_same_window_median_net_pct": -0.8,
+          "bh_same_window_wr_pct": 44.3,
+          "bh_fixed_10d_avg_net_pct": 0.586,
+          "bh_fixed_10d_median_net_pct": -0.8,
+          "bh_fixed_10d_wr_pct": 44.3,
+          "ihsg_same_window_avg_pct": 0.147,
+          "ihsg_same_window_median_pct": 0.184
+        },
+        "random": {
+          "n_trades": 158,
+          "n_random_per_trade": 200,
+          "total_random_draws": 31600,
+          "n_bootstrap": 10000,
+          "seed": 20261201,
+          "gabungan_avg_net_pct": 0.678,
+          "gabungan_median_net_pct": 0.012,
+          "random_avg_net_pct": 0.453,
+          "random_median_net_pct": -0.41,
+          "random_wr_pct": 46.53,
+          "random_pf": 1.23,
+          "diff_pp": 0.225,
+          "bootstrap_ci95_low_pp": -1.06,
+          "bootstrap_ci95_high_pp": 1.661,
+          "p_value_one_sided": 0.3834
+        }
+      }
+    },
+    "u1_sel": {
+      "raw": {
+        "n_raw_signals": 582,
+        "by_ticker": {
+          "BRPT": 100,
+          "BUMI": 100,
+          "DEWA": 136,
+          "DSSA": 246
+        },
+        "by_year": {
+          "2024": 250,
+          "2025": 332
+        },
+        "by_ticker_year": [
+          {
+            "ticker": "BRPT",
+            "year": "2024",
+            "n": 12
+          },
+          {
+            "ticker": "BRPT",
+            "year": "2025",
+            "n": 88
+          },
+          {
+            "ticker": "BUMI",
+            "year": "2024",
+            "n": 60
+          },
+          {
+            "ticker": "BUMI",
+            "year": "2025",
+            "n": 40
+          },
+          {
+            "ticker": "DEWA",
+            "year": "2024",
+            "n": 47
+          },
+          {
+            "ticker": "DEWA",
+            "year": "2025",
+            "n": 89
+          },
+          {
+            "ticker": "DSSA",
+            "year": "2024",
+            "n": 131
+          },
+          {
+            "ticker": "DSSA",
+            "year": "2025",
+            "n": 115
+          }
+        ],
+        "win_rate_pct": 51.55,
+        "avg_net_ret_pct": 1.932,
+        "median_net_ret_pct": 0.157,
+        "profit_factor": 2.0,
+        "avg_hold_days": 2.72,
+        "exit_dist": {
+          "trailing_stop": 444,
+          "stop_loss": 130,
+          "time_target": 8
+        },
+        "episodes": {
+          "n": 29,
+          "avg_net_ret_pct": -0.082,
+          "win_rate_pct": 41.38
+        }
+      },
+      "metrics": {
+        "n_trades": 246,
+        "wins": 130,
+        "losses": 116,
+        "win_rate_pct": 52.8,
+        "avg_net_ret_pct": 1.11,
+        "median_net_ret_pct": 0.18,
+        "profit_factor": 1.54,
+        "expectancy_rp": 65184.0,
+        "total_pnl_rp": 16035284.0,
+        "final_equity": 34035284.0,
+        "total_return_pct": 89.08,
+        "cagr_pct": 37.66,
+        "max_dd_pct": -15.76,
+        "max_dd_rp": -4474098.0,
+        "calmar": 2.39,
+        "sharpe_daily": 1.84,
+        "max_losing_streak": 7,
+        "max_underwater_days": 226,
+        "avg_hold_days": 2.64,
+        "exit_dist": {
+          "trailing_stop": 186,
+          "stop_loss": 57,
+          "time_target": 3
+        },
+        "skip_counts": {
+          "skip_same_ticker": 319,
+          "skip_cluster": 0,
+          "skip_slots_full": 17,
+          "skip_cash": 0
+        },
+        "annual_returns": {
+          "2024": {
+            "start_equity": 18000000.0,
+            "end_equity": 26079506.0,
+            "return_pct": 44.89,
+            "pnl_rp": 8079506.0,
+            "n_trades": 97,
+            "win_rate_pct": 51.5,
+            "pf": 1.6
+          },
+          "2025": {
+            "start_equity": 26079506.0,
+            "end_equity": 34035284.0,
+            "return_pct": 30.51,
+            "pnl_rp": 7955779.0,
+            "n_trades": 149,
+            "win_rate_pct": 53.7,
+            "pf": 1.49
+          }
+        },
+        "by_ticker": [
+          {
+            "ticker": "DSSA",
+            "n_trades": 78,
+            "win_rate_pct": 55.1,
+            "avg_net_ret_pct": 2.41,
+            "median_net_ret_pct": 0.49,
+            "pf": 2.3,
+            "total_pnl_rp": 11056812.0
+          },
+          {
+            "ticker": "BRPT",
+            "n_trades": 47,
+            "win_rate_pct": 48.9,
+            "avg_net_ret_pct": 1.06,
+            "median_net_ret_pct": -0.45,
+            "pf": 1.51,
+            "total_pnl_rp": 2914548.0
+          },
+          {
+            "ticker": "DEWA",
+            "n_trades": 75,
+            "win_rate_pct": 49.3,
+            "avg_net_ret_pct": 0.55,
+            "median_net_ret_pct": -0.13,
+            "pf": 1.25,
+            "total_pnl_rp": 2422316.0
+          },
+          {
+            "ticker": "BUMI",
+            "n_trades": 46,
+            "win_rate_pct": 58.7,
+            "avg_net_ret_pct": -0.13,
+            "median_net_ret_pct": 0.33,
+            "pf": 0.94,
+            "total_pnl_rp": -358392.0
+          }
+        ],
+        "by_cluster": [
+          {
+            "cluster": "DSSA",
+            "n_trades": 78,
+            "win_rate_pct": 55.1,
+            "avg_net_ret_pct": 2.41,
+            "median_net_ret_pct": 0.49,
+            "pf": 2.3,
+            "total_pnl_rp": 11056812.0
+          },
+          {
+            "cluster": "BARITO",
+            "n_trades": 47,
+            "win_rate_pct": 48.9,
+            "avg_net_ret_pct": 1.06,
+            "median_net_ret_pct": -0.45,
+            "pf": 1.51,
+            "total_pnl_rp": 2914548.0
+          },
+          {
+            "cluster": "BAKRIE",
+            "n_trades": 121,
+            "win_rate_pct": 52.9,
+            "avg_net_ret_pct": 0.29,
+            "median_net_ret_pct": 0.17,
+            "pf": 1.13,
+            "total_pnl_rp": 2063924.0
+          }
+        ],
+        "by_signal_type": [
+          {
+            "signal_type": "momentum",
+            "n_trades": 246,
+            "win_rate_pct": 52.8,
+            "avg_net_ret_pct": 1.11,
+            "median_net_ret_pct": 0.18,
+            "pf": 1.54,
+            "total_pnl_rp": 16035284.0
+          }
+        ],
+        "episodes": {
+          "n_episodes": 32,
+          "episode_win_rate_pct": 46.9,
+          "episode_avg_net_ret_pct": 0.45,
+          "episode_median_net_ret_pct": -0.12
+        },
+        "concentration": {
+          "top3_tickers": [
+            [
+              "DSSA",
+              11056812.0
+            ],
+            [
+              "BRPT",
+              2914548.0
+            ],
+            [
+              "DEWA",
+              2422316.0
+            ]
+          ],
+          "top3_tickers_pnl_rp": 16393676.0,
+          "top3_tickers_share_pct": 102.2,
+          "top5_trades_pnl_rp": 11370529.0,
+          "top5_trades_share_pct": 70.9
+        }
+      },
+      "paper_live": {
+        "n_trades": 503,
+        "avg_net_ret_pct": 1.144,
+        "win_rate_pct": 50.89,
+        "total_pnl_rp": 57553019.84
+      },
+      "benchmarks": {
+        "ihsg": {
+          "start_date": "2024-01-02",
+          "end_date": "2025-11-28",
+          "start_close": 7323.59,
+          "end_close": 8508.71,
+          "total_return_pct": 16.18,
+          "cagr_pct": 8.19,
+          "max_dd_pct": -24.51,
+          "annual_returns": {
+            "2024": {
+              "start_close": 7323.59,
+              "end_close": 7079.9,
+              "return_pct": -3.33
+            },
+            "2025": {
+              "start_close": 7079.9,
+              "end_close": 8508.71,
+              "return_pct": 20.18
+            }
+          }
+        },
+        "buy_hold": {
+          "n_trades": 246,
+          "bh_same_window_avg_net_pct": 1.274,
+          "bh_same_window_median_net_pct": -0.314,
+          "bh_same_window_wr_pct": 45.9,
+          "bh_fixed_10d_avg_net_pct": 3.913,
+          "bh_fixed_10d_median_net_pct": 1.52,
+          "bh_fixed_10d_wr_pct": 56.5,
+          "ihsg_same_window_avg_pct": 0.125,
+          "ihsg_same_window_median_pct": 0.228
+        },
+        "random": {
+          "n_trades": 246,
+          "n_random_per_trade": 200,
+          "total_random_draws": 49200,
+          "n_bootstrap": 10000,
+          "seed": 20261201,
+          "gabungan_avg_net_pct": 1.108,
+          "gabungan_median_net_pct": 0.183,
+          "random_avg_net_pct": 0.516,
+          "random_median_net_pct": 0.082,
+          "random_wr_pct": 50.9,
+          "random_pf": 1.24,
+          "diff_pp": 0.592,
+          "bootstrap_ci95_low_pp": -0.39,
+          "bootstrap_ci95_high_pp": 1.638,
+          "p_value_one_sided": 0.1241
+        }
+      }
+    },
+    "u1_all": {
+      "raw": {
+        "n_raw_signals": 1017,
+        "by_ticker": {
+          "BRPT": 185,
+          "BUMI": 189,
+          "DEWA": 229,
+          "DSSA": 414
+        },
+        "by_year": {
+          "2022": 186,
+          "2023": 248,
+          "2024": 251,
+          "2025": 332
+        },
+        "by_ticker_year": [
+          {
+            "ticker": "BRPT",
+            "year": "2022",
+            "n": 21
+          },
+          {
+            "ticker": "BRPT",
+            "year": "2023",
+            "n": 64
+          },
+          {
+            "ticker": "BRPT",
+            "year": "2024",
+            "n": 12
+          },
+          {
+            "ticker": "BRPT",
+            "year": "2025",
+            "n": 88
+          },
+          {
+            "ticker": "BUMI",
+            "year": "2022",
+            "n": 68
+          },
+          {
+            "ticker": "BUMI",
+            "year": "2023",
+            "n": 21
+          },
+          {
+            "ticker": "BUMI",
+            "year": "2024",
+            "n": 60
+          },
+          {
+            "ticker": "BUMI",
+            "year": "2025",
+            "n": 40
+          },
+          {
+            "ticker": "DEWA",
+            "year": "2022",
+            "n": 38
+          },
+          {
+            "ticker": "DEWA",
+            "year": "2023",
+            "n": 55
+          },
+          {
+            "ticker": "DEWA",
+            "year": "2024",
+            "n": 47
+          },
+          {
+            "ticker": "DEWA",
+            "year": "2025",
+            "n": 89
+          },
+          {
+            "ticker": "DSSA",
+            "year": "2022",
+            "n": 59
+          },
+          {
+            "ticker": "DSSA",
+            "year": "2023",
+            "n": 108
+          },
+          {
+            "ticker": "DSSA",
+            "year": "2024",
+            "n": 132
+          },
+          {
+            "ticker": "DSSA",
+            "year": "2025",
+            "n": 115
+          }
+        ],
+        "win_rate_pct": 51.82,
+        "avg_net_ret_pct": 2.016,
+        "median_net_ret_pct": 0.147,
+        "profit_factor": 2.05,
+        "avg_hold_days": 3.62,
+        "exit_dist": {
+          "trailing_stop": 650,
+          "stop_loss": 243,
+          "time_target": 124
+        },
+        "episodes": {
+          "n": 51,
+          "avg_net_ret_pct": -0.963,
+          "win_rate_pct": 33.33
+        }
+      },
+      "metrics": {
+        "n_trades": 404,
+        "wins": 209,
+        "losses": 195,
+        "win_rate_pct": 51.7,
+        "avg_net_ret_pct": 0.79,
+        "median_net_ret_pct": 0.17,
+        "profit_factor": 1.36,
+        "expectancy_rp": 46866.0,
+        "total_pnl_rp": 18934039.0,
+        "final_equity": 36934039.0,
+        "total_return_pct": 105.19,
+        "cagr_pct": 18.08,
+        "max_dd_pct": -20.04,
+        "max_dd_rp": -4474098.0,
+        "calmar": 0.9,
+        "sharpe_daily": 1.06,
+        "max_losing_streak": 7,
+        "max_underwater_days": 375,
+        "avg_hold_days": 2.92,
+        "exit_dist": {
+          "trailing_stop": 275,
+          "stop_loss": 112,
+          "time_target": 17
+        },
+        "skip_counts": {
+          "skip_same_ticker": 591,
+          "skip_cluster": 0,
+          "skip_slots_full": 22,
+          "skip_cash": 0
+        },
+        "annual_returns": {
+          "2021": {
+            "start_equity": 18000000.0,
+            "end_equity": 18000000.0,
+            "return_pct": 0.0,
+            "pnl_rp": 0.0,
+            "n_trades": 0,
+            "win_rate_pct": 0.0,
+            "pf": 0.0
+          },
+          "2022": {
+            "start_equity": 18000000.0,
+            "end_equity": 19087894.0,
+            "return_pct": 6.04,
+            "pnl_rp": 1087894.0,
+            "n_trades": 73,
+            "win_rate_pct": 50.7,
+            "pf": 1.09
+          },
+          "2023": {
+            "start_equity": 19087894.0,
+            "end_equity": 22050533.0,
+            "return_pct": 15.52,
+            "pnl_rp": 2962638.0,
+            "n_trades": 84,
+            "win_rate_pct": 48.8,
+            "pf": 1.24
+          },
+          "2024": {
+            "start_equity": 22050533.0,
+            "end_equity": 28978260.0,
+            "return_pct": 31.42,
+            "pnl_rp": 6927728.0,
+            "n_trades": 98,
+            "win_rate_pct": 52.0,
+            "pf": 1.54
+          },
+          "2025": {
+            "start_equity": 28978260.0,
+            "end_equity": 36934039.0,
+            "return_pct": 27.45,
+            "pnl_rp": 7955779.0,
+            "n_trades": 149,
+            "win_rate_pct": 53.7,
+            "pf": 1.49
+          }
+        },
+        "by_ticker": [
+          {
+            "ticker": "DSSA",
+            "n_trades": 102,
+            "win_rate_pct": 51.0,
+            "avg_net_ret_pct": 2.4,
+            "median_net_ret_pct": 0.09,
+            "pf": 2.29,
+            "total_pnl_rp": 14463917.0
+          },
+          {
+            "ticker": "BRPT",
+            "n_trades": 87,
+            "win_rate_pct": 56.3,
+            "avg_net_ret_pct": 0.53,
+            "median_net_ret_pct": 0.41,
+            "pf": 1.26,
+            "total_pnl_rp": 2662788.0
+          },
+          {
+            "ticker": "BUMI",
+            "n_trades": 87,
+            "win_rate_pct": 55.2,
+            "avg_net_ret_pct": 0.37,
+            "median_net_ret_pct": 0.4,
+            "pf": 1.16,
+            "total_pnl_rp": 1911077.0
+          },
+          {
+            "ticker": "DEWA",
+            "n_trades": 128,
+            "win_rate_pct": 46.9,
+            "avg_net_ret_pct": -0.02,
+            "median_net_ret_pct": -0.56,
+            "pf": 0.99,
+            "total_pnl_rp": -103743.0
+          }
+        ],
+        "by_cluster": [
+          {
+            "cluster": "DSSA",
+            "n_trades": 102,
+            "win_rate_pct": 51.0,
+            "avg_net_ret_pct": 2.4,
+            "median_net_ret_pct": 0.09,
+            "pf": 2.29,
+            "total_pnl_rp": 14463917.0
+          },
+          {
+            "cluster": "BARITO",
+            "n_trades": 87,
+            "win_rate_pct": 56.3,
+            "avg_net_ret_pct": 0.53,
+            "median_net_ret_pct": 0.41,
+            "pf": 1.26,
+            "total_pnl_rp": 2662788.0
+          },
+          {
+            "cluster": "BAKRIE",
+            "n_trades": 215,
+            "win_rate_pct": 50.2,
+            "avg_net_ret_pct": 0.14,
+            "median_net_ret_pct": 0.02,
+            "pf": 1.06,
+            "total_pnl_rp": 1807334.0
+          }
+        ],
+        "by_signal_type": [
+          {
+            "signal_type": "momentum",
+            "n_trades": 404,
+            "win_rate_pct": 51.7,
+            "avg_net_ret_pct": 0.79,
+            "median_net_ret_pct": 0.17,
+            "pf": 1.36,
+            "total_pnl_rp": 18934039.0
+          }
+        ],
+        "episodes": {
+          "n_episodes": 61,
+          "episode_win_rate_pct": 42.6,
+          "episode_avg_net_ret_pct": -0.11,
+          "episode_median_net_ret_pct": -0.45
+        },
+        "concentration": {
+          "top3_tickers": [
+            [
+              "DSSA",
+              14463917.0
+            ],
+            [
+              "BRPT",
+              2662788.0
+            ],
+            [
+              "BUMI",
+              1911077.0
+            ]
+          ],
+          "top3_tickers_pnl_rp": 19037782.0,
+          "top3_tickers_share_pct": 100.5,
+          "top5_trades_pnl_rp": 12188373.0,
+          "top5_trades_share_pct": 64.4
+        }
+      },
+      "paper_live": {
+        "n_trades": 812,
+        "avg_net_ret_pct": 0.946,
+        "win_rate_pct": 50.12,
+        "total_pnl_rp": 76834324.04
+      },
+      "benchmarks": {
+        "ihsg": {
+          "start_date": "2021-09-02",
+          "end_date": "2025-11-28",
+          "start_close": 6078.23,
+          "end_close": 8508.71,
+          "total_return_pct": 39.99,
+          "cagr_pct": 8.26,
+          "max_dd_pct": -24.51,
+          "annual_returns": {
+            "2021": {
+              "start_close": 6078.23,
+              "end_close": 6581.48,
+              "return_pct": 8.28
+            },
+            "2022": {
+              "start_close": 6581.48,
+              "end_close": 6850.62,
+              "return_pct": 4.09
+            },
+            "2023": {
+              "start_close": 6850.62,
+              "end_close": 7272.8,
+              "return_pct": 6.16
+            },
+            "2024": {
+              "start_close": 7272.8,
+              "end_close": 7079.9,
+              "return_pct": -2.65
+            },
+            "2025": {
+              "start_close": 7079.9,
+              "end_close": 8508.71,
+              "return_pct": 20.18
+            }
+          }
+        },
+        "buy_hold": {
+          "n_trades": 404,
+          "bh_same_window_avg_net_pct": 0.947,
+          "bh_same_window_median_net_pct": -0.472,
+          "bh_same_window_wr_pct": 45.3,
+          "bh_fixed_10d_avg_net_pct": 2.512,
+          "bh_fixed_10d_median_net_pct": 0.545,
+          "bh_fixed_10d_wr_pct": 51.7,
+          "ihsg_same_window_avg_pct": 0.135,
+          "ihsg_same_window_median_pct": 0.184
+        },
+        "random": {
+          "n_trades": 404,
+          "n_random_per_trade": 200,
+          "total_random_draws": 80800,
+          "n_bootstrap": 10000,
+          "seed": 20261201,
+          "gabungan_avg_net_pct": 0.794,
+          "gabungan_median_net_pct": 0.17,
+          "random_avg_net_pct": 0.54,
+          "random_median_net_pct": -0.081,
+          "random_wr_pct": 49.14,
+          "random_pf": 1.26,
+          "diff_pp": 0.254,
+          "bootstrap_ci95_low_pp": -0.51,
+          "bootstrap_ci95_high_pp": 1.026,
+          "p_value_one_sided": 0.262
+        }
+      }
+    },
+    "u1_ext_oos": {
+      "raw": {
+        "n_raw_signals": 199,
+        "by_ticker": {
+          "ESSA": 59,
+          "SMGR": 72,
+          "UNVR": 68
+        },
+        "by_year": {
+          "2022": 123,
+          "2023": 76
+        },
+        "by_ticker_year": [
+          {
+            "ticker": "ESSA",
+            "year": "2022",
+            "n": 34
+          },
+          {
+            "ticker": "ESSA",
+            "year": "2023",
+            "n": 25
+          },
+          {
+            "ticker": "SMGR",
+            "year": "2022",
+            "n": 44
+          },
+          {
+            "ticker": "SMGR",
+            "year": "2023",
+            "n": 28
+          },
+          {
+            "ticker": "UNVR",
+            "year": "2022",
+            "n": 45
+          },
+          {
+            "ticker": "UNVR",
+            "year": "2023",
+            "n": 23
+          }
+        ],
+        "win_rate_pct": 33.17,
+        "avg_net_ret_pct": -1.417,
+        "median_net_ret_pct": -0.8,
+        "profit_factor": 0.45,
+        "avg_hold_days": 3.91,
+        "exit_dist": {
+          "trailing_stop": 105,
+          "stop_loss": 77,
+          "time_target": 17
+        },
+        "episodes": {
+          "n": 23,
+          "avg_net_ret_pct": -2.767,
+          "win_rate_pct": 13.04
+        }
+      },
+      "metrics": {
+        "n_trades": 91,
+        "wins": 33,
+        "losses": 58,
+        "win_rate_pct": 36.3,
+        "avg_net_ret_pct": -1.34,
+        "median_net_ret_pct": -0.8,
+        "profit_factor": 0.49,
+        "expectancy_rp": -77852.0,
+        "total_pnl_rp": -7084574.0,
+        "final_equity": 10915426.0,
+        "total_return_pct": -39.36,
+        "cagr_pct": -18.75,
+        "max_dd_pct": -39.36,
+        "max_dd_rp": -7084574.0,
+        "calmar": -0.48,
+        "sharpe_daily": -1.66,
+        "max_losing_streak": 6,
+        "max_underwater_days": 663,
+        "avg_hold_days": 3.42,
+        "exit_dist": {
+          "trailing_stop": 52,
+          "stop_loss": 35,
+          "time_target": 4
+        },
+        "skip_counts": {
+          "skip_same_ticker": 108,
+          "skip_cluster": 0,
+          "skip_slots_full": 0,
+          "skip_cash": 0
+        },
+        "annual_returns": {
+          "2021": {
+            "start_equity": 18000000.0,
+            "end_equity": 18000000.0,
+            "return_pct": 0.0,
+            "pnl_rp": 0.0,
+            "n_trades": 0,
+            "win_rate_pct": 0.0,
+            "pf": 0.0
+          },
+          "2022": {
+            "start_equity": 18000000.0,
+            "end_equity": 14905574.0,
+            "return_pct": -17.19,
+            "pnl_rp": -3094426.0,
+            "n_trades": 53,
+            "win_rate_pct": 41.5,
+            "pf": 0.62
+          },
+          "2023": {
+            "start_equity": 14905574.0,
+            "end_equity": 10915426.0,
+            "return_pct": -26.77,
+            "pnl_rp": -3990147.0,
+            "n_trades": 38,
+            "win_rate_pct": 28.9,
+            "pf": 0.32
+          },
+          "2024": {
+            "start_equity": 10915426.0,
+            "end_equity": 10915426.0,
+            "return_pct": 0.0,
+            "pnl_rp": 0.0,
+            "n_trades": 0,
+            "win_rate_pct": 0.0,
+            "pf": 0.0
+          }
+        },
+        "by_ticker": [
+          {
+            "ticker": "UNVR",
+            "n_trades": 27,
+            "win_rate_pct": 40.7,
+            "avg_net_ret_pct": -1.3,
+            "median_net_ret_pct": -0.59,
+            "pf": 0.49,
+            "total_pnl_rp": -2075477.0
+          },
+          {
+            "ticker": "SMGR",
+            "n_trades": 28,
+            "win_rate_pct": 35.7,
+            "avg_net_ret_pct": -1.3,
+            "median_net_ret_pct": -0.52,
+            "pf": 0.39,
+            "total_pnl_rp": -2087251.0
+          },
+          {
+            "ticker": "ESSA",
+            "n_trades": 36,
+            "win_rate_pct": 33.3,
+            "avg_net_ret_pct": -1.39,
+            "median_net_ret_pct": -2.1,
+            "pf": 0.55,
+            "total_pnl_rp": -2921846.0
+          }
+        ],
+        "by_cluster": [
+          {
+            "cluster": "UNVR",
+            "n_trades": 27,
+            "win_rate_pct": 40.7,
+            "avg_net_ret_pct": -1.3,
+            "median_net_ret_pct": -0.59,
+            "pf": 0.49,
+            "total_pnl_rp": -2075477.0
+          },
+          {
+            "cluster": "CEMENT",
+            "n_trades": 28,
+            "win_rate_pct": 35.7,
+            "avg_net_ret_pct": -1.3,
+            "median_net_ret_pct": -0.52,
+            "pf": 0.39,
+            "total_pnl_rp": -2087251.0
+          },
+          {
+            "cluster": "ESSA",
+            "n_trades": 36,
+            "win_rate_pct": 33.3,
+            "avg_net_ret_pct": -1.39,
+            "median_net_ret_pct": -2.1,
+            "pf": 0.55,
+            "total_pnl_rp": -2921846.0
+          }
+        ],
+        "by_signal_type": [
+          {
+            "signal_type": "momentum",
+            "n_trades": 91,
+            "win_rate_pct": 36.3,
+            "avg_net_ret_pct": -1.34,
+            "median_net_ret_pct": -0.8,
+            "pf": 0.49,
+            "total_pnl_rp": -7084574.0
+          }
+        ],
+        "episodes": {
+          "n_episodes": 26,
+          "episode_win_rate_pct": 26.9,
+          "episode_avg_net_ret_pct": -1.87,
+          "episode_median_net_ret_pct": -1.8
+        },
+        "concentration": {
+          "top3_tickers": [
+            [
+              "UNVR",
+              -2075477.0
+            ],
+            [
+              "SMGR",
+              -2087251.0
+            ],
+            [
+              "ESSA",
+              -2921846.0
+            ]
+          ],
+          "top3_tickers_pnl_rp": -7084574.0,
+          "top3_tickers_share_pct": null,
+          "top5_trades_pnl_rp": 2896044.0,
+          "top5_trades_share_pct": null
+        }
+      },
+      "paper_live": {
+        "n_trades": 166,
+        "avg_net_ret_pct": -1.514,
+        "win_rate_pct": 33.13,
+        "total_pnl_rp": -25124987.3
+      },
+      "benchmarks": {
+        "ihsg": {
+          "start_date": "2021-09-02",
+          "end_date": "2023-12-29",
+          "start_close": 6078.23,
+          "end_close": 7272.8,
+          "total_return_pct": 19.65,
+          "cagr_pct": 8.03,
+          "max_dd_pct": -10.28,
+          "annual_returns": {
+            "2021": {
+              "start_close": 6078.23,
+              "end_close": 6581.48,
+              "return_pct": 8.28
+            },
+            "2022": {
+              "start_close": 6581.48,
+              "end_close": 6850.62,
+              "return_pct": 4.09
+            },
+            "2023": {
+              "start_close": 6850.62,
+              "end_close": 7272.8,
+              "return_pct": 6.16
+            }
+          }
+        },
+        "buy_hold": {
+          "n_trades": 91,
+          "bh_same_window_avg_net_pct": -1.487,
+          "bh_same_window_median_net_pct": -1.735,
+          "bh_same_window_wr_pct": 33.0,
+          "bh_fixed_10d_avg_net_pct": -2.958,
+          "bh_fixed_10d_median_net_pct": -2.998,
+          "bh_fixed_10d_wr_pct": 29.7,
+          "ihsg_same_window_avg_pct": 0.023,
+          "ihsg_same_window_median_pct": 0.144
+        },
+        "random": {
+          "n_trades": 91,
+          "n_random_per_trade": 200,
+          "total_random_draws": 18200,
+          "n_bootstrap": 10000,
+          "seed": 20261201,
+          "gabungan_avg_net_pct": -1.339,
+          "gabungan_median_net_pct": -0.8,
+          "random_avg_net_pct": -0.829,
+          "random_median_net_pct": -0.543,
+          "random_wr_pct": 42.5,
+          "random_pf": 0.63,
+          "diff_pp": -0.509,
+          "bootstrap_ci95_low_pp": -1.437,
+          "bootstrap_ci95_high_pp": 0.437,
+          "p_value_one_sided": 0.8467
+        }
+      }
+    },
+    "u1_ext_sel": {
+      "raw": {
+        "n_raw_signals": 206,
+        "by_ticker": {
+          "ESSA": 91,
+          "SMGR": 38,
+          "UNVR": 77
+        },
+        "by_year": {
+          "2024": 96,
+          "2025": 110
+        },
+        "by_ticker_year": [
+          {
+            "ticker": "ESSA",
+            "year": "2024",
+            "n": 69
+          },
+          {
+            "ticker": "ESSA",
+            "year": "2025",
+            "n": 22
+          },
+          {
+            "ticker": "SMGR",
+            "year": "2024",
+            "n": 13
+          },
+          {
+            "ticker": "SMGR",
+            "year": "2025",
+            "n": 25
+          },
+          {
+            "ticker": "UNVR",
+            "year": "2024",
+            "n": 14
+          },
+          {
+            "ticker": "UNVR",
+            "year": "2025",
+            "n": 63
+          }
+        ],
+        "win_rate_pct": 42.23,
+        "avg_net_ret_pct": -0.835,
+        "median_net_ret_pct": -0.475,
+        "profit_factor": 0.65,
+        "avg_hold_days": 2.88,
+        "exit_dist": {
+          "trailing_stop": 128,
+          "stop_loss": 76,
+          "time_target": 2
+        },
+        "episodes": {
+          "n": 24,
+          "avg_net_ret_pct": -2.941,
+          "win_rate_pct": 12.5
+        }
+      },
+      "metrics": {
+        "n_trades": 103,
+        "wins": 47,
+        "losses": 56,
+        "win_rate_pct": 45.6,
+        "avg_net_ret_pct": -0.69,
+        "median_net_ret_pct": -0.45,
+        "profit_factor": 0.72,
+        "expectancy_rp": -39802.0,
+        "total_pnl_rp": -4099570.0,
+        "final_equity": 13900430.0,
+        "total_return_pct": -22.78,
+        "cagr_pct": -12.16,
+        "max_dd_pct": -27.23,
+        "max_dd_rp": -4929040.0,
+        "calmar": -0.45,
+        "sharpe_daily": -0.8,
+        "max_losing_streak": 5,
+        "max_underwater_days": 602,
+        "avg_hold_days": 2.79,
+        "exit_dist": {
+          "trailing_stop": 65,
+          "stop_loss": 38
+        },
+        "skip_counts": {
+          "skip_same_ticker": 103,
+          "skip_cluster": 0,
+          "skip_slots_full": 0,
+          "skip_cash": 0
+        },
+        "annual_returns": {
+          "2024": {
+            "start_equity": 18000000.0,
+            "end_equity": 15320303.0,
+            "return_pct": -14.89,
+            "pnl_rp": -2679697.0,
+            "n_trades": 47,
+            "win_rate_pct": 40.4,
+            "pf": 0.58
+          },
+          "2025": {
+            "start_equity": 15320303.0,
+            "end_equity": 13900430.0,
+            "return_pct": -9.27,
+            "pnl_rp": -1419873.0,
+            "n_trades": 56,
+            "win_rate_pct": 50.0,
+            "pf": 0.83
+          }
+        },
+        "by_ticker": [
+          {
+            "ticker": "UNVR",
+            "n_trades": 35,
+            "win_rate_pct": 60.0,
+            "avg_net_ret_pct": 0.54,
+            "median_net_ret_pct": 0.54,
+            "pf": 1.31,
+            "total_pnl_rp": 1195425.0
+          },
+          {
+            "ticker": "ESSA",
+            "n_trades": 47,
+            "win_rate_pct": 42.6,
+            "avg_net_ret_pct": -0.73,
+            "median_net_ret_pct": -0.56,
+            "pf": 0.67,
+            "total_pnl_rp": -2032363.0
+          },
+          {
+            "ticker": "SMGR",
+            "n_trades": 21,
+            "win_rate_pct": 28.6,
+            "avg_net_ret_pct": -2.68,
+            "median_net_ret_pct": -4.71,
+            "pf": 0.3,
+            "total_pnl_rp": -3262632.0
+          }
+        ],
+        "by_cluster": [
+          {
+            "cluster": "UNVR",
+            "n_trades": 35,
+            "win_rate_pct": 60.0,
+            "avg_net_ret_pct": 0.54,
+            "median_net_ret_pct": 0.54,
+            "pf": 1.31,
+            "total_pnl_rp": 1195425.0
+          },
+          {
+            "cluster": "ESSA",
+            "n_trades": 47,
+            "win_rate_pct": 42.6,
+            "avg_net_ret_pct": -0.73,
+            "median_net_ret_pct": -0.56,
+            "pf": 0.67,
+            "total_pnl_rp": -2032363.0
+          },
+          {
+            "cluster": "CEMENT",
+            "n_trades": 21,
+            "win_rate_pct": 28.6,
+            "avg_net_ret_pct": -2.68,
+            "median_net_ret_pct": -4.71,
+            "pf": 0.3,
+            "total_pnl_rp": -3262632.0
+          }
+        ],
+        "by_signal_type": [
+          {
+            "signal_type": "momentum",
+            "n_trades": 103,
+            "win_rate_pct": 45.6,
+            "avg_net_ret_pct": -0.69,
+            "median_net_ret_pct": -0.45,
+            "pf": 0.72,
+            "total_pnl_rp": -4099570.0
+          }
+        ],
+        "episodes": {
+          "n_episodes": 24,
+          "episode_win_rate_pct": 29.2,
+          "episode_avg_net_ret_pct": -2.59,
+          "episode_median_net_ret_pct": -2.28
+        },
+        "concentration": {
+          "top3_tickers": [
+            [
+              "UNVR",
+              1195425.0
+            ],
+            [
+              "ESSA",
+              -2032363.0
+            ],
+            [
+              "SMGR",
+              -3262632.0
+            ]
+          ],
+          "top3_tickers_pnl_rp": -4099570.0,
+          "top3_tickers_share_pct": null,
+          "top5_trades_pnl_rp": 4282633.0,
+          "top5_trades_share_pct": null
+        }
+      },
+      "paper_live": {
+        "n_trades": 190,
+        "avg_net_ret_pct": -0.844,
+        "win_rate_pct": 43.68,
+        "total_pnl_rp": -16037021.11
+      },
+      "benchmarks": {
+        "ihsg": {
+          "start_date": "2024-01-02",
+          "end_date": "2025-11-28",
+          "start_close": 7323.59,
+          "end_close": 8508.71,
+          "total_return_pct": 16.18,
+          "cagr_pct": 8.19,
+          "max_dd_pct": -24.51,
+          "annual_returns": {
+            "2024": {
+              "start_close": 7323.59,
+              "end_close": 7079.9,
+              "return_pct": -3.33
+            },
+            "2025": {
+              "start_close": 7079.9,
+              "end_close": 8508.71,
+              "return_pct": 20.18
+            }
+          }
+        },
+        "buy_hold": {
+          "n_trades": 103,
+          "bh_same_window_avg_net_pct": -0.837,
+          "bh_same_window_median_net_pct": -1.329,
+          "bh_same_window_wr_pct": 42.7,
+          "bh_fixed_10d_avg_net_pct": -1.203,
+          "bh_fixed_10d_median_net_pct": -2.379,
+          "bh_fixed_10d_wr_pct": 38.8,
+          "ihsg_same_window_avg_pct": 0.055,
+          "ihsg_same_window_median_pct": 0.066
+        },
+        "random": {
+          "n_trades": 103,
+          "n_random_per_trade": 200,
+          "total_random_draws": 20600,
+          "n_bootstrap": 10000,
+          "seed": 20261201,
+          "gabungan_avg_net_pct": -0.694,
+          "gabungan_median_net_pct": -0.454,
+          "random_avg_net_pct": -0.497,
+          "random_median_net_pct": -0.287,
+          "random_wr_pct": 45.5,
+          "random_pf": 0.77,
+          "diff_pp": -0.197,
+          "bootstrap_ci95_low_pp": -1.211,
+          "bootstrap_ci95_high_pp": 0.932,
+          "p_value_one_sided": 0.6413
+        }
+      }
+    },
+    "u1_ext_all": {
+      "raw": {
+        "n_raw_signals": 405,
+        "by_ticker": {
+          "ESSA": 150,
+          "SMGR": 110,
+          "UNVR": 145
+        },
+        "by_year": {
+          "2022": 123,
+          "2023": 76,
+          "2024": 96,
+          "2025": 110
+        },
+        "by_ticker_year": [
+          {
+            "ticker": "ESSA",
+            "year": "2022",
+            "n": 34
+          },
+          {
+            "ticker": "ESSA",
+            "year": "2023",
+            "n": 25
+          },
+          {
+            "ticker": "ESSA",
+            "year": "2024",
+            "n": 69
+          },
+          {
+            "ticker": "ESSA",
+            "year": "2025",
+            "n": 22
+          },
+          {
+            "ticker": "SMGR",
+            "year": "2022",
+            "n": 44
+          },
+          {
+            "ticker": "SMGR",
+            "year": "2023",
+            "n": 28
+          },
+          {
+            "ticker": "SMGR",
+            "year": "2024",
+            "n": 13
+          },
+          {
+            "ticker": "SMGR",
+            "year": "2025",
+            "n": 25
+          },
+          {
+            "ticker": "UNVR",
+            "year": "2022",
+            "n": 45
+          },
+          {
+            "ticker": "UNVR",
+            "year": "2023",
+            "n": 23
+          },
+          {
+            "ticker": "UNVR",
+            "year": "2024",
+            "n": 14
+          },
+          {
+            "ticker": "UNVR",
+            "year": "2025",
+            "n": 63
+          }
+        ],
+        "win_rate_pct": 37.78,
+        "avg_net_ret_pct": -1.121,
+        "median_net_ret_pct": -0.737,
+        "profit_factor": 0.55,
+        "avg_hold_days": 3.39,
+        "exit_dist": {
+          "trailing_stop": 233,
+          "stop_loss": 153,
+          "time_target": 19
+        },
+        "episodes": {
+          "n": 47,
+          "avg_net_ret_pct": -2.856,
+          "win_rate_pct": 12.77
+        }
+      },
+      "metrics": {
+        "n_trades": 192,
+        "wins": 79,
+        "losses": 113,
+        "win_rate_pct": 41.1,
+        "avg_net_ret_pct": -0.98,
+        "median_net_ret_pct": -0.73,
+        "profit_factor": 0.58,
+        "expectancy_rp": -57539.0,
+        "total_pnl_rp": -11047571.0,
+        "final_equity": 6952429.0,
+        "total_return_pct": -61.38,
+        "cagr_pct": -19.74,
+        "max_dd_pct": -68.11,
+        "max_dd_rp": -12260359.0,
+        "calmar": -0.29,
+        "sharpe_daily": -0.99,
+        "max_losing_streak": 7,
+        "max_underwater_days": 1363,
+        "avg_hold_days": 3.09,
+        "exit_dist": {
+          "trailing_stop": 116,
+          "stop_loss": 72,
+          "time_target": 4
+        },
+        "skip_counts": {
+          "skip_same_ticker": 210,
+          "skip_cluster": 0,
+          "skip_slots_full": 0,
+          "skip_cash": 3
+        },
+        "annual_returns": {
+          "2021": {
+            "start_equity": 18000000.0,
+            "end_equity": 18000000.0,
+            "return_pct": 0.0,
+            "pnl_rp": 0.0,
+            "n_trades": 0,
+            "win_rate_pct": 0.0,
+            "pf": 0.0
+          },
+          "2022": {
+            "start_equity": 18000000.0,
+            "end_equity": 14905574.0,
+            "return_pct": -17.19,
+            "pnl_rp": -3094426.0,
+            "n_trades": 53,
+            "win_rate_pct": 41.5,
+            "pf": 0.62
+          },
+          "2023": {
+            "start_equity": 14905574.0,
+            "end_equity": 10915426.0,
+            "return_pct": -26.77,
+            "pnl_rp": -3990147.0,
+            "n_trades": 38,
+            "win_rate_pct": 28.9,
+            "pf": 0.32
+          },
+          "2024": {
+            "start_equity": 10915426.0,
+            "end_equity": 8293234.0,
+            "return_pct": -24.02,
+            "pnl_rp": -2622192.0,
+            "n_trades": 46,
+            "win_rate_pct": 41.3,
+            "pf": 0.55
+          },
+          "2025": {
+            "start_equity": 8293234.0,
+            "end_equity": 6952429.0,
+            "return_pct": -16.17,
+            "pnl_rp": -1340805.0,
+            "n_trades": 55,
+            "win_rate_pct": 49.1,
+            "pf": 0.8
+          }
+        },
+        "by_ticker": [
+          {
+            "ticker": "UNVR",
+            "n_trades": 60,
+            "win_rate_pct": 51.7,
+            "avg_net_ret_pct": -0.19,
+            "median_net_ret_pct": 0.16,
+            "pf": 0.88,
+            "total_pnl_rp": -907743.0
+          },
+          {
+            "ticker": "ESSA",
+            "n_trades": 83,
+            "win_rate_pct": 38.6,
+            "avg_net_ret_pct": -1.02,
+            "median_net_ret_pct": -0.8,
+            "pf": 0.58,
+            "total_pnl_rp": -5063303.0
+          },
+          {
+            "ticker": "SMGR",
+            "n_trades": 49,
+            "win_rate_pct": 32.7,
+            "avg_net_ret_pct": -1.89,
+            "median_net_ret_pct": -1.81,
+            "pf": 0.28,
+            "total_pnl_rp": -5076525.0
+          }
+        ],
+        "by_cluster": [
+          {
+            "cluster": "UNVR",
+            "n_trades": 60,
+            "win_rate_pct": 51.7,
+            "avg_net_ret_pct": -0.19,
+            "median_net_ret_pct": 0.16,
+            "pf": 0.88,
+            "total_pnl_rp": -907743.0
+          },
+          {
+            "cluster": "ESSA",
+            "n_trades": 83,
+            "win_rate_pct": 38.6,
+            "avg_net_ret_pct": -1.02,
+            "median_net_ret_pct": -0.8,
+            "pf": 0.58,
+            "total_pnl_rp": -5063303.0
+          },
+          {
+            "cluster": "CEMENT",
+            "n_trades": 49,
+            "win_rate_pct": 32.7,
+            "avg_net_ret_pct": -1.89,
+            "median_net_ret_pct": -1.81,
+            "pf": 0.28,
+            "total_pnl_rp": -5076525.0
+          }
+        ],
+        "by_signal_type": [
+          {
+            "signal_type": "momentum",
+            "n_trades": 192,
+            "win_rate_pct": 41.1,
+            "avg_net_ret_pct": -0.98,
+            "median_net_ret_pct": -0.73,
+            "pf": 0.58,
+            "total_pnl_rp": -11047571.0
+          }
+        ],
+        "episodes": {
+          "n_episodes": 49,
+          "episode_win_rate_pct": 28.6,
+          "episode_avg_net_ret_pct": -2.15,
+          "episode_median_net_ret_pct": -2.27
+        },
+        "concentration": {
+          "top3_tickers": [
+            [
+              "UNVR",
+              -907743.0
+            ],
+            [
+              "ESSA",
+              -5063303.0
+            ],
+            [
+              "SMGR",
+              -5076525.0
+            ]
+          ],
+          "top3_tickers_pnl_rp": -11047571.0,
+          "top3_tickers_share_pct": null,
+          "top5_trades_pnl_rp": 4424819.0,
+          "top5_trades_share_pct": null
+        }
+      },
+      "paper_live": {
+        "n_trades": 356,
+        "avg_net_ret_pct": -1.156,
+        "win_rate_pct": 38.76,
+        "total_pnl_rp": -41162008.41
+      },
+      "benchmarks": {
+        "ihsg": {
+          "start_date": "2021-09-02",
+          "end_date": "2025-11-28",
+          "start_close": 6078.23,
+          "end_close": 8508.71,
+          "total_return_pct": 39.99,
+          "cagr_pct": 8.26,
+          "max_dd_pct": -24.51,
+          "annual_returns": {
+            "2021": {
+              "start_close": 6078.23,
+              "end_close": 6581.48,
+              "return_pct": 8.28
+            },
+            "2022": {
+              "start_close": 6581.48,
+              "end_close": 6850.62,
+              "return_pct": 4.09
+            },
+            "2023": {
+              "start_close": 6850.62,
+              "end_close": 7272.8,
+              "return_pct": 6.16
+            },
+            "2024": {
+              "start_close": 7272.8,
+              "end_close": 7079.9,
+              "return_pct": -2.65
+            },
+            "2025": {
+              "start_close": 7079.9,
+              "end_close": 8508.71,
+              "return_pct": 20.18
+            }
+          }
+        },
+        "buy_hold": {
+          "n_trades": 192,
+          "bh_same_window_avg_net_pct": -1.131,
+          "bh_same_window_median_net_pct": -1.366,
+          "bh_same_window_wr_pct": 38.0,
+          "bh_fixed_10d_avg_net_pct": -1.963,
+          "bh_fixed_10d_median_net_pct": -2.406,
+          "bh_fixed_10d_wr_pct": 34.4,
+          "ihsg_same_window_avg_pct": 0.036,
+          "ihsg_same_window_median_pct": 0.099
+        },
+        "random": {
+          "n_trades": 192,
+          "n_random_per_trade": 200,
+          "total_random_draws": 38400,
+          "n_bootstrap": 10000,
+          "seed": 20261201,
+          "gabungan_avg_net_pct": -0.98,
+          "gabungan_median_net_pct": -0.733,
+          "random_avg_net_pct": -0.672,
+          "random_median_net_pct": -0.426,
+          "random_wr_pct": 43.64,
+          "random_pf": 0.7,
+          "diff_pp": -0.309,
+          "bootstrap_ci95_low_pp": -1.012,
+          "bootstrap_ci95_high_pp": 0.422,
+          "p_value_one_sided": 0.8046
+        }
+      }
+    },
+    "u2_oos": {
+      "raw": {
+        "n_raw_signals": 1127,
+        "by_ticker": {
+          "ADMR": 3,
+          "ADRO": 91,
+          "ANTM": 46,
+          "ASII": 75,
+          "BBCA": 88,
+          "BBNI": 104,
+          "BBRI": 100,
+          "BIPI": 52,
+          "BMRI": 115,
+          "BRMS": 28,
+          "CUAN": 16,
+          "EMTK": 15,
+          "GOTO": 31,
+          "HRUM": 16,
+          "ICBP": 16,
+          "INCO": 32,
+          "INDY": 17,
+          "KLBF": 3,
+          "MDKA": 44,
+          "PANI": 1,
+          "PTBA": 47,
+          "RAJA": 2,
+          "SLIS": 1,
+          "TINS": 9,
+          "TLKM": 66,
+          "TPIA": 14,
+          "UNTR": 95
+        },
+        "by_year": {
+          "2022": 629,
+          "2023": 491,
+          "2024": 7
+        },
+        "by_ticker_year": [
+          {
+            "ticker": "ADMR",
+            "year": "2022",
+            "n": 3
+          },
+          {
+            "ticker": "ADRO",
+            "year": "2022",
+            "n": 56
+          },
+          {
+            "ticker": "ADRO",
+            "year": "2023",
+            "n": 35
+          },
+          {
+            "ticker": "ANTM",
+            "year": "2022",
+            "n": 23
+          },
+          {
+            "ticker": "ANTM",
+            "year": "2023",
+            "n": 23
+          },
+          {
+            "ticker": "ASII",
+            "year": "2022",
+            "n": 35
+          },
+          {
+            "ticker": "ASII",
+            "year": "2023",
+            "n": 40
+          },
+          {
+            "ticker": "BBCA",
+            "year": "2022",
+            "n": 52
+          },
+          {
+            "ticker": "BBCA",
+            "year": "2023",
+            "n": 35
+          },
+          {
+            "ticker": "BBCA",
+            "year": "2024",
+            "n": 1
+          },
+          {
+            "ticker": "BBNI",
+            "year": "2022",
+            "n": 55
+          },
+          {
+            "ticker": "BBNI",
+            "year": "2023",
+            "n": 48
+          },
+          {
+            "ticker": "BBNI",
+            "year": "2024",
+            "n": 1
+          },
+          {
+            "ticker": "BBRI",
+            "year": "2022",
+            "n": 37
+          },
+          {
+            "ticker": "BBRI",
+            "year": "2023",
+            "n": 62
+          },
+          {
+            "ticker": "BBRI",
+            "year": "2024",
+            "n": 1
+          },
+          {
+            "ticker": "BIPI",
+            "year": "2022",
+            "n": 52
+          },
+          {
+            "ticker": "BMRI",
+            "year": "2022",
+            "n": 70
+          },
+          {
+            "ticker": "BMRI",
+            "year": "2023",
+            "n": 45
+          },
+          {
+            "ticker": "BRMS",
+            "year": "2022",
+            "n": 16
+          },
+          {
+            "ticker": "BRMS",
+            "year": "2023",
+            "n": 12
+          },
+          {
+            "ticker": "CUAN",
+            "year": "2023",
+            "n": 15
+          },
+          {
+            "ticker": "CUAN",
+            "year": "2024",
+            "n": 1
+          },
+          {
+            "ticker": "EMTK",
+            "year": "2022",
+            "n": 15
+          },
+          {
+            "ticker": "GOTO",
+            "year": "2023",
+            "n": 31
+          },
+          {
+            "ticker": "HRUM",
+            "year": "2022",
+            "n": 16
+          },
+          {
+            "ticker": "ICBP",
+            "year": "2023",
+            "n": 16
+          },
+          {
+            "ticker": "INCO",
+            "year": "2022",
+            "n": 32
+          },
+          {
+            "ticker": "INDY",
+            "year": "2022",
+            "n": 17
+          },
+          {
+            "ticker": "KLBF",
+            "year": "2022",
+            "n": 3
+          },
+          {
+            "ticker": "MDKA",
+            "year": "2022",
+            "n": 23
+          },
+          {
+            "ticker": "MDKA",
+            "year": "2023",
+            "n": 20
+          },
+          {
+            "ticker": "MDKA",
+            "year": "2024",
+            "n": 1
+          },
+          {
+            "ticker": "PANI",
+            "year": "2023",
+            "n": 1
+          },
+          {
+            "ticker": "PTBA",
+            "year": "2022",
+            "n": 40
+          },
+          {
+            "ticker": "PTBA",
+            "year": "2023",
+            "n": 7
+          },
+          {
+            "ticker": "RAJA",
+            "year": "2022",
+            "n": 2
+          },
+          {
+            "ticker": "SLIS",
+            "year": "2022",
+            "n": 1
+          },
+          {
+            "ticker": "TINS",
+            "year": "2022",
+            "n": 9
+          },
+          {
+            "ticker": "TLKM",
+            "year": "2022",
+            "n": 25
+          },
+          {
+            "ticker": "TLKM",
+            "year": "2023",
+            "n": 40
+          },
+          {
+            "ticker": "TLKM",
+            "year": "2024",
+            "n": 1
+          },
+          {
+            "ticker": "TPIA",
+            "year": "2023",
+            "n": 13
+          },
+          {
+            "ticker": "TPIA",
+            "year": "2024",
+            "n": 1
+          },
+          {
+            "ticker": "UNTR",
+            "year": "2022",
+            "n": 47
+          },
+          {
+            "ticker": "UNTR",
+            "year": "2023",
+            "n": 48
+          }
+        ],
+        "win_rate_pct": 40.99,
+        "avg_net_ret_pct": -0.997,
+        "median_net_ret_pct": -0.483,
+        "profit_factor": 0.51,
+        "avg_hold_days": 4.8,
+        "exit_dist": {
+          "trailing_stop": 651,
+          "stop_loss": 310,
+          "time_target": 166
+        },
+        "episodes": {
+          "n": 126,
+          "avg_net_ret_pct": -1.917,
+          "win_rate_pct": 19.05
+        }
+      },
+      "metrics": {
+        "n_trades": 232,
+        "wins": 93,
+        "losses": 139,
+        "win_rate_pct": 40.1,
+        "avg_net_ret_pct": -1.02,
+        "median_net_ret_pct": -0.6,
+        "profit_factor": 0.59,
+        "expectancy_rp": -42098.0,
+        "total_pnl_rp": -9766822.0,
+        "final_equity": 8233178.0,
+        "total_return_pct": -54.26,
+        "cagr_pct": -27.72,
+        "max_dd_pct": -66.5,
+        "max_dd_rp": -12073830.0,
+        "calmar": -0.42,
+        "sharpe_daily": -1.05,
+        "max_losing_streak": 8,
+        "max_underwater_days": 651,
+        "avg_hold_days": 3.87,
+        "exit_dist": {
+          "trailing_stop": 129,
+          "stop_loss": 80,
+          "time_target": 23
+        },
+        "skip_counts": {
+          "skip_same_ticker": 421,
+          "skip_cluster": 0,
+          "skip_slots_full": 365,
+          "skip_cash": 109
+        },
+        "annual_returns": {
+          "2021": {
+            "start_equity": 18000000.0,
+            "end_equity": 18000000.0,
+            "return_pct": 0.0,
+            "pnl_rp": 0.0,
+            "n_trades": 0,
+            "win_rate_pct": 0.0,
+            "pf": 0.0
+          },
+          "2022": {
+            "start_equity": 18000000.0,
+            "end_equity": 9457234.0,
+            "return_pct": -47.46,
+            "pnl_rp": -8542766.0,
+            "n_trades": 125,
+            "win_rate_pct": 35.2,
+            "pf": 0.48
+          },
+          "2023": {
+            "start_equity": 9457234.0,
+            "end_equity": 7746189.0,
+            "return_pct": -18.09,
+            "pnl_rp": -1711044.0,
+            "n_trades": 107,
+            "win_rate_pct": 45.8,
+            "pf": 0.84
+          },
+          "2024": {
+            "start_equity": 7746189.0,
+            "end_equity": 8233178.0,
+            "return_pct": 6.29,
+            "pnl_rp": 486989.0,
+            "n_trades": 0,
+            "win_rate_pct": 0.0,
+            "pf": 0.0
+          }
+        },
+        "by_ticker": [
+          {
+            "ticker": "TPIA",
+            "n_trades": 5,
+            "win_rate_pct": 80.0,
+            "avg_net_ret_pct": 3.24,
+            "median_net_ret_pct": 5.65,
+            "pf": 2.03,
+            "total_pnl_rp": 815952.0
+          },
+          {
+            "ticker": "CUAN",
+            "n_trades": 5,
+            "win_rate_pct": 80.0,
+            "avg_net_ret_pct": 2.73,
+            "median_net_ret_pct": 2.6,
+            "pf": 29.63,
+            "total_pnl_rp": 491938.0
+          },
+          {
+            "ticker": "MDKA",
+            "n_trades": 15,
+            "win_rate_pct": 60.0,
+            "avg_net_ret_pct": 0.45,
+            "median_net_ret_pct": 0.32,
+            "pf": 1.43,
+            "total_pnl_rp": 279522.0
+          },
+          {
+            "ticker": "ICBP",
+            "n_trades": 1,
+            "win_rate_pct": 0.0,
+            "avg_net_ret_pct": -1.68,
+            "median_net_ret_pct": -1.68,
+            "pf": 0.0,
+            "total_pnl_rp": -19000.0
+          },
+          {
+            "ticker": "RAJA",
+            "n_trades": 1,
+            "win_rate_pct": 0.0,
+            "avg_net_ret_pct": -0.34,
+            "median_net_ret_pct": -0.34,
+            "pf": 0.0,
+            "total_pnl_rp": -20338.0
+          },
+          {
+            "ticker": "GOTO",
+            "n_trades": 15,
+            "win_rate_pct": 20.0,
+            "avg_net_ret_pct": -0.98,
+            "median_net_ret_pct": -1.96,
+            "pf": 0.94,
+            "total_pnl_rp": -126185.0
+          },
+          {
+            "ticker": "BMRI",
+            "n_trades": 20,
+            "win_rate_pct": 50.0,
+            "avg_net_ret_pct": -0.35,
+            "median_net_ret_pct": -0.11,
+            "pf": 0.82,
+            "total_pnl_rp": -201560.0
+          },
+          {
+            "ticker": "INDY",
+            "n_trades": 1,
+            "win_rate_pct": 0.0,
+            "avg_net_ret_pct": -4.35,
+            "median_net_ret_pct": -4.35,
+            "pf": 0.0,
+            "total_pnl_rp": -228412.0
+          },
+          {
+            "ticker": "BBCA",
+            "n_trades": 10,
+            "win_rate_pct": 50.0,
+            "avg_net_ret_pct": -0.64,
+            "median_net_ret_pct": -0.21,
+            "pf": 0.42,
+            "total_pnl_rp": -298567.0
+          },
+          {
+            "ticker": "ADMR",
+            "n_trades": 1,
+            "win_rate_pct": 0.0,
+            "avg_net_ret_pct": -6.01,
+            "median_net_ret_pct": -6.01,
+            "pf": 0.0,
+            "total_pnl_rp": -310392.0
+          },
+          {
+            "ticker": "INCO",
+            "n_trades": 7,
+            "win_rate_pct": 42.9,
+            "avg_net_ret_pct": -1.09,
+            "median_net_ret_pct": -0.73,
+            "pf": 0.68,
+            "total_pnl_rp": -404442.0
+          },
+          {
+            "ticker": "ADRO",
+            "n_trades": 22,
+            "win_rate_pct": 40.9,
+            "avg_net_ret_pct": -0.8,
+            "median_net_ret_pct": -0.45,
+            "pf": 0.72,
+            "total_pnl_rp": -493661.0
+          },
+          {
+            "ticker": "TLKM",
+            "n_trades": 9,
+            "win_rate_pct": 33.3,
+            "avg_net_ret_pct": -1.65,
+            "median_net_ret_pct": -0.71,
+            "pf": 0.07,
+            "total_pnl_rp": -529234.0
+          },
+          {
+            "ticker": "ASII",
+            "n_trades": 9,
+            "win_rate_pct": 33.3,
+            "avg_net_ret_pct": -1.53,
+            "median_net_ret_pct": -0.43,
+            "pf": 0.16,
+            "total_pnl_rp": -634960.0
+          },
+          {
+            "ticker": "BBRI",
+            "n_trades": 13,
+            "win_rate_pct": 38.5,
+            "avg_net_ret_pct": -1.03,
+            "median_net_ret_pct": -0.8,
+            "pf": 0.16,
+            "total_pnl_rp": -641312.0
+          },
+          {
+            "ticker": "ANTM",
+            "n_trades": 10,
+            "win_rate_pct": 40.0,
+            "avg_net_ret_pct": -1.37,
+            "median_net_ret_pct": -0.5,
+            "pf": 0.29,
+            "total_pnl_rp": -760670.0
+          },
+          {
+            "ticker": "UNTR",
+            "n_trades": 15,
+            "win_rate_pct": 40.0,
+            "avg_net_ret_pct": -1.49,
+            "median_net_ret_pct": -0.03,
+            "pf": 0.34,
+            "total_pnl_rp": -870300.0
+          },
+          {
+            "ticker": "BIPI",
+            "n_trades": 27,
+            "win_rate_pct": 40.7,
+            "avg_net_ret_pct": -0.56,
+            "median_net_ret_pct": -1.66,
+            "pf": 0.83,
+            "total_pnl_rp": -875683.0
+          },
+          {
+            "ticker": "BRMS",
+            "n_trades": 12,
+            "win_rate_pct": 50.0,
+            "avg_net_ret_pct": -1.42,
+            "median_net_ret_pct": -0.26,
+            "pf": 0.23,
+            "total_pnl_rp": -908917.0
+          },
+          {
+            "ticker": "EMTK",
+            "n_trades": 4,
+            "win_rate_pct": 25.0,
+            "avg_net_ret_pct": -4.38,
+            "median_net_ret_pct": -6.43,
+            "pf": 0.15,
+            "total_pnl_rp": -934425.0
+          },
+          {
+            "ticker": "PTBA",
+            "n_trades": 11,
+            "win_rate_pct": 9.1,
+            "avg_net_ret_pct": -3.71,
+            "median_net_ret_pct": -4.46,
+            "pf": 0.1,
+            "total_pnl_rp": -1315990.0
+          },
+          {
+            "ticker": "BBNI",
+            "n_trades": 19,
+            "win_rate_pct": 31.6,
+            "avg_net_ret_pct": -2.06,
+            "median_net_ret_pct": -2.92,
+            "pf": 0.12,
+            "total_pnl_rp": -1780184.0
+          }
+        ],
+        "by_cluster": [
+          {
+            "cluster": "BARITO",
+            "n_trades": 10,
+            "win_rate_pct": 80.0,
+            "avg_net_ret_pct": 2.99,
+            "median_net_ret_pct": 3.34,
+            "pf": 2.61,
+            "total_pnl_rp": 1307890.0
+          },
+          {
+            "cluster": "MDKA",
+            "n_trades": 15,
+            "win_rate_pct": 60.0,
+            "avg_net_ret_pct": 0.45,
+            "median_net_ret_pct": 0.32,
+            "pf": 1.43,
+            "total_pnl_rp": 279522.0
+          },
+          {
+            "cluster": "ICBP",
+            "n_trades": 1,
+            "win_rate_pct": 0.0,
+            "avg_net_ret_pct": -1.68,
+            "median_net_ret_pct": -1.68,
+            "pf": 0.0,
+            "total_pnl_rp": -19000.0
+          },
+          {
+            "cluster": "HAPSORO_ENERGY",
+            "n_trades": 1,
+            "win_rate_pct": 0.0,
+            "avg_net_ret_pct": -0.34,
+            "median_net_ret_pct": -0.34,
+            "pf": 0.0,
+            "total_pnl_rp": -20338.0
+          },
+          {
+            "cluster": "GOTO",
+            "n_trades": 15,
+            "win_rate_pct": 20.0,
+            "avg_net_ret_pct": -0.98,
+            "median_net_ret_pct": -1.96,
+            "pf": 0.94,
+            "total_pnl_rp": -126185.0
+          },
+          {
+            "cluster": "INDY",
+            "n_trades": 1,
+            "win_rate_pct": 0.0,
+            "avg_net_ret_pct": -4.35,
+            "median_net_ret_pct": -4.35,
+            "pf": 0.0,
+            "total_pnl_rp": -228412.0
+          },
+          {
+            "cluster": "ADMR",
+            "n_trades": 1,
+            "win_rate_pct": 0.0,
+            "avg_net_ret_pct": -6.01,
+            "median_net_ret_pct": -6.01,
+            "pf": 0.0,
+            "total_pnl_rp": -310392.0
+          },
+          {
+            "cluster": "INCO",
+            "n_trades": 7,
+            "win_rate_pct": 42.9,
+            "avg_net_ret_pct": -1.09,
+            "median_net_ret_pct": -0.73,
+            "pf": 0.68,
+            "total_pnl_rp": -404442.0
+          },
+          {
+            "cluster": "ADRO",
+            "n_trades": 22,
+            "win_rate_pct": 40.9,
+            "avg_net_ret_pct": -0.8,
+            "median_net_ret_pct": -0.45,
+            "pf": 0.72,
+            "total_pnl_rp": -493661.0
+          },
+          {
+            "cluster": "TLKM",
+            "n_trades": 9,
+            "win_rate_pct": 33.3,
+            "avg_net_ret_pct": -1.65,
+            "median_net_ret_pct": -0.71,
+            "pf": 0.07,
+            "total_pnl_rp": -529234.0
+          },
+          {
+            "cluster": "ASII",
+            "n_trades": 9,
+            "win_rate_pct": 33.3,
+            "avg_net_ret_pct": -1.53,
+            "median_net_ret_pct": -0.43,
+            "pf": 0.16,
+            "total_pnl_rp": -634960.0
+          },
+          {
+            "cluster": "ANTM",
+            "n_trades": 10,
+            "win_rate_pct": 40.0,
+            "avg_net_ret_pct": -1.37,
+            "median_net_ret_pct": -0.5,
+            "pf": 0.29,
+            "total_pnl_rp": -760670.0
+          },
+          {
+            "cluster": "UNTR",
+            "n_trades": 15,
+            "win_rate_pct": 40.0,
+            "avg_net_ret_pct": -1.49,
+            "median_net_ret_pct": -0.03,
+            "pf": 0.34,
+            "total_pnl_rp": -870300.0
+          },
+          {
+            "cluster": "BIPI",
+            "n_trades": 27,
+            "win_rate_pct": 40.7,
+            "avg_net_ret_pct": -0.56,
+            "median_net_ret_pct": -1.66,
+            "pf": 0.83,
+            "total_pnl_rp": -875683.0
+          },
+          {
+            "cluster": "BAKRIE",
+            "n_trades": 12,
+            "win_rate_pct": 50.0,
+            "avg_net_ret_pct": -1.42,
+            "median_net_ret_pct": -0.26,
+            "pf": 0.23,
+            "total_pnl_rp": -908917.0
+          },
+          {
+            "cluster": "EMTK",
+            "n_trades": 4,
+            "win_rate_pct": 25.0,
+            "avg_net_ret_pct": -4.38,
+            "median_net_ret_pct": -6.43,
+            "pf": 0.15,
+            "total_pnl_rp": -934425.0
+          },
+          {
+            "cluster": "PTBA",
+            "n_trades": 11,
+            "win_rate_pct": 9.1,
+            "avg_net_ret_pct": -3.71,
+            "median_net_ret_pct": -4.46,
+            "pf": 0.1,
+            "total_pnl_rp": -1315990.0
+          },
+          {
+            "cluster": "BIG_BANKS",
+            "n_trades": 62,
+            "win_rate_pct": 41.9,
+            "avg_net_ret_pct": -1.07,
+            "median_net_ret_pct": -0.76,
+            "pf": 0.34,
+            "total_pnl_rp": -2921623.0
+          }
+        ],
+        "by_signal_type": [
+          {
+            "signal_type": "momentum",
+            "n_trades": 232,
+            "win_rate_pct": 40.1,
+            "avg_net_ret_pct": -1.02,
+            "median_net_ret_pct": -0.6,
+            "pf": 0.59,
+            "total_pnl_rp": -9766822.0
+          }
+        ],
+        "episodes": {
+          "n_episodes": 94,
+          "episode_win_rate_pct": 24.5,
+          "episode_avg_net_ret_pct": -1.82,
+          "episode_median_net_ret_pct": -1.47
+        },
+        "concentration": {
+          "top3_tickers": [
+            [
+              "TPIA",
+              815952.0
+            ],
+            [
+              "CUAN",
+              491938.0
+            ],
+            [
+              "MDKA",
+              279522.0
+            ]
+          ],
+          "top3_tickers_pnl_rp": 1587412.0,
+          "top3_tickers_share_pct": null,
+          "top5_trades_pnl_rp": 5705095.0,
+          "top5_trades_share_pct": null
+        }
+      },
+      "paper_live": {
+        "n_trades": 826,
+        "avg_net_ret_pct": -0.942,
+        "win_rate_pct": 41.53,
+        "total_pnl_rp": -77789758.35
+      },
+      "benchmarks": {
+        "ihsg": {
+          "start_date": "2021-09-02",
+          "end_date": "2023-12-29",
+          "start_close": 6078.23,
+          "end_close": 7272.8,
+          "total_return_pct": 19.65,
+          "cagr_pct": 8.03,
+          "max_dd_pct": -10.28,
+          "annual_returns": {
+            "2021": {
+              "start_close": 6078.23,
+              "end_close": 6581.48,
+              "return_pct": 8.28
+            },
+            "2022": {
+              "start_close": 6581.48,
+              "end_close": 6850.62,
+              "return_pct": 4.09
+            },
+            "2023": {
+              "start_close": 6850.62,
+              "end_close": 7272.8,
+              "return_pct": 6.16
+            }
+          }
+        },
+        "buy_hold": {
+          "n_trades": 232,
+          "bh_same_window_avg_net_pct": -0.923,
+          "bh_same_window_median_net_pct": -1.083,
+          "bh_same_window_wr_pct": 39.2,
+          "bh_fixed_10d_avg_net_pct": -2.223,
+          "bh_fixed_10d_median_net_pct": -1.666,
+          "bh_fixed_10d_wr_pct": 36.2,
+          "ihsg_same_window_avg_pct": -0.026,
+          "ihsg_same_window_median_pct": 0.024
+        },
+        "random": {
+          "n_trades": 232,
+          "n_random_per_trade": 200,
+          "total_random_draws": 46400,
+          "n_bootstrap": 10000,
+          "seed": 20261201,
+          "gabungan_avg_net_pct": -1.021,
+          "gabungan_median_net_pct": -0.597,
+          "random_avg_net_pct": -0.247,
+          "random_median_net_pct": -0.311,
+          "random_wr_pct": 45.13,
+          "random_pf": 0.87,
+          "diff_pp": -0.774,
+          "bootstrap_ci95_low_pp": -1.402,
+          "bootstrap_ci95_high_pp": -0.109,
+          "p_value_one_sided": 0.9887
+        }
+      }
+    },
+    "u2_sel": {
+      "raw": {
+        "n_raw_signals": 2222,
+        "by_ticker": {
+          "AADI": 15,
+          "ADMR": 11,
+          "ADRO": 89,
+          "AMMN": 87,
+          "ANTM": 90,
+          "ARCI": 16,
+          "ASII": 76,
+          "BBCA": 83,
+          "BBNI": 102,
+          "BBRI": 82,
+          "BKSL": 5,
+          "BMRI": 108,
+          "BREN": 97,
+          "BRMS": 84,
+          "BULL": 5,
+          "BUVA": 35,
+          "COCO": 17,
+          "CUAN": 99,
+          "EMTK": 30,
+          "ENRG": 51,
+          "GOTO": 69,
+          "INCO": 18,
+          "INDF": 3,
+          "INDY": 24,
+          "INET": 24,
+          "KLBF": 1,
+          "MBMA": 44,
+          "MDKA": 75,
+          "MINA": 24,
+          "NCKL": 13,
+          "PANI": 85,
+          "PSAB": 22,
+          "PTBA": 10,
+          "PTRO": 163,
+          "RAJA": 69,
+          "RATU": 25,
+          "SGER": 15,
+          "SRTG": 8,
+          "SSIA": 18,
+          "TINS": 40,
+          "TLKM": 90,
+          "TPIA": 103,
+          "UNTR": 36,
+          "WIFI": 61
+        },
+        "by_year": {
+          "2024": 876,
+          "2025": 1346
+        },
+        "by_ticker_year": [
+          {
+            "ticker": "AADI",
+            "year": "2025",
+            "n": 15
+          },
+          {
+            "ticker": "ADMR",
+            "year": "2025",
+            "n": 11
+          },
+          {
+            "ticker": "ADRO",
+            "year": "2024",
+            "n": 71
+          },
+          {
+            "ticker": "ADRO",
+            "year": "2025",
+            "n": 18
+          },
+          {
+            "ticker": "AMMN",
+            "year": "2024",
+            "n": 59
+          },
+          {
+            "ticker": "AMMN",
+            "year": "2025",
+            "n": 28
+          },
+          {
+            "ticker": "ANTM",
+            "year": "2024",
+            "n": 34
+          },
+          {
+            "ticker": "ANTM",
+            "year": "2025",
+            "n": 56
+          },
+          {
+            "ticker": "ARCI",
+            "year": "2025",
+            "n": 16
+          },
+          {
+            "ticker": "ASII",
+            "year": "2024",
+            "n": 26
+          },
+          {
+            "ticker": "ASII",
+            "year": "2025",
+            "n": 50
+          },
+          {
+            "ticker": "BBCA",
+            "year": "2024",
+            "n": 54
+          },
+          {
+            "ticker": "BBCA",
+            "year": "2025",
+            "n": 29
+          },
+          {
+            "ticker": "BBNI",
+            "year": "2024",
+            "n": 72
+          },
+          {
+            "ticker": "BBNI",
+            "year": "2025",
+            "n": 30
+          },
+          {
+            "ticker": "BBRI",
+            "year": "2024",
+            "n": 55
+          },
+          {
+            "ticker": "BBRI",
+            "year": "2025",
+            "n": 27
+          },
+          {
+            "ticker": "BKSL",
+            "year": "2025",
+            "n": 5
+          },
+          {
+            "ticker": "BMRI",
+            "year": "2024",
+            "n": 78
+          },
+          {
+            "ticker": "BMRI",
+            "year": "2025",
+            "n": 30
+          },
+          {
+            "ticker": "BREN",
+            "year": "2024",
+            "n": 42
+          },
+          {
+            "ticker": "BREN",
+            "year": "2025",
+            "n": 55
+          },
+          {
+            "ticker": "BRMS",
+            "year": "2024",
+            "n": 33
+          },
+          {
+            "ticker": "BRMS",
+            "year": "2025",
+            "n": 51
+          },
+          {
+            "ticker": "BULL",
+            "year": "2025",
+            "n": 5
+          },
+          {
+            "ticker": "BUVA",
+            "year": "2025",
+            "n": 35
+          },
+          {
+            "ticker": "COCO",
+            "year": "2025",
+            "n": 17
+          },
+          {
+            "ticker": "CUAN",
+            "year": "2024",
+            "n": 7
+          },
+          {
+            "ticker": "CUAN",
+            "year": "2025",
+            "n": 92
+          },
+          {
+            "ticker": "EMTK",
+            "year": "2025",
+            "n": 30
+          },
+          {
+            "ticker": "ENRG",
+            "year": "2025",
+            "n": 51
+          },
+          {
+            "ticker": "GOTO",
+            "year": "2024",
+            "n": 34
+          },
+          {
+            "ticker": "GOTO",
+            "year": "2025",
+            "n": 35
+          },
+          {
+            "ticker": "INCO",
+            "year": "2024",
+            "n": 12
+          },
+          {
+            "ticker": "INCO",
+            "year": "2025",
+            "n": 6
+          },
+          {
+            "ticker": "INDF",
+            "year": "2024",
+            "n": 3
+          },
+          {
+            "ticker": "INDY",
+            "year": "2025",
+            "n": 24
+          },
+          {
+            "ticker": "INET",
+            "year": "2025",
+            "n": 24
+          },
+          {
+            "ticker": "KLBF",
+            "year": "2025",
+            "n": 1
+          },
+          {
+            "ticker": "MBMA",
+            "year": "2025",
+            "n": 44
+          },
+          {
+            "ticker": "MDKA",
+            "year": "2024",
+            "n": 28
+          },
+          {
+            "ticker": "MDKA",
+            "year": "2025",
+            "n": 47
+          },
+          {
+            "ticker": "MINA",
+            "year": "2025",
+            "n": 24
+          },
+          {
+            "ticker": "NCKL",
+            "year": "2025",
+            "n": 13
+          },
+          {
+            "ticker": "PANI",
+            "year": "2024",
+            "n": 50
+          },
+          {
+            "ticker": "PANI",
+            "year": "2025",
+            "n": 35
+          },
+          {
+            "ticker": "PSAB",
+            "year": "2024",
+            "n": 2
+          },
+          {
+            "ticker": "PSAB",
+            "year": "2025",
+            "n": 20
+          },
+          {
+            "ticker": "PTBA",
+            "year": "2024",
+            "n": 5
+          },
+          {
+            "ticker": "PTBA",
+            "year": "2025",
+            "n": 5
+          },
+          {
+            "ticker": "PTRO",
+            "year": "2024",
+            "n": 65
+          },
+          {
+            "ticker": "PTRO",
+            "year": "2025",
+            "n": 98
+          },
+          {
+            "ticker": "RAJA",
+            "year": "2024",
+            "n": 8
+          },
+          {
+            "ticker": "RAJA",
+            "year": "2025",
+            "n": 61
+          },
+          {
+            "ticker": "RATU",
+            "year": "2025",
+            "n": 25
+          },
+          {
+            "ticker": "SGER",
+            "year": "2025",
+            "n": 15
+          },
+          {
+            "ticker": "SRTG",
+            "year": "2024",
+            "n": 8
+          },
+          {
+            "ticker": "SSIA",
+            "year": "2025",
+            "n": 18
+          },
+          {
+            "ticker": "TINS",
+            "year": "2025",
+            "n": 40
+          },
+          {
+            "ticker": "TLKM",
+            "year": "2024",
+            "n": 28
+          },
+          {
+            "ticker": "TLKM",
+            "year": "2025",
+            "n": 62
+          },
+          {
+            "ticker": "TPIA",
+            "year": "2024",
+            "n": 79
+          },
+          {
+            "ticker": "TPIA",
+            "year": "2025",
+            "n": 24
+          },
+          {
+            "ticker": "UNTR",
+            "year": "2024",
+            "n": 23
+          },
+          {
+            "ticker": "UNTR",
+            "year": "2025",
+            "n": 13
+          },
+          {
+            "ticker": "WIFI",
+            "year": "2025",
+            "n": 61
+          }
+        ],
+        "win_rate_pct": 46.17,
+        "avg_net_ret_pct": -0.316,
+        "median_net_ret_pct": -0.337,
+        "profit_factor": 0.87,
+        "avg_hold_days": 3.43,
+        "exit_dist": {
+          "trailing_stop": 1402,
+          "stop_loss": 711,
+          "time_target": 109
+        },
+        "episodes": {
+          "n": 180,
+          "avg_net_ret_pct": -1.694,
+          "win_rate_pct": 25.0
+        }
+      },
+      "metrics": {
+        "n_trades": 405,
+        "wins": 204,
+        "losses": 201,
+        "win_rate_pct": 50.4,
+        "avg_net_ret_pct": 0.34,
+        "median_net_ret_pct": 0.05,
+        "profit_factor": 1.16,
+        "expectancy_rp": 20664.0,
+        "total_pnl_rp": 8368831.0,
+        "final_equity": 26368831.0,
+        "total_return_pct": 46.49,
+        "cagr_pct": 21.11,
+        "max_dd_pct": -22.03,
+        "max_dd_rp": -5896757.0,
+        "calmar": 0.96,
+        "sharpe_daily": 0.77,
+        "max_losing_streak": 9,
+        "max_underwater_days": 233,
+        "avg_hold_days": 2.98,
+        "exit_dist": {
+          "trailing_stop": 273,
+          "stop_loss": 119,
+          "time_target": 13
+        },
+        "skip_counts": {
+          "skip_same_ticker": 621,
+          "skip_cluster": 0,
+          "skip_slots_full": 1196,
+          "skip_cash": 0
+        },
+        "annual_returns": {
+          "2024": {
+            "start_equity": 18000000.0,
+            "end_equity": 16068206.0,
+            "return_pct": -10.73,
+            "pnl_rp": -1931794.0,
+            "n_trades": 188,
+            "win_rate_pct": 49.5,
+            "pf": 0.92
+          },
+          "2025": {
+            "start_equity": 16068206.0,
+            "end_equity": 26368831.0,
+            "return_pct": 64.11,
+            "pnl_rp": 10300625.0,
+            "n_trades": 217,
+            "win_rate_pct": 51.2,
+            "pf": 1.3
+          }
+        },
+        "by_ticker": [
+          {
+            "ticker": "PTRO",
+            "n_trades": 34,
+            "win_rate_pct": 52.9,
+            "avg_net_ret_pct": 1.51,
+            "median_net_ret_pct": 0.2,
+            "pf": 1.84,
+            "total_pnl_rp": 2890768.0
+          },
+          {
+            "ticker": "CUAN",
+            "n_trades": 26,
+            "win_rate_pct": 80.8,
+            "avg_net_ret_pct": 1.9,
+            "median_net_ret_pct": 2.69,
+            "pf": 1.77,
+            "total_pnl_rp": 2789676.0
+          },
+          {
+            "ticker": "WIFI",
+            "n_trades": 17,
+            "win_rate_pct": 52.9,
+            "avg_net_ret_pct": 2.58,
+            "median_net_ret_pct": 1.81,
+            "pf": 1.63,
+            "total_pnl_rp": 2575723.0
+          },
+          {
+            "ticker": "MBMA",
+            "n_trades": 4,
+            "win_rate_pct": 75.0,
+            "avg_net_ret_pct": 8.71,
+            "median_net_ret_pct": 11.39,
+            "pf": 28.59,
+            "total_pnl_rp": 2034385.0
+          },
+          {
+            "ticker": "INET",
+            "n_trades": 8,
+            "win_rate_pct": 75.0,
+            "avg_net_ret_pct": 3.92,
+            "median_net_ret_pct": 2.0,
+            "pf": 3.72,
+            "total_pnl_rp": 1868760.0
+          },
+          {
+            "ticker": "BUVA",
+            "n_trades": 5,
+            "win_rate_pct": 40.0,
+            "avg_net_ret_pct": 6.27,
+            "median_net_ret_pct": -1.75,
+            "pf": 3.31,
+            "total_pnl_rp": 1839040.0
+          },
+          {
+            "ticker": "TINS",
+            "n_trades": 5,
+            "win_rate_pct": 60.0,
+            "avg_net_ret_pct": 5.41,
+            "median_net_ret_pct": 2.36,
+            "pf": 12.43,
+            "total_pnl_rp": 1574264.0
+          },
+          {
+            "ticker": "AMMN",
+            "n_trades": 21,
+            "win_rate_pct": 52.4,
+            "avg_net_ret_pct": 1.3,
+            "median_net_ret_pct": 0.09,
+            "pf": 1.89,
+            "total_pnl_rp": 1499715.0
+          },
+          {
+            "ticker": "ANTM",
+            "n_trades": 27,
+            "win_rate_pct": 51.9,
+            "avg_net_ret_pct": 0.8,
+            "median_net_ret_pct": 0.51,
+            "pf": 1.42,
+            "total_pnl_rp": 1295775.0
+          },
+          {
+            "ticker": "EMTK",
+            "n_trades": 8,
+            "win_rate_pct": 50.0,
+            "avg_net_ret_pct": 2.32,
+            "median_net_ret_pct": -0.92,
+            "pf": 1.86,
+            "total_pnl_rp": 1093987.0
+          },
+          {
+            "ticker": "ENRG",
+            "n_trades": 17,
+            "win_rate_pct": 52.9,
+            "avg_net_ret_pct": 1.04,
+            "median_net_ret_pct": 0.07,
+            "pf": 1.72,
+            "total_pnl_rp": 1045426.0
+          },
+          {
+            "ticker": "PANI",
+            "n_trades": 22,
+            "win_rate_pct": 63.6,
+            "avg_net_ret_pct": 0.31,
+            "median_net_ret_pct": 0.81,
+            "pf": 1.34,
+            "total_pnl_rp": 827687.0
+          },
+          {
+            "ticker": "INDY",
+            "n_trades": 6,
+            "win_rate_pct": 66.7,
+            "avg_net_ret_pct": 1.09,
+            "median_net_ret_pct": 1.68,
+            "pf": 2.02,
+            "total_pnl_rp": 377999.0
+          },
+          {
+            "ticker": "TLKM",
+            "n_trades": 7,
+            "win_rate_pct": 57.1,
+            "avg_net_ret_pct": 0.87,
+            "median_net_ret_pct": 0.25,
+            "pf": 1.6,
+            "total_pnl_rp": 369281.0
+          },
+          {
+            "ticker": "RAJA",
+            "n_trades": 13,
+            "win_rate_pct": 61.5,
+            "avg_net_ret_pct": 0.4,
+            "median_net_ret_pct": 0.43,
+            "pf": 1.12,
+            "total_pnl_rp": 267493.0
+          },
+          {
+            "ticker": "SSIA",
+            "n_trades": 3,
+            "win_rate_pct": 33.3,
+            "avg_net_ret_pct": 0.35,
+            "median_net_ret_pct": -1.95,
+            "pf": 1.09,
+            "total_pnl_rp": 62648.0
+          },
+          {
+            "ticker": "BMRI",
+            "n_trades": 11,
+            "win_rate_pct": 54.5,
+            "avg_net_ret_pct": 0.16,
+            "median_net_ret_pct": 0.98,
+            "pf": 1.05,
+            "total_pnl_rp": 34665.0
+          },
+          {
+            "ticker": "MINA",
+            "n_trades": 3,
+            "win_rate_pct": 66.7,
+            "avg_net_ret_pct": 0.14,
+            "median_net_ret_pct": 4.54,
+            "pf": 1.03,
+            "total_pnl_rp": 23478.0
+          },
+          {
+            "ticker": "INDF",
+            "n_trades": 1,
+            "win_rate_pct": 0.0,
+            "avg_net_ret_pct": -0.25,
+            "median_net_ret_pct": -0.25,
+            "pf": 0.0,
+            "total_pnl_rp": -13838.0
+          },
+          {
+            "ticker": "BBNI",
+            "n_trades": 12,
+            "win_rate_pct": 50.0,
+            "avg_net_ret_pct": -0.29,
+            "median_net_ret_pct": 0.7,
+            "pf": 0.8,
+            "total_pnl_rp": -200618.0
+          },
+          {
+            "ticker": "BRMS",
+            "n_trades": 29,
+            "win_rate_pct": 55.2,
+            "avg_net_ret_pct": -0.12,
+            "median_net_ret_pct": 0.27,
+            "pf": 0.95,
+            "total_pnl_rp": -220448.0
+          },
+          {
+            "ticker": "AADI",
+            "n_trades": 1,
+            "win_rate_pct": 0.0,
+            "avg_net_ret_pct": -4.6,
+            "median_net_ret_pct": -4.6,
+            "pf": 0.0,
+            "total_pnl_rp": -274470.0
+          },
+          {
+            "ticker": "ADMR",
+            "n_trades": 1,
+            "win_rate_pct": 0.0,
+            "avg_net_ret_pct": -5.58,
+            "median_net_ret_pct": -5.58,
+            "pf": 0.0,
+            "total_pnl_rp": -325760.0
+          },
+          {
+            "ticker": "UNTR",
+            "n_trades": 5,
+            "win_rate_pct": 40.0,
+            "avg_net_ret_pct": -1.42,
+            "median_net_ret_pct": -0.64,
+            "pf": 0.05,
+            "total_pnl_rp": -390480.0
+          },
+          {
+            "ticker": "TPIA",
+            "n_trades": 30,
+            "win_rate_pct": 50.0,
+            "avg_net_ret_pct": -0.24,
+            "median_net_ret_pct": -0.12,
+            "pf": 0.87,
+            "total_pnl_rp": -514330.0
+          },
+          {
+            "ticker": "ADRO",
+            "n_trades": 14,
+            "win_rate_pct": 42.9,
+            "avg_net_ret_pct": -0.65,
+            "median_net_ret_pct": -0.24,
+            "pf": 0.56,
+            "total_pnl_rp": -515459.0
+          },
+          {
+            "ticker": "BBRI",
+            "n_trades": 6,
+            "win_rate_pct": 16.7,
+            "avg_net_ret_pct": -1.68,
+            "median_net_ret_pct": -0.3,
+            "pf": 0.19,
+            "total_pnl_rp": -592823.0
+          },
+          {
+            "ticker": "BBCA",
+            "n_trades": 8,
+            "win_rate_pct": 37.5,
+            "avg_net_ret_pct": -1.58,
+            "median_net_ret_pct": -2.2,
+            "pf": 0.31,
+            "total_pnl_rp": -643441.0
+          },
+          {
+            "ticker": "SGER",
+            "n_trades": 6,
+            "win_rate_pct": 16.7,
+            "avg_net_ret_pct": -2.37,
+            "median_net_ret_pct": -2.43,
+            "pf": 0.18,
+            "total_pnl_rp": -847711.0
+          },
+          {
+            "ticker": "ARCI",
+            "n_trades": 2,
+            "win_rate_pct": 0.0,
+            "avg_net_ret_pct": -7.46,
+            "median_net_ret_pct": -7.46,
+            "pf": 0.0,
+            "total_pnl_rp": -880114.0
+          },
+          {
+            "ticker": "BREN",
+            "n_trades": 15,
+            "win_rate_pct": 53.3,
+            "avg_net_ret_pct": -1.02,
+            "median_net_ret_pct": 0.34,
+            "pf": 0.55,
+            "total_pnl_rp": -913826.0
+          },
+          {
+            "ticker": "ASII",
+            "n_trades": 7,
+            "win_rate_pct": 14.3,
+            "avg_net_ret_pct": -2.3,
+            "median_net_ret_pct": -2.48,
+            "pf": 0.02,
+            "total_pnl_rp": -918864.0
+          },
+          {
+            "ticker": "INCO",
+            "n_trades": 4,
+            "win_rate_pct": 0.0,
+            "avg_net_ret_pct": -4.07,
+            "median_net_ret_pct": -4.86,
+            "pf": 0.0,
+            "total_pnl_rp": -927872.0
+          },
+          {
+            "ticker": "PTBA",
+            "n_trades": 1,
+            "win_rate_pct": 0.0,
+            "avg_net_ret_pct": -17.69,
+            "median_net_ret_pct": -17.69,
+            "pf": 0.0,
+            "total_pnl_rp": -1011028.0
+          },
+          {
+            "ticker": "PSAB",
+            "n_trades": 5,
+            "win_rate_pct": 0.0,
+            "avg_net_ret_pct": -4.19,
+            "median_net_ret_pct": -4.8,
+            "pf": 0.0,
+            "total_pnl_rp": -1237914.0
+          },
+          {
+            "ticker": "GOTO",
+            "n_trades": 9,
+            "win_rate_pct": 33.3,
+            "avg_net_ret_pct": -3.19,
+            "median_net_ret_pct": -5.21,
+            "pf": 0.13,
+            "total_pnl_rp": -1736150.0
+          },
+          {
+            "ticker": "MDKA",
+            "n_trades": 12,
+            "win_rate_pct": 25.0,
+            "avg_net_ret_pct": -2.94,
+            "median_net_ret_pct": -3.22,
+            "pf": 0.11,
+            "total_pnl_rp": -1936793.0
+          }
+        ],
+        "by_cluster": [
+          {
+            "cluster": "BARITO_ENERGY",
+            "n_trades": 34,
+            "win_rate_pct": 52.9,
+            "avg_net_ret_pct": 1.51,
+            "median_net_ret_pct": 0.2,
+            "pf": 1.84,
+            "total_pnl_rp": 2890768.0
+          },
+          {
+            "cluster": "WIFI",
+            "n_trades": 17,
+            "win_rate_pct": 52.9,
+            "avg_net_ret_pct": 2.58,
+            "median_net_ret_pct": 1.81,
+            "pf": 1.63,
+            "total_pnl_rp": 2575723.0
+          },
+          {
+            "cluster": "MBMA",
+            "n_trades": 4,
+            "win_rate_pct": 75.0,
+            "avg_net_ret_pct": 8.71,
+            "median_net_ret_pct": 11.39,
+            "pf": 28.59,
+            "total_pnl_rp": 2034385.0
+          },
+          {
+            "cluster": "INET",
+            "n_trades": 8,
+            "win_rate_pct": 75.0,
+            "avg_net_ret_pct": 3.92,
+            "median_net_ret_pct": 2.0,
+            "pf": 3.72,
+            "total_pnl_rp": 1868760.0
+          },
+          {
+            "cluster": "BUVA",
+            "n_trades": 5,
+            "win_rate_pct": 40.0,
+            "avg_net_ret_pct": 6.27,
+            "median_net_ret_pct": -1.75,
+            "pf": 3.31,
+            "total_pnl_rp": 1839040.0
+          },
+          {
+            "cluster": "TINS",
+            "n_trades": 5,
+            "win_rate_pct": 60.0,
+            "avg_net_ret_pct": 5.41,
+            "median_net_ret_pct": 2.36,
+            "pf": 12.43,
+            "total_pnl_rp": 1574264.0
+          },
+          {
+            "cluster": "AMMN",
+            "n_trades": 21,
+            "win_rate_pct": 52.4,
+            "avg_net_ret_pct": 1.3,
+            "median_net_ret_pct": 0.09,
+            "pf": 1.89,
+            "total_pnl_rp": 1499715.0
+          },
+          {
+            "cluster": "BARITO",
+            "n_trades": 71,
+            "win_rate_pct": 62.0,
+            "avg_net_ret_pct": 0.38,
+            "median_net_ret_pct": 0.86,
+            "pf": 1.14,
+            "total_pnl_rp": 1361519.0
+          },
+          {
+            "cluster": "ANTM",
+            "n_trades": 27,
+            "win_rate_pct": 51.9,
+            "avg_net_ret_pct": 0.8,
+            "median_net_ret_pct": 0.51,
+            "pf": 1.42,
+            "total_pnl_rp": 1295775.0
+          },
+          {
+            "cluster": "EMTK",
+            "n_trades": 8,
+            "win_rate_pct": 50.0,
+            "avg_net_ret_pct": 2.32,
+            "median_net_ret_pct": -0.92,
+            "pf": 1.86,
+            "total_pnl_rp": 1093987.0
+          },
+          {
+            "cluster": "PANI",
+            "n_trades": 22,
+            "win_rate_pct": 63.6,
+            "avg_net_ret_pct": 0.31,
+            "median_net_ret_pct": 0.81,
+            "pf": 1.34,
+            "total_pnl_rp": 827687.0
+          },
+          {
+            "cluster": "BAKRIE",
+            "n_trades": 46,
+            "win_rate_pct": 54.3,
+            "avg_net_ret_pct": 0.31,
+            "median_net_ret_pct": 0.17,
+            "pf": 1.15,
+            "total_pnl_rp": 824979.0
+          },
+          {
+            "cluster": "INDY",
+            "n_trades": 6,
+            "win_rate_pct": 66.7,
+            "avg_net_ret_pct": 1.09,
+            "median_net_ret_pct": 1.68,
+            "pf": 2.02,
+            "total_pnl_rp": 377999.0
+          },
+          {
+            "cluster": "TLKM",
+            "n_trades": 7,
+            "win_rate_pct": 57.1,
+            "avg_net_ret_pct": 0.87,
+            "median_net_ret_pct": 0.25,
+            "pf": 1.6,
+            "total_pnl_rp": 369281.0
+          },
+          {
+            "cluster": "HAPSORO_ENERGY",
+            "n_trades": 13,
+            "win_rate_pct": 61.5,
+            "avg_net_ret_pct": 0.4,
+            "median_net_ret_pct": 0.43,
+            "pf": 1.12,
+            "total_pnl_rp": 267493.0
+          },
+          {
+            "cluster": "SSIA",
+            "n_trades": 3,
+            "win_rate_pct": 33.3,
+            "avg_net_ret_pct": 0.35,
+            "median_net_ret_pct": -1.95,
+            "pf": 1.09,
+            "total_pnl_rp": 62648.0
+          },
+          {
+            "cluster": "MINA",
+            "n_trades": 3,
+            "win_rate_pct": 66.7,
+            "avg_net_ret_pct": 0.14,
+            "median_net_ret_pct": 4.54,
+            "pf": 1.03,
+            "total_pnl_rp": 23478.0
+          },
+          {
+            "cluster": "INDF",
+            "n_trades": 1,
+            "win_rate_pct": 0.0,
+            "avg_net_ret_pct": -0.25,
+            "median_net_ret_pct": -0.25,
+            "pf": 0.0,
+            "total_pnl_rp": -13838.0
+          },
+          {
+            "cluster": "AADI",
+            "n_trades": 1,
+            "win_rate_pct": 0.0,
+            "avg_net_ret_pct": -4.6,
+            "median_net_ret_pct": -4.6,
+            "pf": 0.0,
+            "total_pnl_rp": -274470.0
+          },
+          {
+            "cluster": "ADMR",
+            "n_trades": 1,
+            "win_rate_pct": 0.0,
+            "avg_net_ret_pct": -5.58,
+            "median_net_ret_pct": -5.58,
+            "pf": 0.0,
+            "total_pnl_rp": -325760.0
+          },
+          {
+            "cluster": "UNTR",
+            "n_trades": 5,
+            "win_rate_pct": 40.0,
+            "avg_net_ret_pct": -1.42,
+            "median_net_ret_pct": -0.64,
+            "pf": 0.05,
+            "total_pnl_rp": -390480.0
+          },
+          {
+            "cluster": "ADRO",
+            "n_trades": 14,
+            "win_rate_pct": 42.9,
+            "avg_net_ret_pct": -0.65,
+            "median_net_ret_pct": -0.24,
+            "pf": 0.56,
+            "total_pnl_rp": -515459.0
+          },
+          {
+            "cluster": "SGER",
+            "n_trades": 6,
+            "win_rate_pct": 16.7,
+            "avg_net_ret_pct": -2.37,
+            "median_net_ret_pct": -2.43,
+            "pf": 0.18,
+            "total_pnl_rp": -847711.0
+          },
+          {
+            "cluster": "ARCI",
+            "n_trades": 2,
+            "win_rate_pct": 0.0,
+            "avg_net_ret_pct": -7.46,
+            "median_net_ret_pct": -7.46,
+            "pf": 0.0,
+            "total_pnl_rp": -880114.0
+          },
+          {
+            "cluster": "ASII",
+            "n_trades": 7,
+            "win_rate_pct": 14.3,
+            "avg_net_ret_pct": -2.3,
+            "median_net_ret_pct": -2.48,
+            "pf": 0.02,
+            "total_pnl_rp": -918864.0
+          },
+          {
+            "cluster": "INCO",
+            "n_trades": 4,
+            "win_rate_pct": 0.0,
+            "avg_net_ret_pct": -4.07,
+            "median_net_ret_pct": -4.86,
+            "pf": 0.0,
+            "total_pnl_rp": -927872.0
+          },
+          {
+            "cluster": "PTBA",
+            "n_trades": 1,
+            "win_rate_pct": 0.0,
+            "avg_net_ret_pct": -17.69,
+            "median_net_ret_pct": -17.69,
+            "pf": 0.0,
+            "total_pnl_rp": -1011028.0
+          },
+          {
+            "cluster": "PSAB",
+            "n_trades": 5,
+            "win_rate_pct": 0.0,
+            "avg_net_ret_pct": -4.19,
+            "median_net_ret_pct": -4.8,
+            "pf": 0.0,
+            "total_pnl_rp": -1237914.0
+          },
+          {
+            "cluster": "BIG_BANKS",
+            "n_trades": 37,
+            "win_rate_pct": 43.2,
+            "avg_net_ret_pct": -0.66,
+            "median_net_ret_pct": -0.17,
+            "pf": 0.58,
+            "total_pnl_rp": -1402218.0
+          },
+          {
+            "cluster": "GOTO",
+            "n_trades": 9,
+            "win_rate_pct": 33.3,
+            "avg_net_ret_pct": -3.19,
+            "median_net_ret_pct": -5.21,
+            "pf": 0.13,
+            "total_pnl_rp": -1736150.0
+          },
+          {
+            "cluster": "MDKA",
+            "n_trades": 12,
+            "win_rate_pct": 25.0,
+            "avg_net_ret_pct": -2.94,
+            "median_net_ret_pct": -3.22,
+            "pf": 0.11,
+            "total_pnl_rp": -1936793.0
+          }
+        ],
+        "by_signal_type": [
+          {
+            "signal_type": "momentum",
+            "n_trades": 405,
+            "win_rate_pct": 50.4,
+            "avg_net_ret_pct": 0.34,
+            "median_net_ret_pct": 0.05,
+            "pf": 1.16,
+            "total_pnl_rp": 8368831.0
+          }
+        ],
+        "episodes": {
+          "n_episodes": 119,
+          "episode_win_rate_pct": 43.7,
+          "episode_avg_net_ret_pct": -0.81,
+          "episode_median_net_ret_pct": -0.31
+        },
+        "concentration": {
+          "top3_tickers": [
+            [
+              "PTRO",
+              2890768.0
+            ],
+            [
+              "CUAN",
+              2789676.0
+            ],
+            [
+              "WIFI",
+              2575723.0
+            ]
+          ],
+          "top3_tickers_pnl_rp": 8256167.0,
+          "top3_tickers_share_pct": 98.7,
+          "top5_trades_pnl_rp": 7764741.0,
+          "top5_trades_share_pct": 92.8
+        }
+      },
+      "paper_live": {
+        "n_trades": 1865,
+        "avg_net_ret_pct": -0.096,
+        "win_rate_pct": 47.29,
+        "total_pnl_rp": -17862120.49
+      },
+      "benchmarks": {
+        "ihsg": {
+          "start_date": "2024-01-02",
+          "end_date": "2025-11-28",
+          "start_close": 7323.59,
+          "end_close": 8508.71,
+          "total_return_pct": 16.18,
+          "cagr_pct": 8.19,
+          "max_dd_pct": -24.51,
+          "annual_returns": {
+            "2024": {
+              "start_close": 7323.59,
+              "end_close": 7079.9,
+              "return_pct": -3.33
+            },
+            "2025": {
+              "start_close": 7079.9,
+              "end_close": 8508.71,
+              "return_pct": 20.18
+            }
+          }
+        },
+        "buy_hold": {
+          "n_trades": 405,
+          "bh_same_window_avg_net_pct": 0.491,
+          "bh_same_window_median_net_pct": -0.196,
+          "bh_same_window_wr_pct": 48.1,
+          "bh_fixed_10d_avg_net_pct": 3.521,
+          "bh_fixed_10d_median_net_pct": 1.052,
+          "bh_fixed_10d_wr_pct": 55.6,
+          "ihsg_same_window_avg_pct": 0.085,
+          "ihsg_same_window_median_pct": 0.029
+        },
+        "random": {
+          "n_trades": 405,
+          "n_random_per_trade": 200,
+          "total_random_draws": 81000,
+          "n_bootstrap": 10000,
+          "seed": 20261201,
+          "gabungan_avg_net_pct": 0.344,
+          "gabungan_median_net_pct": 0.047,
+          "random_avg_net_pct": 0.215,
+          "random_median_net_pct": -0.067,
+          "random_wr_pct": 49.37,
+          "random_pf": 1.1,
+          "diff_pp": 0.129,
+          "bootstrap_ci95_low_pp": -0.542,
+          "bootstrap_ci95_high_pp": 0.808,
+          "p_value_one_sided": 0.3572
+        }
+      }
+    },
+    "u2_all": {
+      "raw": {
+        "n_raw_signals": 3349,
+        "by_ticker": {
+          "AADI": 15,
+          "ADMR": 14,
+          "ADRO": 180,
+          "AMMN": 87,
+          "ANTM": 136,
+          "ARCI": 16,
+          "ASII": 151,
+          "BBCA": 171,
+          "BBNI": 206,
+          "BBRI": 182,
+          "BIPI": 52,
+          "BKSL": 5,
+          "BMRI": 223,
+          "BREN": 97,
+          "BRMS": 112,
+          "BULL": 5,
+          "BUVA": 35,
+          "COCO": 17,
+          "CUAN": 115,
+          "EMTK": 45,
+          "ENRG": 51,
+          "GOTO": 100,
+          "HRUM": 16,
+          "ICBP": 16,
+          "INCO": 50,
+          "INDF": 3,
+          "INDY": 41,
+          "INET": 24,
+          "KLBF": 4,
+          "MBMA": 44,
+          "MDKA": 119,
+          "MINA": 24,
+          "NCKL": 13,
+          "PANI": 86,
+          "PSAB": 22,
+          "PTBA": 57,
+          "PTRO": 163,
+          "RAJA": 71,
+          "RATU": 25,
+          "SGER": 15,
+          "SLIS": 1,
+          "SRTG": 8,
+          "SSIA": 18,
+          "TINS": 49,
+          "TLKM": 156,
+          "TPIA": 117,
+          "UNTR": 131,
+          "WIFI": 61
+        },
+        "by_year": {
+          "2022": 629,
+          "2023": 491,
+          "2024": 883,
+          "2025": 1346
+        },
+        "by_ticker_year": [
+          {
+            "ticker": "AADI",
+            "year": "2025",
+            "n": 15
+          },
+          {
+            "ticker": "ADMR",
+            "year": "2022",
+            "n": 3
+          },
+          {
+            "ticker": "ADMR",
+            "year": "2025",
+            "n": 11
+          },
+          {
+            "ticker": "ADRO",
+            "year": "2022",
+            "n": 56
+          },
+          {
+            "ticker": "ADRO",
+            "year": "2023",
+            "n": 35
+          },
+          {
+            "ticker": "ADRO",
+            "year": "2024",
+            "n": 71
+          },
+          {
+            "ticker": "ADRO",
+            "year": "2025",
+            "n": 18
+          },
+          {
+            "ticker": "AMMN",
+            "year": "2024",
+            "n": 59
+          },
+          {
+            "ticker": "AMMN",
+            "year": "2025",
+            "n": 28
+          },
+          {
+            "ticker": "ANTM",
+            "year": "2022",
+            "n": 23
+          },
+          {
+            "ticker": "ANTM",
+            "year": "2023",
+            "n": 23
+          },
+          {
+            "ticker": "ANTM",
+            "year": "2024",
+            "n": 34
+          },
+          {
+            "ticker": "ANTM",
+            "year": "2025",
+            "n": 56
+          },
+          {
+            "ticker": "ARCI",
+            "year": "2025",
+            "n": 16
+          },
+          {
+            "ticker": "ASII",
+            "year": "2022",
+            "n": 35
+          },
+          {
+            "ticker": "ASII",
+            "year": "2023",
+            "n": 40
+          },
+          {
+            "ticker": "ASII",
+            "year": "2024",
+            "n": 26
+          },
+          {
+            "ticker": "ASII",
+            "year": "2025",
+            "n": 50
+          },
+          {
+            "ticker": "BBCA",
+            "year": "2022",
+            "n": 52
+          },
+          {
+            "ticker": "BBCA",
+            "year": "2023",
+            "n": 35
+          },
+          {
+            "ticker": "BBCA",
+            "year": "2024",
+            "n": 55
+          },
+          {
+            "ticker": "BBCA",
+            "year": "2025",
+            "n": 29
+          },
+          {
+            "ticker": "BBNI",
+            "year": "2022",
+            "n": 55
+          },
+          {
+            "ticker": "BBNI",
+            "year": "2023",
+            "n": 48
+          },
+          {
+            "ticker": "BBNI",
+            "year": "2024",
+            "n": 73
+          },
+          {
+            "ticker": "BBNI",
+            "year": "2025",
+            "n": 30
+          },
+          {
+            "ticker": "BBRI",
+            "year": "2022",
+            "n": 37
+          },
+          {
+            "ticker": "BBRI",
+            "year": "2023",
+            "n": 62
+          },
+          {
+            "ticker": "BBRI",
+            "year": "2024",
+            "n": 56
+          },
+          {
+            "ticker": "BBRI",
+            "year": "2025",
+            "n": 27
+          },
+          {
+            "ticker": "BIPI",
+            "year": "2022",
+            "n": 52
+          },
+          {
+            "ticker": "BKSL",
+            "year": "2025",
+            "n": 5
+          },
+          {
+            "ticker": "BMRI",
+            "year": "2022",
+            "n": 70
+          },
+          {
+            "ticker": "BMRI",
+            "year": "2023",
+            "n": 45
+          },
+          {
+            "ticker": "BMRI",
+            "year": "2024",
+            "n": 78
+          },
+          {
+            "ticker": "BMRI",
+            "year": "2025",
+            "n": 30
+          },
+          {
+            "ticker": "BREN",
+            "year": "2024",
+            "n": 42
+          },
+          {
+            "ticker": "BREN",
+            "year": "2025",
+            "n": 55
+          },
+          {
+            "ticker": "BRMS",
+            "year": "2022",
+            "n": 16
+          },
+          {
+            "ticker": "BRMS",
+            "year": "2023",
+            "n": 12
+          },
+          {
+            "ticker": "BRMS",
+            "year": "2024",
+            "n": 33
+          },
+          {
+            "ticker": "BRMS",
+            "year": "2025",
+            "n": 51
+          },
+          {
+            "ticker": "BULL",
+            "year": "2025",
+            "n": 5
+          },
+          {
+            "ticker": "BUVA",
+            "year": "2025",
+            "n": 35
+          },
+          {
+            "ticker": "COCO",
+            "year": "2025",
+            "n": 17
+          },
+          {
+            "ticker": "CUAN",
+            "year": "2023",
+            "n": 15
+          },
+          {
+            "ticker": "CUAN",
+            "year": "2024",
+            "n": 8
+          },
+          {
+            "ticker": "CUAN",
+            "year": "2025",
+            "n": 92
+          },
+          {
+            "ticker": "EMTK",
+            "year": "2022",
+            "n": 15
+          },
+          {
+            "ticker": "EMTK",
+            "year": "2025",
+            "n": 30
+          },
+          {
+            "ticker": "ENRG",
+            "year": "2025",
+            "n": 51
+          },
+          {
+            "ticker": "GOTO",
+            "year": "2023",
+            "n": 31
+          },
+          {
+            "ticker": "GOTO",
+            "year": "2024",
+            "n": 34
+          },
+          {
+            "ticker": "GOTO",
+            "year": "2025",
+            "n": 35
+          },
+          {
+            "ticker": "HRUM",
+            "year": "2022",
+            "n": 16
+          },
+          {
+            "ticker": "ICBP",
+            "year": "2023",
+            "n": 16
+          },
+          {
+            "ticker": "INCO",
+            "year": "2022",
+            "n": 32
+          },
+          {
+            "ticker": "INCO",
+            "year": "2024",
+            "n": 12
+          },
+          {
+            "ticker": "INCO",
+            "year": "2025",
+            "n": 6
+          },
+          {
+            "ticker": "INDF",
+            "year": "2024",
+            "n": 3
+          },
+          {
+            "ticker": "INDY",
+            "year": "2022",
+            "n": 17
+          },
+          {
+            "ticker": "INDY",
+            "year": "2025",
+            "n": 24
+          },
+          {
+            "ticker": "INET",
+            "year": "2025",
+            "n": 24
+          },
+          {
+            "ticker": "KLBF",
+            "year": "2022",
+            "n": 3
+          },
+          {
+            "ticker": "KLBF",
+            "year": "2025",
+            "n": 1
+          },
+          {
+            "ticker": "MBMA",
+            "year": "2025",
+            "n": 44
+          },
+          {
+            "ticker": "MDKA",
+            "year": "2022",
+            "n": 23
+          },
+          {
+            "ticker": "MDKA",
+            "year": "2023",
+            "n": 20
+          },
+          {
+            "ticker": "MDKA",
+            "year": "2024",
+            "n": 29
+          },
+          {
+            "ticker": "MDKA",
+            "year": "2025",
+            "n": 47
+          },
+          {
+            "ticker": "MINA",
+            "year": "2025",
+            "n": 24
+          },
+          {
+            "ticker": "NCKL",
+            "year": "2025",
+            "n": 13
+          },
+          {
+            "ticker": "PANI",
+            "year": "2023",
+            "n": 1
+          },
+          {
+            "ticker": "PANI",
+            "year": "2024",
+            "n": 50
+          },
+          {
+            "ticker": "PANI",
+            "year": "2025",
+            "n": 35
+          },
+          {
+            "ticker": "PSAB",
+            "year": "2024",
+            "n": 2
+          },
+          {
+            "ticker": "PSAB",
+            "year": "2025",
+            "n": 20
+          },
+          {
+            "ticker": "PTBA",
+            "year": "2022",
+            "n": 40
+          },
+          {
+            "ticker": "PTBA",
+            "year": "2023",
+            "n": 7
+          },
+          {
+            "ticker": "PTBA",
+            "year": "2024",
+            "n": 5
+          },
+          {
+            "ticker": "PTBA",
+            "year": "2025",
+            "n": 5
+          },
+          {
+            "ticker": "PTRO",
+            "year": "2024",
+            "n": 65
+          },
+          {
+            "ticker": "PTRO",
+            "year": "2025",
+            "n": 98
+          },
+          {
+            "ticker": "RAJA",
+            "year": "2022",
+            "n": 2
+          },
+          {
+            "ticker": "RAJA",
+            "year": "2024",
+            "n": 8
+          },
+          {
+            "ticker": "RAJA",
+            "year": "2025",
+            "n": 61
+          },
+          {
+            "ticker": "RATU",
+            "year": "2025",
+            "n": 25
+          },
+          {
+            "ticker": "SGER",
+            "year": "2025",
+            "n": 15
+          },
+          {
+            "ticker": "SLIS",
+            "year": "2022",
+            "n": 1
+          },
+          {
+            "ticker": "SRTG",
+            "year": "2024",
+            "n": 8
+          },
+          {
+            "ticker": "SSIA",
+            "year": "2025",
+            "n": 18
+          },
+          {
+            "ticker": "TINS",
+            "year": "2022",
+            "n": 9
+          },
+          {
+            "ticker": "TINS",
+            "year": "2025",
+            "n": 40
+          },
+          {
+            "ticker": "TLKM",
+            "year": "2022",
+            "n": 25
+          },
+          {
+            "ticker": "TLKM",
+            "year": "2023",
+            "n": 40
+          },
+          {
+            "ticker": "TLKM",
+            "year": "2024",
+            "n": 29
+          },
+          {
+            "ticker": "TLKM",
+            "year": "2025",
+            "n": 62
+          },
+          {
+            "ticker": "TPIA",
+            "year": "2023",
+            "n": 13
+          },
+          {
+            "ticker": "TPIA",
+            "year": "2024",
+            "n": 80
+          },
+          {
+            "ticker": "TPIA",
+            "year": "2025",
+            "n": 24
+          },
+          {
+            "ticker": "UNTR",
+            "year": "2022",
+            "n": 47
+          },
+          {
+            "ticker": "UNTR",
+            "year": "2023",
+            "n": 48
+          },
+          {
+            "ticker": "UNTR",
+            "year": "2024",
+            "n": 23
+          },
+          {
+            "ticker": "UNTR",
+            "year": "2025",
+            "n": 13
+          },
+          {
+            "ticker": "WIFI",
+            "year": "2025",
+            "n": 61
+          }
+        ],
+        "win_rate_pct": 44.43,
+        "avg_net_ret_pct": -0.545,
+        "median_net_ret_pct": -0.397,
+        "profit_factor": 0.76,
+        "avg_hold_days": 3.89,
+        "exit_dist": {
+          "trailing_stop": 2053,
+          "stop_loss": 1021,
+          "time_target": 275
+        },
+        "episodes": {
+          "n": 299,
+          "avg_net_ret_pct": -1.829,
+          "win_rate_pct": 22.41
+        }
+      },
+      "metrics": {
+        "n_trades": 611,
+        "wins": 284,
+        "losses": 327,
+        "win_rate_pct": 46.5,
+        "avg_net_ret_pct": -0.2,
+        "median_net_ret_pct": -0.29,
+        "profit_factor": 1.0,
+        "expectancy_rp": 177.0,
+        "total_pnl_rp": 108062.0,
+        "final_equity": 18108062.0,
+        "total_return_pct": 0.6,
+        "cagr_pct": 0.14,
+        "max_dd_pct": -73.77,
+        "max_dd_rp": -13393547.0,
+        "calmar": 0.0,
+        "sharpe_daily": 0.19,
+        "max_losing_streak": 9,
+        "max_underwater_days": 1269,
+        "avg_hold_days": 3.26,
+        "exit_dist": {
+          "trailing_stop": 388,
+          "stop_loss": 192,
+          "time_target": 31
+        },
+        "skip_counts": {
+          "skip_same_ticker": 998,
+          "skip_cluster": 0,
+          "skip_slots_full": 1406,
+          "skip_cash": 334
+        },
+        "annual_returns": {
+          "2021": {
+            "start_equity": 18000000.0,
+            "end_equity": 18000000.0,
+            "return_pct": 0.0,
+            "pnl_rp": 0.0,
+            "n_trades": 0,
+            "win_rate_pct": 0.0,
+            "pf": 0.0
+          },
+          "2022": {
+            "start_equity": 18000000.0,
+            "end_equity": 9457234.0,
+            "return_pct": -47.46,
+            "pnl_rp": -8542766.0,
+            "n_trades": 125,
+            "win_rate_pct": 35.2,
+            "pf": 0.48
+          },
+          "2023": {
+            "start_equity": 9457234.0,
+            "end_equity": 7746189.0,
+            "return_pct": -18.09,
+            "pnl_rp": -1711044.0,
+            "n_trades": 107,
+            "win_rate_pct": 45.8,
+            "pf": 0.84
+          },
+          "2024": {
+            "start_equity": 7746189.0,
+            "end_equity": 6205508.0,
+            "return_pct": -19.89,
+            "pnl_rp": -1540681.0,
+            "n_trades": 164,
+            "win_rate_pct": 47.0,
+            "pf": 0.81
+          },
+          "2025": {
+            "start_equity": 6205508.0,
+            "end_equity": 18108062.0,
+            "return_pct": 191.81,
+            "pnl_rp": 11902554.0,
+            "n_trades": 215,
+            "win_rate_pct": 53.0,
+            "pf": 1.52
+          }
+        },
+        "by_ticker": [
+          {
+            "ticker": "PTRO",
+            "n_trades": 31,
+            "win_rate_pct": 54.8,
+            "avg_net_ret_pct": 2.17,
+            "median_net_ret_pct": 0.26,
+            "pf": 3.09,
+            "total_pnl_rp": 3750036.0
+          },
+          {
+            "ticker": "WIFI",
+            "n_trades": 17,
+            "win_rate_pct": 52.9,
+            "avg_net_ret_pct": 2.58,
+            "median_net_ret_pct": 1.81,
+            "pf": 1.71,
+            "total_pnl_rp": 2747567.0
+          },
+          {
+            "ticker": "CUAN",
+            "n_trades": 34,
+            "win_rate_pct": 76.5,
+            "avg_net_ret_pct": 1.57,
+            "median_net_ret_pct": 2.25,
+            "pf": 2.8,
+            "total_pnl_rp": 2537238.0
+          },
+          {
+            "ticker": "BUVA",
+            "n_trades": 5,
+            "win_rate_pct": 40.0,
+            "avg_net_ret_pct": 6.27,
+            "median_net_ret_pct": -1.75,
+            "pf": 5.02,
+            "total_pnl_rp": 2109432.0
+          },
+          {
+            "ticker": "INET",
+            "n_trades": 8,
+            "win_rate_pct": 75.0,
+            "avg_net_ret_pct": 3.92,
+            "median_net_ret_pct": 2.0,
+            "pf": 3.72,
+            "total_pnl_rp": 1868760.0
+          },
+          {
+            "ticker": "TINS",
+            "n_trades": 5,
+            "win_rate_pct": 60.0,
+            "avg_net_ret_pct": 5.41,
+            "median_net_ret_pct": 2.36,
+            "pf": 10.63,
+            "total_pnl_rp": 1327046.0
+          },
+          {
+            "ticker": "MBMA",
+            "n_trades": 4,
+            "win_rate_pct": 75.0,
+            "avg_net_ret_pct": 8.71,
+            "median_net_ret_pct": 11.39,
+            "pf": 18.41,
+            "total_pnl_rp": 1283723.0
+          },
+          {
+            "ticker": "ANTM",
+            "n_trades": 37,
+            "win_rate_pct": 45.9,
+            "avg_net_ret_pct": 0.26,
+            "median_net_ret_pct": -0.29,
+            "pf": 1.36,
+            "total_pnl_rp": 1171830.0
+          },
+          {
+            "ticker": "ENRG",
+            "n_trades": 17,
+            "win_rate_pct": 52.9,
+            "avg_net_ret_pct": 1.04,
+            "median_net_ret_pct": 0.07,
+            "pf": 1.58,
+            "total_pnl_rp": 795634.0
+          },
+          {
+            "ticker": "PANI",
+            "n_trades": 14,
+            "win_rate_pct": 64.3,
+            "avg_net_ret_pct": 0.26,
+            "median_net_ret_pct": 0.62,
+            "pf": 1.3,
+            "total_pnl_rp": 395818.0
+          },
+          {
+            "ticker": "EMTK",
+            "n_trades": 12,
+            "win_rate_pct": 41.7,
+            "avg_net_ret_pct": 0.08,
+            "median_net_ret_pct": -3.78,
+            "pf": 1.15,
+            "total_pnl_rp": 330282.0
+          },
+          {
+            "ticker": "TPIA",
+            "n_trades": 30,
+            "win_rate_pct": 50.0,
+            "avg_net_ret_pct": -0.38,
+            "median_net_ret_pct": -0.12,
+            "pf": 1.13,
+            "total_pnl_rp": 311308.0
+          },
+          {
+            "ticker": "INDY",
+            "n_trades": 7,
+            "win_rate_pct": 57.1,
+            "avg_net_ret_pct": 0.31,
+            "median_net_ret_pct": 0.6,
+            "pf": 1.3,
+            "total_pnl_rp": 172147.0
+          },
+          {
+            "ticker": "AMMN",
+            "n_trades": 17,
+            "win_rate_pct": 52.9,
+            "avg_net_ret_pct": 0.3,
+            "median_net_ret_pct": 0.09,
+            "pf": 1.01,
+            "total_pnl_rp": 10319.0
+          },
+          {
+            "ticker": "MINA",
+            "n_trades": 3,
+            "win_rate_pct": 66.7,
+            "avg_net_ret_pct": 0.14,
+            "median_net_ret_pct": 4.54,
+            "pf": 0.98,
+            "total_pnl_rp": -15441.0
+          },
+          {
+            "ticker": "ICBP",
+            "n_trades": 1,
+            "win_rate_pct": 0.0,
+            "avg_net_ret_pct": -1.68,
+            "median_net_ret_pct": -1.68,
+            "pf": 0.0,
+            "total_pnl_rp": -19000.0
+          },
+          {
+            "ticker": "BMRI",
+            "n_trades": 30,
+            "win_rate_pct": 50.0,
+            "avg_net_ret_pct": -0.31,
+            "median_net_ret_pct": 0.01,
+            "pf": 0.94,
+            "total_pnl_rp": -84952.0
+          },
+          {
+            "ticker": "AADI",
+            "n_trades": 1,
+            "win_rate_pct": 0.0,
+            "avg_net_ret_pct": -4.6,
+            "median_net_ret_pct": -4.6,
+            "pf": 0.0,
+            "total_pnl_rp": -274470.0
+          },
+          {
+            "ticker": "TLKM",
+            "n_trades": 18,
+            "win_rate_pct": 44.4,
+            "avg_net_ret_pct": -0.56,
+            "median_net_ret_pct": -0.54,
+            "pf": 0.5,
+            "total_pnl_rp": -355266.0
+          },
+          {
+            "ticker": "RAJA",
+            "n_trades": 18,
+            "win_rate_pct": 55.6,
+            "avg_net_ret_pct": 0.16,
+            "median_net_ret_pct": 0.53,
+            "pf": 0.69,
+            "total_pnl_rp": -358745.0
+          },
+          {
+            "ticker": "SSIA",
+            "n_trades": 3,
+            "win_rate_pct": 33.3,
+            "avg_net_ret_pct": 0.35,
+            "median_net_ret_pct": -1.95,
+            "pf": 0.27,
+            "total_pnl_rp": -455104.0
+          },
+          {
+            "ticker": "BBCA",
+            "n_trades": 16,
+            "win_rate_pct": 43.8,
+            "avg_net_ret_pct": -1.06,
+            "median_net_ret_pct": -0.75,
+            "pf": 0.45,
+            "total_pnl_rp": -520686.0
+          },
+          {
+            "ticker": "ADMR",
+            "n_trades": 2,
+            "win_rate_pct": 0.0,
+            "avg_net_ret_pct": -5.79,
+            "median_net_ret_pct": -5.79,
+            "pf": 0.0,
+            "total_pnl_rp": -595432.0
+          },
+          {
+            "ticker": "PSAB",
+            "n_trades": 4,
+            "win_rate_pct": 0.0,
+            "avg_net_ret_pct": -3.98,
+            "median_net_ret_pct": -4.72,
+            "pf": 0.0,
+            "total_pnl_rp": -606779.0
+          },
+          {
+            "ticker": "GOTO",
+            "n_trades": 31,
+            "win_rate_pct": 29.0,
+            "avg_net_ret_pct": -1.72,
+            "median_net_ret_pct": -3.36,
+            "pf": 0.76,
+            "total_pnl_rp": -611075.0
+          },
+          {
+            "ticker": "ARCI",
+            "n_trades": 2,
+            "win_rate_pct": 0.0,
+            "avg_net_ret_pct": -7.46,
+            "median_net_ret_pct": -7.46,
+            "pf": 0.0,
+            "total_pnl_rp": -619020.0
+          },
+          {
+            "ticker": "BBRI",
+            "n_trades": 16,
+            "win_rate_pct": 31.2,
+            "avg_net_ret_pct": -0.87,
+            "median_net_ret_pct": -0.51,
+            "pf": 0.16,
+            "total_pnl_rp": -654224.0
+          },
+          {
+            "ticker": "INCO",
+            "n_trades": 9,
+            "win_rate_pct": 33.3,
+            "avg_net_ret_pct": -2.18,
+            "median_net_ret_pct": -4.45,
+            "pf": 0.56,
+            "total_pnl_rp": -679822.0
+          },
+          {
+            "ticker": "BREN",
+            "n_trades": 7,
+            "win_rate_pct": 42.9,
+            "avg_net_ret_pct": -2.72,
+            "median_net_ret_pct": -4.65,
+            "pf": 0.28,
+            "total_pnl_rp": -690795.0
+          },
+          {
+            "ticker": "ADRO",
+            "n_trades": 34,
+            "win_rate_pct": 47.1,
+            "avg_net_ret_pct": -0.59,
+            "median_net_ret_pct": -0.18,
+            "pf": 0.66,
+            "total_pnl_rp": -824226.0
+          },
+          {
+            "ticker": "SGER",
+            "n_trades": 6,
+            "win_rate_pct": 16.7,
+            "avg_net_ret_pct": -2.37,
+            "median_net_ret_pct": -2.43,
+            "pf": 0.19,
+            "total_pnl_rp": -827145.0
+          },
+          {
+            "ticker": "BIPI",
+            "n_trades": 27,
+            "win_rate_pct": 40.7,
+            "avg_net_ret_pct": -0.56,
+            "median_net_ret_pct": -1.66,
+            "pf": 0.83,
+            "total_pnl_rp": -875683.0
+          },
+          {
+            "ticker": "UNTR",
+            "n_trades": 17,
+            "win_rate_pct": 41.2,
+            "avg_net_ret_pct": -1.35,
+            "median_net_ret_pct": -0.03,
+            "pf": 0.34,
+            "total_pnl_rp": -903726.0
+          },
+          {
+            "ticker": "MDKA",
+            "n_trades": 30,
+            "win_rate_pct": 50.0,
+            "avg_net_ret_pct": -0.85,
+            "median_net_ret_pct": 0.05,
+            "pf": 0.49,
+            "total_pnl_rp": -1074993.0
+          },
+          {
+            "ticker": "ASII",
+            "n_trades": 15,
+            "win_rate_pct": 26.7,
+            "avg_net_ret_pct": -1.82,
+            "median_net_ret_pct": -0.43,
+            "pf": 0.11,
+            "total_pnl_rp": -1142402.0
+          },
+          {
+            "ticker": "PTBA",
+            "n_trades": 12,
+            "win_rate_pct": 8.3,
+            "avg_net_ret_pct": -4.9,
+            "median_net_ret_pct": -4.58,
+            "pf": 0.09,
+            "total_pnl_rp": -1424422.0
+          },
+          {
+            "ticker": "BBNI",
+            "n_trades": 29,
+            "win_rate_pct": 34.5,
+            "avg_net_ret_pct": -1.66,
+            "median_net_ret_pct": -0.8,
+            "pf": 0.15,
+            "total_pnl_rp": -1990136.0
+          },
+          {
+            "ticker": "BRMS",
+            "n_trades": 42,
+            "win_rate_pct": 52.4,
+            "avg_net_ret_pct": -0.54,
+            "median_net_ret_pct": 0.03,
+            "pf": 0.31,
+            "total_pnl_rp": -3099535.0
+          }
+        ],
+        "by_cluster": [
+          {
+            "cluster": "BARITO_ENERGY",
+            "n_trades": 31,
+            "win_rate_pct": 54.8,
+            "avg_net_ret_pct": 2.17,
+            "median_net_ret_pct": 0.26,
+            "pf": 3.09,
+            "total_pnl_rp": 3750036.0
+          },
+          {
+            "cluster": "WIFI",
+            "n_trades": 17,
+            "win_rate_pct": 52.9,
+            "avg_net_ret_pct": 2.58,
+            "median_net_ret_pct": 1.81,
+            "pf": 1.71,
+            "total_pnl_rp": 2747567.0
+          },
+          {
+            "cluster": "BARITO",
+            "n_trades": 71,
+            "win_rate_pct": 62.0,
+            "avg_net_ret_pct": 0.33,
+            "median_net_ret_pct": 0.69,
+            "pf": 1.45,
+            "total_pnl_rp": 2157750.0
+          },
+          {
+            "cluster": "BUVA",
+            "n_trades": 5,
+            "win_rate_pct": 40.0,
+            "avg_net_ret_pct": 6.27,
+            "median_net_ret_pct": -1.75,
+            "pf": 5.02,
+            "total_pnl_rp": 2109432.0
+          },
+          {
+            "cluster": "INET",
+            "n_trades": 8,
+            "win_rate_pct": 75.0,
+            "avg_net_ret_pct": 3.92,
+            "median_net_ret_pct": 2.0,
+            "pf": 3.72,
+            "total_pnl_rp": 1868760.0
+          },
+          {
+            "cluster": "TINS",
+            "n_trades": 5,
+            "win_rate_pct": 60.0,
+            "avg_net_ret_pct": 5.41,
+            "median_net_ret_pct": 2.36,
+            "pf": 10.63,
+            "total_pnl_rp": 1327046.0
+          },
+          {
+            "cluster": "MBMA",
+            "n_trades": 4,
+            "win_rate_pct": 75.0,
+            "avg_net_ret_pct": 8.71,
+            "median_net_ret_pct": 11.39,
+            "pf": 18.41,
+            "total_pnl_rp": 1283723.0
+          },
+          {
+            "cluster": "ANTM",
+            "n_trades": 37,
+            "win_rate_pct": 45.9,
+            "avg_net_ret_pct": 0.26,
+            "median_net_ret_pct": -0.29,
+            "pf": 1.36,
+            "total_pnl_rp": 1171830.0
+          },
+          {
+            "cluster": "PANI",
+            "n_trades": 14,
+            "win_rate_pct": 64.3,
+            "avg_net_ret_pct": 0.26,
+            "median_net_ret_pct": 0.62,
+            "pf": 1.3,
+            "total_pnl_rp": 395818.0
+          },
+          {
+            "cluster": "EMTK",
+            "n_trades": 12,
+            "win_rate_pct": 41.7,
+            "avg_net_ret_pct": 0.08,
+            "median_net_ret_pct": -3.78,
+            "pf": 1.15,
+            "total_pnl_rp": 330282.0
+          },
+          {
+            "cluster": "INDY",
+            "n_trades": 7,
+            "win_rate_pct": 57.1,
+            "avg_net_ret_pct": 0.31,
+            "median_net_ret_pct": 0.6,
+            "pf": 1.3,
+            "total_pnl_rp": 172147.0
+          },
+          {
+            "cluster": "AMMN",
+            "n_trades": 17,
+            "win_rate_pct": 52.9,
+            "avg_net_ret_pct": 0.3,
+            "median_net_ret_pct": 0.09,
+            "pf": 1.01,
+            "total_pnl_rp": 10319.0
+          },
+          {
+            "cluster": "MINA",
+            "n_trades": 3,
+            "win_rate_pct": 66.7,
+            "avg_net_ret_pct": 0.14,
+            "median_net_ret_pct": 4.54,
+            "pf": 0.98,
+            "total_pnl_rp": -15441.0
+          },
+          {
+            "cluster": "ICBP",
+            "n_trades": 1,
+            "win_rate_pct": 0.0,
+            "avg_net_ret_pct": -1.68,
+            "median_net_ret_pct": -1.68,
+            "pf": 0.0,
+            "total_pnl_rp": -19000.0
+          },
+          {
+            "cluster": "AADI",
+            "n_trades": 1,
+            "win_rate_pct": 0.0,
+            "avg_net_ret_pct": -4.6,
+            "median_net_ret_pct": -4.6,
+            "pf": 0.0,
+            "total_pnl_rp": -274470.0
+          },
+          {
+            "cluster": "TLKM",
+            "n_trades": 18,
+            "win_rate_pct": 44.4,
+            "avg_net_ret_pct": -0.56,
+            "median_net_ret_pct": -0.54,
+            "pf": 0.5,
+            "total_pnl_rp": -355266.0
+          },
+          {
+            "cluster": "HAPSORO_ENERGY",
+            "n_trades": 18,
+            "win_rate_pct": 55.6,
+            "avg_net_ret_pct": 0.16,
+            "median_net_ret_pct": 0.53,
+            "pf": 0.69,
+            "total_pnl_rp": -358745.0
+          },
+          {
+            "cluster": "SSIA",
+            "n_trades": 3,
+            "win_rate_pct": 33.3,
+            "avg_net_ret_pct": 0.35,
+            "median_net_ret_pct": -1.95,
+            "pf": 0.27,
+            "total_pnl_rp": -455104.0
+          },
+          {
+            "cluster": "ADMR",
+            "n_trades": 2,
+            "win_rate_pct": 0.0,
+            "avg_net_ret_pct": -5.79,
+            "median_net_ret_pct": -5.79,
+            "pf": 0.0,
+            "total_pnl_rp": -595432.0
+          },
+          {
+            "cluster": "PSAB",
+            "n_trades": 4,
+            "win_rate_pct": 0.0,
+            "avg_net_ret_pct": -3.98,
+            "median_net_ret_pct": -4.72,
+            "pf": 0.0,
+            "total_pnl_rp": -606779.0
+          },
+          {
+            "cluster": "GOTO",
+            "n_trades": 31,
+            "win_rate_pct": 29.0,
+            "avg_net_ret_pct": -1.72,
+            "median_net_ret_pct": -3.36,
+            "pf": 0.76,
+            "total_pnl_rp": -611075.0
+          },
+          {
+            "cluster": "ARCI",
+            "n_trades": 2,
+            "win_rate_pct": 0.0,
+            "avg_net_ret_pct": -7.46,
+            "median_net_ret_pct": -7.46,
+            "pf": 0.0,
+            "total_pnl_rp": -619020.0
+          },
+          {
+            "cluster": "INCO",
+            "n_trades": 9,
+            "win_rate_pct": 33.3,
+            "avg_net_ret_pct": -2.18,
+            "median_net_ret_pct": -4.45,
+            "pf": 0.56,
+            "total_pnl_rp": -679822.0
+          },
+          {
+            "cluster": "ADRO",
+            "n_trades": 34,
+            "win_rate_pct": 47.1,
+            "avg_net_ret_pct": -0.59,
+            "median_net_ret_pct": -0.18,
+            "pf": 0.66,
+            "total_pnl_rp": -824226.0
+          },
+          {
+            "cluster": "SGER",
+            "n_trades": 6,
+            "win_rate_pct": 16.7,
+            "avg_net_ret_pct": -2.37,
+            "median_net_ret_pct": -2.43,
+            "pf": 0.19,
+            "total_pnl_rp": -827145.0
+          },
+          {
+            "cluster": "BIPI",
+            "n_trades": 27,
+            "win_rate_pct": 40.7,
+            "avg_net_ret_pct": -0.56,
+            "median_net_ret_pct": -1.66,
+            "pf": 0.83,
+            "total_pnl_rp": -875683.0
+          },
+          {
+            "cluster": "UNTR",
+            "n_trades": 17,
+            "win_rate_pct": 41.2,
+            "avg_net_ret_pct": -1.35,
+            "median_net_ret_pct": -0.03,
+            "pf": 0.34,
+            "total_pnl_rp": -903726.0
+          },
+          {
+            "cluster": "MDKA",
+            "n_trades": 30,
+            "win_rate_pct": 50.0,
+            "avg_net_ret_pct": -0.85,
+            "median_net_ret_pct": 0.05,
+            "pf": 0.49,
+            "total_pnl_rp": -1074993.0
+          },
+          {
+            "cluster": "ASII",
+            "n_trades": 15,
+            "win_rate_pct": 26.7,
+            "avg_net_ret_pct": -1.82,
+            "median_net_ret_pct": -0.43,
+            "pf": 0.11,
+            "total_pnl_rp": -1142402.0
+          },
+          {
+            "cluster": "PTBA",
+            "n_trades": 12,
+            "win_rate_pct": 8.3,
+            "avg_net_ret_pct": -4.9,
+            "median_net_ret_pct": -4.58,
+            "pf": 0.09,
+            "total_pnl_rp": -1424422.0
+          },
+          {
+            "cluster": "BAKRIE",
+            "n_trades": 59,
+            "win_rate_pct": 52.5,
+            "avg_net_ret_pct": -0.08,
+            "median_net_ret_pct": 0.03,
+            "pf": 0.61,
+            "total_pnl_rp": -2303901.0
+          },
+          {
+            "cluster": "BIG_BANKS",
+            "n_trades": 91,
+            "win_rate_pct": 40.7,
+            "avg_net_ret_pct": -0.97,
+            "median_net_ret_pct": -0.53,
+            "pf": 0.41,
+            "total_pnl_rp": -3249998.0
+          }
+        ],
+        "by_signal_type": [
+          {
+            "signal_type": "momentum",
+            "n_trades": 611,
+            "win_rate_pct": 46.5,
+            "avg_net_ret_pct": -0.2,
+            "median_net_ret_pct": -0.29,
+            "pf": 1.0,
+            "total_pnl_rp": 108062.0
+          }
+        ],
+        "episodes": {
+          "n_episodes": 212,
+          "episode_win_rate_pct": 33.5,
+          "episode_avg_net_ret_pct": -1.37,
+          "episode_median_net_ret_pct": -0.92
+        },
+        "concentration": {
+          "top3_tickers": [
+            [
+              "PTRO",
+              3750036.0
+            ],
+            [
+              "WIFI",
+              2747567.0
+            ],
+            [
+              "CUAN",
+              2537238.0
+            ]
+          ],
+          "top3_tickers_pnl_rp": 9034841.0,
+          "top3_tickers_share_pct": 8360.8,
+          "top5_trades_pnl_rp": 7874365.0,
+          "top5_trades_share_pct": 7286.9
+        }
+      },
+      "paper_live": {
+        "n_trades": 2685,
+        "avg_net_ret_pct": -0.358,
+        "win_rate_pct": 45.47,
+        "total_pnl_rp": -96207085.63
+      },
+      "benchmarks": {
+        "ihsg": {
+          "start_date": "2021-09-02",
+          "end_date": "2025-11-28",
+          "start_close": 6078.23,
+          "end_close": 8508.71,
+          "total_return_pct": 39.99,
+          "cagr_pct": 8.26,
+          "max_dd_pct": -24.51,
+          "annual_returns": {
+            "2021": {
+              "start_close": 6078.23,
+              "end_close": 6581.48,
+              "return_pct": 8.28
+            },
+            "2022": {
+              "start_close": 6581.48,
+              "end_close": 6850.62,
+              "return_pct": 4.09
+            },
+            "2023": {
+              "start_close": 6850.62,
+              "end_close": 7272.8,
+              "return_pct": 6.16
+            },
+            "2024": {
+              "start_close": 7272.8,
+              "end_close": 7079.9,
+              "return_pct": -2.65
+            },
+            "2025": {
+              "start_close": 7079.9,
+              "end_close": 8508.71,
+              "return_pct": 20.18
+            }
+          }
+        },
+        "buy_hold": {
+          "n_trades": 611,
+          "bh_same_window_avg_net_pct": -0.106,
+          "bh_same_window_median_net_pct": -0.8,
+          "bh_same_window_wr_pct": 44.4,
+          "bh_fixed_10d_avg_net_pct": 1.511,
+          "bh_fixed_10d_median_net_pct": -0.8,
+          "bh_fixed_10d_wr_pct": 47.3,
+          "ihsg_same_window_avg_pct": 0.042,
+          "ihsg_same_window_median_pct": 0.021
+        },
+        "random": {
+          "n_trades": 611,
+          "n_random_per_trade": 200,
+          "total_random_draws": 122200,
+          "n_bootstrap": 10000,
+          "seed": 20261201,
+          "gabungan_avg_net_pct": -0.204,
+          "gabungan_median_net_pct": -0.287,
+          "random_avg_net_pct": 0.043,
+          "random_median_net_pct": -0.181,
+          "random_wr_pct": 47.78,
+          "random_pf": 1.02,
+          "diff_pp": -0.247,
+          "bootstrap_ci95_low_pp": -0.743,
+          "bootstrap_ci95_high_pp": 0.267,
+          "p_value_one_sided": 0.8317
+        }
+      }
+    }
+  },
+  "sensitivity": [
+    {
+      "dimension": "fee",
+      "value": "0.4%",
+      "n_trades": 404,
+      "pf": 1.59,
+      "return_pct": 159.26,
+      "max_dd_pct": -18.77
+    },
+    {
+      "dimension": "fee",
+      "value": "0.8%",
+      "n_trades": 404,
+      "pf": 1.36,
+      "return_pct": 105.19,
+      "max_dd_pct": -20.04
+    },
+    {
+      "dimension": "fee",
+      "value": "1.2%",
+      "n_trades": 404,
+      "pf": 1.16,
+      "return_pct": 51.46,
+      "max_dd_pct": -23.71
+    },
+    {
+      "dimension": "rsi",
+      "value": "55",
+      "n_trades": 527,
+      "pf": 1.23,
+      "return_pct": 94.04,
+      "max_dd_pct": -31.17
+    },
+    {
+      "dimension": "rsi",
+      "value": "60",
+      "n_trades": 404,
+      "pf": 1.36,
+      "return_pct": 105.19,
+      "max_dd_pct": -20.04
+    },
+    {
+      "dimension": "rsi",
+      "value": "65",
+      "n_trades": 293,
+      "pf": 1.37,
+      "return_pct": 83.26,
+      "max_dd_pct": -18.36
+    },
+    {
+      "dimension": "sl",
+      "value": "-3.0%",
+      "n_trades": 419,
+      "pf": 1.31,
+      "return_pct": 95.11,
+      "max_dd_pct": -21.62
+    },
+    {
+      "dimension": "sl",
+      "value": "-3.5%",
+      "n_trades": 404,
+      "pf": 1.36,
+      "return_pct": 105.19,
+      "max_dd_pct": -20.04
+    },
+    {
+      "dimension": "sl",
+      "value": "-4.0%",
+      "n_trades": 394,
+      "pf": 1.38,
+      "return_pct": 109.34,
+      "max_dd_pct": -20.04
+    },
+    {
+      "dimension": "pullback",
+      "value": "1.5%",
+      "n_trades": 414,
+      "pf": 1.34,
+      "return_pct": 103.84,
+      "max_dd_pct": -20.0
+    },
+    {
+      "dimension": "pullback",
+      "value": "2.0%",
+      "n_trades": 404,
+      "pf": 1.36,
+      "return_pct": 105.19,
+      "max_dd_pct": -20.04
+    },
+    {
+      "dimension": "pullback",
+      "value": "2.5%",
+      "n_trades": 390,
+      "pf": 1.41,
+      "return_pct": 118.61,
+      "max_dd_pct": -20.13
+    },
+    {
+      "dimension": "activation",
+      "value": "+1.0%",
+      "n_trades": 430,
+      "pf": 1.23,
+      "return_pct": 72.53,
+      "max_dd_pct": -20.04
+    },
+    {
+      "dimension": "activation",
+      "value": "+2.0%",
+      "n_trades": 404,
+      "pf": 1.36,
+      "return_pct": 105.19,
+      "max_dd_pct": -20.04
+    },
+    {
+      "dimension": "activation",
+      "value": "+3.0%",
+      "n_trades": 378,
+      "pf": 1.4,
+      "return_pct": 118.22,
+      "max_dd_pct": -20.04
+    },
+    {
+      "dimension": "slots",
+      "value": "2 x Rp9 jt",
+      "n_trades": 344,
+      "pf": 1.33,
+      "return_pct": 127.26,
+      "max_dd_pct": -27.43
+    },
+    {
+      "dimension": "slots",
+      "value": "3 x Rp6 jt",
+      "n_trades": 404,
+      "pf": 1.36,
+      "return_pct": 105.19,
+      "max_dd_pct": -20.04
+    },
+    {
+      "dimension": "slots",
+      "value": "4 x Rp4.5 jt",
+      "n_trades": 419,
+      "pf": 1.32,
+      "return_pct": 73.13,
+      "max_dd_pct": -15.2
+    }
+  ],
+  "regime_u1_all": {
+    "IHSG <= MA20": {
+      "n_trades": 111,
+      "avg_net_ret_pct": -0.422,
+      "median_net_ret_pct": -0.758,
+      "win_rate_pct": 43.24,
+      "profit_factor": 0.86
+    },
+    "IHSG > MA20": {
+      "n_trades": 293,
+      "avg_net_ret_pct": 1.255,
+      "median_net_ret_pct": 0.547,
+      "win_rate_pct": 54.95,
+      "profit_factor": 1.65
+    }
+  },
+  "data_quality": {
+    "n_tickers": 130,
+    "n_rows": 124129,
+    "min_date": "2021-09-02",
+    "max_date": "2026-11-30",
+    "total_high_lt_low": 0,
+    "total_close_outside_hl": 0,
+    "total_vol_zero": 3207,
+    "total_price_le0": 0,
+    "n_split_candidates": 2,
+    "n_jumps_ge15pct": 1284,
+    "split_candidates": [
+      {
+        "ticker": "MINA",
+        "prev_date": "2025-03-07",
+        "date": "2025-03-10",
+        "prev_close": 113.1038940054936,
+        "open": 117.1433187914041,
+        "close": 152.69025690741637,
+        "ret_pct": 35.0,
+        "prev_over_curr": 0.7407,
+        "prev_vol": 31468589.4,
+        "vol": 345693526.68
+      },
+      {
+        "ticker": "SWID",
+        "prev_date": "2025-07-28",
+        "date": "2025-07-29",
+        "prev_close": 60.0,
+        "open": 69.0,
+        "close": 81.0,
+        "ret_pct": 35.0,
+        "prev_over_curr": 0.7407,
+        "prev_vol": 708200.0,
+        "vol": 43440700.0
+      }
+    ],
+    "per_ticker": [
+      {
+        "ticker": "AADI",
+        "n_days": 475,
+        "min_date": "2024-12-05",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 3,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 4,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 2
+      },
+      {
+        "ticker": "ADMR",
+        "n_days": 1181,
+        "min_date": "2022-01-03",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 12,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 13
+      },
+      {
+        "ticker": "ADRO",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 4,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 5
+      },
+      {
+        "ticker": "AGAR",
+        "n_days": 54,
+        "min_date": "2026-09-16",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 0,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 0,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 8
+      },
+      {
+        "ticker": "AMMN",
+        "n_days": 817,
+        "min_date": "2023-07-07",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 4,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 7,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 4
+      },
+      {
+        "ticker": "ANTM",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 4,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 1
+      },
+      {
+        "ticker": "ARCI",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 12,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 5
+      },
+      {
+        "ticker": "ARKO",
+        "n_days": 1060,
+        "min_date": "2022-07-08",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 6,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 35,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 24
+      },
+      {
+        "ticker": "ASII",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 4,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 0
+      },
+      {
+        "ticker": "ASLI",
+        "n_days": 54,
+        "min_date": "2026-09-16",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 0,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 7,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 2
+      },
+      {
+        "ticker": "AUTO",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 4,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 0
+      },
+      {
+        "ticker": "BACH",
+        "n_days": 102,
+        "min_date": "2026-07-08",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 0,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 0,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 3
+      },
+      {
+        "ticker": "BAIK",
+        "n_days": 670,
+        "min_date": "2024-02-15",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 4,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 26,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 25
+      },
+      {
+        "ticker": "BAJA",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-27",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 14,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 25
+      },
+      {
+        "ticker": "BBCA",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 4,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 0
+      },
+      {
+        "ticker": "BBNI",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 4,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 0
+      },
+      {
+        "ticker": "BBRI",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 4,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 0
+      },
+      {
+        "ticker": "BBTN",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 4,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 0
+      },
+      {
+        "ticker": "BIPI",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 50,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 20
+      },
+      {
+        "ticker": "BKDP",
+        "n_days": 54,
+        "min_date": "2026-09-16",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 0,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 0,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 0
+      },
+      {
+        "ticker": "BKSL",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 184,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 5
+      },
+      {
+        "ticker": "BMRI",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 4,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 0
+      },
+      {
+        "ticker": "BNBR",
+        "n_days": 907,
+        "min_date": "2023-02-16",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 6,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 17,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 10
+      },
+      {
+        "ticker": "BREN",
+        "n_days": 754,
+        "min_date": "2023-10-09",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 4,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 11,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 17
+      },
+      {
+        "ticker": "BRMS",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 4,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 12
+      },
+      {
+        "ticker": "BRPT",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 4,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 14
+      },
+      {
+        "ticker": "BRRC",
+        "n_days": 454,
+        "min_date": "2025-01-09",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 3,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 7,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 16
+      },
+      {
+        "ticker": "BSDE",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 4,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 0
+      },
+      {
+        "ticker": "BSSR",
+        "n_days": 54,
+        "min_date": "2026-09-16",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 0,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 0,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 0
+      },
+      {
+        "ticker": "BULL",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 88,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 20
+      },
+      {
+        "ticker": "BUMI",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 4,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 14
+      },
+      {
+        "ticker": "BUVA",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 477,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 27
+      },
+      {
+        "ticker": "BWPT",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 15,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 8
+      },
+      {
+        "ticker": "BYAN",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 4,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 11
+      },
+      {
+        "ticker": "CBRE",
+        "n_days": 54,
+        "min_date": "2026-09-16",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 0,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 0,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 1
+      },
+      {
+        "ticker": "CDIA",
+        "n_days": 344,
+        "min_date": "2025-07-09",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 1,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 7,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 13
+      },
+      {
+        "ticker": "CENT",
+        "n_days": 54,
+        "min_date": "2026-09-16",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 0,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 0,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 1
+      },
+      {
+        "ticker": "COCO",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 35,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 32
+      },
+      {
+        "ticker": "COIN",
+        "n_days": 344,
+        "min_date": "2025-07-09",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 1,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 11,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 24
+      },
+      {
+        "ticker": "CPIN",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 5,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 0
+      },
+      {
+        "ticker": "CSMI",
+        "n_days": 52,
+        "min_date": "2026-09-16",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 0,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 20,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 5
+      },
+      {
+        "ticker": "CUAN",
+        "n_days": 889,
+        "min_date": "2023-03-08",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 6,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 32,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 29
+      },
+      {
+        "ticker": "CYBR",
+        "n_days": 797,
+        "min_date": "2023-08-08",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 4,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 8,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 7
+      },
+      {
+        "ticker": "DEWA",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 4,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 9
+      },
+      {
+        "ticker": "DMAS",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 4,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 2
+      },
+      {
+        "ticker": "DOOH",
+        "n_days": 54,
+        "min_date": "2026-09-16",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 0,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 0,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 1
+      },
+      {
+        "ticker": "DSFI",
+        "n_days": 54,
+        "min_date": "2026-09-16",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 0,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 0,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 1
+      },
+      {
+        "ticker": "DSSA",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 331,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 19
+      },
+      {
+        "ticker": "DYAN",
+        "n_days": 54,
+        "min_date": "2026-09-16",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 0,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 0,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 1
+      },
+      {
+        "ticker": "EMAS",
+        "n_days": 292,
+        "min_date": "2025-09-23",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 1,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 4,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 6
+      },
+      {
+        "ticker": "EMMI",
+        "n_days": 102,
+        "min_date": "2026-07-08",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 0,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 0,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 2
+      },
+      {
+        "ticker": "EMTK",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 4,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 4
+      },
+      {
+        "ticker": "ENRG",
+        "n_days": 1267,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 5,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 17
+      },
+      {
+        "ticker": "ESSA",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 4,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 5
+      },
+      {
+        "ticker": "FAST",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 14,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 17
+      },
+      {
+        "ticker": "FPNI",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 12,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 20
+      },
+      {
+        "ticker": "GDST",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 4,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 12
+      },
+      {
+        "ticker": "GGRM",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 4,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 2
+      },
+      {
+        "ticker": "GJTL",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 5,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 3
+      },
+      {
+        "ticker": "GOTO",
+        "n_days": 1114,
+        "min_date": "2022-04-11",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 7,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 4
+      },
+      {
+        "ticker": "GULA",
+        "n_days": 1042,
+        "min_date": "2022-08-03",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 6,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 7,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 17
+      },
+      {
+        "ticker": "HATM",
+        "n_days": 1048,
+        "min_date": "2022-07-26",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 6,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 7,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 10
+      },
+      {
+        "ticker": "HRTA",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 4,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 14
+      },
+      {
+        "ticker": "HRUM",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 4,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 5
+      },
+      {
+        "ticker": "HUMI",
+        "n_days": 54,
+        "min_date": "2026-09-16",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 0,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 0,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 0
+      },
+      {
+        "ticker": "IATA",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 5,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 21
+      },
+      {
+        "ticker": "ICBP",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 4,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 0
+      },
+      {
+        "ticker": "IDEA",
+        "n_days": 54,
+        "min_date": "2026-09-16",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 0,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 9,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 0
+      },
+      {
+        "ticker": "IKAN",
+        "n_days": 54,
+        "min_date": "2026-09-16",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 0,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 0,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 0
+      },
+      {
+        "ticker": "INCO",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 4,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 1
+      },
+      {
+        "ticker": "INDF",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 4,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 0
+      },
+      {
+        "ticker": "INDY",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 4,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 8
+      },
+      {
+        "ticker": "INET",
+        "n_days": 807,
+        "min_date": "2023-07-24",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 4,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 28,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 35
+      },
+      {
+        "ticker": "IRSX",
+        "n_days": 54,
+        "min_date": "2026-09-16",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 0,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 0,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 3
+      },
+      {
+        "ticker": "ISAT",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 4,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 2
+      },
+      {
+        "ticker": "JARR",
+        "n_days": 1041,
+        "min_date": "2022-08-04",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 6,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 22,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 33
+      },
+      {
+        "ticker": "JELI",
+        "n_days": 103,
+        "min_date": "2026-07-07",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 0,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 0,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 3
+      },
+      {
+        "ticker": "JGLE",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 272,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 27
+      },
+      {
+        "ticker": "JKON",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 4,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 8
+      },
+      {
+        "ticker": "KIJA",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 4,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 5
+      },
+      {
+        "ticker": "KLBF",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 4,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 0
+      },
+      {
+        "ticker": "KOTA",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 5,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 15
+      },
+      {
+        "ticker": "LPKR",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 4,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 6
+      },
+      {
+        "ticker": "MAPI",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 4,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 2
+      },
+      {
+        "ticker": "MBMA",
+        "n_days": 863,
+        "min_date": "2023-04-18",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 6,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 7,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 7
+      },
+      {
+        "ticker": "MCAS",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 5,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 17
+      },
+      {
+        "ticker": "MDIA",
+        "n_days": 1267,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 323,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 10
+      },
+      {
+        "ticker": "MDKA",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 4,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 4
+      },
+      {
+        "ticker": "MGLV",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 59,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 0
+      },
+      {
+        "ticker": "MINA",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 165,
+        "price_le0": 0,
+        "jumps_gt35pct": 1,
+        "jumps_ge15pct": 27
+      },
+      {
+        "ticker": "NCKL",
+        "n_days": 867,
+        "min_date": "2023-04-12",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 6,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 7,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 1
+      },
+      {
+        "ticker": "NICL",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 16,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 22
+      },
+      {
+        "ticker": "NSSS",
+        "n_days": 887,
+        "min_date": "2023-03-10",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 6,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 55,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 8
+      },
+      {
+        "ticker": "NTBK",
+        "n_days": 1155,
+        "min_date": "2022-02-09",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 40,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 18
+      },
+      {
+        "ticker": "NZIA",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 19,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 45
+      },
+      {
+        "ticker": "OASA",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 75,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 25
+      },
+      {
+        "ticker": "PACK",
+        "n_days": 909,
+        "min_date": "2023-02-08",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 6,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 57,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 0
+      },
+      {
+        "ticker": "PADA",
+        "n_days": 952,
+        "min_date": "2022-12-08",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 6,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 17,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 19
+      },
+      {
+        "ticker": "PADI",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 107,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 21
+      },
+      {
+        "ticker": "PANI",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 28,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 27
+      },
+      {
+        "ticker": "PSAB",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 5,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 12
+      },
+      {
+        "ticker": "PSDN",
+        "n_days": 54,
+        "min_date": "2026-09-16",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 0,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 0,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 1
+      },
+      {
+        "ticker": "PSSI",
+        "n_days": 54,
+        "min_date": "2026-09-16",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 0,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 0,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 0
+      },
+      {
+        "ticker": "PTBA",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 4,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 0
+      },
+      {
+        "ticker": "PTRO",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 5,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 18
+      },
+      {
+        "ticker": "PWON",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 4,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 0
+      },
+      {
+        "ticker": "RAJA",
+        "n_days": 1269,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 9,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 18
+      },
+      {
+        "ticker": "RANS",
+        "n_days": 100,
+        "min_date": "2026-07-10",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 0,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 0,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 1
+      },
+      {
+        "ticker": "RATU",
+        "n_days": 455,
+        "min_date": "2025-01-08",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 3,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 9,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 19
+      },
+      {
+        "ticker": "RGAS",
+        "n_days": 732,
+        "min_date": "2023-11-08",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 4,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 16,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 7
+      },
+      {
+        "ticker": "RMKE",
+        "n_days": 1202,
+        "min_date": "2021-12-07",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 23,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 12
+      },
+      {
+        "ticker": "SGER",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 5,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 23
+      },
+      {
+        "ticker": "SINI",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 85,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 32
+      },
+      {
+        "ticker": "SLIS",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 7,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 28
+      },
+      {
+        "ticker": "SMGR",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 4,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 3
+      },
+      {
+        "ticker": "SMIL",
+        "n_days": 54,
+        "min_date": "2026-09-16",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 0,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 0,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 0
+      },
+      {
+        "ticker": "SMLE",
+        "n_days": 52,
+        "min_date": "2026-09-16",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 0,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 5,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 2
+      },
+      {
+        "ticker": "SRSN",
+        "n_days": 54,
+        "min_date": "2026-09-16",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 0,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 0,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 0
+      },
+      {
+        "ticker": "SRTG",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 4,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 2
+      },
+      {
+        "ticker": "SSIA",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 4,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 8
+      },
+      {
+        "ticker": "SWID",
+        "n_days": 1061,
+        "min_date": "2022-07-07",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 6,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 7,
+        "price_le0": 0,
+        "jumps_gt35pct": 1,
+        "jumps_ge15pct": 13
+      },
+      {
+        "ticker": "TEBE",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 21,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 22
+      },
+      {
+        "ticker": "TINS",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 13,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 6
+      },
+      {
+        "ticker": "TKIM",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 4,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 3
+      },
+      {
+        "ticker": "TLKM",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 4,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 1
+      },
+      {
+        "ticker": "TPIA",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 5,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 14
+      },
+      {
+        "ticker": "UNTR",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 4,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 0
+      },
+      {
+        "ticker": "UNVR",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 5,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 2
+      },
+      {
+        "ticker": "VKTR",
+        "n_days": 828,
+        "min_date": "2023-06-19",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 5,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 15,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 24
+      },
+      {
+        "ticker": "WIFI",
+        "n_days": 1266,
+        "min_date": "2021-09-02",
+        "max_date": "2026-11-30",
+        "gaps_gt5d": 7,
+        "gaps_gt12d": 0,
+        "high_lt_low": 0,
+        "close_outside_hl": 0,
+        "vol_zero": 11,
+        "price_le0": 0,
+        "jumps_gt35pct": 0,
+        "jumps_ge15pct": 19
+      }
+    ]
+  },
+  "hypotheses": {
+    "verdict": "TIDAK LAYAK",
+    "low_sample_warning": false,
+    "H1": {
+      "pass": false,
+      "pf": 1.36,
+      "return_pct": 105.19
+    },
+    "H2": {
+      "pass": true,
+      "year_returns": {
+        "2022": 6.04,
+        "2023": 15.52,
+        "2024": 31.42,
+        "2025": 27.45
+      }
+    },
+    "H3": {
+      "pass": false,
+      "n_trades": 404,
+      "n_random_per_trade": 200,
+      "total_random_draws": 80800,
+      "n_bootstrap": 10000,
+      "seed": 20261201,
+      "gabungan_avg_net_pct": 0.794,
+      "gabungan_median_net_pct": 0.17,
+      "random_avg_net_pct": 0.54,
+      "random_median_net_pct": -0.081,
+      "random_wr_pct": 49.14,
+      "random_pf": 1.26,
+      "diff_pp": 0.254,
+      "bootstrap_ci95_low_pp": -0.51,
+      "bootstrap_ci95_high_pp": 1.026,
+      "p_value_one_sided": 0.262
+    },
+    "H4": {
+      "pass": false,
+      "return_pct": 105.19,
+      "ihsg_return_pct": 39.99,
+      "avg_net_pct": 0.79,
+      "buy_hold_avg_net_pct": 0.947
+    },
+    "H5": {
+      "pass": false,
+      "pf": 1.0,
+      "return_pct": 0.6
+    },
+    "H6": {
+      "pass": true,
+      "max_dd_pct": -20.04
+    },
+    "H7": {
+      "pass": false,
+      "pf": 1.27,
+      "return_pct": 35.57,
+      "n_trades": 158
+    }
+  }
+}
