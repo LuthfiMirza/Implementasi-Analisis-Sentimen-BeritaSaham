@@ -277,6 +277,20 @@ Berdasarkan audit forensik 628 closed trades (`+Rp 283,4 Jt`), 186.170 bar 15-me
 #### 2. Status Fase FF–FH: SELESAI (Aktif Produksi untuk Fitur Lolos OOS).
 Implementasi produksi terbatas ketat pada temuan yang lolos OOS (`TradeQualityGraderService`, `SignalRadarService`, `check_trailing_stop.py`, `FetchIdxDailySummaryCommand`, `IdxForeignFlowService`, `MarketBreadthAndMacroService`), terverifikasi full PHPUnit test suite dan commit atomik terbagi rata di 25–26 Nov 2026.
 
+---
+
+### Fase R1 — Uji GABUNGAN 2021–2025 (OOS mesin exit, Rp18 jt) — BERHENTI DI KALIBRASI §6.1 (30 Nov 2026)
+
+- **Laporan lengkap:** [`reports/research_r1_gabungan_oos_2021_2025.md`](reports/research_r1_gabungan_oos_2021_2025.md) | **Kode read-only:** `quant/research_r1/` (`7/7` unit test `pytest` lulus).
+- **Kualitas Data (§3.1 & §3.4):** Audit `stock_prices` membuktikan `source IS NULL` memuat tanggal libur/akhir pekan → dipakai murni `source='yahoo_history_incremental'` (`124.492` baris, `130` ticker). 11 ticker U1 bersih; 2 penyesuaian cache-only untuk `BNBR` (hapus 363 baris beku `3.800/vol=0`) & `COCO` (HMETD `2025-09-30`).
+- **Hasil Gerbang Kalibrasi (§6.1 — GAGAL, uji 2021–2025 dihentikan sesuai §6.1 & §10):**
+  - Trigger & entry akurat: `DB-in-Sim = 99,1%` (`212/214`), median selisih harga entry `0,000%`, `Sim-in-SQLite = 99,6%` (`279/280`). Namun `Sim-in-DB = 75,7%` (`67` sinyal ada di SQLite tetapi dilewati saat sinkronisasi MySQL) dan exit gagal (`corr = 0,6373 < 0,70`, `signMatch = 72,2% < 80%`, `DB avg +2,41%` vs `Daily Sim −0,61%`).
+- **Temuan Forensik Kritis (`n=208` trade vs `intraday_prices` 15m kronologis murni):**
+  - `135/214` (`63,1%`) trade DB dibuat terlambat (`≥1` hari) dan terekam memakai bug *hindsight peak* (`r_peak > best_trig["peak"]` + TS dicek sebelum SL di `check_trailing_stop.py`) serta *nominal fill* tanpa *gap-down slippage* (`56/81` SL persis `−3,50%`).
+  - Korelasi DB vs 15m aktual pada `75` trade tepat waktu mencapai **`0,8565`**, tetapi jatuh ke **`0,4992`** pada `133` trade terlambat; rata-rata profit 15m aktual hanya **`+0,28%` gross (`−0,52%` net setelah biaya `0,8%`)** vs klaim DB `+2,47%`.
+- **Rekomendasi:** **Tunda Challenge Rp18 jt (1 Des 2026)** hingga bug kronologis/slippage `check_trailing_stop.py` diperbaiki dan kalibrasi R1 diamandemen terhadap ground truth 15m aktual.
+
+
 
 
 
