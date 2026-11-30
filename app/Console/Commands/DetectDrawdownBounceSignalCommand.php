@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\NewsArticle;
+use App\Models\SkippedSignal;
 use App\Models\Stock;
 use App\Models\Trade;
 use App\Services\MarketData\IdxForeignFlowService;
@@ -136,20 +137,6 @@ class DetectDrawdownBounceSignalCommand extends Command
     private function syncPositionToJournal(string $ticker, float $price, string $dateStr, string $strategy, ?string $detail): void
     {
         try {
-            $grader = app(TradeQualityGraderService::class);
-            if (strtoupper($strategy) === 'GABUNGAN' && $grader->isBlacklisted($ticker)) {
-                $this->warn("Sync Trade Journal (open): {$ticker} termasuk daftar blacklist PF < 1.0 -- auto-entry GABUNGAN dilewati.");
-
-                return;
-            }
-
-            $stock = Stock::where('code', $ticker)->first();
-            if (! $stock) {
-                $this->warn("Sync Trade Journal (open): saham {$ticker} tidak ditemukan di tabel stocks -- dilewati.");
-
-                return;
-            }
-
             $strategyUpper = strtoupper($strategy);
             $strategyLabel = match ($strategyUpper) {
                 'MOMENTUM' => "MOMENTUM ({$detail})",
@@ -163,6 +150,38 @@ class DetectDrawdownBounceSignalCommand extends Command
                 'BOTTOM_TO_TOP' => 'bottom_to_top',
                 default => 'gabungan',
             };
+
+            $grader = app(TradeQualityGraderService::class);
+            if ($strategyUpper === 'GABUNGAN' && $grader->isBlacklisted($ticker)) {
+                $this->recordSkippedSignal(
+                    $ticker,
+                    $strategyLabelColumn,
+                    $dateStr,
+                    $price,
+                    $detail,
+                    SkippedSignal::REASON_BLACKLIST,
+                    "{$ticker} termasuk daftar blacklist PF < 1.0 (auto-entry GABUNGAN dilewati)."
+                );
+                $this->warn("Sync Trade Journal (open): {$ticker} termasuk daftar blacklist PF < 1.0 -- auto-entry GABUNGAN dilewati.");
+
+                return;
+            }
+
+            $stock = Stock::where('code', $ticker)->first();
+            if (! $stock) {
+                $this->recordSkippedSignal(
+                    $ticker,
+                    $strategyLabelColumn,
+                    $dateStr,
+                    $price,
+                    $detail,
+                    SkippedSignal::REASON_STOCK_MISSING,
+                    "Saham {$ticker} tidak ditemukan di tabel stocks."
+                );
+                $this->warn("Sync Trade Journal (open): saham {$ticker} tidak ditemukan di tabel stocks -- dilewati.");
+
+                return;
+            }
 
             $exists = Trade::where('ticker', $ticker)
                 ->whereDate('entry_date', $dateStr)
@@ -178,6 +197,15 @@ class DetectDrawdownBounceSignalCommand extends Command
                 ->where('status', 'open')
                 ->count();
             if ($openCountForStrategy >= self::MAX_CONCURRENT_POSITIONS_PER_TICKER_STRATEGY) {
+                $this->recordSkippedSignal(
+                    $ticker,
+                    $strategyLabelColumn,
+                    $dateStr,
+                    $price,
+                    $detail,
+                    SkippedSignal::REASON_MAX_CONCURRENT,
+                    "Sudah {$openCountForStrategy} posisi {$strategyLabelColumn} terbuka (batas ".self::MAX_CONCURRENT_POSITIONS_PER_TICKER_STRATEGY.').'
+                );
                 $this->warn("Sync Trade Journal (open): {$ticker} sudah {$openCountForStrategy} posisi ".
                     "{$strategyLabelColumn} terbuka (batas ".self::MAX_CONCURRENT_POSITIONS_PER_TICKER_STRATEGY.
                     "), sinyal baru @ Rp{$price} ({$dateStr}) dilewati -- tetap tercatat di ".
@@ -213,6 +241,15 @@ class DetectDrawdownBounceSignalCommand extends Command
                 || ($indicators['vol_ratio_ma20'] ?? null) !== null;
 
             if ($hasTechnicalData && $graded['grade'] === 'C') {
+                $this->recordSkippedSignal(
+                    $ticker,
+                    $strategyLabelColumn,
+                    $dateStr,
+                    $price,
+                    $detail,
+                    SkippedSignal::REASON_GRADE_C,
+                    sprintf('Grade C (skor %d, sizing 0%% — aturan FF-1 Auto-Skip).', $graded['quality_score'])
+                );
                 $this->warn(sprintf(
                     'Sync Trade Journal (open): %s (%s) mendapat Grade C (skor %d, sizing 0%% — aturan FF-1 Auto-Skip) -- tidak dibuka di /trades.',
                     $ticker,
@@ -251,6 +288,31 @@ class DetectDrawdownBounceSignalCommand extends Command
         } catch (Throwable $e) {
             $this->warn("Sync Trade Journal (open) gagal untuk {$ticker} (DB mungkin mati): ".$e->getMessage());
         }
+    }
+
+    private function recordSkippedSignal(
+        string $ticker,
+        string $strategyLabel,
+        string $entryDate,
+        float $entryPrice,
+        ?string $signalType,
+        string $reason,
+        string $reasonDetail
+    ): void {
+        SkippedSignal::firstOrCreate(
+            [
+                'ticker' => strtoupper(trim($ticker)),
+                'strategy_label' => $strategyLabel,
+                'entry_date' => $entryDate,
+                'reason' => $reason,
+            ],
+            [
+                'trigger_date' => null,
+                'entry_price' => round($entryPrice, 2),
+                'signal_type' => $signalType ? mb_substr($signalType, 0, 32) : null,
+                'detail' => $reasonDetail,
+            ]
+        );
     }
 
     private function syncActiveOpenPositionsJson(): void

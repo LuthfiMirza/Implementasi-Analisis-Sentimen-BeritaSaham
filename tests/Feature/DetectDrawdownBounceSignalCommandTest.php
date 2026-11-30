@@ -3,11 +3,13 @@
 namespace Tests\Feature;
 
 use App\Models\NewsArticle;
+use App\Models\SkippedSignal;
 use App\Models\Stock;
 use App\Models\StockPrice;
 use App\Models\Trade;
 use App\Models\User;
 use Illuminate\Support\Facades\Process;
+use PDO;
 use Tests\TestCase;
 
 class DetectDrawdownBounceSignalCommandTest extends TestCase
@@ -312,6 +314,90 @@ class DetectDrawdownBounceSignalCommandTest extends TestCase
             'ticker' => 'BRPT',
             'entry_price' => 635,
         ]);
+
+        $this->assertDatabaseHas('skipped_signals', [
+            'ticker' => 'BRPT',
+            'strategy_label' => 'gabungan',
+            'reason' => SkippedSignal::REASON_GRADE_C,
+        ]);
+    }
+
+    public function test_skipped_signals_recorded_for_max_concurrent_blacklist_and_stock_missing(): void
+    {
+        $dssa = Stock::factory()->create(['code' => 'DSSA']);
+        Stock::factory()->create(['code' => 'PSAB']);
+
+        Trade::factory()->count(3)->create([
+            'ticker' => 'DSSA',
+            'stock_id' => $dssa->id,
+            'strategy_label' => 'momentum',
+            'status' => 'open',
+        ]);
+
+        Process::fake([
+            '*' => Process::result(output: implode("\n", [
+                'SYNC_OPEN|DSSA|1200|2026-08-29|MOMENTUM|rsi70',
+                'SYNC_OPEN|PSAB|250|2026-11-20|GABUNGAN|drawdown',
+                'SYNC_OPEN|ZZZZ|100|2026-08-12|GABUNGAN|ret2d',
+            ])),
+        ]);
+
+        $this->artisan('research:detect-drawdown-bounce-signal')->assertExitCode(0);
+
+        $this->assertSame(3, Trade::count());
+        $this->assertDatabaseHas('skipped_signals', [
+            'ticker' => 'DSSA',
+            'strategy_label' => 'momentum',
+            'reason' => SkippedSignal::REASON_MAX_CONCURRENT,
+        ]);
+        $this->assertDatabaseHas('skipped_signals', [
+            'ticker' => 'PSAB',
+            'strategy_label' => 'gabungan',
+            'reason' => SkippedSignal::REASON_BLACKLIST,
+        ]);
+        $this->assertDatabaseHas('skipped_signals', [
+            'ticker' => 'ZZZZ',
+            'strategy_label' => 'gabungan',
+            'reason' => SkippedSignal::REASON_STOCK_MISSING,
+        ]);
+    }
+
+    public function test_backfill_skipped_signals_command_imports_missing_sqlite_signals(): void
+    {
+        $tmpSqlite = tempnam(sys_get_temp_dir(), 'tracker_test_').'.sqlite3';
+        try {
+            $pdo = new PDO('sqlite:'.$tmpSqlite);
+            $pdo->exec('CREATE TABLE signals (ticker TEXT, trigger_date TEXT, entry_date TEXT, entry_price REAL, signal_type TEXT)');
+            $pdo->exec("INSERT INTO signals VALUES ('BUMI', '2026-10-13', '2026-10-14', 125, 'drawdown')");
+            $pdo->exec("INSERT INTO signals VALUES ('DEWA', '2026-10-13', '2026-10-14', 240, 'ret2d')");
+
+            $bumi = Stock::factory()->create(['code' => 'BUMI']);
+            Trade::factory()->create([
+                'ticker' => 'BUMI',
+                'stock_id' => $bumi->id,
+                'strategy_label' => 'gabungan',
+                'entry_date' => '2026-10-14',
+                'notes' => 'LIVE — sinyal otomatis GABUNGAN',
+            ]);
+
+            $this->artisan('signals:backfill-skipped', [
+                '--from' => '2026-08-12',
+                '--sqlite' => $tmpSqlite,
+            ])->assertExitCode(0);
+
+            $this->assertSame(1, SkippedSignal::count());
+            $this->assertDatabaseHas('skipped_signals', [
+                'ticker' => 'DEWA',
+                'strategy_label' => 'gabungan',
+                'reason' => SkippedSignal::REASON_OTHER,
+                'detail' => 'backfill: alasan pasti tidak tercatat',
+            ]);
+            $this->assertDatabaseMissing('skipped_signals', [
+                'ticker' => 'BUMI',
+            ]);
+        } finally {
+            @unlink($tmpSqlite);
+        }
     }
 
     public function test_failed_fetch_reports_error_and_nonzero_exit(): void

@@ -80,7 +80,6 @@ class CheckTrailingStopAlertCommand extends Command
                 : 'trailing_stop';
 
             try {
-                $query = Trade::where('ticker', $ticker)->where('status', 'open');
                 $strategyLabel = $strategy ? match (strtoupper(trim($strategy))) {
                     'MOMENTUM' => 'momentum',
                     'BOTTOM_REBOUND' => 'bottom_rebound',
@@ -88,24 +87,24 @@ class CheckTrailingStopAlertCommand extends Command
                     default => 'gabungan',
                 } : null;
 
-                if ($entryDate && $strategyLabel) {
-                    $matched = (clone $query)
-                        ->whereDate('entry_date', $entryDate)
-                        ->where('strategy_label', $strategyLabel)
-                        ->get();
-                } else {
-                    $matched = collect();
+                if (! $entryDate || ! $strategyLabel) {
+                    $this->warn("Auto-Close dilewati untuk {$ticker}: entry_date atau strategy tidak lengkap.");
+
+                    continue;
                 }
 
-                if ($matched->isEmpty() && $entryDate) {
-                    $matched = (clone $query)->whereDate('entry_date', $entryDate)->get();
-                }
-
-                if ($matched->isEmpty()) {
-                    $matched = $query->orderByDesc('entry_date')->get();
-                }
+                // Fase R2-A: hapus fallback "tutup semua posisi open ticker ini".
+                // Hanya cocokkan persis (ticker, entry_date, strategy_label) pada posisi paper (is_real = false).
+                $matched = Trade::where('ticker', $ticker)
+                    ->where('status', 'open')
+                    ->where('is_real', false)
+                    ->whereDate('entry_date', $entryDate)
+                    ->where('strategy_label', $strategyLabel)
+                    ->get();
 
                 if ($matched->isEmpty()) {
+                    $this->warn("Auto-Close dilewati: tidak ada trade open yang cocok untuk {$ticker} [{$strategyLabel}] entry {$entryDate}.");
+
                     continue;
                 }
 
@@ -123,7 +122,11 @@ class CheckTrailingStopAlertCommand extends Command
                     $closedCount++;
                 }
 
-                $this->info("Auto-Close 3-Lapis Proteksi: {$matched->count()} posisi {$ticker} ditutup ({$resultType} @ Rp{$price}, {$exitDate->toDateTimeString()}).");
+                if ($matched->count() > 1) {
+                    $this->info("Auto-Close 3-Lapis Proteksi (posisi ganda {$matched->count()}x): {$matched->count()} posisi {$ticker} [{$strategyLabel}] entry {$entryDate} ditutup ({$resultType} @ Rp{$price}, {$exitDate->toDateTimeString()}).");
+                } else {
+                    $this->info("Auto-Close 3-Lapis Proteksi: 1 posisi {$ticker} [{$strategyLabel}] entry {$entryDate} ditutup ({$resultType} @ Rp{$price}, {$exitDate->toDateTimeString()}).");
+                }
             } catch (Throwable $e) {
                 $this->warn("Gagal auto-close {$ticker}: ".$e->getMessage());
             }

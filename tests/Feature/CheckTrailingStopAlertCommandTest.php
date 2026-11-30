@@ -118,6 +118,92 @@ class CheckTrailingStopAlertCommandTest extends TestCase
         $this->assertSame('closed', $reboundTrade->status);
     }
 
+    public function test_sync_alert_close_does_not_close_other_positions_when_no_exact_match(): void
+    {
+        $differentDate = Trade::factory()->create([
+            'ticker' => 'BUMI',
+            'strategy_label' => 'gabungan',
+            'entry_price' => 130,
+            'stop_loss' => 125.45,
+            'lot_size' => 1000,
+            'entry_date' => '2026-10-22 09:00:00',
+            'status' => 'open',
+            'is_real' => false,
+        ]);
+
+        $differentStrategy = Trade::factory()->create([
+            'ticker' => 'BUMI',
+            'strategy_label' => 'bottom_rebound',
+            'entry_price' => 125,
+            'stop_loss' => 120.63,
+            'lot_size' => 1000,
+            'entry_date' => '2026-10-19 09:00:00',
+            'status' => 'open',
+            'is_real' => false,
+        ]);
+
+        $realTrade = Trade::factory()->create([
+            'ticker' => 'BUMI',
+            'strategy_label' => 'gabungan',
+            'entry_price' => 125,
+            'stop_loss' => 120.63,
+            'lot_size' => 1000,
+            'entry_date' => '2026-10-19 09:00:00',
+            'status' => 'open',
+            'is_real' => true,
+        ]);
+
+        Process::fake([
+            '*' => Process::result(output: "SYNC_ALERT_CLOSE|BUMI|117.00|2026-10-20 09:00|stop_loss|GABUNGAN|2026-10-19\n"),
+        ]);
+
+        $this->artisan('research:check-trailing-stop-alert')
+            ->expectsOutputToContain('Auto-Close dilewati: tidak ada trade open yang cocok')
+            ->assertExitCode(0);
+
+        $this->assertSame('open', $differentDate->fresh()->status);
+        $this->assertSame('open', $differentStrategy->fresh()->status);
+        $this->assertSame('open', $realTrade->fresh()->status);
+    }
+
+    public function test_sync_alert_close_closes_duplicate_same_date_same_strategy_and_logs_count(): void
+    {
+        $first = Trade::factory()->create([
+            'ticker' => 'BUMI',
+            'strategy_label' => 'gabungan',
+            'entry_price' => 125,
+            'stop_loss' => 120.63,
+            'lot_size' => 1000,
+            'entry_date' => '2026-10-19 09:00:00',
+            'status' => 'open',
+            'is_real' => false,
+        ]);
+
+        $second = Trade::factory()->create([
+            'ticker' => 'BUMI',
+            'strategy_label' => 'gabungan',
+            'entry_price' => 125,
+            'stop_loss' => 120.63,
+            'lot_size' => 1000,
+            'entry_date' => '2026-10-19 09:00:00',
+            'status' => 'open',
+            'is_real' => false,
+        ]);
+
+        Process::fake([
+            '*' => Process::result(output: "SYNC_ALERT_CLOSE|BUMI|117.00|2026-10-20 09:00|stop_loss|GABUNGAN|2026-10-19\n"),
+        ]);
+
+        $this->artisan('research:check-trailing-stop-alert')
+            ->expectsOutputToContain('posisi ganda 2x')
+            ->assertExitCode(0);
+
+        $this->assertSame('closed', $first->fresh()->status);
+        $this->assertSame('closed', $second->fresh()->status);
+        $this->assertEquals(117.0, (float) $first->fresh()->exit_price);
+        $this->assertEquals(117.0, (float) $second->fresh()->exit_price);
+    }
+
     public function test_failed_fetch_reports_error_and_nonzero_exit(): void
     {
         Process::fake([

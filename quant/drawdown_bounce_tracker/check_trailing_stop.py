@@ -38,6 +38,7 @@ when MySQL is off, matching detect_signal.py's resilience. Manage it from Telegr
 """
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from datetime import date
@@ -48,17 +49,17 @@ import yfinance as yf
 
 sys.path.insert(0, str(Path(__file__).parent))
 from detect_signal import send_telegram_alert  # noqa: E402
+from exit_engine import (  # noqa: E402
+    PULLBACK_THRESHOLD,
+    TARGET_HOLD_DAYS,
+    TS_ACTIVATION_BUFFER,
+    WARN_HOLD_DAYS,
+    evaluate_exit,
+    get_pullback_threshold,
+)
 
-PULLBACK_THRESHOLD = 0.02  # 2% -- tighter than daily ATR (~5.8-6.0%), chosen deliberately by the
-# user after seeing this WILL fire on ordinary intraday noise sometimes, in exchange for catching
-# genuine reversals close to real-time instead of lagging by up to 1.5h.
-TS_ACTIVATION_BUFFER = 0.02  # Fase FF-2 OOS (193 trades, 15m chronological): TS 2.0% only activates
-# once Peak >= Entry * 1.02 (+2.0% buffer), winning BOTH Discovery (PF 3.37->3.48) & Holdout Crisis
-# (PF 1.01->1.03), lifting WR 45.1%->50.8% & slashing negative trailing-stop exits by 74.5%.
 NEW_HIGH_THRESHOLD = 0.05  # 5% -- Fase AU: new peak counts as a "milestone" worth a PUNCAK BARU
 # alert once it's this much above the last-notified peak (or entry price, before the first one).
-TARGET_HOLD_DAYS = 10  # trading days -- the exit that won in Fase AB/AD/AE
-WARN_HOLD_DAYS = TARGET_HOLD_DAYS - 1  # H-1 (Fase AL): peringatan sehari sebelum target
 POSITIONS_PATH = Path(__file__).parent / "open_positions.json"
 
 
@@ -96,119 +97,72 @@ def compute_snapshot(
     (yang bisa kirim alert) dan oleh telegram_commands.py::format_status() (murni tampilan on-
     demand pas user ketik /status, terlepas dari apakah alert otomatis sudah pernah terkirim).
 
-    Fase BW: puncak TIDAK LAGI menghitung intraday HARI ENTRY ITU SENDIRI -- cuma
-    max(entry_price, High hari-hari SESUDAH entry). Ini menyamakan definisi "puncak" dengan
-    backtest yang memvalidasi aturan trailing-stop (screen_candidates.py/research_average_down.py:
-    peak dimulai FLAT di entry Close, baru bertambah dari entry_idx+1 dan seterusnya) -- backtest
-    itu TIDAK PERNAH menghitung intraday hari entry sebagai bagian puncak.
-
-    Fase Chronological 15m Guard: jika bar terakhir (misal 16:00 pre-closing/closing) memantul
-    tipis sehingga terlihat mundur < 2.0%, fungsi ini juga memeriksa bar-bar 15 menit secara
-    kronologis sesudah hari entry. Jika pada jam bursa (misal 14:00 atau 15:00) harga sempat
-    mundur >= 2.0% (atau >= 2.5% untuk BOTTOM_TO_TOP profit >= 3%) dari puncak berjalannya,
-    maka trigger kronologis tersebut tetap tertangkap akurat dan tidak terlewat."""
+    Fase R2-A: delegasikan evaluasi exit kronologis sepenuhnya ke `exit_engine.evaluate_exit`
+    (berhenti di trigger PERTAMA secara kronologis, SL diperiksa sebelum TS dalam bar yang sama,
+    harga keluar = harga bar riil termasuk gap-down). Menghapus bug lookahead `best_trig` dan
+    pengisian harga nominal."""
     df = fetch_15m_since(ticker, entry_date)
     if df is None:
         return None
 
     entry_day = pd.Timestamp(entry_date, tz="Asia/Jakarta").normalize()
     after_entry_day = df[df.index.normalize() > entry_day]
+    trading_days = int(df.index.normalize().nunique())
+
+    trig = evaluate_exit(
+        bars=df,
+        entry_date=entry_date,
+        entry_price=entry_price,
+        strategy=strategy,
+        max_hold_days=None,
+    )
+    if trig is not None:
+        return {
+            "peak": trig["peak"],
+            "peak_ts": trig["peak_ts"],
+            "current": trig["exit_price"],
+            "current_ts": trig["exit_at"],
+            "pullback": trig["pullback_pct"],
+            "unrealized_pct": trig["unrealized_pct"],
+            "trading_days": trig["trading_days"],
+            "exit_trigger": trig,
+        }
 
     if not after_entry_day.empty and float(after_entry_day["High"].max()) > entry_price:
         peak = float(after_entry_day["High"].max())
         peak_ts = after_entry_day["High"].idxmax()
     else:
-        # Belum ada hari SESUDAH entry yang bikin rekor baru di atas harga entry -- puncak
-        # dianggap = harga entry itu sendiri (persis logika backtest: peak awal = entry Close).
         peak = entry_price
         entry_day_bars = df[df.index.normalize() == entry_day]
         peak_ts = entry_day_bars.index[-1] if not entry_day_bars.empty else df.index[0]
 
     current = float(df["Close"].iloc[-1])
     current_ts = df.index[-1]
-    pullback = (peak - current) / peak
-    trading_days = df.index.normalize().nunique()
-
-    if not after_entry_day.empty:
-        gain_from_entry = (peak - entry_price) / entry_price if entry_price else 0.0
-        eff_thresh = (
-            0.025
-            if (strategy == "BOTTOM_TO_TOP" and gain_from_entry >= 0.03)
-            else PULLBACK_THRESHOLD
-        )
-        ts_ready_on_latest = (
-            peak >= entry_price * (1.0 + TS_ACTIVATION_BUFFER)
-            and pullback >= eff_thresh
-        )
-        if not ts_ready_on_latest:
-            r_peak = entry_price
-            r_peak_ts = after_entry_day.index[0]
-            best_trig: dict | None = None
-            for ts, row in after_entry_day.iterrows():
-                h = float(row["High"])
-                c = float(row["Close"])
-                if h > r_peak:
-                    r_peak = h
-                    r_peak_ts = ts
-                if r_peak >= entry_price * (1.0 + TS_ACTIVATION_BUFFER):
-                    r_gain = (r_peak - entry_price) / entry_price
-                    r_thresh = (
-                        0.025
-                        if (strategy == "BOTTOM_TO_TOP" and r_gain >= 0.03)
-                        else PULLBACK_THRESHOLD
-                    )
-                    r_pb = (r_peak - c) / r_peak
-                    if r_pb >= r_thresh:
-                        if best_trig is None or r_peak > best_trig["peak"]:
-                            best_trig = {
-                                "peak": r_peak,
-                                "peak_ts": r_peak_ts,
-                                "current": c,
-                                "current_ts": ts,
-                                "pullback": r_pb,
-                            }
-            if best_trig is not None:
-                peak = best_trig["peak"]
-                peak_ts = best_trig["peak_ts"]
-                current = best_trig["current"]
-                current_ts = best_trig["current_ts"]
-                pullback = best_trig["pullback"]
-            else:
-                sl_mult = 0.97 if strategy == "BOTTOM_TO_TOP" else 0.965
-                sl_price = round(entry_price * sl_mult, 2)
-                sl_bars = after_entry_day[after_entry_day["Close"] <= sl_price]
-                if not sl_bars.empty and current > sl_price:
-                    first_sl_ts = sl_bars.index[0]
-                    current = float(sl_bars["Close"].iloc[0])
-                    current_ts = first_sl_ts
-                    # Recompute peak strictly up to first_sl_ts (prevent future peak from turning a past SL into TS)
-                    pre_sl = after_entry_day[after_entry_day.index <= first_sl_ts]
-                    if not pre_sl.empty and float(pre_sl["High"].max()) > entry_price:
-                        peak = float(pre_sl["High"].max())
-                        peak_ts = pre_sl["High"].idxmax()
-                    else:
-                        peak = entry_price
-                        peak_ts = first_sl_ts
-                    pullback = (peak - current) / peak
-
+    pullback = (peak - current) / peak if peak > 0 else 0.0
     unrealized_pct = (current - entry_price) / entry_price
 
     return {
-        "peak": peak, "peak_ts": peak_ts, "current": current, "current_ts": current_ts,
-        "pullback": pullback, "unrealized_pct": unrealized_pct, "trading_days": trading_days,
+        "peak": peak,
+        "peak_ts": peak_ts,
+        "current": current,
+        "current_ts": current_ts,
+        "pullback": pullback,
+        "unrealized_pct": unrealized_pct,
+        "trading_days": trading_days,
+        "exit_trigger": None,
     }
 
 
-def check_position(position: dict) -> None:
+def _send_alert(message: str, dry_run: bool) -> None:
+    if dry_run:
+        return
+    send_telegram_alert(message)
+
+
+def check_position(position: dict, dry_run: bool = False) -> None:
     ticker = position["ticker"]
     entry_date = position["entry_date"]
     entry_price = float(position["entry_price"])
-    signal_type = position.get("signal_type", "ret2d")
-    # Fase BU: dua strategi otomatis (GABUNGAN/MOMENTUM) bisa punya posisi terbuka bersamaan di
-    # saham yang sama sejak register_open_position() dikunci per (ticker, strategy) -- label ini
-    # ditambahkan ke SEMUA alert supaya user tidak bingung posisi mana yang dimaksud (kejadian
-    # nyata 13 Agu 2026: BRPT MOMENTUM disangka "Sinyal Beli" karena alertnya tidak menyebut
-    # strategi apa pun).
     strategy = position.get("strategy", "GABUNGAN")
     label = f"{ticker} [{strategy}]"
 
@@ -222,29 +176,31 @@ def check_position(position: dict) -> None:
     pullback = snap["pullback"]
     unrealized_pct = snap["unrealized_pct"]
     trading_days = snap["trading_days"]
+    exit_trigger = snap.get("exit_trigger")
 
-    is_bottom_to_top = strategy == "BOTTOM_TO_TOP"
+    is_bottom_to_top = strategy.upper() == "BOTTOM_TO_TOP"
     gain_from_entry = (peak - entry_price) / entry_price if entry_price else 0.0
-    pullback_thresh = 0.025 if (is_bottom_to_top and gain_from_entry >= 0.03) else PULLBACK_THRESHOLD
+    pullback_thresh = get_pullback_threshold(strategy, entry_price, peak)
     exit_mode = (
         "Lock-2.5%/SL-3%"
         if (is_bottom_to_top and gain_from_entry >= 0.03)
         else ("TS-2%/SL-3%" if is_bottom_to_top else "TS-2%/SL-3.5%")
     )
 
+    trigger_tag = f" | TRIGGER={exit_trigger['result']}@{exit_trigger['exit_price']:.2f}" if exit_trigger else ""
     print(
         f"{label}: entry {entry_price:.0f} ({entry_date}) | puncak {peak:.0f} "
         f"({peak_ts.strftime('%d %b %H:%M')}) | sekarang {current:.0f} "
         f"({current_ts.strftime('%d %b %H:%M')}) | mundur {pullback:.1%} | "
-        f"hari bursa ke-{trading_days} | P&L {unrealized_pct:+.1%} | exit={exit_mode}"
+        f"hari bursa ke-{trading_days} | P&L {unrealized_pct:+.1%} | exit={exit_mode}{trigger_tag}"
     )
 
-    # --- Lapis 2: Puncak Baru & Trailing Stop 2.0% dari Puncak (Kunci Cuan) ---
+    # --- Milestone: Puncak Baru (+5% dari milestone sebelumnya) ---
     milestone_base = position.get("milestone_peak") or entry_price
     if peak >= milestone_base * (1 + NEW_HIGH_THRESHOLD):
         gain_from_last = (peak - milestone_base) / milestone_base
         new_stop_level = peak * (1 - pullback_thresh)
-        send_telegram_alert(
+        _send_alert(
             f"\U0001F389 <b>PUNCAK BARU: {label}</b>\n\n"
             f"Harga bikin rekor tertinggi baru sejak entry: <b>Rp{peak:.0f}</b> "
             f"({peak_ts.strftime('%d %b %H:%M')}), naik <b>{gain_from_last:+.1%}</b> dari puncak "
@@ -253,123 +209,157 @@ def check_position(position: dict) -> None:
             f"<b>P&amp;L saat ini</b>: {unrealized_pct:+.1%}\n\n"
             f"Level trailing stop ikut naik ke sekitar <b>Rp{new_stop_level:.0f}</b> "
             f"({pullback_thresh:.1%} di bawah puncak baru ini). Alert saja -- keputusan tetap "
-            f"di kamu."
+            f"di kamu.",
+            dry_run=dry_run,
         )
-        position["milestone_peak"] = peak
-        print(f"  -> ALERT PUNCAK BARU terkirim (Rp{peak:.0f}, {gain_from_last:+.1%} dari puncak sebelumnya).")
+        if not dry_run:
+            position["milestone_peak"] = peak
+        prefix = "[DRY-RUN] " if dry_run else ""
+        print(f"  -> {prefix}ALERT PUNCAK BARU terkirim (Rp{peak:.0f}, {gain_from_last:+.1%} dari puncak sebelumnya).")
 
-    # --- Lapis 2 Exit: trailing stop / kunci profit (Prioritas Kronologis) ---
-    alerted_at_peak = position.get("alerted_pullback_at_peak") or 0
-    ts_level_price = round(peak * (1 - pullback_thresh), 2)
-    has_ts_triggered = False
-    # Fase FF-2 OOS: trailing stop HANYA aktif bila Peak >= Entry * (1 + TS_ACTIVATION_BUFFER) (+2.0%).
-    # Mencegah noise pembukaan (+0.5%..+1.8%) memicu negative trailing stop; penurunan di bawah entry
-    # tetap menjadi tanggung jawab Lapis 1 (Hard SL -3.5% / -3.0%).
-    if peak >= entry_price * (1.0 + TS_ACTIVATION_BUFFER) and pullback >= pullback_thresh and peak > alerted_at_peak:
-        gain_from_entry = (peak - entry_price) / entry_price
-        if is_bottom_to_top:
-            title = "KUNCI PROFIT (MUNDUR 2.5% DARI PUNCAK)" if gain_from_entry >= 0.03 else "TRAILING STOP"
-            msg_header = f"💰 <b>{title}: {label}</b>"
-        else:
-            msg_header = f"\U0001F534 <b>TRAILING STOP: {label}</b>"
+    # --- Exit Kronologis Pertama dari exit_engine.evaluate_exit ---
+    if exit_trigger is not None:
+        trig_result = exit_trigger["result"]
+        real_exit_price = float(exit_trigger["exit_price"])
+        exit_at = exit_trigger["exit_at"]
+        trigger_level = float(exit_trigger["trigger_level"])
 
-        send_telegram_alert(
-            f"{msg_header}\n\n"
-            f"Harga mundur <b>{pullback:.1%}</b> dari puncak sejak entry.\n\n"
-            f"<b>Entry</b>: {entry_date} @ Rp{entry_price:.0f}\n"
-            f"<b>Puncak</b>: {peak_ts.strftime('%d %b %H:%M')} @ Rp{peak:.0f}\n"
-            f"<b>Level TS</b>: Rp{ts_level_price:.2f}\n"
-            f"<b>Sekarang</b>: {current_ts.strftime('%d %b %H:%M')} @ Rp{current:.0f}\n"
-            f"<b>P&amp;L</b>: {unrealized_pct:+.1%} dari entry\n\n"
-            f"Posisi otomatis ditutup di Trade Journal pada level Trailing Stop untuk mengunci profit."
-        )
-        position["alerted_pullback_pct"] = pullback
-        position["alerted_pullback_at_peak"] = peak
-        print(f"  -> ALERT TRAILING STOP terkirim ({pullback:.1%}, puncak Rp{peak:.0f}, TS Rp{ts_level_price:.2f}).")
-        print(f"SYNC_ALERT_CLOSE|{ticker}|{ts_level_price:.2f}|{current_ts.strftime('%Y-%m-%d %H:%M')}|trailing_stop|{strategy}|{entry_date}")
-        has_ts_triggered = True
+        if trig_result == "trailing_stop":
+            alerted_at_peak = position.get("alerted_pullback_at_peak") or 0
+            if peak > alerted_at_peak:
+                if is_bottom_to_top:
+                    title = "KUNCI PROFIT (MUNDUR 2.5% DARI PUNCAK)" if gain_from_entry >= 0.03 else "TRAILING STOP"
+                    msg_header = f"💰 <b>{title}: {label}</b>"
+                else:
+                    msg_header = f"\U0001F534 <b>TRAILING STOP: {label}</b>"
 
-    # --- Lapis 1 Exit: Hard Stop Loss (Hanya jika Trailing Stop belum terpicu di harga lebih tinggi) ---
-    min_sl_thresh = entry_price * (0.97 if is_bottom_to_top else 0.965)
-    if not (has_ts_triggered and ts_level_price > min_sl_thresh):
-        # --- Khusus BOTTOM_TO_TOP: Alert Hard Stop Loss 3.0% ---
-        if is_bottom_to_top:
-            sl_price = round(entry_price * 0.97, 2)
-            if current <= sl_price and not position.get("alerted_sl"):
-                send_telegram_alert(
-                    f"\U0001F6A8 <b>CUT LOSS (STOP LOSS 3%): {label}</b>\n\n"
-                    f"Harga menyentuh batas risiko stop loss 3.0%: <b>Rp{current:.0f}</b> (SL: Rp{sl_price:.0f}).\n\n"
+                _send_alert(
+                    f"{msg_header}\n\n"
+                    f"Harga mundur <b>{pullback:.1%}</b> dari puncak sejak entry.\n\n"
                     f"<b>Entry</b>: {entry_date} @ Rp{entry_price:.0f}\n"
-                    f"<b>Kerugian Saat Ini</b>: {unrealized_pct:+.1%}\n\n"
-                    f"⚠️ Segera pastikan order Auto Cut Loss di broker tereksekusi untuk mencegah kerugian lebih dalam (anti-minus 5%)!"
+                    f"<b>Puncak</b>: {peak_ts.strftime('%d %b %H:%M')} @ Rp{peak:.0f}\n"
+                    f"<b>Level TS</b>: Rp{trigger_level:.2f}\n"
+                    f"<b>Harga keluar riil</b>: Rp{real_exit_price:.2f} ({exit_at.strftime('%d %b %H:%M')})\n"
+                    f"<b>P&amp;L</b>: {unrealized_pct:+.1%} dari entry\n\n"
+                    f"Posisi otomatis ditutup di Trade Journal pada harga keluar riil bar 15 menit.",
+                    dry_run=dry_run,
                 )
-                position["alerted_sl"] = True
-                print(f"  -> ALERT CUT LOSS 3% terkirim (Harga Rp{current:.0f} <= SL Rp{sl_price:.0f}).")
-                print(f"SYNC_ALERT_CLOSE|{ticker}|{sl_price:.2f}|{current_ts.strftime('%Y-%m-%d %H:%M')}|stop_loss|{strategy}|{entry_date}")
-        # --- GABUNGAN / MOMENTUM / BOTTOM_REBOUND: Alert Stop Loss Pengaman -3.5% (Golden Compromise) ---
-        elif strategy in ("GABUNGAN", "MOMENTUM", "BOTTOM_REBOUND"):
-            sl_price = round(entry_price * 0.965, 2)
-            if current <= sl_price and not position.get("alerted_sl_initial"):
-                send_telegram_alert(
-                    f"\U0001F6A8 <b>PERINGATAN CUT LOSS (STOP LOSS -3.5%): {label}</b>\n\n"
-                    f"Harga menyentuh batas risiko stop loss -3.5%: <b>Rp{current:.0f}</b> (Level SL: Rp{sl_price:.0f}).\n\n"
+                if not dry_run:
+                    position["alerted_pullback_pct"] = pullback
+                    position["alerted_pullback_at_peak"] = peak
+                prefix = "[DRY-RUN] " if dry_run else ""
+                print(
+                    f"  -> {prefix}ALERT TRAILING STOP terkirim ({pullback:.1%}, puncak Rp{peak:.0f}, "
+                    f"level TS Rp{trigger_level:.2f}, harga keluar riil: Rp{real_exit_price:.2f})."
+                )
+                print(
+                    f"SYNC_ALERT_CLOSE|{ticker}|{real_exit_price:.2f}|{exit_at.strftime('%Y-%m-%d %H:%M')}"
+                    f"|trailing_stop|{strategy}|{entry_date}"
+                )
+
+        elif trig_result == "stop_loss":
+            if is_bottom_to_top and not position.get("alerted_sl"):
+                _send_alert(
+                    f"\U0001F6A8 <b>CUT LOSS (STOP LOSS 3%): {label}</b>\n\n"
+                    f"Harga menyentuh batas risiko stop loss 3.0%: <b>Rp{real_exit_price:.2f}</b> "
+                    f"(Level SL: Rp{trigger_level:.2f}).\n\n"
                     f"<b>Entry</b>: {entry_date} @ Rp{entry_price:.0f}\n"
+                    f"<b>Harga keluar riil</b>: Rp{real_exit_price:.2f} ({exit_at.strftime('%d %b %H:%M')})\n"
+                    f"<b>Kerugian Saat Ini</b>: {unrealized_pct:+.1%}\n\n"
+                    f"⚠️ Segera pastikan order Auto Cut Loss di broker tereksekusi untuk mencegah kerugian lebih dalam (anti-minus 5%)!",
+                    dry_run=dry_run,
+                )
+                if not dry_run:
+                    position["alerted_sl"] = True
+                prefix = "[DRY-RUN] " if dry_run else ""
+                print(
+                    f"  -> {prefix}ALERT CUT LOSS 3% terkirim (harga keluar riil: Rp{real_exit_price:.2f} "
+                    f"<= SL Rp{trigger_level:.2f})."
+                )
+                print(
+                    f"SYNC_ALERT_CLOSE|{ticker}|{real_exit_price:.2f}|{exit_at.strftime('%Y-%m-%d %H:%M')}"
+                    f"|stop_loss|{strategy}|{entry_date}"
+                )
+            elif strategy.upper() in ("GABUNGAN", "MOMENTUM", "BOTTOM_REBOUND") and not position.get("alerted_sl_initial"):
+                _send_alert(
+                    f"\U0001F6A8 <b>PERINGATAN CUT LOSS (STOP LOSS -3.5%): {label}</b>\n\n"
+                    f"Harga menyentuh batas risiko stop loss -3.5%: <b>Rp{real_exit_price:.2f}</b> "
+                    f"(Level SL: Rp{trigger_level:.2f}).\n\n"
+                    f"<b>Entry</b>: {entry_date} @ Rp{entry_price:.0f}\n"
+                    f"<b>Harga keluar riil</b>: Rp{real_exit_price:.2f} ({exit_at.strftime('%d %b %H:%M')})\n"
                     f"<b>Kerugian Saat Ini</b>: {unrealized_pct:+.1%}\n\n"
                     f"⚠️ Batas toleransi risiko teruji optimal (-3.5%) telah tercapai. "
-                    f"Disiplin eksekusi Cut Loss di broker/StockBit untuk membatasi kerugian dan melindungi modal!"
+                    f"Disiplin eksekusi Cut Loss di broker/StockBit untuk membatasi kerugian dan melindungi modal!",
+                    dry_run=dry_run,
                 )
-                position["alerted_sl_initial"] = True
-                print(f"  -> ALERT CUT LOSS -3.5% terkirim (Harga Rp{current:.0f} <= SL Rp{sl_price:.0f}).")
-                print(f"SYNC_ALERT_CLOSE|{ticker}|{sl_price:.2f}|{current_ts.strftime('%Y-%m-%d %H:%M')}|stop_loss|{strategy}|{entry_date}")
+                if not dry_run:
+                    position["alerted_sl_initial"] = True
+                prefix = "[DRY-RUN] " if dry_run else ""
+                print(
+                    f"  -> {prefix}ALERT CUT LOSS -3.5% terkirim (harga keluar riil: Rp{real_exit_price:.2f} "
+                    f"<= SL Rp{trigger_level:.2f})."
+                )
+                print(
+                    f"SYNC_ALERT_CLOSE|{ticker}|{real_exit_price:.2f}|{exit_at.strftime('%Y-%m-%d %H:%M')}"
+                    f"|stop_loss|{strategy}|{entry_date}"
+                )
 
-    # Fase CS: alert target-waktu 10 hari cuma valid utk strategi yang BENERAN divalidasi pakai
-    # exit waktu tetap (GABUNGAN/MOMENTUM, Fase AB/AD/AE). BOTTOM_REBOUND TIDAK divalidasi pakai
-    # target waktu -- backtest-nya cuma trailing-stop 2% murni (MAX_HOLDING_BARS di backtest
-    # cuma batas simulasi, bukan aturan). Tanpa guard ini, posisi bottom-rebound yang somehow
-    # bertahan 10 hari bakal dapat alert yang ngutip temuan backtest STRATEGI LAIN seolah berlaku
-    # buat dia juga -- salah kaprah, walau kemungkinan kecil kejadian (rata-rata bottom-rebound
-    # keluar dalam ~1 hari bursa per backtest, trailing 2% terlalu ketat utk bertahan lama).
-    uses_time_target = strategy in ("GABUNGAN", "MOMENTUM")
+    uses_time_target = strategy.upper() in ("GABUNGAN", "MOMENTUM")
 
     # --- Alert 1.5: H-1 warning (day 9), before the day-10 target below ---
     if uses_time_target and WARN_HOLD_DAYS <= trading_days < TARGET_HOLD_DAYS and position.get("alerted_day9") is None:
-        send_telegram_alert(
+        _send_alert(
             f"\U0001F7E1 <b>H-1 TARGET WAKTU: {label}</b>\n\n"
             f"Posisi sudah <b>{trading_days} hari bursa</b> sejak entry -- besok (hari bursa "
             f"berikutnya) kena target waktu {TARGET_HOLD_DAYS} hari.\n\n"
             f"<b>Entry</b>: {entry_date} @ Rp{entry_price:.0f}\n"
             f"<b>Sekarang</b>: Rp{current:.0f} ({unrealized_pct:+.1%})\n\n"
             f"Peringatan awal supaya ada waktu bersiap, bukan mendadak di hari-H. Alert saja -- "
-            f"keputusan tetap di kamu."
+            f"keputusan tetap di kamu.",
+            dry_run=dry_run,
         )
-        position["alerted_day9"] = trading_days
-        print(f"  -> ALERT H-1 TARGET WAKTU terkirim (hari ke-{trading_days}).")
+        if not dry_run:
+            position["alerted_day9"] = trading_days
+        prefix = "[DRY-RUN] " if dry_run else ""
+        print(f"  -> {prefix}ALERT H-1 TARGET WAKTU terkirim (hari ke-{trading_days}).")
 
     # --- Alert 2: 10-trading-day target ---
     if uses_time_target and trading_days >= TARGET_HOLD_DAYS and position.get("alerted_day10") is None:
-        send_telegram_alert(
+        _send_alert(
             f"\U0001F7E0 <b>TARGET WAKTU {TARGET_HOLD_DAYS} HARI: {label}</b>\n\n"
             f"Posisi sudah <b>{trading_days} hari bursa</b> sejak entry.\n\n"
             f"<b>Entry</b>: {entry_date} @ Rp{entry_price:.0f}\n"
             f"<b>Sekarang</b>: Rp{current:.0f} ({unrealized_pct:+.1%})\n\n"
             f"Aturan hasil backtest (Fase AB/AD/AE): keluar di {TARGET_HOLD_DAYS} hari bursa "
             f"mengalahkan semua varian exit indikator overbought yang diuji.\n\n"
-            f"Alert saja -- keputusan tetap di kamu."
+            f"Alert saja -- keputusan tetap di kamu.",
+            dry_run=dry_run,
         )
-        position["alerted_day10"] = trading_days
-        print(f"  -> ALERT TARGET WAKTU terkirim (hari ke-{trading_days}).")
+        if not dry_run:
+            position["alerted_day10"] = trading_days
+        prefix = "[DRY-RUN] " if dry_run else ""
+        print(f"  -> {prefix}ALERT TARGET WAKTU terkirim (hari ke-{trading_days}).")
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description="Monitor trailing-stop & hard stop-loss alerts.")
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Evaluate open positions without sending Telegram alerts or modifying open_positions.json.",
+    )
+    args = parser.parse_args(argv)
+
     positions = load_positions()
     if not positions:
         print("Tidak ada posisi terpantau (open_positions.json kosong).")
         return
 
     for position in positions:
-        check_position(position)
+        check_position(position, dry_run=args.dry_run)
 
-    save_positions(positions)
+    if not args.dry_run:
+        save_positions(positions)
 
 
 if __name__ == "__main__":

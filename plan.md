@@ -290,6 +290,17 @@ Implementasi produksi terbatas ketat pada temuan yang lolos OOS (`TradeQualityGr
   - Korelasi DB vs 15m aktual pada `75` trade tepat waktu mencapai **`0,8565`**, tetapi jatuh ke **`0,4992`** pada `133` trade terlambat; rata-rata profit 15m aktual hanya **`+0,28%` gross (`−0,52%` net setelah biaya `0,8%`)** vs klaim DB `+2,47%`.
 - **Rekomendasi:** **Tunda Challenge Rp18 jt (1 Des 2026)** hingga bug kronologis/slippage `check_trailing_stop.py` diperbaiki dan kalibrasi R1 diamandemen terhadap ground truth 15m aktual.
 
+---
+
+### Fase R2-A — Perbaikan Mesin Exit Live Kronologis, Real Fill Price, & Pencatatan Sinyal Dilewati (30 Nov 2026)
+
+- **Mesin Exit Murni (`quant/drawdown_bounce_tracker/exit_engine.py`):** Fungsi murni `evaluate_exit()` (tanpa I/O/yfinance/Telegram) yang menelusuri bar 15m secara kronologis satu kali jalan, berhenti di trigger PERTAMA (SL dicek sebelum TS dalam bar yang sama), dan mengembalikan harga bar aktual (termasuk `min(Open, Close)` untuk gap-down SL di bar pertama hari itu). Seluruh konstanta strategi (SL `-3,5%`/`-3,0%`, TS `2%`/`2,5%`, aktivasi `+2%`) tetap dibekukan.
+- **Refaktor Tracker Live (`check_trailing_stop.py`):** `compute_snapshot()` dan `check_position()` kini memakai `exit_engine.evaluate_exit()`, menghapus bug *hindsight peak* (`best_trig`) dan *nominal fill*. `SYNC_ALERT_CLOSE` memakai `exit_price` & `exit_at` riil; ditambahkan mode `--dry-run` (tanpa Telegram, tanpa menulis `open_positions.json`).
+- **Perbaikan Jembatan PHP (`CheckTrailingStopAlertCommand`):** Menghapus fallback berbahaya yang menutup semua posisi open lintas tanggal/strategi; kini wajib cocok persis `(ticker, entry_date, strategy_label)` pada posisi `is_real = 0` (jika tidak cocok → `warn` & lewati).
+- **Pencatatan Sinyal Dilewati (`skipped_signals` + `signals:backfill-skipped`):** Tabel baru `skipped_signals` merekam setiap sinyal yang dilewati di `DetectDrawdownBounceSignalCommand` (`blacklist`, `stock_missing`, `max_concurrent`, `grade_c`). Backfill sejak `2026-08-12` dari `tracker.sqlite3` menyimpan **83 baris** (`gabungan=69`, `momentum=10`, `bottom_rebound=2`, `bottom_to_top=2`).
+- **Verifikasi:** `pytest quant/drawdown_bounce_tracker/` (`13/13` lulus, termasuk regresi fixture 15m asli `BRPT #759`), `--dry-run` pada 3 posisi open (`TINS` ×2, `BRPT`), dan full suite `php artisan test` hijau.
+
+
 
 
 
