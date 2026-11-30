@@ -43,36 +43,36 @@
     </div>
   </div>
 
-  {{-- ── BANNER RESTATEMENT P&L JUJUR (Fase R2-B) ── --}}
-  <div class="rounded-2xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-200 flex items-start gap-2.5">
+  {{-- ── BANNER RESTATEMENT P&L JUJUR (Fase R2-B, overflow fix Fase R3-1) ── --}}
+  <div class="rounded-2xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-200 flex items-start gap-2.5 overflow-hidden">
     <x-heroicon-o-exclamation-triangle class="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-    <div>
-      <p class="font-semibold text-amber-100">
-        Angka forward sebelum 1 Des 2026 dihitung ulang karena bug mesin exit — lihat <code class="px-1 py-0.5 rounded bg-amber-950/60 text-amber-200">reports/audit_r1_dan_pnl_forward_20261130.md</code>
+    <div class="min-w-0 flex-1">
+      <p class="font-semibold text-amber-100 break-words">
+        Angka forward sebelum 1 Des 2026 dihitung ulang karena bug mesin exit — lihat <code class="px-1 py-0.5 rounded bg-amber-950/60 text-amber-200 break-all">reports/audit_r1_dan_pnl_forward_20261130.md</code>
       </p>
-      <p class="text-[11px] text-amber-200/80 mt-0.5">
-        Kolom lama di database tetap disimpan utuh sebagai bukti skripsi. Kolom <b>Jujur (setelah biaya)</b> dihitung kronologis pada bar 15 menit asli memakai <code>exit_engine.py</code> (biaya 0,8% round-trip). Trade riil (<code>is_real=1</code>) tidak terdampak.
+      <p class="text-[11px] text-amber-200/80 mt-0.5 break-words">
+        Kolom lama di database tetap disimpan utuh sebagai bukti skripsi. Kolom <b>Jujur (setelah biaya)</b> dihitung kronologis pada bar 15 menit asli memakai <code class="break-all">exit_engine.py</code> (biaya 0,8% round-trip). Trade riil (<code class="break-all">is_real=1</code>) tidak terdampak.
       </p>
     </div>
   </div>
 
   {{-- ── AUDIT FORWARD: TERCATAT (LAMA) vs JUJUR (SETELAH BIAYA) ── --}}
   @if(!empty($honestStrategyComparison))
-  <div class="glass-card border border-slate-800/80 rounded-2xl overflow-hidden">
+  <div class="glass-card border border-slate-800/80 rounded-2xl overflow-hidden min-w-0">
     <div class="px-5 py-3.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
-      <div>
+      <div class="min-w-0">
         <h2 class="text-sm font-semibold text-slate-200 uppercase tracking-wider">
           Audit P&amp;L Strategi Forward: Tercatat (Lama) vs Jujur (Setelah Biaya)
         </h2>
         <p class="text-[11px] text-slate-400 mt-0.5">
-          Khusus trade forward paper (<code>is_real=0</code>, non-SIMULASI) dengan data bar 15 menit tersedia.
+          Khusus trade forward paper (<code class="break-all">is_real=0</code>, non-SIMULASI) dengan data bar 15 menit tersedia.
         </p>
       </div>
-      <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[10px] text-slate-300 font-mono">
+      <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[10px] text-slate-300 font-mono shrink-0">
         exit_engine_v1_15m · fee 0,8%
       </span>
     </div>
-    <div class="slim-scrollbar overflow-x-auto">
+    <div class="slim-scrollbar overflow-x-auto w-full">
       <table class="w-full text-xs">
         <thead>
           <tr class="border-b border-slate-800 text-[10px] text-slate-500 uppercase bg-slate-900/50">
@@ -137,38 +137,52 @@
        AskUserQuestion (2026-08-23). Sebelumnya (Fase CU) selalu GABUNGAN, tapi user minta bisa
        switch supaya bisa lihat performa gabungan semua strategi juga di section ini. --}}
 
+  @php
+    $hasHonestEquity = ! empty($portfolioReport['has_honest_equity']);
+    $activeEquityChart = $hasHonestEquity ? $portfolioReport['honest_chart'] : $portfolioReport['chart'];
+    $activeDailyTable = $hasHonestEquity ? $portfolioReport['honest_daily_equity_table'] : $portfolioReport['daily_equity_table'];
+  @endphp
+
   {{-- BARIS 1: 3-kolom StockBit -- Total Equity | Total Equity Return | Portfolio Allocation --}}
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
 
     {{-- ═══ TOTAL EQUITY (kartu kiri atas + mini chart + range filter) ═══ --}}
-    {{-- Fase CY: basis DIGANTI ke single-account compounding realistis -- start Rp10jt, tiap PnL
-         nambah ke saldo. Sebelumnya (Fase CX) "Modal Dikerahkan + PnL Kumulatif" bikin angka ~Rp3M
-         yg bikin user bingung ("saya gapunya dana sampe 3 M"). Sekarang angka akhir ~Rp150jt --
-         realistis akun retail. --}}
-    <div class="glass-card border border-slate-800/80 rounded-2xl p-5"
-         x-data="equityChart(@js($portfolioReport['chart']))">
+    <div class="glass-card border border-slate-800/80 rounded-2xl p-5 min-w-0"
+         x-data="equityChart(@js($activeEquityChart))">
       <div class="flex items-start justify-between mb-3">
         <div class="min-w-0">
-          <p class="text-[10px] text-slate-500 uppercase font-medium">Total Equity ({{ $portfolioReport['scope_label'] }})</p>
-          {{-- Fase CY polish v2: single big number PAKAI animasi counter dari equity awal
-               range -> equity sekarang (~900ms, ease-out). User minta "dari kecil ke gede
-               gitu, masa langsung 150" -- angka tumbuh visible, tiap ganti range jalan lagi. --}}
-          <p class="text-2xl font-bold text-slate-100 font-mono mt-1"
-             x-text="formatEquity(animatedEquity)"></p>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <p class="text-[10px] text-slate-500 uppercase font-medium">Total Equity ({{ $portfolioReport['scope_label'] }})</p>
+            @if($hasHonestEquity)
+              <span class="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-[9px] font-semibold text-amber-300">
+                Forward jujur (setelah biaya)
+              </span>
+            @endif
+          </div>
+          <p class="text-2xl font-bold font-mono mt-1"
+             :class="rangeDeltaRp() >= 0 ? 'text-green-400' : 'text-rose-400'"
+             x-text="formatEquity(animatedEquity)">
+            @if($hasHonestEquity && $portfolioReport['honest_final_equity'] !== null)
+              {{ $portfolioReport['honest_final_equity'] < 0 ? '-Rp' : 'Rp' }}{{ number_format(abs($portfolioReport['honest_final_equity']), 0, ',', '.') }}
+            @endif
+          </p>
           <p class="text-xs font-mono mt-1"
              :class="rangeDeltaRp() >= 0 ? 'text-green-400' : 'text-rose-400'"
              x-text="formatRp(rangeDeltaRp()) + ' (' + formatPct(rangeDeltaPct()) + ') · ' + range">
           </p>
+          @if($hasHonestEquity)
+            <p class="text-[10px] text-slate-400 font-mono mt-1.5 break-words">
+              angka lama (termasuk backtest, sebelum restatement): Rp{{ number_format($portfolioReport['legacy_final_equity'], 0, ',', '.') }} ({{ $portfolioReport['legacy_return_pct'] >= 0 ? '+' : '' }}{{ number_format($portfolioReport['legacy_return_pct'], 2) }}%)
+            </p>
+          @endif
         </div>
       </div>
-      @if(empty($portfolioReport['chart']['labels']))
+      @if(empty($activeEquityChart['labels']))
         <div class="h-32 flex items-center justify-center text-xs text-slate-500">Belum ada trade closed.</div>
       @else
         <div class="relative h-32 w-full overflow-hidden">
           <canvas x-ref="canvas" class="!w-full"></canvas>
         </div>
-        {{-- Fase CY: range filter (1W/1M/3M/YTD/1Y/All). Client-side slice via Alpine, tidak butuh
-             reload -- chart data full range sudah dikirim, JS pilih subset. --}}
         <div class="flex items-center justify-center gap-3 mt-2 text-[11px]">
           <template x-for="r in ['1W','1M','3M','YTD','1Y','All']" :key="r">
             <button type="button" @click="range = r"
@@ -181,15 +195,19 @@
     </div>
 
     {{-- ═══ TOTAL EQUITY RETURN (tabel harian, tengah) ═══ --}}
-    <div class="glass-card border border-slate-800/80 rounded-2xl p-5">
-      <div class="flex items-center justify-between mb-3">
-        <p class="text-[10px] text-slate-500 uppercase font-medium">Total Equity Return</p>
-        <span class="text-[10px] text-slate-500 italic">Last 30 aktivitas</span>
+    <div class="glass-card border border-slate-800/80 rounded-2xl p-5 min-w-0">
+      <div class="flex flex-wrap items-center justify-between gap-1 mb-3">
+        <p class="text-[10px] text-slate-500 uppercase font-medium">
+          Total Equity Return {{ $hasHonestEquity ? '(Forward Jujur)' : '' }}
+        </p>
+        <span class="text-[10px] text-slate-500 italic">
+          {{ $hasHonestEquity ? 'Jujur net · Last 30 aktivitas' : 'Last 30 aktivitas' }}
+        </span>
       </div>
-      @if(empty($portfolioReport['daily_equity_table']))
+      @if(empty($activeDailyTable))
         <div class="h-32 flex items-center justify-center text-xs text-slate-500">Belum ada trade closed.</div>
       @else
-        <div class="slim-scrollbar overflow-y-auto max-h-64 -mx-2 px-2">
+        <div class="slim-scrollbar overflow-y-auto overflow-x-auto max-h-64 -mx-2 px-2">
           <table class="w-full text-xs">
             <thead class="sticky top-0 bg-slate-900/95 backdrop-blur">
               <tr class="text-left text-[10px] text-slate-500 uppercase border-b border-slate-800">
@@ -199,12 +217,14 @@
               </tr>
             </thead>
             <tbody>
-              @foreach($portfolioReport['daily_equity_table'] as $row)
+              @foreach($activeDailyTable as $row)
               <tr class="border-b border-slate-800/40">
-                <td class="py-1 pr-2 text-slate-400 font-mono">{{ \Carbon\Carbon::parse($row['date'])->format('d M y') }}</td>
-                <td class="py-1 pr-2 text-right font-mono text-slate-200">{{ number_format($row['equity'], 0, ',', '.') }}</td>
+                <td class="py-1 pr-2 text-slate-400 font-mono whitespace-nowrap">{{ \Carbon\Carbon::parse($row['date'])->format('d M y') }}</td>
+                <td class="py-1 pr-2 text-right font-mono {{ $row['equity'] >= 0 ? 'text-slate-200' : 'text-rose-400' }}">
+                  {{ $row['equity'] < 0 ? '-' : '' }}{{ number_format(abs($row['equity']), 0, ',', '.') }}
+                </td>
                 <td class="py-1 text-right font-mono whitespace-nowrap {{ $row['pnl'] > 0 ? 'text-green-400' : ($row['pnl'] < 0 ? 'text-rose-400' : 'text-slate-500') }}">
-                  {{ $row['pnl'] > 0 ? '+' : '' }}{{ number_format($row['pnl'], 0, ',', '.') }}
+                  {{ $row['pnl'] > 0 ? '+' : ($row['pnl'] < 0 ? '-' : '') }}{{ number_format(abs($row['pnl']), 0, ',', '.') }}
                   <span class="text-[9px] opacity-70 whitespace-nowrap">({{ $row['pnl_pct'] > 0 ? '+' : '' }}{{ $row['pnl_pct'] }}%)</span>
                 </td>
               </tr>
@@ -216,7 +236,7 @@
     </div>
 
     {{-- ═══ PORTFOLIO ALLOCATION (donut kanan) ═══ --}}
-    <div class="glass-card border border-slate-800/80 rounded-2xl p-5">
+    <div class="glass-card border border-slate-800/80 rounded-2xl p-5 min-w-0">
       <div class="flex items-center justify-between mb-3">
         <p class="text-[10px] text-slate-500 uppercase font-medium">Portfolio Allocation</p>
         <span class="text-[10px] text-slate-500 italic">Posisi terbuka</span>
@@ -249,16 +269,11 @@
   </div>
 
   {{-- BARIS 2: Cumulative Portfolio Return chart (Rupiah/vs IHSG toggle) -- yang sudah ada, kena rework layout --}}
-  <div class="glass-card border border-slate-800/80 rounded-2xl p-5" x-data="portfolioChart(@js($portfolioReport['chart']))">
-    {{-- Fase CU bug (ditemukan user): tanpa flex-wrap, judul panjang "📈 Laporan Portofolio
-         (GABUNGAN)" tidak menyusut (flex child default min-width:auto) dan mendorong toggle
-         Rupiah/vs IHSG jauh keluar layar di viewport sempit (dicek: x=1116px di layar 375px lebar
-         -- tombolnya ADA di DOM, cuma kegeser total ke luar area kelihatan). flex-wrap + min-w-0
-         di judul supaya toggle turun ke baris baru alih-alih mendorong keluar. --}}
+  <div class="glass-card border border-slate-800/80 rounded-2xl p-5 min-w-0" x-data="portfolioChart(@js($activeEquityChart))">
     <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
       <h2 class="text-sm font-semibold text-slate-300 uppercase tracking-wider min-w-0 flex items-center gap-1.5">
         <x-heroicon-o-arrow-trending-up class="w-4 h-4 shrink-0" />
-        <span>Cumulative Portfolio Return ({{ $portfolioReport['scope_label'] }})</span>
+        <span>Cumulative Portfolio Return ({{ $portfolioReport['scope_label'] }}){{ $hasHonestEquity ? ' — Forward Jujur' : '' }}</span>
       </h2>
       {{-- Toggle Rupiah vs vs-IHSG -- Alpine murni client-side, data 2 mode sudah sama-sama
            dikirim dari server, tidak perlu reload halaman. --}}
@@ -272,36 +287,46 @@
       </div>
     </div>
     <p class="text-[11px] text-slate-500 mb-3">
-      <span x-show="mode === 'rp'">Total PnL kumulatif (Rp) direalisasi tiap posisi ditutup.</span>
-      <span x-show="mode === 'ihsg'" x-cloak>Return % (basis modal Rp10jt/trade) vs IHSG, dinormalisasi 0% di trade pertama.</span>
+      <span x-show="mode === 'rp'">
+        {{ $hasHonestEquity ? 'Kurva ekuitas forward jujur (modal awal Rp10jt, setelah biaya 0,8%, tanpa backtest SIMULASI).' : 'Total PnL kumulatif (Rp) direalisasi tiap posisi ditutup.' }}
+      </span>
+      <span x-show="mode === 'ihsg'" x-cloak>Return % (basis modal Rp10jt) vs IHSG, dinormalisasi 0% di trade pertama.</span>
     </p>
 
-    @if(empty($portfolioReport['chart']['labels']))
+    @if(empty($activeEquityChart['labels']))
       <div class="h-48 flex items-center justify-center text-sm text-slate-500">
         Belum ada trade GABUNGAN closed -- chart muncul setelah ada posisi yang direalisasi.
       </div>
     @else
-      {{-- Bug ditemukan user (chart bikin seluruh halaman overflow horizontal, toggle Rupiah/vs
-           IHSG kedorong keluar layar): kontainer canvas TIDAK punya `position: relative` --
-           dokumentasi Chart.js eksplisit bilang ini WAJIB untuk `responsive: true` supaya
-           ResizeObserver-nya bisa ukur ruang yang benar-benar tersedia. Tanpa itu, canvas bisa
-           "kabur" ukurannya jauh lebih lebar dari kontainer aslinya. `w-full` + `overflow-hidden`
-           di canvas sendiri sebagai pengaman tambahan. --}}
       <div class="relative h-56 md:h-64 w-full overflow-hidden">
         <canvas x-ref="canvas" class="!w-full"></canvas>
       </div>
     @endif
 
     <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-5">
-      <div class="bg-slate-900/60 rounded-xl p-3">
-        <p class="text-[10px] text-slate-500 uppercase mb-1">Realized Gain</p>
-        <p class="font-mono font-bold text-green-400 text-sm">+Rp{{ number_format($portfolioReport['realized_gain'], 0, ',', '.') }}</p>
+      <div class="bg-slate-900/60 rounded-xl p-3 min-w-0">
+        <p class="text-[10px] text-slate-500 uppercase mb-1">
+          Realized Gain {{ $hasHonestEquity ? '(Jujur Net)' : '' }}
+        </p>
+        @if($hasHonestEquity)
+          <p class="font-mono font-bold text-green-400 text-sm">+Rp{{ number_format($portfolioReport['honest_realized_gain'], 0, ',', '.') }}</p>
+          <p class="text-[10px] text-slate-500 mt-0.5">angka lama: +Rp{{ number_format($portfolioReport['realized_gain'], 0, ',', '.') }}</p>
+        @else
+          <p class="font-mono font-bold text-green-400 text-sm">+Rp{{ number_format($portfolioReport['realized_gain'], 0, ',', '.') }}</p>
+        @endif
       </div>
-      <div class="bg-slate-900/60 rounded-xl p-3">
-        <p class="text-[10px] text-slate-500 uppercase mb-1">Realized Loss</p>
-        <p class="font-mono font-bold text-rose-400 text-sm">-Rp{{ number_format($portfolioReport['realized_loss'], 0, ',', '.') }}</p>
+      <div class="bg-slate-900/60 rounded-xl p-3 min-w-0">
+        <p class="text-[10px] text-slate-500 uppercase mb-1">
+          Realized Loss {{ $hasHonestEquity ? '(Jujur Net)' : '' }}
+        </p>
+        @if($hasHonestEquity)
+          <p class="font-mono font-bold text-rose-400 text-sm">-Rp{{ number_format($portfolioReport['honest_realized_loss'], 0, ',', '.') }}</p>
+          <p class="text-[10px] text-slate-500 mt-0.5">angka lama: -Rp{{ number_format($portfolioReport['realized_loss'], 0, ',', '.') }}</p>
+        @else
+          <p class="font-mono font-bold text-rose-400 text-sm">-Rp{{ number_format($portfolioReport['realized_loss'], 0, ',', '.') }}</p>
+        @endif
       </div>
-      <div class="bg-slate-900/60 rounded-xl p-3">
+      <div class="bg-slate-900/60 rounded-xl p-3 min-w-0">
         <p class="text-[10px] text-slate-500 uppercase mb-1"
            title="Total untung ÷ total rugi (absolut). >1 berarti untung total lebih besar dari rugi total.">
           Profit Factor {{ !empty($honestCardSummary['has_honest']) ? '(Jujur Net)' : '' }}
@@ -319,40 +344,39 @@
           </p>
         @endif
       </div>
-      <div class="bg-slate-900/60 rounded-xl p-3">
-        <p class="text-[10px] text-slate-500 uppercase mb-1">Max Profit / Loss</p>
-        <p class="font-mono text-[11px]">
-          <span class="text-green-400">+Rp{{ number_format($portfolioReport['max_profit_trade']->pnl_total ?? 0, 0, ',', '.') }}</span>
+      <div class="bg-slate-900/60 rounded-xl p-3 min-w-0">
+        <p class="text-[10px] text-slate-500 uppercase mb-1">Max Profit / Loss {{ $hasHonestEquity ? '(angka lama)' : '' }}</p>
+        <p class="font-mono text-[11px] break-words">
+          <span class="{{ $hasHonestEquity ? 'text-slate-300' : 'text-green-400' }}">+Rp{{ number_format($portfolioReport['max_profit_trade']->pnl_total ?? 0, 0, ',', '.') }}</span>
           <span class="text-slate-600">/</span>
-          <span class="text-rose-400">Rp{{ number_format($portfolioReport['max_loss_trade']->pnl_total ?? 0, 0, ',', '.') }}</span>
+          <span class="{{ $hasHonestEquity ? 'text-slate-400' : 'text-rose-400' }}">Rp{{ number_format($portfolioReport['max_loss_trade']->pnl_total ?? 0, 0, ',', '.') }}</span>
         </p>
       </div>
     </div>
 
-    {{-- Fase CX: Trade Summary DETAIL ala StockBit -- Max/Avg Profit%, Total Transaction Value, Total Orders.
-         Section terpisah dari 4 kartu di atas supaya tidak terlalu penuh di 1 baris di layar sempit. --}}
+    {{-- Fase CX: Trade Summary DETAIL ala StockBit --}}
     <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-3">
-      <div class="bg-slate-900/60 rounded-xl p-3">
-        <p class="text-[10px] text-slate-500 uppercase mb-1">Max Profit %</p>
-        <p class="font-mono font-bold text-green-400 text-sm">
+      <div class="bg-slate-900/60 rounded-xl p-3 min-w-0">
+        <p class="text-[10px] text-slate-500 uppercase mb-1">Max Profit % {{ $hasHonestEquity ? '(angka lama)' : '' }}</p>
+        <p class="font-mono font-bold text-sm {{ $hasHonestEquity ? 'text-slate-300' : 'text-green-400' }}">
           {{ $portfolioReport['max_profit_pct'] !== null ? '+'.number_format($portfolioReport['max_profit_pct'], 2).'%' : '—' }}
         </p>
       </div>
-      <div class="bg-slate-900/60 rounded-xl p-3">
-        <p class="text-[10px] text-slate-500 uppercase mb-1">Max Loss %</p>
-        <p class="font-mono font-bold text-rose-400 text-sm">
+      <div class="bg-slate-900/60 rounded-xl p-3 min-w-0">
+        <p class="text-[10px] text-slate-500 uppercase mb-1">Max Loss % {{ $hasHonestEquity ? '(angka lama)' : '' }}</p>
+        <p class="font-mono font-bold text-sm {{ $hasHonestEquity ? 'text-slate-300' : 'text-rose-400' }}">
           {{ $portfolioReport['max_loss_pct'] !== null ? number_format($portfolioReport['max_loss_pct'], 2).'%' : '—' }}
         </p>
       </div>
-      <div class="bg-slate-900/60 rounded-xl p-3">
-        <p class="text-[10px] text-slate-500 uppercase mb-1">Avg Profit / Loss</p>
-        <p class="font-mono text-[11px]">
-          <span class="text-green-400">+Rp{{ number_format($portfolioReport['avg_profit'] ?? 0, 0, ',', '.') }}</span>
+      <div class="bg-slate-900/60 rounded-xl p-3 min-w-0">
+        <p class="text-[10px] text-slate-500 uppercase mb-1">Avg Profit / Loss {{ $hasHonestEquity ? '(angka lama)' : '' }}</p>
+        <p class="font-mono text-[11px] break-words">
+          <span class="{{ $hasHonestEquity ? 'text-slate-300' : 'text-green-400' }}">+Rp{{ number_format($portfolioReport['avg_profit'] ?? 0, 0, ',', '.') }}</span>
           <span class="text-slate-600">/</span>
-          <span class="text-rose-400">Rp{{ number_format($portfolioReport['avg_loss'] ?? 0, 0, ',', '.') }}</span>
+          <span class="{{ $hasHonestEquity ? 'text-slate-400' : 'text-rose-400' }}">Rp{{ number_format($portfolioReport['avg_loss'] ?? 0, 0, ',', '.') }}</span>
         </p>
       </div>
-      <div class="bg-slate-900/60 rounded-xl p-3">
+      <div class="bg-slate-900/60 rounded-xl p-3 min-w-0">
         <p class="text-[10px] text-slate-500 uppercase mb-1"
            title="Total nilai transaksi = jumlah semua position_value trade closed (bukan turnover intraday).">Total Transaction Value</p>
         <p class="font-mono font-bold text-slate-100 text-sm">
@@ -440,23 +464,29 @@
            cuma 1 kejadian pasar. Lihat groupIntoEpisodes() di TradeController. --}}
       <p class="text-[10px] text-slate-500 mt-1.5 pt-1.5 border-t border-slate-800/60"
          title="Trigger berdekatan (jeda <=15 hari, saham sama) dianggap 1 kejadian pasar, bukan trade terpisah -- supaya tidak menggelembungkan jumlah 'kemenangan'.">
-        ≈ <span class="text-slate-300 font-semibold">{{ $stats['episode_count'] }}</span> episode independen
-        ({{ $stats['episode_win_rate'] }}% WR) — bukan {{ $stats['closed'] }} trade mentah
+        @if(!empty($honestCardSummary['has_honest']))
+          ≈ <span class="text-slate-200 font-semibold">{{ $honestCardSummary['episode_count'] }}</span> episode jujur
+          ({{ $honestCardSummary['episode_win_rate'] }}% WR)
+          <span class="block text-slate-500">angka lama: {{ $stats['episode_count'] }} ep ({{ $stats['episode_win_rate'] }}% WR)</span>
+        @else
+          ≈ <span class="text-slate-300 font-semibold">{{ $stats['episode_count'] }}</span> episode independen
+          ({{ $stats['episode_win_rate'] }}% WR) — bukan {{ $stats['closed'] }} trade mentah
+        @endif
       </p>
     </div>
 
     {{-- Total PnL --}}
-    <div class="glass-card border border-slate-800/80 rounded-2xl p-4">
+    <div class="glass-card border border-slate-800/80 rounded-2xl p-4 min-w-0">
       <p class="text-[10px] text-slate-500 uppercase font-medium mb-1">
         Total PnL {{ !empty($honestCardSummary['has_honest']) ? '(Forward Jujur)' : '' }}
       </p>
       @if(!empty($honestCardSummary['has_honest']))
         <p class="text-base sm:text-xl lg:text-2xl font-bold whitespace-nowrap
           {{ $honestCardSummary['total_pnl_net'] >= 0 ? 'text-green-400' : 'text-rose-400' }}">
-          {{ $honestCardSummary['total_pnl_net'] >= 0 ? '+' : '' }}Rp{{ number_format($honestCardSummary['total_pnl_net'], 0, ',', '.') }}
+          {{ $honestCardSummary['total_pnl_net'] >= 0 ? '+' : '-' }}Rp{{ number_format(abs($honestCardSummary['total_pnl_net']), 0, ',', '.') }}
         </p>
         <p class="text-[10px] text-slate-500 mt-1">
-          angka lama: {{ $honestCardSummary['old_total_pnl'] >= 0 ? '+' : '' }}Rp{{ number_format($honestCardSummary['old_total_pnl'], 0, ',', '.') }}
+          angka lama: {{ $honestCardSummary['old_total_pnl'] >= 0 ? '+' : '-' }}Rp{{ number_format(abs($honestCardSummary['old_total_pnl']), 0, ',', '.') }}
         </p>
       @else
         <p class="text-base sm:text-xl lg:text-2xl font-bold whitespace-nowrap
@@ -468,14 +498,23 @@
     </div>
 
     {{-- Avg R:R --}}
-    <div class="glass-card border border-slate-800/80 rounded-2xl p-4">
-      <p class="text-[10px] text-slate-500 uppercase font-medium mb-1">Avg R:R</p>
-      <p class="text-2xl font-bold
-        {{ $stats['avg_rr'] >= 1.5 ? 'text-green-400' :
-           ($stats['avg_rr'] >= 1 ? 'text-amber-400' : 'text-rose-400') }}">
-        1:{{ $stats['avg_rr'] ?: '-' }}
+    <div class="glass-card border border-slate-800/80 rounded-2xl p-4 min-w-0">
+      <p class="text-[10px] text-slate-500 uppercase font-medium mb-1">
+        Avg R:R {{ !empty($honestCardSummary['has_honest']) ? '(angka lama)' : '' }}
       </p>
-      <p class="text-[11px] text-slate-500 mt-1">Actual achieved</p>
+      @if(!empty($honestCardSummary['has_honest']))
+        <p class="text-2xl font-bold text-slate-300">
+          1:{{ $stats['avg_rr'] ?: '-' }}
+        </p>
+        <p class="text-[10px] text-slate-500 mt-1">angka lama (sebelum restatement)</p>
+      @else
+        <p class="text-2xl font-bold
+          {{ $stats['avg_rr'] >= 1.5 ? 'text-green-400' :
+             ($stats['avg_rr'] >= 1 ? 'text-amber-400' : 'text-rose-400') }}">
+          1:{{ $stats['avg_rr'] ?: '-' }}
+        </p>
+        <p class="text-[11px] text-slate-500 mt-1">Actual achieved</p>
+      @endif
     </div>
 
     {{-- Expectancy --}}
@@ -602,7 +641,7 @@
           Bukti performa empiris per Grade Kualitas, Zona RSI, Rasio Volume, dan Skenario Ekor Bawah dari transaksi tertutup
         </p>
       </div>
-      <div class="inline-flex rounded-xl border border-slate-800 bg-slate-900/60 p-1 text-xs shrink-0">
+      <div class="inline-flex flex-wrap max-w-full rounded-xl border border-slate-800 bg-slate-900/60 p-1 text-xs">
         <button type="button" @click="tab = 'grade'"
                 :class="tab === 'grade' ? 'bg-sky-500 text-slate-900 font-semibold' : 'text-slate-400 hover:text-slate-200'"
                 class="px-3 py-1.5 rounded-lg transition">Grade Kualitas</button>
@@ -690,7 +729,7 @@
           Telemetri puncak cuan (Maximum Favorable Excursion) sebelum posisi ditutup &amp; perbandingan parameter Trailing Stop
         </p>
       </div>
-      <div class="inline-flex rounded-lg border border-slate-800 bg-slate-900/60 p-1 text-xs">
+      <div class="inline-flex flex-wrap max-w-full rounded-lg border border-slate-800 bg-slate-900/60 p-1 text-xs">
         <button type="button" @click="subTab = 'scatter'"
                 :class="subTab === 'scatter' ? 'bg-sky-500 text-slate-900 font-bold' : 'text-slate-400 hover:text-slate-200'"
                 class="px-3 py-1 rounded-md transition">Scatter Plot MFE</button>
@@ -1104,11 +1143,13 @@
         </table>
       </div>
       @if($closedPage->hasPages())
-      <div class="flex items-center justify-between px-4 py-3 border-t border-slate-800/80">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-t border-slate-800/80 overflow-x-auto">
         <p class="text-[11px] text-slate-500">
           Menampilkan {{ $closedPage->firstItem() }}–{{ $closedPage->lastItem() }} dari {{ $closedPage->total() }} trade
         </p>
-        {{ $closedPage->appends(request()->query())->onEachSide(1)->links('components.pagination-dark') }}
+        <div class="max-w-full overflow-x-auto">
+          {{ $closedPage->appends(request()->query())->onEachSide(1)->links('components.pagination-dark') }}
+        </div>
       </div>
       @endif
     </div>

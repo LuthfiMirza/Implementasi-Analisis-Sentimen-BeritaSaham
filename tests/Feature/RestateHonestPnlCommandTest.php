@@ -223,6 +223,12 @@ class RestateHonestPnlCommandTest extends TestCase
         $laporan = $this->actingAs($user)->get('/trades/laporan');
         $laporan->assertOk();
         $laporan->assertSee('Angka forward sebelum 1 Des 2026 dihitung ulang karena bug mesin exit', false);
+        $laporan->assertSee('Forward jujur (setelah biaya)', false);
+        $laporan->assertSee('angka lama (termasuk backtest, sebelum restatement):', false);
+        $laporan->assertSee('Realized Gain (Jujur Net)', false);
+        $laporan->assertSee('Realized Loss (Jujur Net)', false);
+        $laporan->assertSee('episode jujur', false);
+        $laporan->assertSee('Avg R:R (angka lama)', false);
         $laporan->assertSee('Tercatat (lama)', false);
         $laporan->assertSee('Jujur (setelah biaya)', false);
         $laporan->assertSee('angka lama:', false);
@@ -233,5 +239,32 @@ class RestateHonestPnlCommandTest extends TestCase
         $show->assertOk();
         $show->assertSee('Audit P&amp;L Jujur (15m Kronologis)', false);
         $show->assertSee('lama TS +23.8%, jujur TS -0.8% (net -1.6%)', false);
+    }
+
+    public function test_laporan_still_returns_200_when_no_honest_data_exists(): void
+    {
+        $user = $this->user();
+        $stock = $this->seedStock('BUMI');
+
+        Trade::factory()->closeState()->create([
+            'user_id' => $user->id,
+            'stock_id' => $stock->id,
+            'ticker' => 'BUMI',
+            'strategy_label' => 'gabungan',
+            'entry_date' => '2026-08-12',
+            'exit_date' => '2026-08-15',
+            'entry_price' => 150,
+            'exit_price' => 165,
+            'pnl_percent' => 10.0,
+            'pnl_total' => 1000000,
+            'result' => 'trailing_stop',
+            'honest_method' => null,
+            'honest_pnl_percent_net' => null,
+        ]);
+
+        $response = $this->actingAs($user)->get('/trades/laporan');
+        $response->assertOk();
+        $response->assertDontSee('Forward jujur (setelah biaya)', false);
+        $response->assertSee('Total Equity (GABUNGAN (resmi))', false);
     }
 }

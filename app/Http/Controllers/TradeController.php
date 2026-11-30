@@ -922,6 +922,11 @@ class TradeController extends Controller
             ->filter(fn (Trade $t) => (float) ($t->pnl_percent ?? 0) <= 0)
             ->sum(fn (Trade $t) => abs((float) ($t->pnl_percent ?? 0)));
 
+        $honestEpisodes = $this->groupIntoEpisodes($restated);
+        $honestEpisodeWins = collect($honestEpisodes)->filter(
+            fn ($ep) => collect($ep)->avg('honest_pnl_percent_net') > 0
+        );
+
         $feePct = (float) ($restated->first()->honest_fee_pct ?? 0.8);
 
         return [
@@ -936,6 +941,10 @@ class TradeController extends Controller
             'avg_net_pct' => round((float) $restated->avg('honest_pnl_percent_net'), 2),
             'profit_factor_net' => $honestLossPct > 0 ? round($honestGainPct / $honestLossPct, 2) : null,
             'total_pnl_net' => round($honestTotalPnlNet, 0),
+            'episode_count' => count($honestEpisodes),
+            'episode_win_rate' => count($honestEpisodes) > 0
+                ? round($honestEpisodeWins->count() / count($honestEpisodes) * 100, 1)
+                : 0,
             'old_win_rate' => round($oldWins->count() / $n * 100, 1),
             'old_avg_pct' => round((float) $restated->avg('pnl_percent'), 2),
             'old_profit_factor' => $oldLossPct > 0 ? round($oldGainPct / $oldLossPct, 2) : null,
@@ -1218,12 +1227,58 @@ class TradeController extends Controller
         }
         unset($a);
 
+        $legacyChart = $this->portfolioChartData($closedTrades);
+        $legacyFinalEquity = ! empty($legacyChart['portfolioRp'])
+            ? (float) end($legacyChart['portfolioRp'])
+            : (float) (self::STARTING_CAPITAL + $closedTrades->sum('pnl_total'));
+        $legacyReturnPct = self::STARTING_CAPITAL > 0
+            ? round(($legacyFinalEquity - self::STARTING_CAPITAL) / self::STARTING_CAPITAL * 100, 2)
+            : 0.0;
+
+        // Fase R3-1: seri ekuitas forward jujur (setelah biaya) untuk kartu Total Equity & tabel harian.
+        $honestForward = $closedTrades->filter(fn (Trade $t) => ! $t->is_real
+            && ! str_starts_with((string) ($t->notes ?? ''), 'SIMULASI')
+            && $t->honest_method === 'exit_engine_v1_15m'
+            && $t->honest_pnl_percent_net !== null
+            && $t->honest_exit_at !== null
+        )->values();
+
+        $hasHonestEquity = $honestForward->isNotEmpty();
+        $honestRealizedGain = 0.0;
+        $honestRealizedLoss = 0.0;
+        foreach ($honestForward as $t) {
+            $pnlRp = $this->honestPnlRpFor($t);
+            if ($pnlRp > 0) {
+                $honestRealizedGain += $pnlRp;
+            } else {
+                $honestRealizedLoss += abs($pnlRp);
+            }
+        }
+
+        $honestChart = $hasHonestEquity ? $this->honestPortfolioChartData($honestForward) : ['labels' => [], 'dates' => [], 'portfolioRp' => [], 'portfolioPct' => [], 'ihsgPct' => [], 'startingCapital' => self::STARTING_CAPITAL];
+        $honestDailyTable = $hasHonestEquity ? $this->buildHonestDailyEquityTable($honestForward) : [];
+        $honestFinalEquity = $hasHonestEquity && ! empty($honestChart['portfolioRp'])
+            ? (float) end($honestChart['portfolioRp'])
+            : null;
+        $honestDeltaRp = $honestFinalEquity !== null ? round($honestFinalEquity - self::STARTING_CAPITAL, 0) : null;
+        $honestReturnPct = $honestDeltaRp !== null && self::STARTING_CAPITAL > 0
+            ? round($honestDeltaRp / self::STARTING_CAPITAL * 100, 2)
+            : null;
+
         return [
             'scope' => $scope,
             'scope_label' => $scope === 'all' ? 'Semua Strategi' : 'GABUNGAN (resmi)',
             'profit_factor' => $realizedLoss > 0 ? round($realizedGain / $realizedLoss, 2) : null,
             'realized_gain' => $realizedGain,
             'realized_loss' => $realizedLoss,
+            'honest_realized_gain' => round($honestRealizedGain, 0),
+            'honest_realized_loss' => round($honestRealizedLoss, 0),
+            'has_honest_equity' => $hasHonestEquity,
+            'honest_final_equity' => $honestFinalEquity,
+            'honest_delta_rp' => $honestDeltaRp,
+            'honest_return_pct' => $honestReturnPct,
+            'legacy_final_equity' => round($legacyFinalEquity, 0),
+            'legacy_return_pct' => $legacyReturnPct,
             'total_trades' => $closedTrades->count(),
             'win_count' => $winners->count(),
             'loss_count' => $losers->count(),
@@ -1238,8 +1293,111 @@ class TradeController extends Controller
             'leaderboard' => $leaderboard,
             'allocation' => $allocation,
             'allocation_total' => $allocationTotal,
-            'chart' => $this->portfolioChartData($closedTrades),
+            'chart' => $legacyChart,
             'daily_equity_table' => $this->buildDailyEquityTable($closedTrades),
+            'honest_chart' => $honestChart,
+            'honest_daily_equity_table' => $honestDailyTable,
+        ];
+    }
+
+    private function honestPnlRpFor(Trade $t): float
+    {
+        $posVal = (float) ($t->position_value ?: ((float) $t->entry_price * (float) ($t->lot_size ?: 100)));
+
+        return $posVal * ((float) $t->honest_pnl_percent_net / 100.0);
+    }
+
+    private function buildHonestDailyEquityTable($honestTrades): array
+    {
+        $trades = $honestTrades->sortBy(fn (Trade $t) => $t->honest_exit_at)->values();
+        if ($trades->isEmpty()) {
+            return [];
+        }
+
+        $pnlByDate = [];
+        foreach ($trades as $t) {
+            $exitKey = $t->honest_exit_at->format('Y-m-d');
+            $pnlByDate[$exitKey] = ($pnlByDate[$exitKey] ?? 0.0) + $this->honestPnlRpFor($t);
+        }
+
+        $activityDates = collect(array_keys($pnlByDate))->unique()->sort()->values();
+
+        $cumulativePnl = 0.0;
+        $rows = [];
+        foreach ($activityDates as $key) {
+            $pnlDelta = $pnlByDate[$key] ?? 0.0;
+            $equityBefore = self::STARTING_CAPITAL + $cumulativePnl;
+            $cumulativePnl += $pnlDelta;
+            $equity = self::STARTING_CAPITAL + $cumulativePnl;
+            $denom = $equityBefore > 0 ? $equityBefore : self::STARTING_CAPITAL;
+            $pnlPct = $denom > 0 ? round($pnlDelta / $denom * 100, 2) : 0.0;
+
+            $rows[] = [
+                'date' => $key,
+                'equity' => round($equity, 0),
+                'pnl' => round($pnlDelta, 0),
+                'pnl_pct' => $pnlPct,
+            ];
+        }
+
+        return array_slice(array_reverse($rows), 0, 30);
+    }
+
+    private function honestPortfolioChartData($honestTrades): array
+    {
+        $trades = $honestTrades->sortBy(fn (Trade $t) => $t->honest_exit_at)->values();
+        if ($trades->isEmpty()) {
+            return ['labels' => [], 'dates' => [], 'portfolioRp' => [], 'portfolioPct' => [], 'ihsgPct' => [], 'startingCapital' => self::STARTING_CAPITAL];
+        }
+
+        $startDate = $trades->min(fn (Trade $t) => $t->entry_date)->copy()->startOfDay();
+        $lastExit = $trades->max(fn (Trade $t) => $t->honest_exit_at)->copy()->startOfDay();
+        $endDate = now()->startOfDay()->greaterThan($lastExit) ? now()->startOfDay() : $lastExit;
+
+        $pnlByDate = [];
+        foreach ($trades as $t) {
+            $exitKey = $t->honest_exit_at->format('Y-m-d');
+            $pnlByDate[$exitKey] = ($pnlByDate[$exitKey] ?? 0.0) + $this->honestPnlRpFor($t);
+        }
+
+        $ihsg = $this->fetchIhsgSeries();
+
+        $labels = [];
+        $dates = [];
+        $portfolioRp = [];
+        $portfolioPct = [];
+        $ihsgPct = [];
+
+        $cumulativePnl = 0.0;
+        $ihsgBase = null;
+        $lastIhsg = null;
+
+        for ($d = $startDate->copy(); $d->lte($endDate); $d->addDay()) {
+            $key = $d->format('Y-m-d');
+            if (isset($pnlByDate[$key])) {
+                $cumulativePnl += $pnlByDate[$key];
+            }
+
+            if (isset($ihsg[$key])) {
+                $lastIhsg = $ihsg[$key];
+                $ihsgBase ??= $lastIhsg;
+            }
+
+            $equity = self::STARTING_CAPITAL + $cumulativePnl;
+            $labels[] = $d->format('d M');
+            $dates[] = $key;
+            $portfolioRp[] = round($equity, 0);
+            $portfolioPct[] = round($cumulativePnl / self::STARTING_CAPITAL * 100, 2);
+            $ihsgPct[] = ($ihsgBase && $lastIhsg) ? round(($lastIhsg / $ihsgBase - 1) * 100, 2) : null;
+        }
+
+        return [
+            'labels' => $labels,
+            'dates' => $dates,
+            'portfolioRp' => $portfolioRp,
+            'portfolioPct' => $portfolioPct,
+            'ihsgPct' => $ihsgPct,
+            'startingCapital' => self::STARTING_CAPITAL,
         ];
     }
 

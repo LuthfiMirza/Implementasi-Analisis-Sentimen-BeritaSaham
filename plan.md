@@ -309,6 +309,15 @@ Implementasi produksi terbatas ketat pada temuan yang lolos OOS (`TradeQualityGr
 - **Hasil Restatement (`reports/restatement_forward_pnl_20261201.md`, `n = 248` trade 15m bersih):** `gabungan` (`n=207`) turun dari `+2,46%` (PF `2,98`) ke `+0,06%` kotor / **`−0,74%` net** (`WR 39,1%`, `PF 0,67`, 53 berubah arah); `bottom_rebound` (`n=17`) **`−1,15%` net** (`PF 0,47`); `bottom_to_top` (`n=10`) **`−1,69%` net** (`PF 0,26`); `momentum` (`n=14`, sampel kecil pra-crash) `+2,52%` net (`PF 23,04`). Replay 81 sinyal dilewati (`skipped_signals`) = `−3,04%` net (`WR 22,2%`).
 - **UI `/trades/laporan` & `trades.show`:** Menambahkan banner audit restatement, tabel perbandingan strategi forward berdampingan ("Tercatat (lama)" vs "Jujur (setelah biaya)"), kartu ringkasan memakai angka jujur dengan sub-label "angka lama: …", bagian "Sinyal dilewati (`skipped_signals`)" per alasan & strategi, serta panel Audit P&L Jujur pada detail trade. Kartu Transaksi Riil (`is_real`) tetap utuh.
 
+---
+
+### Fase R3-1 — Perbaikan Tampilan `/trades/laporan`: Ekuitas Forward Jujur, Label Statistik Lama, & Fix Overflow (30 Nov 2026)
+
+- **Kartu Total Equity & Tabel Harian (`TradeController::buildPortfolioReport`, `app.js`, `laporan.blade.php`):** Menampilkan seri ekuitas forward jujur setelah biaya (`is_real=0`, non-`SIMULASI`, `honest_method='exit_engine_v1_15m'`, start Rp10 jt) dengan pewarnaan dinamis naik/turun (`-Rp5.319.777` / `-153,20%` pada GABUNGAN; `-Rp5.409.300` / `-154,09%` pada Semua Strategi), sementara angka lama tetap tampil kecil berlabel `angka lama (termasuk backtest, sebelum restatement)`. Fallback otomatis ke seri lama jika data `honest_*` kosong.
+- **Label & Perhitungan Ulang Statistik Campuran:** `Realized Gain / Loss` dan `Episode Independen` (`groupIntoEpisodes` memakai `honest_pnl_percent_net`) kini menampilkan versi jujur dengan sub-label `angka lama`; `Avg R:R` dan metrik detail lain diberi label eksplisit `(angka lama)` warna netral.
+- **Perbaikan Overflow Horizontal (`layouts/app.blade.php` & `laporan.blade.php`):** Menambahkan `min-w-0` pada `app-content-shell` & container banner, `break-all` pada tag `<code>`, serta `overflow-x-auto` pada tabel audit. Terverifikasi di Chromium headless (`scrollWidth <= clientWidth` pada lebar 375 / 768 / 1280 px, 0 console error) dan full suite `php artisan test` hijau.
+
+
 
 
 

@@ -301,8 +301,9 @@ document.addEventListener('alpine:init', () => {
         },
         rangeDeltaPct() {
             const start = this.equityAtStart();
-            if (!start) return 0;
-            return (this.equityAtEnd() - start) / start * 100;
+            const base = start > 0 ? start : (data.startingCapital || Math.abs(start) || 0);
+            if (!base) return 0;
+            return (this.equityAtEnd() - start) / base * 100;
         },
         formatRp(n) {
             const sign = n >= 0 ? '+' : '-';
@@ -313,7 +314,9 @@ document.addEventListener('alpine:init', () => {
             return sign + n.toFixed(2) + '%';
         },
         formatEquity(n) {
-            return 'Rp' + Math.round(n).toLocaleString('id-ID');
+            const rounded = Math.round(n);
+            const prefix = rounded < 0 ? '-Rp' : 'Rp';
+            return prefix + Math.abs(rounded).toLocaleString('id-ID');
         },
         // Fase DQ: user minta sumbu kanan (amount singkat) + sumbu bawah (tanggal) spt referensi
         // StockBit-style, sebelumnya axis dimatikan total (`display: false`) di semua range --
@@ -329,14 +332,17 @@ document.addEventListener('alpine:init', () => {
         },
         initChart() {
             const s = this.sliced();
+            const isUp = this.rangeDeltaRp() >= 0;
+            const lineColor = isUp ? '#4ade80' : '#fb7185';
+            const fillColor = isUp ? 'rgba(74,222,128,0.12)' : 'rgba(251,113,133,0.12)';
             this.chart = new Chart(this.$refs.canvas, {
                 type: 'line',
                 data: {
                     labels: s.labels,
                     datasets: [{
                         data: s.equity,
-                        borderColor: '#4ade80',
-                        backgroundColor: 'rgba(74,222,128,0.12)',
+                        borderColor: lineColor,
+                        backgroundColor: fillColor,
                         fill: true,
                         tension: 0.15,
                         pointRadius: 0,
@@ -349,7 +355,7 @@ document.addEventListener('alpine:init', () => {
                         legend: { display: false },
                         tooltip: {
                             callbacks: {
-                                label: (ctx) => 'Rp' + Math.round(ctx.parsed.y).toLocaleString('id-ID'),
+                                label: (ctx) => this.formatEquity(ctx.parsed.y),
                             },
                         },
                     },
