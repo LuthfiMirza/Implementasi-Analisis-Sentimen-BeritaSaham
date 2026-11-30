@@ -1,0 +1,81 @@
+[
+  {
+    "ticker": "BNBR",
+    "before_date": "2023-02-16",
+    "factor": 1.0,
+    "direction": "drop_before",
+    "reason": "Drop 363 stale frozen rows (close=3800, vol=0) before trading resumed at Rp71 on 2023-02-16 (inside 2021-2025 U2)"
+  },
+  {
+    "ticker": "MINA",
+    "before_date": "2025-06-30",
+    "factor": 1.2378,
+    "direction": "divide_before",
+    "reason": "Yahoo partial HMETD adjustment on 2025-06-30..2025-07-08 (80.00 -> open 64.63) before ex-date 2025-07-09 (inside 2021-2025 U2)"
+  },
+  {
+    "ticker": "COCO",
+    "before_date": "2025-09-30",
+    "factor": 2.709733,
+    "direction": "divide_before",
+    "reason": "Yahoo partial HMETD adjustment on 2025-09-30..2025-10-08 (500.00 -> open 184.52) before ex-date 2025-10-09 (inside 2021-2025 U2)"
+  },
+  {
+    "ticker": "INET",
+    "before_date": "2025-12-29",
+    "factor": 1.6285,
+    "direction": "divide_before",
+    "reason": "Yahoo partial HMETD adjustment on 2025-12-29..2026-01-02 (750.00 -> 454.43) before ex-date 2026-01-05 (U1, outside 2021-2025)"
+  },
+  {
+    "ticker": "PACK",
+    "before_date": "2026-01-12",
+    "factor": 12.0588,
+    "direction": "divide_before",
+    "reason": "Corporate action jump 3280.00 -> 272.00 (-91.71%) on 2026-01-12 (U2, outside 2021-2025)"
+  },
+  {
+    "ticker": "BNBR",
+    "before_date": "2026-05-18",
+    "factor": 1.567,
+    "direction": "divide_before",
+    "reason": "Yahoo partial HMETD adjustment on 2026-05-18..2026-05-20 (175.00 -> 111.68) before ex-date 2026-05-21 (U2, outside 2021-2025)"
+  },
+  {
+    "ticker": "COCO",
+    "before_date": "2026-06-29",
+    "factor": 1.743,
+    "direction": "divide_before",
+    "reason": "Second Yahoo partial HMETD adjustment on 2026-06-29..2026-07-08 (170.00 -> 83.19 vs IDX raw 145.00, outside 2021-2025)"
+  },
+  {
+    "ticker": "SINI",
+    "before_date": "2026-06-29",
+    "factor": 1.4837,
+    "direction": "divide_before",
+    "reason": "Yahoo partial HMETD adjustment on 2026-06-29..2026-07-07 (9375.00 -> 6234.25 vs IDX raw 9250.00, outside 2021-2025)"
+  },
+  {
+    "ticker": "ENRG",
+    "start_date": "2026-08-11",
+    "end_date": "2026-08-13",
+    "before_date": "2026-08-14",
+    "factor": 1.336,
+    "direction": "multiply_range",
+    "reason": "Revert 3-day premature Yahoo HMETD adjustment (942.92..946.67) around rescheduled Aug 2026 cum-date before applying Sep 30 factor"
+  },
+  {
+    "ticker": "ENRG",
+    "before_date": "2026-09-30",
+    "factor": 1.354235,
+    "direction": "divide_before",
+    "reason": "ENRG Rights Issue IV (PMHMETD IV Rp4.12T, cum 2026-10-02, ex 2026-10-05): Yahoo partially adjusted 2026-09-30..2026-10-02 by 1/1.354235 while leaving <=2026-09-29 raw (U1, inside Aug-Nov 2026 calibration)"
+  },
+  {
+    "ticker": "VKTR",
+    "before_date": "2026-10-02",
+    "factor": 1.241,
+    "direction": "divide_before",
+    "reason": "VKTR Rights Issue (ex 2026-10-07): Yahoo partially adjusted 2026-10-02..2026-10-06 (672.87 vs 15m/IDX raw 835.00, U2, outside 2021-2025)"
+  }
+]
