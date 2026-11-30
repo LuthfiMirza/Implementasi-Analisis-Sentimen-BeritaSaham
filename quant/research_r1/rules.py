@@ -166,6 +166,8 @@ def simulate_exit(
     ts_pullback_pct: float = DEFAULT_TS_PULLBACK_PCT,
     target_hold_days: int = DEFAULT_TARGET_HOLD_DAYS,
     max_exit_date: str | None = None,
+    sl_rule: str = "D-low",
+    entry_price_override: float | None = None,
 ) -> ExitResult:
     """Simulate daily-bar exit starting at `entry_idx + 1` (entry day high is excluded, Fase BW).
 
@@ -173,9 +175,16 @@ def simulate_exit(
     - `E-main`: conservative intraday order (SL -> TS using prior peak -> update peak -> 10d time_target).
     - `E-notime`: same conservative order, WITHOUT 10d time_target.
     - `E-optimistic`: reversed intraday order (update peak -> TS -> SL -> 10d time_target if target_hold_days > 0).
+
+    Daily stop-loss rules (Amandemen R1-B A2):
+    - `D-low`: exit at `min(open, SL)` when `low <= SL`.
+    - `D-close`: exit at `close` when `close <= SL`.
+    - `D-mid`: exit at `min(open, SL * 0.99)` when `low <= SL * 0.99`.
     """
     if mode not in ("E-main", "E-notime", "E-optimistic"):
         raise ValueError(f"Unknown exit mode: {mode}")
+    if sl_rule not in ("D-low", "D-close", "D-mid"):
+        raise ValueError(f"Unknown sl_rule: {sl_rule}")
 
     g = ticker_df
     n = len(g)
@@ -185,10 +194,23 @@ def simulate_exit(
     lows = g["low"].to_numpy(dtype=float)
     closes = g["close"].to_numpy(dtype=float)
 
-    entry_price = float(closes[entry_idx])
+    entry_price = float(entry_price_override) if entry_price_override is not None else float(closes[entry_idx])
     stop_level = entry_price * (1.0 - sl_pct)
+    mid_stop_level = stop_level * 0.99
     ts_activation_level = entry_price * (1.0 + ts_act_pct)
     use_time_target = (mode != "E-notime") and (target_hold_days is not None and target_hold_days > 0)
+
+    def _check_sl(op: float, lo: float, cl: float) -> float | None:
+        if sl_rule == "D-low":
+            if lo <= stop_level:
+                return min(op, stop_level)
+        elif sl_rule == "D-close":
+            if cl <= stop_level:
+                return cl
+        elif sl_rule == "D-mid":
+            if lo <= mid_stop_level:
+                return min(op, mid_stop_level)
+        return None
 
     peak = entry_price
     mfe_pct = 0.0
@@ -209,16 +231,16 @@ def simulate_exit(
         mae_pct = min(mae_pct, (lo / entry_price - 1.0) * 100.0)
 
         if mode in ("E-main", "E-notime"):
-            # 2a. Conservative: Stop Loss checked first (gap down -> open)
-            if lo <= stop_level:
-                exit_px = op if op < stop_level else stop_level
+            # 2a. Conservative: Stop Loss checked first
+            sl_px = _check_sl(op, lo, cl)
+            if sl_px is not None:
                 return ExitResult(
                     exit_date=dates[d],
                     exit_idx=d,
-                    exit_price=exit_px,
+                    exit_price=sl_px,
                     result="stop_loss",
                     holding_days=hold_days,
-                    gross_ret=exit_px / entry_price - 1.0,
+                    gross_ret=sl_px / entry_price - 1.0,
                     peak_price=peak,
                     mfe_pct=mfe_pct,
                     mae_pct=mae_pct,
@@ -231,7 +253,7 @@ def simulate_exit(
             if peak >= ts_activation_level:
                 ts_level = peak * (1.0 - ts_pullback_pct)
                 if lo <= ts_level:
-                    exit_px = op if op < ts_level else ts_level
+                    exit_px = min(op, ts_level)
                     return ExitResult(
                         exit_date=dates[d],
                         exit_idx=d,
@@ -266,7 +288,7 @@ def simulate_exit(
             if peak >= ts_activation_level:
                 ts_level = peak * (1.0 - ts_pullback_pct)
                 if lo <= ts_level:
-                    exit_px = op if op < ts_level else ts_level
+                    exit_px = min(op, ts_level)
                     return ExitResult(
                         exit_date=dates[d],
                         exit_idx=d,
@@ -279,15 +301,15 @@ def simulate_exit(
                         mae_pct=mae_pct,
                     )
 
-            if lo <= stop_level:
-                exit_px = op if op < stop_level else stop_level
+            sl_px = _check_sl(op, lo, cl)
+            if sl_px is not None:
                 return ExitResult(
                     exit_date=dates[d],
                     exit_idx=d,
-                    exit_price=exit_px,
+                    exit_price=sl_px,
                     result="stop_loss",
                     holding_days=hold_days,
-                    gross_ret=exit_px / entry_price - 1.0,
+                    gross_ret=sl_px / entry_price - 1.0,
                     peak_price=peak,
                     mfe_pct=mfe_pct,
                     mae_pct=mae_pct,
@@ -319,6 +341,37 @@ def simulate_exit(
         mfe_pct=mfe_pct,
         mae_pct=mae_pct,
     )
+
+
+def apply_max_concurrent_cap(
+    records: list[dict],
+    max_concurrent_per_ticker: int = 3,
+) -> tuple[list[dict], list[dict]]:
+    """Enforce live paper rule: max `max_concurrent_per_ticker` open positions per ticker (A1).
+
+    Each record must contain `ticker`, `entry_date` (YYYY-MM-DD), and `exit_date` (YYYY-MM-DD).
+    Entries happen at market close on `entry_date`; positions exiting on or before `entry_date`
+    are already closed before the close-of-day entry check (matching live schedule order).
+    """
+    ordered = sorted(records, key=lambda r: (str(r["entry_date"]), str(r["ticker"])))
+    open_exits_by_ticker: dict[str, list[str]] = {}
+    accepted: list[dict] = []
+    skipped: list[dict] = []
+
+    for rec in ordered:
+        tk = str(rec["ticker"])
+        ed = str(rec["entry_date"])[:10]
+        exd = str(rec["exit_date"])[:10]
+
+        active = [d for d in open_exits_by_ticker.get(tk, []) if d > ed]
+        if len(active) >= max_concurrent_per_ticker:
+            skipped.append(rec)
+        else:
+            active.append(exd)
+            accepted.append(rec)
+        open_exits_by_ticker[tk] = active
+
+    return accepted, skipped
 
 
 def group_episodes(trades_df: pd.DataFrame, gap_calendar_days: int = 15) -> pd.DataFrame:

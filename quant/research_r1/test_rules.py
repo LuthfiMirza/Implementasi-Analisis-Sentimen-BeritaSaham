@@ -4,8 +4,9 @@ from __future__ import annotations
 import pandas as pd
 import pytest
 
+from load_data import apply_price_adjustments
 from portfolio import PortfolioConfig, simulate_portfolio
-from rules import RawSignal, detect_signals_for_ticker, simulate_exit
+from rules import RawSignal, apply_max_concurrent_cap, detect_signals_for_ticker, simulate_exit
 
 
 def _make_df(rows: list[tuple[str, float, float, float, float, float]]) -> pd.DataFrame:
@@ -144,3 +145,80 @@ def test_portfolio_cluster_cap_and_deterministic_priority():
     assert len(res["trades"]) == 1
     assert res["trades"].iloc[0]["ticker"] == "DEWA"
     assert res["skip_counts"]["skip_cluster"] == 1
+
+
+def test_a1_max_concurrent_cap_per_ticker():
+    """R1-B A1: max 3 concurrent open positions per ticker; 4th skipped until one closes."""
+    recs = [
+        {"id": 1, "ticker": "BUMI", "entry_date": "2026-10-10", "exit_date": "2026-10-15"},
+        {"id": 2, "ticker": "BUMI", "entry_date": "2026-10-11", "exit_date": "2026-10-16"},
+        {"id": 3, "ticker": "BUMI", "entry_date": "2026-10-12", "exit_date": "2026-10-17"},
+        {"id": 4, "ticker": "BUMI", "entry_date": "2026-10-13", "exit_date": "2026-10-18"},  # 4th -> skipped!
+        {"id": 5, "ticker": "DEWA", "entry_date": "2026-10-13", "exit_date": "2026-10-18"},  # different ticker -> kept
+        {"id": 6, "ticker": "BUMI", "entry_date": "2026-10-15", "exit_date": "2026-10-20"},  # #1 closed on Oct 15 -> kept!
+    ]
+    acc, sk = apply_max_concurrent_cap(recs, max_concurrent_per_ticker=3)
+    assert [r["id"] for r in acc] == [1, 2, 3, 5, 6]
+    assert [r["id"] for r in sk] == [4]
+
+
+def test_a2_three_daily_stop_loss_rules():
+    """R1-B A2: D-low vs D-close vs D-mid produce distinct expected behaviors."""
+    # Entry = 1000 -> SL = 965.0; SL*0.99 = 955.35.
+    # Day 1: low = 960 (<= 965, > 955.35), close = 990 (> 965).
+    # Day 2: high = 1040, low = 990, close = 1035 (peak -> 1040).
+    # Day 3: low = 1010 (<= 1040*0.98=1019.2), close = 1015 -> TS exit.
+    df = _make_df([
+        ("2026-10-01", 1000, 1000, 1000, 1000, 1e6),
+        ("2026-10-02", 995, 1000, 960, 990, 1e6),
+        ("2026-10-05", 995, 1040, 990, 1035, 1e6),
+        ("2026-10-06", 1030, 1035, 1010, 1015, 1e6),
+    ])
+    ex_low = simulate_exit(df, 0, mode="E-main", sl_rule="D-low")
+    ex_close = simulate_exit(df, 0, mode="E-main", sl_rule="D-close")
+    ex_mid = simulate_exit(df, 0, mode="E-main", sl_rule="D-mid")
+
+    assert ex_low.result == "stop_loss"
+    assert ex_low.exit_price == pytest.approx(965.0)
+
+    assert ex_close.result == "trailing_stop"
+    assert ex_close.exit_price == pytest.approx(1040.0 * 0.98)
+
+    assert ex_mid.result == "trailing_stop"
+
+    # Now Day 1 dips to 950 (<= 955.35) and closes at 970 (> 965) -> D-mid triggers at 955.35, D-close survives
+    df2 = _make_df([
+        ("2026-10-01", 1000, 1000, 1000, 1000, 1e6),
+        ("2026-10-02", 995, 1000, 950, 970, 1e6),
+        ("2026-10-05", 970, 980, 950, 955, 1e6),  # closes <= 965 -> D-close triggers at 955
+    ])
+    ex_mid2 = simulate_exit(df2, 0, mode="E-main", sl_rule="D-mid")
+    ex_close2 = simulate_exit(df2, 0, mode="E-main", sl_rule="D-close")
+    assert ex_mid2.result == "stop_loss"
+    assert ex_mid2.exit_date == "2026-10-02"
+    assert ex_mid2.exit_price == pytest.approx(965.0 * 0.99)
+    assert ex_close2.result == "stop_loss"
+    assert ex_close2.exit_date == "2026-10-05"
+    assert ex_close2.exit_price == pytest.approx(955.0)
+
+
+def test_a3_apply_price_adjustments():
+    """R1-B A3: price_adjustments.json rules (drop_before, multiply_range, divide_before) work cleanly."""
+    df = pd.DataFrame([
+        {"ticker": "BNBR", "date": "2023-02-15", "open": 3800, "high": 3800, "low": 3800, "close": 3800, "volume": 0},
+        {"ticker": "BNBR", "date": "2023-02-16", "open": 71, "high": 72, "low": 70, "close": 71, "volume": 1000},
+        {"ticker": "ENRG", "date": "2026-08-12", "open": 950, "high": 990, "low": 940, "close": 980, "volume": 1000},
+        {"ticker": "ENRG", "date": "2026-09-29", "open": 1355, "high": 1360, "low": 1280, "close": 1325, "volume": 1000},
+        {"ticker": "ENRG", "date": "2026-09-30", "open": 989, "high": 997, "low": 967, "close": 997, "volume": 1000},
+    ])
+    rules = [
+        {"ticker": "BNBR", "before_date": "2023-02-16", "factor": 1.0, "direction": "drop_before"},
+        {"ticker": "ENRG", "start_date": "2026-08-11", "end_date": "2026-08-13", "factor": 1.336, "direction": "multiply_range"},
+        {"ticker": "ENRG", "before_date": "2026-09-30", "factor": 1.354235, "direction": "divide_before"},
+    ]
+    out = apply_price_adjustments(df, adjustments=rules, write_cache=False)
+    assert len(out[out["ticker"] == "BNBR"]) == 1
+    enrg = out[out["ticker"] == "ENRG"].set_index("date")
+    assert enrg.loc["2026-09-29", "close"] == pytest.approx(1325.0 / 1.354235, rel=1e-4)
+    assert enrg.loc["2026-09-30", "close"] == pytest.approx(997.0)
+    assert enrg.loc["2026-08-12", "close"] == pytest.approx(980.0 * 1.336 / 1.354235, rel=1e-4)

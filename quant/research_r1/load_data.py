@@ -26,20 +26,15 @@ SOCKET_PATH = "/Applications/XAMPP/xamppfiles/var/mysql/mysql.sock"
 DB_NAME = "sentimena_dashboard"
 IHSG_STATIC_CSV = BASE_DIR / "data" / "stocks" / "IHSG.csv"
 
-# Manual data-hygiene / corporate-action adjustments applied ONLY to the local cache copy
-# after §3.4 inspection (DB is NEVER modified):
-# 1. BNBR < 2023-02-16: 363 rows stuck at close=3800.0 with volume=0 (stale unadjusted Yahoo
-#    quote before trading resumed at Rp71 on 2023-02-16). Dropped from cache copy.
-# 2. COCO < 2025-09-30: HMETD Rights Issue ex-date jump 500.0 -> open 184.52 (factor 2.709733).
-DROP_STALE_RANGES: list[tuple[str, str, str]] = [
-    ("BNBR", "2023-02-16", "Drop 363 stale frozen rows (close=3800, vol=0) before 2023-02-16"),
-]
+PRICE_ADJUSTMENTS_JSON = R1_DIR / "price_adjustments.json"
 
-SPLIT_ADJUSTMENTS: dict[str, list[tuple[str, float, str]]] = {
-    "COCO": [
-        ("2025-09-30", 500.0 / 184.52, "HMETD Rights Issue ex-date 2025-09-30 (500.0 -> open 184.52)"),
-    ],
-}
+
+def load_price_adjustments(path: Path | None = None) -> list[dict[str, Any]]:
+    p = path or PRICE_ADJUSTMENTS_JSON
+    if not p.is_file():
+        return []
+    data = json.loads(p.read_text(encoding="utf-8"))
+    return data if isinstance(data, list) else []
 
 
 def get_conn() -> pymysql.connections.Connection:
@@ -154,32 +149,61 @@ def export_calibration_trades(force: bool = False) -> pd.DataFrame:
     return df
 
 
-def apply_split_adjustments(df: pd.DataFrame) -> pd.DataFrame:
+def apply_price_adjustments(
+    df: pd.DataFrame,
+    adjustments: list[dict[str, Any]] | None = None,
+    write_cache: bool = True,
+) -> pd.DataFrame:
+    """Apply corporate-action / scale adjustments from price_adjustments.json ONLY to the cache copy."""
+    rules = adjustments if adjustments is not None else load_price_adjustments()
     out = df.copy()
     out["volume"] = out["volume"].astype(float)
-    for tk, before_date, _desc in DROP_STALE_RANGES:
-        out = out[~((out["ticker"] == tk) & (out["date"] < before_date))].copy()
-    for tk, rules in SPLIT_ADJUSTMENTS.items():
-        for split_date, factor, _desc in rules:
-            mask = (out["ticker"] == tk) & (out["date"] < split_date)
+    for col in ["open", "high", "low", "close"]:
+        out[col] = out[col].astype(float)
+
+    for rule in rules:
+        tk = str(rule["ticker"]).upper().strip()
+        direction = str(rule.get("direction", "divide_before")).lower().strip()
+        factor = float(rule.get("factor", 1.0))
+
+        if direction == "drop_before":
+            before_date = str(rule["before_date"])
+            out = out[~((out["ticker"] == tk) & (out["date"] < before_date))].copy()
+        elif direction == "multiply_range":
+            start_d = str(rule["start_date"])
+            end_d = str(rule["end_date"])
+            mask = (out["ticker"] == tk) & (out["date"] >= start_d) & (out["date"] <= end_d)
+            for col in ["open", "high", "low", "close"]:
+                out.loc[mask, col] = out.loc[mask, col] * factor
+            out.loc[mask, "volume"] = out.loc[mask, "volume"] / factor
+        else:  # default: divide_before
+            before_date = str(rule["before_date"])
+            mask = (out["ticker"] == tk) & (out["date"] < before_date)
             for col in ["open", "high", "low", "close"]:
                 out.loc[mask, col] = out.loc[mask, col] / factor
             out.loc[mask, "volume"] = out.loc[mask, "volume"] * factor
+
     out = out.sort_values(["ticker", "date"]).reset_index(drop=True)
-    out.to_csv(CACHE_DIR / "prices_daily.csv", index=False)
+    if write_cache:
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        out.to_csv(CACHE_DIR / "prices_daily.csv", index=False)
     return out
 
 
+def apply_split_adjustments(df: pd.DataFrame) -> pd.DataFrame:
+    return apply_price_adjustments(df, write_cache=True)
+
+
 def audit_data_quality(df: pd.DataFrame) -> dict[str, Any]:
-    """Perform §3.4 checks across all tickers."""
+    """Perform §3.4 & A3 checks across all tickers (including |ret| >= 15% audit)."""
     per_ticker = []
     split_candidates = []
+    jumps_ge15 = []
 
     for tk, grp in df.groupby("ticker", sort=True):
         g = grp.sort_values("date").reset_index(drop=True)
         dt = pd.to_datetime(g["date"])
         day_gaps = dt.diff().dt.days
-        # Gaps > 12 calendar days (outside Lebaran ~9-11d) and gaps > 5 calendar days
         gaps_gt5 = int((day_gaps > 5).sum())
         gaps_gt12 = int((day_gaps > 12).sum())
 
@@ -189,8 +213,9 @@ def audit_data_quality(df: pd.DataFrame) -> dict[str, Any]:
         price_le0 = int(((g["open"] <= 0) | (g["high"] <= 0) | (g["low"] <= 0) | (g["close"] <= 0)).sum())
 
         ret = g["close"].pct_change()
-        jump_idx = g.index[ret.abs() > 0.35].tolist()
-        for idx in jump_idx:
+        jump_idx_35 = g.index[ret.abs() > 0.35].tolist()
+        jump_idx_15 = g.index[ret.abs() >= 0.15].tolist()
+        for idx in jump_idx_35:
             prev_c = float(g.loc[idx - 1, "close"])
             curr_c = float(g.loc[idx, "close"])
             curr_o = float(g.loc[idx, "open"])
@@ -209,6 +234,14 @@ def audit_data_quality(df: pd.DataFrame) -> dict[str, Any]:
                     "vol": float(g.loc[idx, "volume"]),
                 }
             )
+        for idx in jump_idx_15:
+            jumps_ge15.append(
+                {
+                    "ticker": tk,
+                    "date": g.loc[idx, "date"],
+                    "ret_pct": round(float(ret.loc[idx]) * 100.0, 2),
+                }
+            )
 
         per_ticker.append(
             {
@@ -222,7 +255,8 @@ def audit_data_quality(df: pd.DataFrame) -> dict[str, Any]:
                 "close_outside_hl": close_outside,
                 "vol_zero": vol_zero,
                 "price_le0": price_le0,
-                "jumps_gt35pct": len(jump_idx),
+                "jumps_gt35pct": len(jump_idx_35),
+                "jumps_ge15pct": len(jump_idx_15),
             }
         )
 
@@ -236,6 +270,7 @@ def audit_data_quality(df: pd.DataFrame) -> dict[str, Any]:
         "total_vol_zero": sum(r["vol_zero"] for r in per_ticker),
         "total_price_le0": sum(r["price_le0"] for r in per_ticker),
         "n_split_candidates": len(split_candidates),
+        "n_jumps_ge15pct": len(jumps_ge15),
         "split_candidates": split_candidates,
         "per_ticker": per_ticker,
     }
@@ -279,7 +314,8 @@ if __name__ == "__main__":
     print(f"Exported cal_trades: {len(cal)} rows ({cal['entry_date'].min()}..{cal['entry_date'].max()})")
     print(
         f"Raw QA: high<low={audit_raw['total_high_lt_low']}, close_outside_hl={audit_raw['total_close_outside_hl']}, "
-        f"vol_zero={audit_raw['total_vol_zero']}, price<=0={audit_raw['total_price_le0']}, jumps>35%={audit_raw['n_split_candidates']}"
+        f"vol_zero={audit_raw['total_vol_zero']}, price<=0={audit_raw['total_price_le0']}, "
+        f"jumps>35%={audit_raw['n_split_candidates']}, jumps>=15%={audit_raw['n_jumps_ge15pct']}"
     )
 
     if audit_raw["split_candidates"]:
@@ -293,5 +329,10 @@ if __name__ == "__main__":
 
     adj = apply_split_adjustments(raw)
     audit_adj = audit_data_quality(adj)
+    print(
+        f"\nAdjusted QA ({len(load_price_adjustments())} rules from price_adjustments.json): "
+        f"rows={audit_adj['n_rows']}, jumps>35%={audit_adj['n_split_candidates']}, "
+        f"jumps>=15%={audit_adj['n_jumps_ge15pct']}"
+    )
     (OUTPUT_DIR / "data_quality_audit.json").write_text(json.dumps(audit_adj, indent=2), encoding="utf-8")
     pd.DataFrame(audit_adj["per_ticker"]).to_csv(OUTPUT_DIR / "data_quality_per_ticker.csv", index=False)

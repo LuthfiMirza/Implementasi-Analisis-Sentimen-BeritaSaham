@@ -317,6 +317,22 @@ Implementasi produksi terbatas ketat pada temuan yang lolos OOS (`TradeQualityGr
 - **Label & Perhitungan Ulang Statistik Campuran:** `Realized Gain / Loss` dan `Episode Independen` (`groupIntoEpisodes` memakai `honest_pnl_percent_net`) kini menampilkan versi jujur dengan sub-label `angka lama`; `Avg R:R` dan metrik detail lain diberi label eksplisit `(angka lama)` warna netral.
 - **Perbaikan Overflow Horizontal (`layouts/app.blade.php` & `laporan.blade.php`):** Menambahkan `min-w-0` pada `app-content-shell` & container banner, `break-all` pada tag `<code>`, serta `overflow-x-auto` pada tabel audit. Terverifikasi di Chromium headless (`scrollWidth <= clientWidth` pada lebar 375 / 768 / 1280 px, 0 console error) dan full suite `php artisan test` hijau.
 
+---
+
+### Fase R1-B — Kalibrasi 15m Jujur & Uji OOS GABUNGAN 2021–2025 (Akun Rp18 Juta) — VONIS: TIDAK LAYAK (30 Nov 2026)
+
+- **Laporan lengkap:** [`reports/research_r1b_gabungan_oos_2021_2025.md`](reports/research_r1b_gabungan_oos_2021_2025.md) | **Amandemen terkunci sebelum uji:** `99d4e41` (`docs/research/R1_PLAN_gabungan_oos_2021_2025.md` A1–A4) | **Data skala Tahap 2:** `d708e8a` (`quant/research_r1/price_adjustments.json`, 11 aturan termasuk HMETD ENRG `1,3542×` & 8 sinyal artefak dikeluarkan).
+- **Kalibrasi A1/A2 (`calibrate.py` memanggil `exit_engine.evaluate_exit` langsung):** Sanity check terhadap `trades.honest_pnl_percent` lulus sempurna (`max_diff = 0,0000 pp` pada 207 replay langsung / 201 cocok entry exact). Pada `270` sinyal bersih (max concurrent 2 → `cap3` = semua sinyal, `0` kena time cap 10 hari), **`D-close` lolos semua kriteria A2** (`corr = 0,6171 ≥ 0,60`, `mean_diff = −0,260 pp ≤ 0,50`, `sign = 74,07% ≥ 70%`) dan dikunci sebagai `E-main` (`D-low` gagal `−0,546 pp`, `D-mid` gagal `−0,686 pp`).
+- **Hasil OOS 2021-09-02 s/d 2025-11-28 (`E-main = D-close`, Rp18 jt `3×Rp6 jt`, biaya `0,8%`, `0/6` hipotesis lulus → `TIDAK LAYAK`):**
+  - **H1 GAGAL (U1):** `611` trade, WR `48,8%`, PF **`0,74`**, Rp18 jt → **Rp2.600.591 (`−85,55%`)** (`D-low` PF `0,65`, `D-mid` PF `0,66`).
+  - **H2 GAGAL:** `0/4` tahun penuh positif (2022 `−10,03%`, 2023 `−44,83%`, 2024 `−30,67%`, 2025 `−51,26%`).
+  - **H3 GAGAL:** GABUNGAN `−0,440%` vs entry acak `200×` `−0,236%` (`diff = −0,204 pp`, bootstrap CI95 `[−0,673, +0,287] pp`, `p = 0,79`).
+  - **H4 GAGAL:** Akun `−85,55%` kalah jauh dari IHSG **`+39,99%`**; avg/trade `−0,440%` vs beli-diamkan jendela sama `−0,425%` (tahan tetap 10 hari justru `+0,967%`).
+  - **H5 GAGAL (U2 `Rp100 M`):** `640` trade, WR `46,1%`, PF **`0,85`**, Rp18 jt → **Rp8.279.417 (`−54,00%`)**.
+  - **H6 GAGAL:** Max DD **`−89,34%`** (`−Rp16.410.302`), runtun kalah terpanjang `17` kali.
+- **Sensitivitas (§7):** **`RAPUH`** (`0/17` sel mencapai `PF ≥ 1,2`, bahkan pada biaya `0,4%` tetap `PF 0,95` / `−23,70%`).
+- **Keputusan:** Challenge modal riil Rp18 juta tetap **DITUNDA**; `10/10` unit test `pytest quant/research_r1/` hijau.
+
 
 
 

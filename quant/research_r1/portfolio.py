@@ -54,6 +54,7 @@ class PortfolioConfig:
     round_trip_cost: float = 0.008  # 0.4% buy + 0.4% sell
     lot_size: int = 100
     exit_mode: str = "E-main"
+    sl_rule: str = "D-low"
     sl_pct: float = 0.035
     ts_act_pct: float = 0.02
     ts_pullback_pct: float = 0.02
@@ -201,6 +202,7 @@ def simulate_portfolio(
                     ts_pullback_pct=cfg.ts_pullback_pct,
                     target_hold_days=cfg.target_hold_days,
                     max_exit_date=max_exit_date,
+                    sl_rule=cfg.sl_rule,
                 )
 
                 last_known_price[sig.ticker] = sig.entry_price
