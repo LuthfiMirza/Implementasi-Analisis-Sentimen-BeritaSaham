@@ -43,6 +43,95 @@
     </div>
   </div>
 
+  {{-- ── BANNER RESTATEMENT P&L JUJUR (Fase R2-B) ── --}}
+  <div class="rounded-2xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-200 flex items-start gap-2.5">
+    <x-heroicon-o-exclamation-triangle class="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+    <div>
+      <p class="font-semibold text-amber-100">
+        Angka forward sebelum 1 Des 2026 dihitung ulang karena bug mesin exit — lihat <code class="px-1 py-0.5 rounded bg-amber-950/60 text-amber-200">reports/audit_r1_dan_pnl_forward_20261130.md</code>
+      </p>
+      <p class="text-[11px] text-amber-200/80 mt-0.5">
+        Kolom lama di database tetap disimpan utuh sebagai bukti skripsi. Kolom <b>Jujur (setelah biaya)</b> dihitung kronologis pada bar 15 menit asli memakai <code>exit_engine.py</code> (biaya 0,8% round-trip). Trade riil (<code>is_real=1</code>) tidak terdampak.
+      </p>
+    </div>
+  </div>
+
+  {{-- ── AUDIT FORWARD: TERCATAT (LAMA) vs JUJUR (SETELAH BIAYA) ── --}}
+  @if(!empty($honestStrategyComparison))
+  <div class="glass-card border border-slate-800/80 rounded-2xl overflow-hidden">
+    <div class="px-5 py-3.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h2 class="text-sm font-semibold text-slate-200 uppercase tracking-wider">
+          Audit P&amp;L Strategi Forward: Tercatat (Lama) vs Jujur (Setelah Biaya)
+        </h2>
+        <p class="text-[11px] text-slate-400 mt-0.5">
+          Khusus trade forward paper (<code>is_real=0</code>, non-SIMULASI) dengan data bar 15 menit tersedia.
+        </p>
+      </div>
+      <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[10px] text-slate-300 font-mono">
+        exit_engine_v1_15m · fee 0,8%
+      </span>
+    </div>
+    <div class="slim-scrollbar overflow-x-auto">
+      <table class="w-full text-xs">
+        <thead>
+          <tr class="border-b border-slate-800 text-[10px] text-slate-500 uppercase bg-slate-900/50">
+            <th class="px-4 py-2.5 text-left">Strategi Forward</th>
+            <th class="px-4 py-2.5 text-right">n (15m)</th>
+            <th class="px-4 py-2.5 text-right border-l border-slate-800/80">Tercatat (lama)</th>
+            <th class="px-4 py-2.5 text-right border-l border-slate-800/80 text-amber-300">Jujur (setelah biaya)</th>
+            <th class="px-4 py-2.5 text-right">Jujur Kotor</th>
+            <th class="px-4 py-2.5 text-right">Berubah Arah</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800/60">
+          @foreach($honestStrategyComparison as $row)
+          <tr class="hover:bg-slate-800/30 transition">
+            <td class="px-4 py-2.5 font-semibold text-slate-200">
+              {{ $row['label'] }}
+              @if($row['n_no15m'] > 0)
+                <span class="block text-[10px] text-slate-500 font-normal">+{{ $row['n_no15m'] }} trade tanpa data 15m (NULL)</span>
+              @endif
+            </td>
+            <td class="px-4 py-2.5 text-right font-mono text-slate-300">{{ $row['n_15m'] }}</td>
+            <td class="px-4 py-2.5 text-right font-mono border-l border-slate-800/80 text-slate-400">
+              @if($row['old_avg_pct'] !== null)
+                <span class="{{ $row['old_avg_pct'] >= 0 ? 'text-green-400/80' : 'text-rose-400/80' }}">
+                  {{ $row['old_avg_pct'] >= 0 ? '+' : '' }}{{ number_format($row['old_avg_pct'], 2) }}%
+                </span>
+                <span class="block text-[10px] text-slate-500">
+                  WR {{ $row['old_wr'] }}% · PF {{ $row['old_pf'] !== null ? number_format($row['old_pf'], 2) : '∞' }}
+                </span>
+              @else
+                —
+              @endif
+            </td>
+            <td class="px-4 py-2.5 text-right font-mono border-l border-slate-800/80">
+              @if($row['honest_avg_net'] !== null)
+                <span class="font-bold {{ $row['honest_avg_net'] >= 0 ? 'text-green-400' : 'text-rose-400' }}">
+                  {{ $row['honest_avg_net'] >= 0 ? '+' : '' }}{{ number_format($row['honest_avg_net'], 2) }}%
+                </span>
+                <span class="block text-[10px] text-slate-400">
+                  WR {{ $row['honest_wr_net'] }}% · PF {{ $row['honest_pf_net'] !== null ? number_format($row['honest_pf_net'], 2) : '∞' }}
+                </span>
+              @else
+                <span class="text-slate-500">no_15m_data</span>
+              @endif
+            </td>
+            <td class="px-4 py-2.5 text-right font-mono {{ ($row['honest_avg_gross'] ?? 0) >= 0 ? 'text-emerald-300/80' : 'text-rose-300/80' }}">
+              {{ $row['honest_avg_gross'] !== null ? (($row['honest_avg_gross'] >= 0 ? '+' : '').number_format($row['honest_avg_gross'], 2).'%') : '—' }}
+            </td>
+            <td class="px-4 py-2.5 text-right font-mono text-amber-300">
+              {{ $row['flipped'] }}
+            </td>
+          </tr>
+          @endforeach
+        </tbody>
+      </table>
+    </div>
+  </div>
+  @endif
+
   {{-- ── LAPORAN PORTOFOLIO ala StockBit (Fase CU rework Fase CX) ── --}}
   {{-- Fase CX: sekarang IKUT toggle scope (GABUNGAN vs Semua Strategi) -- dikonfirmasi user via
        AskUserQuestion (2026-08-23). Sebelumnya (Fase CU) selalu GABUNGAN, tapi user minta bisa
@@ -214,10 +303,21 @@
       </div>
       <div class="bg-slate-900/60 rounded-xl p-3">
         <p class="text-[10px] text-slate-500 uppercase mb-1"
-           title="Total untung ÷ total rugi (absolut). >1 berarti untung total lebih besar dari rugi total.">Profit Factor</p>
-        <p class="font-mono font-bold text-slate-100 text-sm">
-          {{ $portfolioReport['profit_factor'] !== null ? number_format($portfolioReport['profit_factor'], 2) : '—' }}
+           title="Total untung ÷ total rugi (absolut). >1 berarti untung total lebih besar dari rugi total.">
+          Profit Factor {{ !empty($honestCardSummary['has_honest']) ? '(Jujur Net)' : '' }}
         </p>
+        @if(!empty($honestCardSummary['has_honest']))
+          <p class="font-mono font-bold text-sm {{ ($honestCardSummary['profit_factor_net'] ?? 0) >= 1.0 ? 'text-emerald-400' : 'text-rose-400' }}">
+            {{ $honestCardSummary['profit_factor_net'] !== null ? number_format($honestCardSummary['profit_factor_net'], 2) : '∞' }}
+          </p>
+          <p class="text-[10px] text-slate-500 mt-0.5">
+            angka lama: {{ $honestCardSummary['old_profit_factor'] !== null ? number_format($honestCardSummary['old_profit_factor'], 2) : ($portfolioReport['profit_factor'] !== null ? number_format($portfolioReport['profit_factor'], 2) : '—') }}
+          </p>
+        @else
+          <p class="font-mono font-bold text-slate-100 text-sm">
+            {{ $portfolioReport['profit_factor'] !== null ? number_format($portfolioReport['profit_factor'], 2) : '—' }}
+          </p>
+        @endif
       </div>
       <div class="bg-slate-900/60 rounded-xl p-3">
         <p class="text-[10px] text-slate-500 uppercase mb-1">Max Profit / Loss</p>
@@ -307,16 +407,34 @@
 
     {{-- Win Rate --}}
     <div class="glass-card border border-slate-800/80 rounded-2xl p-4">
-      <p class="text-[10px] text-slate-500 uppercase font-medium mb-1">Win Rate</p>
-      <p class="text-2xl font-bold
-        {{ $stats['win_rate'] >= 60 ? 'text-green-400' :
-           ($stats['win_rate'] >= 40 ? 'text-amber-400' : 'text-rose-400') }}">
-        {{ $stats['win_rate'] }}%
+      <p class="text-[10px] text-slate-500 uppercase font-medium mb-1">
+        Win Rate {{ !empty($honestCardSummary['has_honest']) ? '(Jujur Net)' : '' }}
       </p>
-      <p class="text-[11px] mt-1">
-        <span class="text-green-400">✓ {{ $stats['win'] }}W</span> •
-        <span class="text-rose-400">✗ {{ $stats['loss'] }}L</span>
-      </p>
+      @if(!empty($honestCardSummary['has_honest']))
+        <p class="text-2xl font-bold
+          {{ $honestCardSummary['win_rate'] >= 60 ? 'text-green-400' :
+             ($honestCardSummary['win_rate'] >= 40 ? 'text-amber-400' : 'text-rose-400') }}">
+          {{ $honestCardSummary['win_rate'] }}%
+        </p>
+        <p class="text-[11px] mt-1">
+          <span class="text-green-400">✓ {{ $honestCardSummary['win'] }}W</span> •
+          <span class="text-rose-400">✗ {{ $honestCardSummary['loss'] }}L</span>
+          <span class="text-slate-500">({{ $honestCardSummary['n_restated'] }} forward)</span>
+        </p>
+        <p class="text-[10px] text-slate-500 mt-1">
+          angka lama: {{ $honestCardSummary['old_win_rate'] }}% (semua: {{ $stats['win_rate'] }}%)
+        </p>
+      @else
+        <p class="text-2xl font-bold
+          {{ $stats['win_rate'] >= 60 ? 'text-green-400' :
+             ($stats['win_rate'] >= 40 ? 'text-amber-400' : 'text-rose-400') }}">
+          {{ $stats['win_rate'] }}%
+        </p>
+        <p class="text-[11px] mt-1">
+          <span class="text-green-400">✓ {{ $stats['win'] }}W</span> •
+          <span class="text-rose-400">✗ {{ $stats['loss'] }}L</span>
+        </p>
+      @endif
       {{-- Trigger yang berdekatan (jeda <=15 hari, saham sama) digabung jadi 1 "episode" --
            tanpa ini, satu koreksi panjang bisa kelihatan seperti banyak trade independen padahal
            cuma 1 kejadian pasar. Lihat groupIntoEpisodes() di TradeController. --}}
@@ -329,16 +447,24 @@
 
     {{-- Total PnL --}}
     <div class="glass-card border border-slate-800/80 rounded-2xl p-4">
-      <p class="text-[10px] text-slate-500 uppercase font-medium mb-1">Total PnL</p>
-      {{-- Angka Rupiah bisa panjang (9-12 digit) -- text-2xl tetap dipaksa muat di kartu sempit
-           (grid-cols-2 di mobile) bikin "Rp" dan angka pecah baris. Font lebih kecil di layar
-           sempit + whitespace-nowrap supaya selalu 1 baris, baru naik ke text-2xl di layar lebar
-           (lg:grid-cols-6) yang kartu-nya lebih lega. --}}
-      <p class="text-base sm:text-xl lg:text-2xl font-bold whitespace-nowrap
-        {{ $stats['total_pnl'] >= 0 ? 'text-green-400' : 'text-rose-400' }}">
-        {{ $stats['total_pnl'] >= 0 ? '+' : '' }}Rp{{ number_format($stats['total_pnl'], 0, ',', '.') }}
+      <p class="text-[10px] text-slate-500 uppercase font-medium mb-1">
+        Total PnL {{ !empty($honestCardSummary['has_honest']) ? '(Forward Jujur)' : '' }}
       </p>
-      <p class="text-[11px] text-slate-500 mt-1">Realized PnL</p>
+      @if(!empty($honestCardSummary['has_honest']))
+        <p class="text-base sm:text-xl lg:text-2xl font-bold whitespace-nowrap
+          {{ $honestCardSummary['total_pnl_net'] >= 0 ? 'text-green-400' : 'text-rose-400' }}">
+          {{ $honestCardSummary['total_pnl_net'] >= 0 ? '+' : '' }}Rp{{ number_format($honestCardSummary['total_pnl_net'], 0, ',', '.') }}
+        </p>
+        <p class="text-[10px] text-slate-500 mt-1">
+          angka lama: {{ $honestCardSummary['old_total_pnl'] >= 0 ? '+' : '' }}Rp{{ number_format($honestCardSummary['old_total_pnl'], 0, ',', '.') }}
+        </p>
+      @else
+        <p class="text-base sm:text-xl lg:text-2xl font-bold whitespace-nowrap
+          {{ $stats['total_pnl'] >= 0 ? 'text-green-400' : 'text-rose-400' }}">
+          {{ $stats['total_pnl'] >= 0 ? '+' : '' }}Rp{{ number_format($stats['total_pnl'], 0, ',', '.') }}
+        </p>
+        <p class="text-[11px] text-slate-500 mt-1">Realized PnL</p>
+      @endif
     </div>
 
     {{-- Avg R:R --}}
@@ -354,12 +480,24 @@
 
     {{-- Expectancy --}}
     <div class="glass-card border border-slate-800/80 rounded-2xl p-4">
-      <p class="text-[10px] text-slate-500 uppercase font-medium mb-1">Expectancy</p>
-      <p class="text-2xl font-bold
-        {{ $stats['expectancy'] >= 0 ? 'text-green-400' : 'text-rose-400' }}">
-        {{ $stats['expectancy'] >= 0 ? '+' : '' }}{{ $stats['expectancy'] }}%
+      <p class="text-[10px] text-slate-500 uppercase font-medium mb-1">
+        Expectancy {{ !empty($honestCardSummary['has_honest']) ? '(Jujur Net)' : '' }}
       </p>
-      <p class="text-[11px] text-slate-500 mt-1">Per trade avg</p>
+      @if(!empty($honestCardSummary['has_honest']))
+        <p class="text-2xl font-bold
+          {{ $honestCardSummary['avg_net_pct'] >= 0 ? 'text-green-400' : 'text-rose-400' }}">
+          {{ $honestCardSummary['avg_net_pct'] >= 0 ? '+' : '' }}{{ number_format($honestCardSummary['avg_net_pct'], 2) }}%
+        </p>
+        <p class="text-[10px] text-slate-500 mt-1">
+          kotor {{ $honestCardSummary['avg_gross_pct'] >= 0 ? '+' : '' }}{{ number_format($honestCardSummary['avg_gross_pct'], 2) }}% · angka lama: {{ $honestCardSummary['old_avg_pct'] >= 0 ? '+' : '' }}{{ number_format($honestCardSummary['old_avg_pct'], 2) }}%
+        </p>
+      @else
+        <p class="text-2xl font-bold
+          {{ $stats['expectancy'] >= 0 ? 'text-green-400' : 'text-rose-400' }}">
+          {{ $stats['expectancy'] >= 0 ? '+' : '' }}{{ $stats['expectancy'] }}%
+        </p>
+        <p class="text-[11px] text-slate-500 mt-1">Per trade avg</p>
+      @endif
     </div>
 
     {{-- Avg Holding --}}
@@ -691,6 +829,55 @@
   </div>
   @endif
 
+  {{-- ── SINYAL DILEWATI (Fase R2-A/B) ── --}}
+  <div class="glass-card border border-slate-800/80 rounded-2xl p-5">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <div>
+        <h2 class="text-sm font-semibold text-slate-200 uppercase tracking-wider">
+          Sinyal Dilewati (skipped_signals)
+        </h2>
+        <p class="text-[11px] text-slate-400 mt-0.5">
+          Sinyal detektor yang sengaja tidak dibuka di Trade Journal (batas posisi, blacklist, Grade C, atau backfill historis sejak 12 Agu 2026).
+        </p>
+      </div>
+      <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono text-slate-200">
+        Total: {{ $skippedSignalsSummary['total'] ?? 0 }} sinyal
+      </span>
+    </div>
+
+    @if(($skippedSignalsSummary['total'] ?? 0) === 0)
+      <p class="text-xs text-slate-500">Belum ada sinyal yang tercatat dilewati.</p>
+    @else
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <p class="text-[10px] text-slate-500 uppercase font-medium mb-2">Jumlah per Alasan</p>
+          <div class="space-y-1.5">
+            @foreach($skippedSignalsSummary['by_reason'] as $item)
+            <div class="flex items-center justify-between rounded-lg bg-slate-900/60 border border-slate-800/80 px-3 py-2 text-xs">
+              <div>
+                <span class="text-slate-200 font-medium">{{ $item['label'] }}</span>
+                <span class="ml-1.5 text-[10px] font-mono text-slate-500">({{ $item['reason'] }})</span>
+              </div>
+              <span class="font-mono font-bold text-amber-300">{{ $item['count'] }}</span>
+            </div>
+            @endforeach
+          </div>
+        </div>
+        <div>
+          <p class="text-[10px] text-slate-500 uppercase font-medium mb-2">Jumlah per Strategi</p>
+          <div class="space-y-1.5">
+            @foreach($skippedSignalsSummary['by_strategy'] as $item)
+            <div class="flex items-center justify-between rounded-lg bg-slate-900/60 border border-slate-800/80 px-3 py-2 text-xs">
+              <span class="font-mono uppercase text-slate-200">{{ $item['strategy'] }}</span>
+              <span class="font-mono font-bold text-slate-200">{{ $item['count'] }}</span>
+            </div>
+            @endforeach
+          </div>
+        </div>
+      </div>
+    @endif
+  </div>
+
   {{-- ── CLOSED TRADES ── --}}
   <div>
     <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
@@ -740,7 +927,8 @@
               <th class="px-4 py-3 text-right">PnL/lbr</th>
               <th class="px-4 py-3 text-right">Lot</th>
               <th class="px-4 py-3 text-right">PnL Total</th>
-              <th class="px-4 py-3 text-right">PnL %</th>
+              <th class="px-4 py-3 text-right">Tercatat (lama)</th>
+              <th class="px-4 py-3 text-right text-amber-300">Jujur (setelah biaya)</th>
               <th class="px-4 py-3 text-right">Actual R:R</th>
               <th class="px-4 py-3 text-center">Hasil</th>
               <th class="px-4 py-3 text-center">DSS Akurat?</th>
@@ -828,6 +1016,23 @@
               <td class="px-4 py-3 text-right font-mono
                 {{ $trade->pnl_percent >= 0 ? 'text-green-400' : 'text-rose-400' }}">
                 {{ $trade->pnl_percent >= 0 ? '+' : '' }}{{ $trade->pnl_percent }}%
+              </td>
+              <td class="px-4 py-3 text-right font-mono"
+                  @if($trade->honest_note) title="{{ $trade->honest_note }}" @endif>
+                @if($trade->honest_pnl_percent_net !== null)
+                  <div class="font-semibold {{ $trade->honest_pnl_percent_net >= 0 ? 'text-green-400' : 'text-rose-400' }}">
+                    {{ $trade->honest_pnl_percent_net >= 0 ? '+' : '' }}{{ number_format((float) $trade->honest_pnl_percent_net, 2) }}%
+                  </div>
+                  <div class="text-[10px] text-slate-500">
+                    @ Rp{{ number_format((float) $trade->honest_exit_price, 0, ',', '.') }} · {{ $trade->honest_result }}
+                  </div>
+                @elseif($trade->honest_method === 'no_15m_data')
+                  <span class="text-[10px] text-slate-500">no 15m</span>
+                @elseif($trade->honest_method === 'price_scale_mismatch')
+                  <span class="text-[10px] text-amber-400/80">skala beda</span>
+                @else
+                  <span class="text-slate-600">—</span>
+                @endif
               </td>
               <td class="px-4 py-3 text-right font-mono
                 {{ ($trade->actual_rr ?? 0) >= 1.5 ? 'text-green-400' :

@@ -300,6 +300,16 @@ Implementasi produksi terbatas ketat pada temuan yang lolos OOS (`TradeQualityGr
 - **Pencatatan Sinyal Dilewati (`skipped_signals` + `signals:backfill-skipped`):** Tabel baru `skipped_signals` merekam setiap sinyal yang dilewati di `DetectDrawdownBounceSignalCommand` (`blacklist`, `stock_missing`, `max_concurrent`, `grade_c`). Backfill sejak `2026-08-12` dari `tracker.sqlite3` menyimpan **83 baris** (`gabungan=69`, `momentum=10`, `bottom_rebound=2`, `bottom_to_top=2`).
 - **Verifikasi:** `pytest quant/drawdown_bounce_tracker/` (`13/13` lulus, termasuk regresi fixture 15m asli `BRPT #759`), `--dry-run` pada 3 posisi open (`TINS` ×2, `BRPT`), dan full suite `php artisan test` hijau.
 
+---
+
+### Fase R2-B — Kolom P&L Jujur (`honest_*`), Restatement 263 Trade Forward, & UI `/trades/laporan` (30 Nov 2026)
+
+- **Migrasi & Model (`Trade`):** Menambahkan 9 kolom nullable `honest_*` (`honest_exit_price`, `honest_exit_at`, `honest_result`, `honest_pnl_percent`, `honest_pnl_percent_net`, `honest_fee_pct`, `honest_method`, `honest_note`, `honest_computed_at`) tanpa menimpa kolom lama.
+- **Command & Bridge (`trades:restate-honest-pnl` + `restate_honest_pnl.py`):** Memanggil `exit_engine.evaluate_exit()` yang sama dengan Tahap A pada bar 15m `intraday_prices` (`--dry-run` default, `--write`, `--fee=0.8`). Melewati `is_real = 1` (6 trade) dan `SIMULASI%` (370 trade). Menandai `no_15m_data` (12 trade pra-26 Agu) dan `price_scale_mismatch` (3 trade `ENRG #736/#737/#738` akibat perbedaan skala aksi korporasi `1,3542×` pra-ex-date `2026-10-05`).
+- **Hasil Restatement (`reports/restatement_forward_pnl_20261201.md`, `n = 248` trade 15m bersih):** `gabungan` (`n=207`) turun dari `+2,46%` (PF `2,98`) ke `+0,06%` kotor / **`−0,74%` net** (`WR 39,1%`, `PF 0,67`, 53 berubah arah); `bottom_rebound` (`n=17`) **`−1,15%` net** (`PF 0,47`); `bottom_to_top` (`n=10`) **`−1,69%` net** (`PF 0,26`); `momentum` (`n=14`, sampel kecil pra-crash) `+2,52%` net (`PF 23,04`). Replay 81 sinyal dilewati (`skipped_signals`) = `−3,04%` net (`WR 22,2%`).
+- **UI `/trades/laporan` & `trades.show`:** Menambahkan banner audit restatement, tabel perbandingan strategi forward berdampingan ("Tercatat (lama)" vs "Jujur (setelah biaya)"), kartu ringkasan memakai angka jujur dengan sub-label "angka lama: …", bagian "Sinyal dilewati (`skipped_signals`)" per alasan & strategi, serta panel Audit P&L Jujur pada detail trade. Kartu Transaksi Riil (`is_real`) tetap utuh.
+
+
 
 
 

@@ -267,6 +267,47 @@
             @endif
           </p>
         </div>
+        @if($trade->honest_method)
+        <div class="col-span-2 rounded-xl bg-amber-500/10 border border-amber-500/30 p-3 space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-[11px] font-semibold text-amber-200 uppercase tracking-wider">
+              Audit P&amp;L Jujur (15m Kronologis)
+            </p>
+            <span class="text-[10px] font-mono text-amber-300/80">{{ $trade->honest_method }}</span>
+          </div>
+          @if($trade->honest_pnl_percent_net !== null)
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-[11px]">
+              <div>
+                <p class="text-slate-400">Exit Jujur</p>
+                <p class="font-mono font-semibold text-slate-100">Rp {{ number_format((float) $trade->honest_exit_price, 0, ',', '.') }}</p>
+              </div>
+              <div>
+                <p class="text-slate-400">Waktu / Hasil</p>
+                <p class="font-mono text-slate-200">
+                  {{ $trade->honest_exit_at?->format('d M y H:i') }} · {{ $trade->honest_result }}
+                </p>
+              </div>
+              <div>
+                <p class="text-slate-400">Jujur Kotor</p>
+                <p class="font-mono font-semibold {{ (float) $trade->honest_pnl_percent >= 0 ? 'text-emerald-400' : 'text-rose-400' }}">
+                  {{ (float) $trade->honest_pnl_percent >= 0 ? '+' : '' }}{{ number_format((float) $trade->honest_pnl_percent, 2) }}%
+                </p>
+              </div>
+              <div>
+                <p class="text-slate-400">Jujur Net (-{{ number_format((float) ($trade->honest_fee_pct ?? 0.8), 1) }}%)</p>
+                <p class="font-mono font-bold {{ (float) $trade->honest_pnl_percent_net >= 0 ? 'text-emerald-400' : 'text-rose-400' }}">
+                  {{ (float) $trade->honest_pnl_percent_net >= 0 ? '+' : '' }}{{ number_format((float) $trade->honest_pnl_percent_net, 2) }}%
+                </p>
+              </div>
+            </div>
+          @endif
+          @if($trade->honest_note)
+            <p class="text-[11px] text-amber-200/90 pt-1 border-t border-amber-500/20">
+              Catatan audit: {{ $trade->honest_note }}
+            </p>
+          @endif
+        </div>
+        @endif
         <template x-if="payload.foreign_flow">
           <div class="col-span-2 rounded-xl bg-slate-900/70 border border-slate-800 p-2.5 flex flex-wrap items-center justify-between gap-2">
             <div>

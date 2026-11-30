@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\SelfRadarSignalLog;
+use App\Models\SkippedSignal;
 use App\Models\Stock;
 use App\Models\SystemSetting;
 use App\Models\Trade;
@@ -875,11 +876,186 @@ class TradeController extends Controller
         $patternAnalytics = $qualityGrader->buildPatternAnalytics($officialClosed);
         $mfeAnalytics = $qualityGrader->buildMfeExcursionAnalytics($officialClosed);
 
+        // Fase R2-B: ringkasan P&L jujur (15m kronologis, setelah biaya) berdampingan dengan angka lama
+        // tanpa menimpa kolom lama. Trade is_real=1 dan SIMULASI% tidak masuk restatement forward.
+        $honestCardSummary = $this->buildHonestCardSummary($officialClosed);
+        $honestStrategyComparison = $this->buildHonestStrategyComparison($closed);
+        $skippedSignalsSummary = $this->buildSkippedSignalsSummary();
+
         return view('trades.laporan', compact(
             'stats', 'closed', 'strategyBreakdown', 'monthlyBreakdown', 'scope',
             'closedPage', 'historyStrategy', 'historyTicker', 'historyStrategyOptions', 'historyTickerOptions',
-            'portfolioReport', 'patternAnalytics', 'mfeAnalytics'
+            'portfolioReport', 'patternAnalytics', 'mfeAnalytics',
+            'honestCardSummary', 'honestStrategyComparison', 'skippedSignalsSummary'
         ));
+    }
+
+    private function buildHonestCardSummary($officialClosed): array
+    {
+        $forwardPaper = $officialClosed->filter(fn (Trade $t) => ! $t->is_real && ! str_starts_with((string) ($t->notes ?? ''), 'SIMULASI'));
+        $restated = $forwardPaper->filter(fn (Trade $t) => $t->honest_method === 'exit_engine_v1_15m' && $t->honest_pnl_percent_net !== null);
+        $no15mCount = $forwardPaper->filter(fn (Trade $t) => in_array($t->honest_method, ['no_15m_data', 'price_scale_mismatch'], true))->count();
+
+        if ($restated->isEmpty()) {
+            return [
+                'has_honest' => false,
+                'n_restated' => 0,
+                'n_no15m' => $no15mCount,
+            ];
+        }
+
+        $n = $restated->count();
+        $honestWins = $restated->filter(fn (Trade $t) => (float) $t->honest_pnl_percent_net > 0);
+        $honestLosses = $restated->filter(fn (Trade $t) => (float) $t->honest_pnl_percent_net <= 0);
+        $honestGainPct = (float) $honestWins->sum(fn (Trade $t) => (float) $t->honest_pnl_percent_net);
+        $honestLossPct = (float) $honestLosses->sum(fn (Trade $t) => abs((float) $t->honest_pnl_percent_net));
+
+        $honestTotalPnlNet = (float) $restated->sum(function (Trade $t) {
+            $posVal = (float) ($t->position_value ?: ((float) $t->entry_price * (float) ($t->lot_size ?: 100)));
+
+            return $posVal * ((float) $t->honest_pnl_percent_net / 100.0);
+        });
+
+        $oldWins = $restated->filter(fn (Trade $t) => (float) ($t->pnl_percent ?? 0) > 0);
+        $oldGainPct = (float) $oldWins->sum(fn (Trade $t) => (float) ($t->pnl_percent ?? 0));
+        $oldLossPct = (float) $restated
+            ->filter(fn (Trade $t) => (float) ($t->pnl_percent ?? 0) <= 0)
+            ->sum(fn (Trade $t) => abs((float) ($t->pnl_percent ?? 0)));
+
+        $feePct = (float) ($restated->first()->honest_fee_pct ?? 0.8);
+
+        return [
+            'has_honest' => true,
+            'n_restated' => $n,
+            'n_no15m' => $no15mCount,
+            'fee_pct' => $feePct,
+            'win' => $honestWins->count(),
+            'loss' => $honestLosses->count(),
+            'win_rate' => round($honestWins->count() / $n * 100, 1),
+            'avg_gross_pct' => round((float) $restated->avg('honest_pnl_percent'), 2),
+            'avg_net_pct' => round((float) $restated->avg('honest_pnl_percent_net'), 2),
+            'profit_factor_net' => $honestLossPct > 0 ? round($honestGainPct / $honestLossPct, 2) : null,
+            'total_pnl_net' => round($honestTotalPnlNet, 0),
+            'old_win_rate' => round($oldWins->count() / $n * 100, 1),
+            'old_avg_pct' => round((float) $restated->avg('pnl_percent'), 2),
+            'old_profit_factor' => $oldLossPct > 0 ? round($oldGainPct / $oldLossPct, 2) : null,
+            'old_total_pnl' => round((float) $restated->sum('pnl_total'), 0),
+        ];
+    }
+
+    private function buildHonestStrategyComparison($closed): array
+    {
+        $forwardLabels = [
+            'gabungan' => 'GABUNGAN (resmi)',
+            'momentum' => 'MOMENTUM (RSI>60)',
+            'bottom_rebound' => 'BOTTOM-REBOUND',
+            'bottom_to_top' => 'BOTTOM-TO-TOP',
+            'bsjp' => 'BSJP',
+        ];
+
+        $forwardPaper = $closed->filter(fn (Trade $t) => ! $t->is_real && ! str_starts_with((string) ($t->notes ?? ''), 'SIMULASI'));
+        $rows = [];
+
+        foreach ($forwardLabels as $key => $label) {
+            $group = $forwardPaper->where('strategy_label', $key);
+            if ($group->isEmpty()) {
+                continue;
+            }
+
+            $restated = $group->filter(fn (Trade $t) => $t->honest_method === 'exit_engine_v1_15m' && $t->honest_pnl_percent_net !== null);
+            $no15m = $group->filter(fn (Trade $t) => in_array($t->honest_method, ['no_15m_data', 'price_scale_mismatch'], true))->count();
+
+            $n15 = $restated->count();
+            if ($n15 === 0 && $no15m === 0) {
+                continue;
+            }
+
+            $oldWins = $restated->filter(fn (Trade $t) => (float) ($t->pnl_percent ?? 0) > 0);
+            $oldGain = (float) $oldWins->sum(fn (Trade $t) => (float) ($t->pnl_percent ?? 0));
+            $oldLoss = (float) $restated->filter(fn (Trade $t) => (float) ($t->pnl_percent ?? 0) <= 0)
+                ->sum(fn (Trade $t) => abs((float) ($t->pnl_percent ?? 0)));
+
+            $netWins = $restated->filter(fn (Trade $t) => (float) $t->honest_pnl_percent_net > 0);
+            $netGain = (float) $netWins->sum(fn (Trade $t) => (float) $t->honest_pnl_percent_net);
+            $netLoss = (float) $restated->filter(fn (Trade $t) => (float) $t->honest_pnl_percent_net <= 0)
+                ->sum(fn (Trade $t) => abs((float) $t->honest_pnl_percent_net));
+
+            $flipped = $restated->filter(fn (Trade $t) => ((float) ($t->pnl_percent ?? 0) > 0) !== ((float) $t->honest_pnl_percent_net > 0))->count();
+
+            $rows[] = [
+                'key' => $key,
+                'label' => $label,
+                'n_total' => $group->count(),
+                'n_15m' => $n15,
+                'n_no15m' => $no15m,
+                'old_avg_pct' => $n15 > 0 ? round((float) $restated->avg('pnl_percent'), 2) : null,
+                'old_wr' => $n15 > 0 ? round($oldWins->count() / $n15 * 100, 1) : null,
+                'old_pf' => $n15 > 0 ? ($oldLoss > 0 ? round($oldGain / $oldLoss, 2) : null) : null,
+                'honest_avg_gross' => $n15 > 0 ? round((float) $restated->avg('honest_pnl_percent'), 2) : null,
+                'honest_avg_net' => $n15 > 0 ? round((float) $restated->avg('honest_pnl_percent_net'), 2) : null,
+                'honest_wr_net' => $n15 > 0 ? round($netWins->count() / $n15 * 100, 1) : null,
+                'honest_pf_net' => $n15 > 0 ? ($netLoss > 0 ? round($netGain / $netLoss, 2) : null) : null,
+                'flipped' => $flipped,
+            ];
+        }
+
+        return $rows;
+    }
+
+    private function buildSkippedSignalsSummary(): array
+    {
+        $reasonLabels = [
+            SkippedSignal::REASON_MAX_CONCURRENT => 'Batas Posisi Terbuka (Maks 3/ticker/strategi)',
+            SkippedSignal::REASON_BLACKLIST => 'Blacklist Emiten (PF < 1,0)',
+            SkippedSignal::REASON_GRADE_C => 'Grade C (Auto-Skip FF-1)',
+            SkippedSignal::REASON_STOCK_MISSING => 'Saham Belum Terdaftar di Tabel Stocks',
+            SkippedSignal::REASON_OTHER => 'Backfill Historis (Alasan Pasti Tidak Tercatat)',
+        ];
+
+        $byReasonRaw = SkippedSignal::query()
+            ->selectRaw('reason, COUNT(*) as cnt')
+            ->groupBy('reason')
+            ->pluck('cnt', 'reason')
+            ->all();
+
+        $byStrategyRaw = SkippedSignal::query()
+            ->selectRaw('strategy_label, COUNT(*) as cnt')
+            ->groupBy('strategy_label')
+            ->orderByDesc('cnt')
+            ->get()
+            ->map(fn ($r) => [
+                'strategy' => (string) $r->strategy_label,
+                'count' => (int) $r->cnt,
+            ])
+            ->values()
+            ->all();
+
+        $byReason = [];
+        foreach ($reasonLabels as $code => $label) {
+            $count = (int) ($byReasonRaw[$code] ?? 0);
+            if ($count > 0) {
+                $byReason[] = [
+                    'reason' => $code,
+                    'label' => $label,
+                    'count' => $count,
+                ];
+            }
+        }
+        foreach ($byReasonRaw as $code => $count) {
+            if (! array_key_exists($code, $reasonLabels) && (int) $count > 0) {
+                $byReason[] = [
+                    'reason' => (string) $code,
+                    'label' => (string) $code,
+                    'count' => (int) $count,
+                ];
+            }
+        }
+
+        return [
+            'total' => (int) array_sum($byReasonRaw),
+            'by_reason' => $byReason,
+            'by_strategy' => $byStrategyRaw,
+        ];
     }
 
     /**
