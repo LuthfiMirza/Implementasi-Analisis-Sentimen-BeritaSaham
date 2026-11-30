@@ -20,7 +20,7 @@ class Trade extends Model
         'dss_confidence', 'sentiment_avg', 'indicators_snapshot',
         'status', 'entry_date', 'trade_date', 'exit_date', 'closed_at', 'exit_price',
         'holding_days', 'result', 'pnl_per_share',
-        'pnl_total', 'pnl', 'pnl_percent', 'actual_rr', 'notes', 'strategy_label',
+        'pnl_total', 'pnl', 'pnl_percent', 'actual_rr', 'notes', 'strategy_label', 'is_real',
     ];
 
     protected $casts = [
@@ -41,6 +41,7 @@ class Trade extends Model
         'actual_rr' => 'float',
         'dss_score' => 'float',
         'dss_confidence' => 'float',
+        'is_real' => 'boolean',
     ];
 
     protected static function booted(): void
@@ -86,6 +87,7 @@ class Trade extends Model
                 if ($strategy !== '' && $pStrategy !== '' && $pStrategy !== $strategy) {
                     return true;
                 }
+
                 return false;
             }));
 

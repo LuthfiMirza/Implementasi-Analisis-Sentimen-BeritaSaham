@@ -2,14 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\SelfRadarSignalLog;
 use App\Models\Stock;
 use App\Models\SystemSetting;
 use App\Models\Trade;
 use App\Services\MarketData\LiveMarketDataService;
 use App\Services\Trading\SignalRadarService;
 use App\Services\Trading\TradeChartService;
+use App\Services\Trading\TradeQualityGraderService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Throwable;
@@ -56,6 +60,19 @@ class TradeController extends Controller
                 : 0,
         ];
 
+        // Fase DP: ringkasan transaksi RIIL (is_real=true) -- terpisah total dari angka paper/
+        // backtest di atas, supaya pertumbuhan modal sungguhan tidak tercampur simulasi.
+        $realClosed = $closed->where('is_real', true);
+        $realWins = $realClosed->where('pnl_total', '>', 0)->count();
+        $realSummary = [
+            'pnl' => (float) $realClosed->sum('pnl_total'),
+            'closed' => $realClosed->count(),
+            'open' => $open->where('is_real', true)->count(),
+            'win_rate' => $realClosed->count() > 0 ? round($realWins / $realClosed->count() * 100, 1) : 0,
+            'win' => $realWins,
+            'loss' => $realClosed->count() - $realWins,
+        ];
+
         $stocks = Stock::where('is_active', true)->orderBy('code')->get();
         $live = $this->livePnlFor($open);
 
@@ -75,7 +92,7 @@ class TradeController extends Controller
         // "kalau posisi ini ditambahkan, exposure sektor X jadi berapa%").
         $stockSectors = $stocks->mapWithKeys(fn ($s) => [$s->id => $s->sector ?? 'Lainnya']);
 
-        return view('trades.index', compact('trades', 'open', 'stocks', 'live', 'preview', 'sizing', 'exposure', 'stockSectors'));
+        return view('trades.index', compact('trades', 'open', 'stocks', 'live', 'preview', 'realSummary', 'sizing', 'exposure', 'stockSectors'));
     }
 
     // Ambang persentase exposure/konsentrasi -- dipakai server-side (kartu ringkasan) DAN
@@ -231,10 +248,11 @@ class TradeController extends Controller
     public function radarSync(Request $request)
     {
         try {
-            \Illuminate\Support\Facades\Artisan::call('trade:sync-bsjp-live');
+            Artisan::call('trade:sync-bsjp-live');
+
             return back()->with('status', '⚡ Data pergerakan live pasar sore hari ini berhasil disinkronkan ke Radar BSJP!');
-        } catch (\Throwable $e) {
-            return back()->with('error', 'Gagal menyinkronkan data live: ' . $e->getMessage());
+        } catch (Throwable $e) {
+            return back()->with('error', 'Gagal menyinkronkan data live: '.$e->getMessage());
         }
     }
 
@@ -246,16 +264,16 @@ class TradeController extends Controller
     {
         $baseCapital = (float) $request->input('capital', 10000000.00); // Rp 10 Juta default
 
-        $logs = \App\Models\SelfRadarSignalLog::orderByDesc('signal_date')
+        $logs = SelfRadarSignalLog::orderByDesc('signal_date')
             ->orderBy('rank')
             ->get();
 
         // Ringkasan statistik
-        $filled  = $logs->whereNotNull('fill_price');
-        $closed  = $filled->whereNotNull('exit_price');
-        $wins    = $closed->where('result', 'WIN');
-        $losses  = $closed->where('result', 'LOSS');
-        $draws   = $closed->where('result', 'DRAW');
+        $filled = $logs->whereNotNull('fill_price');
+        $closed = $filled->whereNotNull('exit_price');
+        $wins = $closed->where('result', 'WIN');
+        $losses = $closed->where('result', 'LOSS');
+        $draws = $closed->where('result', 'DRAW');
 
         $totalRealizedPnl = (float) $closed->sum(fn ($l) => $baseCapital * (($l->pnl_pct ?? 0) / 100));
         $currentCapital = $baseCapital + $totalRealizedPnl;
@@ -269,19 +287,19 @@ class TradeController extends Controller
             'current_capital' => $currentCapital,
             'total_realized_pnl' => $totalRealizedPnl,
             'total_capital_growth_pct' => $totalCapitalGrowthPct,
-            'date_range_label' => $minDate && $maxDate ? $minDate->format('d M Y') . ' — ' . $maxDate->format('d M Y') : '—',
-            'total'    => $logs->count(),
-            'filled'   => $filled->count(),
-            'open'     => $filled->whereNull('exit_price')->count(),
-            'closed'   => $closed->count(),
-            'skipped'  => $logs->where('result', 'SKIP')->count(),
-            'win'      => $wins->count(),
-            'loss'     => $losses->count(),
-            'draw'     => $draws->count(),
+            'date_range_label' => $minDate && $maxDate ? $minDate->format('d M Y').' — '.$maxDate->format('d M Y') : '—',
+            'total' => $logs->count(),
+            'filled' => $filled->count(),
+            'open' => $filled->whereNull('exit_price')->count(),
+            'closed' => $closed->count(),
+            'skipped' => $logs->where('result', 'SKIP')->count(),
+            'win' => $wins->count(),
+            'loss' => $losses->count(),
+            'draw' => $draws->count(),
             'win_rate' => $closed->count() > 0
                 ? round($wins->count() / $closed->count() * 100, 1)
                 : null,
-            'avg_pnl'  => $closed->count() > 0
+            'avg_pnl' => $closed->count() > 0
                 ? round($closed->avg('pnl_pct'), 2)
                 : null,
         ];
@@ -306,40 +324,40 @@ class TradeController extends Controller
     }
 
     /** Catat fill (entry aktual) untuk sinyal tertentu. */
-    public function radarLogFill(Request $request, \App\Models\SelfRadarSignalLog $log)
+    public function radarLogFill(Request $request, SelfRadarSignalLog $log)
     {
         $data = $request->validate([
             'fill_price' => ['required', 'numeric', 'min:1'],
-            'filled_at'  => ['nullable', 'date'],
+            'filled_at' => ['nullable', 'date'],
         ]);
 
         $log->update([
             'fill_price' => $data['fill_price'],
-            'filled_at'  => $data['filled_at'] ?? now(),
-            'result'     => null, // reset result kalau pernah di-skip lalu berubah pikiran
+            'filled_at' => $data['filled_at'] ?? now(),
+            'result' => null, // reset result kalau pernah di-skip lalu berubah pikiran
         ]);
 
-        return back()->with('status', "✅ Fill {$log->ticker} @ Rp" . number_format($data['fill_price'], 0, ',', '.') . " dicatat.");
+        return back()->with('status', "✅ Fill {$log->ticker} @ Rp".number_format($data['fill_price'], 0, ',', '.').' dicatat.');
     }
 
     /** Tandai skip -- tidak jadi beli sinyal ini. */
-    public function radarLogSkip(Request $request, \App\Models\SelfRadarSignalLog $log)
+    public function radarLogSkip(Request $request, SelfRadarSignalLog $log)
     {
         $log->update([
-            'result'     => 'SKIP',
+            'result' => 'SKIP',
             'fill_price' => null,
-            'filled_at'  => null,
+            'filled_at' => null,
         ]);
 
         return back()->with('status', "⏭️ {$log->ticker} ({$log->signal_date->format('d M')}) ditandai SKIP.");
     }
 
     /** Catat exit (close posisi) -- hitung PnL otomatis dari fill_price. */
-    public function radarLogExit(Request $request, \App\Models\SelfRadarSignalLog $log)
+    public function radarLogExit(Request $request, SelfRadarSignalLog $log)
     {
         $data = $request->validate([
-            'exit_price'  => ['required', 'numeric', 'min:1'],
-            'exited_at'   => ['nullable', 'date'],
+            'exit_price' => ['required', 'numeric', 'min:1'],
+            'exited_at' => ['nullable', 'date'],
             'exit_reason' => ['nullable', 'string', 'max:100'],
         ]);
 
@@ -352,15 +370,15 @@ class TradeController extends Controller
 
         $log->update([
             'exit_price' => $data['exit_price'],
-            'exited_at'  => $data['exited_at'] ?? now(),
-            'pnl_pct'    => $pnlPct,
-            'result'     => $result,
+            'exited_at' => $data['exited_at'] ?? now(),
+            'pnl_pct' => $pnlPct,
+            'result' => $result,
         ]);
 
         $label = $result === 'WIN' ? '🟢 WIN' : ($result === 'LOSS' ? '🔴 LOSS' : '⚪ DRAW');
         $pnlStr = $pnlPct !== null ? " ({$pnlPct}%)" : '';
 
-        return back()->with('status', "{$label} {$log->ticker} exit @ Rp" . number_format($data['exit_price'], 0, ',', '.') . $pnlStr . " dicatat.");
+        return back()->with('status', "{$label} {$log->ticker} exit @ Rp".number_format($data['exit_price'], 0, ',', '.').$pnlStr.' dicatat.');
     }
 
     // Ambang jarak-ke-SL buat pewarnaan status ("danger" kalau sisa <1%, matching threshold yg
@@ -530,6 +548,7 @@ class TradeController extends Controller
             if ($avgGain === null) {
                 $avgGain = $gain;
                 $avgLoss = $loss;
+
                 continue;
             }
 
@@ -769,7 +788,7 @@ class TradeController extends Controller
 
             return [
                 'month' => $month,
-                'month_label' => \Carbon\Carbon::createFromFormat('Y-m', $month)->format('M Y'),
+                'month_label' => Carbon::createFromFormat('Y-m', $month)->format('M Y'),
                 'episode_count' => $eps->count(),
                 'trade_count' => $eps->sum(fn ($ep) => count($ep)),
                 'win_rate' => $eps->count() > 0 ? round($wins / $eps->count() * 100, 1) : 0,
@@ -836,7 +855,7 @@ class TradeController extends Controller
 
         $perPage = 30;
         $page = max(1, (int) $request->query('page', 1));
-        $closedPage = new \Illuminate\Pagination\LengthAwarePaginator(
+        $closedPage = new LengthAwarePaginator(
             $history->forPage($page, $perPage)->values(),
             $history->count(),
             $perPage,
@@ -852,7 +871,7 @@ class TradeController extends Controller
         // Sebelumnya (Fase CU) SELALU GABUNGAN, tapi user minta bisa switch supaya bisa lihat
         // performa gabungan semua strategi juga di section ini.
         $portfolioReport = $this->buildPortfolioReport($officialClosed, $officialOpen, $scope);
-        $qualityGrader = app(\App\Services\Trading\TradeQualityGraderService::class);
+        $qualityGrader = app(TradeQualityGraderService::class);
         $patternAnalytics = $qualityGrader->buildPatternAnalytics($officialClosed);
         $mfeAnalytics = $qualityGrader->buildMfeExcursionAnalytics($officialClosed);
 
@@ -1284,6 +1303,7 @@ class TradeController extends Controller
             $stock = $trade->stock;
             if (! $stock) {
                 $result[$trade->id] = null;
+
                 continue;
             }
 
@@ -1306,6 +1326,7 @@ class TradeController extends Controller
 
             if ($last === null || $entry <= 0) {
                 $result[$trade->id] = null;
+
                 continue;
             }
 
@@ -1348,7 +1369,12 @@ class TradeController extends Controller
             'dss_confidence' => 'nullable|numeric',
             'rr_ratio' => 'nullable|numeric',
             'notes' => 'nullable|string|max:500',
+            'is_real' => 'nullable|boolean',
         ]);
+
+        // Fase DP: checkbox "transaksi riil" di form -- unchecked tidak dikirim browser, jadi
+        // default false (paper) kalau tidak dicentang.
+        $validated['is_real'] = $request->boolean('is_real');
 
         // User input jumlah Lot (kebiasaan broker, mis. StockBit) -- disimpan ke kolom lot_size
         // sebagai lembar karena itu yang dipakai langsung oleh perhitungan PnL/position_value.
@@ -1368,6 +1394,22 @@ class TradeController extends Controller
         Trade::create($validated);
 
         return redirect()->route('trades.index')->with('success', 'Trade berhasil dicatat!');
+    }
+
+    /**
+     * Fase DP: tandai / batalkan tanda "transaksi riil" (dieksekusi di broker) pada satu trade.
+     */
+    public function toggleReal(Trade $trade)
+    {
+        if ($trade->user_id !== auth()->id()) {
+            abort(403);
+        }
+
+        $trade->update(['is_real' => ! $trade->is_real]);
+
+        return back()->with('success', $trade->is_real
+            ? "Trade {$trade->ticker} ditandai sebagai transaksi RIIL."
+            : "Tanda riil trade {$trade->ticker} dibatalkan (kembali ke paper).");
     }
 
     public function close(Request $request, Trade $trade)
@@ -1396,7 +1438,7 @@ class TradeController extends Controller
 
         $trade->close($validated['exit_price'], $validated['result'], $exitAt);
 
-        if (!empty($validated['notes'])) {
+        if (! empty($validated['notes'])) {
             $trade->update(['notes' => $validated['notes']]);
         }
 

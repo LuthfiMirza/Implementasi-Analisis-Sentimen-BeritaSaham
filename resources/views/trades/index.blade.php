@@ -84,6 +84,29 @@
     </div>
   </div>
 
+  {{-- Fase DP: transaksi RIIL (is_real) dipisah dari angka paper/backtest di atas. --}}
+  <div class="glass-card rounded-2xl p-4 border border-emerald-500/30 bg-emerald-500/[0.04]
+              flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <p class="text-[10px] text-emerald-300/80 uppercase font-medium mb-1.5 flex items-center gap-1">
+        <x-heroicon-o-shield-check class="w-3 h-3" /> Transaksi Riil (dieksekusi di broker)
+      </p>
+      <p class="text-xl sm:text-2xl font-bold whitespace-nowrap
+        {{ $realSummary['pnl'] >= 0 ? 'text-emerald-400' : 'text-rose-400' }}">
+        {{ $realSummary['pnl'] >= 0 ? '+' : '' }}Rp{{ number_format($realSummary['pnl'], 0, ',', '.') }}
+      </p>
+    </div>
+    <div class="text-[11px] text-slate-400 text-right">
+      <p>{{ $realSummary['closed'] }} closed • {{ $realSummary['open'] }} open</p>
+      <p>
+        WR {{ $realSummary['win_rate'] }}% ·
+        <span class="text-green-400">{{ $realSummary['win'] }}W</span>
+        <span class="text-rose-400">{{ $realSummary['loss'] }}L</span>
+      </p>
+      <p class="text-slate-500 mt-0.5">Angka di atas = paper/sinyal, bukan uang riil</p>
+    </div>
+  </div>
+
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
     <a href="{{ route('trades.radar') }}"
        class="flex items-center justify-center gap-2 py-3 rounded-xl border border-cyan-500/30
@@ -270,6 +293,11 @@
                 <span class="px-1.5 py-0.5 rounded text-[9px] font-medium border {{ $strategyConfig[0] }}">
                   {{ $strategyConfig[1] }}
                 </span>
+                @if($trade->is_real)
+                  <span class="px-1.5 py-0.5 rounded text-[9px] font-bold border bg-emerald-500/15 text-emerald-300 border-emerald-500/40">RIIL</span>
+                @else
+                  <span class="px-1.5 py-0.5 rounded text-[9px] font-medium border bg-slate-800 text-slate-500 border-slate-700">PAPER</span>
+                @endif
               </div>
               <p class="text-[11px] text-slate-400">
                 {{-- Fase DM bug fix: dulu label ini pakai created_at (asumsi lama: SELALU sama
@@ -411,6 +439,16 @@
                            text-green-400 text-xs hover:bg-green-500/20 transition font-medium">
               ✓ Tutup Trade
             </button>
+            <form action="{{ route('trades.toggle-real', $trade) }}" method="POST">
+              @csrf @method('PATCH')
+              <button class="px-3 py-1.5 rounded-lg border text-xs transition
+                             {{ $trade->is_real
+                                ? 'bg-slate-800 border-slate-700 text-slate-400 hover:text-slate-200'
+                                : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20' }}"
+                      title="{{ $trade->is_real ? 'Batalkan tanda transaksi riil' : 'Tandai sudah dieksekusi di broker' }}">
+                {{ $trade->is_real ? 'Jadikan Paper' : 'Tandai Riil' }}
+              </button>
+            </form>
             <form action="{{ route('trades.destroy', $trade) }}" method="POST"
                   onsubmit="return confirm('Hapus trade ini?')">
               @csrf @method('DELETE')
@@ -631,6 +669,16 @@
                          text-sm text-slate-200 focus:border-sky-500 focus:outline-none
                          resize-none"></textarea>
       </div>
+
+      {{-- Fase DP: pisahkan transaksi riil dari paper trading --}}
+      <label class="flex items-start gap-2.5 p-3 rounded-xl border border-emerald-500/25 bg-emerald-500/5 cursor-pointer">
+        <input type="checkbox" name="is_real" value="1" checked
+               class="mt-0.5 rounded border-slate-600 bg-slate-800 text-emerald-500 focus:ring-emerald-500">
+        <span class="text-xs text-slate-300">
+          Transaksi riil (sudah dieksekusi di broker)
+          <span class="block text-[11px] text-slate-500">Hapus centang kalau ini cuma paper trading / latihan.</span>
+        </span>
+      </label>
 
       {{-- Actions --}}
       <div class="flex gap-3 pt-2">
