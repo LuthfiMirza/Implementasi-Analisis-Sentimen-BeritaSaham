@@ -289,6 +289,46 @@ Commit hasil: `research(r4): momentum honest OOS 2021-2025 (Rp18 jt account)`.
 1. Hash commit amandemen (harus lebih awal) + hash commit hasil + path laporan.
 2. Sanity check 15m: n, korelasi, selisih rata-rata, kecocokan arah, lanjut/berhenti.
 3. **Vonis** + tabel H1–H7 + ringkasan awam 5 kalimat.
+
+## Amandemen terkunci R4 (30 November 2026)
+
+> Dibekukan dan di-commit sebelum ekspor ulang, sanity check, atau uji OOS R4. Tidak mengubah
+> kode live, database MySQL, scheduler, Telegram, hasil R1-B, aturan MOMENTUM, universe, periode,
+> atau ambang keputusan.
+
+### Aturan dan prioritas eksekusi
+- Trigger MOMENTUM adalah `RSI14 > 60` dengan Wilder EWM (`alpha=1/14`, `adjust=False`) pada
+  Close setelah `price_adjustments.json`; entry pada Close hari bursa berikutnya. Sinyal harian
+  berulang selama RSI berada di atas 60 tetap dipertahankan.
+- Warm-up RSI menggunakan 150 hari bursa. BUMI, DEWA, dan BRPT boleh memakai CSV historis hanya
+  bila audit overlap terhadap `stock_prices` memenuhi selisih Close <= 1% pada minimal 95% hari;
+  DSSA dan U2 hanya memakai `stock_prices`.
+- Exit harian utama adalah `D-close`: SL ketika `close <= entry * 0.965`, lalu trailing stop
+  setelah puncak hari sebelumnya >= `entry * 1.02` dengan pullback 2%, dan time cap 10 hari
+  bursa. `D-low` dan `D-mid` hanya batas sensitivitas. Biaya utama 0,8% round-trip.
+- Akun memakai Rp18.000.000, tiga slot Rp6.000.000, lot 100, tanpa margin, maksimum satu posisi
+  per ticker. Jika slot bersaing, urutkan RSI14 menurun lalu ticker menaik. Varian paper-live
+  memakai Rp10.000.000 per sinyal, maksimum tiga posisi per ticker, tanpa batas kas.
+
+### Universe, periode, dan evaluasi
+- U1: BUMI, DEWA, BRPT, DSSA. U1-ext: ESSA, SMGR, UNVR. U2: ticker lain di luar dua set tersebut
+  dengan likuiditas point-in-time rata-rata nilai transaksi 20 hari >= Rp100 miliar; Rp20 miliar
+  hanya sensitivitas.
+- P-OOS (`2021-09-02` s/d `2023-12-29`) adalah bukti utama. P-SEL (`2024-01-02` s/d
+  `2025-11-28`) hanya informasi. P-ALL (`2021-09-02` s/d `2025-11-28`) dipakai untuk H1-H6.
+- Sanity check memakai sinyal `momentum_signals` entry >= `2026-08-26` dan replay
+  `exit_engine.evaluate_exit`. Lanjut hanya bila korelasi >= 0,60, selisih rata-rata <= 1,00 pp,
+  dan kecocokan arah >= 70%; mismatch replay terhadap `honest_pnl_percent` > 0,01 pp menghentikan
+  riset.
+- H1-H7, klasifikasi vonis, pembanding IHSG/beli-diamkan/entry acak, serta laporan regime
+  `IHSG > MA20` tetap persis seperti §7-§9. Regime tidak boleh dipromosikan menjadi filter.
+
+### Implementasi riset
+- Tambahkan runner R4 terpisah di `quant/research_r1/` dan output khusus `output/research_r4/`;
+  reuse loader, penyesuaian harga, portofolio, pembanding, dan simulasi exit R1-B tanpa mengubah
+  file hasil R1-B. Cache R1 yang sudah ada boleh dibaca, tetapi tidak di-stage.
+- Alasan: runner terpisah menjaga artefak R1-B tetap tidak berubah dan mencegah aturan Momentum
+  bercampur dengan aturan GABUNGAN.
 4. Tabel ringkas: U1 P-OOS, U1 P-SEL, U1 P-ALL, U2 P-ALL (n, PF, rata-rata net/trade, return akun,
    max DD), plus IHSG di periode yang sama.
 5. Hasil `pytest` dan konfirmasi angka R1-B tidak berubah.
