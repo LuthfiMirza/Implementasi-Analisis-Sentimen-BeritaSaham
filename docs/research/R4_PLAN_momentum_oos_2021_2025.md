@@ -317,9 +317,9 @@ Commit hasil: `research(r4): momentum honest OOS 2021-2025 (Rp18 jt account)`.
 - P-OOS (`2021-09-02` s/d `2023-12-29`) adalah bukti utama. P-SEL (`2024-01-02` s/d
   `2025-11-28`) hanya informasi. P-ALL (`2021-09-02` s/d `2025-11-28`) dipakai untuk H1-H6.
 - Sanity check memakai sinyal `momentum_signals` entry >= `2026-08-26` dan replay
-  `exit_engine.evaluate_exit`. Lanjut hanya bila korelasi >= 0,60, selisih rata-rata <= 1,00 pp,
-  dan kecocokan arah >= 70%; mismatch replay terhadap `honest_pnl_percent` > 0,01 pp menghentikan
-  riset.
+  `exit_engine.evaluate_exit`. Korelasi dilaporkan; sesuai §5.3, riset berhenti hanya bila
+  selisih rata-rata > 1,00 pp atau kecocokan arah < 60%. Mismatch replay terhadap
+  `honest_pnl_percent` > 0,01 pp menghentikan riset.
 - H1-H7, klasifikasi vonis, pembanding IHSG/beli-diamkan/entry acak, serta laporan regime
   `IHSG > MA20` tetap persis seperti §7-§9. Regime tidak boleh dipromosikan menjadi filter.
 
