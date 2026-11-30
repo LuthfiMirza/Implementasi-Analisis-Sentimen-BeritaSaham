@@ -362,3 +362,44 @@ Hasil akhir yang dikirim balik ke sesi utama (cukup tempel ini):
 1. Isi bagian **1 & 2** laporan (vonis + ringkasan awam).
 2. Tabel H1–H6.
 3. Hash commit + path laporan.
+
+---
+
+## Amandemen R1-B (30 November 2026)
+
+> **Alasan amandemen**: Eksekusi R1 awal (`6c57f50`) berhenti di gerbang kalibrasi §6.1 karena (1) kolom `pnl_percent` lama di `trades` terbukti terdistorsi bug *hindsight peak* dan *nominal fill* (terverifikasi di `reports/audit_r1_dan_pnl_forward_20261130.md`), (2) aturan `low <= SL` harian terlalu ketat dibandingkan `Close` bar 15m live, dan (3) ditemukan lompatan skala harga parsial HMETD Yahoo Finance pada `ENRG` dan beberapa ticker U2 (`reports/data_check_enrg_price_scale_20261201.md`). Amandemen ini **dikunci dan di-commit sebelum menjalankan kalibrasi maupun uji 2021–2025**. Isi §0–§10 lama tidak diubah.
+
+### A1 — Ground truth kalibrasi
+- **Sinyal**: seluruh sinyal detektor di `quant/drawdown_bounce_tracker/tracker.sqlite3` tabel `signals` (`ticker, trigger_date, entry_date, entry_price, signal_type`), untuk `entry_date` **2026-08-26 s/d 2026-11-27** (rentang yang memiliki bar 15m `intraday_prices`).
+- **Pembersihan artefak skala**: keluarkan sinyal yang terdampak lompatan skala dari Tahap 2 (`ENRG` trigger `2026-09-28` s/d `2026-10-07` / entry `2026-09-29` s/d `2026-10-08`, sebanyak 8 sinyal artefak HMETD) dan catat jumlah pastinya.
+- **Aturan portofolio live**: maksimal **3 posisi terbuka per ticker** (strategi `GABUNGAN`). Sinyal ke-4 dst pada ticker yang sama dilewati; laporkan juga versi "semua sinyal".
+- **Mesin exit**: wajib memanggil `quant/drawdown_bounce_tracker/exit_engine.py::evaluate_exit(bars_15m, entry_date, entry_price, "GABUNGAN", max_hold_days=10)` (satu sumber kebenaran dengan live; laporkan jumlah yang kena cap 10 hari).
+- **Sanity check wajib**: untuk setiap sinyal yang juga ada di `trades` dengan `honest_method = 'exit_engine_v1_15m'`, return kotor ground truth harus cocok dengan `honest_pnl_percent` (**selisih ≤ 0,01 pp**). Jika tidak cocok → berhenti dan investigasi.
+
+### A2 — Aturan stop loss di simulator harian (dikunci sebelum melihat 2021–2025)
+Tiga varian stop loss harian diuji terhadap ground truth A1 pada periode kalibrasi:
+- `D-low`: keluar di `min(open, SL)` bila `low <= SL`.
+- `D-close`: keluar di `close` bila `close <= SL`.
+- `D-mid`: keluar di `min(open, SL * 0,99)` bila `low <= SL * 0,99`.
+
+Trailing stop harian untuk ketiga varian identik: aktif bila puncak (dari `high` hari-hari **sebelumnya**, tidak termasuk hari entry maupun `high[d]` hari yang sama) `>= entry * 1,02`; keluar di `min(open, puncak * 0,98)` bila `low <= puncak * 0,98`; urutan di dalam hari: **SL dulu, lalu TS**; time cap **10 hari bursa** (close hari ke-10).
+
+- **Kriteria pemilihan (dikunci)**:
+  - korelasi return per sinyal vs ground truth A1 **≥ 0,60**,
+  - selisih rata-rata `|mean_sim - mean_gt|` **≤ 0,5 pp**,
+  - kecocokan arah (untung/rugi) **≥ 70%**.
+- Dari varian yang lolos ketiga syarat, pilih **korelasi tertinggi** sebagai **`E-main`**; dua varian lain dilaporkan sebagai batas atas/bawah.
+- **Titik berhenti keras**: jika tidak ada satu pun varian yang lolos ketiga syarat → **BERHENTI**, tulis laporan kalibrasi saja tanpa vonis, jangan lanjut ke 2021–2025.
+
+### A3 — Data harga
+- Sumber tetap `stock_prices` `source = 'yahoo_history_incremental'`, ditambah penerapan penyesuaian dari `quant/research_r1/price_adjustments.json` (hanya di salinan cache riset, bukan di DB).
+- `load_data.py` mencetak audit lompatan `|ret| >= 15%` ke laporan (tidak otomatis membuang selain yang terdaftar di `price_adjustments.json`).
+
+### A4 — Ketentuan tetap sama dengan R1
+- Ambang **H1–H6** (§2) dan klasifikasi vonis (**KUAT / LAYAK DENGAN CATATAN / TIDAK LAYAK**) tidak berubah.
+- Biaya utama **0,8%** round-trip (sensitivitas `0,4%` dan `1,2%`).
+- Akun **Rp18.000.000**, **3 slot × Rp6.000.000**, lot 100 lembar, cek kas harian, maks **1 posisi per ticker**, prioritas sinyal deterministik (§5.5).
+- Universe **U1** (11 saham) & **U2** (universe luas di luar U1, filter likuiditas point-in-time `Rp100 miliar`; sensitivitas `Rp20 miliar`).
+- Pembanding: beli-diamkan, IHSG (`data/stocks/IHSG.csv`), entry acak `200×` per trade (seed `20261201`), bootstrap `10.000` resample.
+- Sensitivitas §7 hanya untuk mengukur kestabilan, **bukan** memilih parameter terbaik.
+
