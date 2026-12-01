@@ -13,6 +13,12 @@ use Illuminate\Support\Facades\Schema;
 
 class TradeChartService
 {
+    /** Timeframe yang didukung halaman detail trade (urutan = urutan tombol). */
+    public const TIMEFRAMES = ['5m', '15m', '1h', '1d', '1w'];
+
+    /** Rentang hari kalender data intraday di sekitar trade. */
+    private const INTRADAY_DAYS_BEFORE = ['5m' => 10, '15m' => 30];
+
     private NewsEventClassifierService $newsClassifier;
 
     private IdxForeignFlowService $foreignFlowService;
@@ -24,6 +30,7 @@ class TradeChartService
         $this->newsClassifier = $newsClassifier ?? app(NewsEventClassifierService::class);
         $this->foreignFlowService = $foreignFlowService ?? app(IdxForeignFlowService::class);
     }
+
     /**
      * Build complete OHLCV, technical indicators, strategy levels, and markers
      * for TradingView Lightweight Charts on /trades/{trade}.
@@ -32,17 +39,18 @@ class TradeChartService
      */
     public function buildChartPayload(Trade $trade, string $timeframe = '1d'): array
     {
-        $tf = in_array($timeframe, ['15m', '1d'], true) ? $timeframe : '1d';
+        $tf = in_array($timeframe, self::TIMEFRAMES, true) ? $timeframe : '1d';
         $stock = $trade->stock ?? Stock::where('code', strtoupper((string) $trade->ticker))->first();
         $ticker = strtoupper((string) ($stock?->code ?? $trade->ticker));
 
-        $bars = $tf === '15m'
-            ? $this->loadIntradayBars($ticker, $trade)
-            : $this->loadDailyBars($stock, $trade);
+        $bars = $this->loadBars($tf, $stock, $ticker, $trade);
 
         $fallbackUsed = false;
-        if ($tf === '15m' && count($bars) < 5) {
-            // Fallback ke daily jika data 15m tidak tersedia untuk rentang tanggal trade lama
+        // Ketersediaan intraday dicek dari bar dasarnya (5m / 15m), bukan jumlah bar hasil gabungan:
+        // 1H wajar hanya punya beberapa bar per hari.
+        $baseInterval = $tf === '5m' ? '5m' : '15m';
+        if (in_array($tf, ['5m', '15m', '1h'], true) && (count($bars) === 0 || ! $this->hasIntradayData($ticker, $trade, $baseInterval))) {
+            // Fallback ke daily jika data intraday tidak tersedia untuk rentang tanggal trade ini
             $bars = $this->loadDailyBars($stock, $trade);
             $tf = '1d';
             $fallbackUsed = true;
@@ -58,7 +66,14 @@ class TradeChartService
         $markers = $this->buildMarkers($trade, $bars, $levels, $tf, $newsSummary['events'] ?? []);
 
         $lastBar = count($bars) > 0 ? $bars[count($bars) - 1] : null;
-        $hasIntraday = $this->hasIntradayData($ticker, $trade);
+        $available = [
+            '5m' => $this->hasIntradayData($ticker, $trade, '5m'),
+            '15m' => $this->hasIntradayData($ticker, $trade, '15m'),
+            '1d' => true,
+            '1w' => true,
+        ];
+        $available['1h'] = $available['15m'];
+        $hasIntraday = $available['15m'];
 
         return [
             'trade' => [
@@ -83,6 +98,7 @@ class TradeChartService
             'timeframe' => $tf,
             'fallback_to_daily' => $fallbackUsed,
             'has_intraday' => $hasIntraday,
+            'available_timeframes' => $available,
             'candles' => array_map(fn (array $b) => [
                 'time' => $b['time'],
                 'open' => $b['open'],
@@ -92,6 +108,8 @@ class TradeChartService
             ], $bars),
             'volume' => $indicators['volume'],
             'ma20' => $indicators['ma20'],
+            'ma50' => $indicators['ma50'],
+            'ma200' => $indicators['ma200'],
             'high20' => $indicators['high20'],
             'bb_upper' => $indicators['bb_upper'],
             'bb_lower' => $indicators['bb_lower'],
@@ -106,6 +124,50 @@ class TradeChartService
     }
 
     /**
+     * @return list<array<string, mixed>>
+     */
+    private function loadBars(string $tf, ?Stock $stock, string $ticker, Trade $trade): array
+    {
+        return match ($tf) {
+            '5m', '15m' => $this->loadIntradayBars($ticker, $trade, $tf),
+            '1h' => $this->aggregateBars($this->loadIntradayBars($ticker, $trade, '15m'), fn (array $b) => substr($b['raw_time'], 0, 13).':00:00'),
+            '1w' => $this->aggregateBars($this->loadDailyBars($stock, $trade),
+                fn (array $b) => Carbon::parse($b['raw_date'])->startOfWeek(Carbon::MONDAY)->toDateString()),
+            default => $this->loadDailyBars($stock, $trade),
+        };
+    }
+
+    /**
+     * Gabungkan bar ke kelompok yang lebih besar (1H dari 15m, 1W dari harian). Waktu bar hasil =
+     * waktu bar PERTAMA di kelompok itu (supaya penanda & level tetap jatuh di bar yang ada).
+     *
+     * @param  list<array<string, mixed>>  $bars
+     * @return list<array<string, mixed>>
+     */
+    private function aggregateBars(array $bars, callable $groupKey): array
+    {
+        $out = [];
+        $keyIndex = [];
+        foreach ($bars as $b) {
+            $k = $groupKey($b);
+            if (! isset($keyIndex[$k])) {
+                $keyIndex[$k] = count($out);
+                $out[] = $b;
+
+                continue;
+            }
+            $i = $keyIndex[$k];
+            $out[$i]['high'] = max($out[$i]['high'], $b['high']);
+            $out[$i]['low'] = min($out[$i]['low'], $b['low']);
+            $out[$i]['close'] = $b['close'];
+            $out[$i]['volume'] += $b['volume'];
+            $out[$i]['last_raw_date'] = $b['raw_date'];
+        }
+
+        return $out;
+    }
+
+    /**
      * @return list<array{time: string, raw_date: string, open: float, high: float, low: float, close: float, volume: float}>
      */
     private function loadDailyBars(?Stock $stock, Trade $trade): array
@@ -115,7 +177,7 @@ class TradeChartService
         }
 
         $entryDate = $trade->entry_date ? Carbon::parse($trade->entry_date)->timezone('Asia/Jakarta') : now('Asia/Jakarta');
-        $startDate = $entryDate->copy()->subDays(120)->toDateString();
+        $startDate = $entryDate->copy()->subYears(3)->toDateString();
 
         $query = StockPrice::query()
             ->where('stock_id', $stock->id)
@@ -125,7 +187,7 @@ class TradeChartService
 
         if ($trade->status === 'closed' && ($trade->exit_date || $trade->closed_at)) {
             $exitRef = $trade->closed_at ?? $trade->exit_date;
-            $endDate = Carbon::parse($exitRef)->timezone('Asia/Jakarta')->addDays(45)->toDateString();
+            $endDate = Carbon::parse($exitRef)->timezone('Asia/Jakarta')->addDays(90)->toDateString();
             $query->whereDate('price_date', '<=', $endDate);
         }
 
@@ -163,18 +225,18 @@ class TradeChartService
     /**
      * @return list<array{time: int, raw_date: string, raw_time: string, open: float, high: float, low: float, close: float, volume: float}>
      */
-    private function loadIntradayBars(string $ticker, Trade $trade): array
+    private function loadIntradayBars(string $ticker, Trade $trade, string $interval = '15m'): array
     {
         if (! Schema::hasTable('intraday_prices')) {
             return [];
         }
 
         $entryDate = $trade->entry_date ? Carbon::parse($trade->entry_date)->timezone('Asia/Jakarta') : now('Asia/Jakarta');
-        $startAt = $entryDate->copy()->subDays(7)->startOfDay()->format('Y-m-d H:i:s');
+        $startAt = $entryDate->copy()->subDays(self::INTRADAY_DAYS_BEFORE[$interval] ?? 30)->startOfDay()->format('Y-m-d H:i:s');
 
         $query = DB::table('intraday_prices')
             ->where('stock_code', $ticker)
-            ->where('interval', '15m')
+            ->where('interval', $interval)
             ->where('bar_time', '>=', $startAt)
             ->orderBy('bar_time');
 
@@ -184,7 +246,7 @@ class TradeChartService
             $query->where('bar_time', '<=', $endAt);
         }
 
-        $rows = $query->limit(320)->get();
+        $rows = $query->limit(4000)->get();
         $bars = [];
         $seen = [];
 
@@ -219,18 +281,18 @@ class TradeChartService
         return $bars;
     }
 
-    private function hasIntradayData(string $ticker, Trade $trade): bool
+    private function hasIntradayData(string $ticker, Trade $trade, string $interval = '15m'): bool
     {
         if (! Schema::hasTable('intraday_prices')) {
             return false;
         }
 
         $entryDate = $trade->entry_date ? Carbon::parse($trade->entry_date)->timezone('Asia/Jakarta') : now('Asia/Jakarta');
-        $startAt = $entryDate->copy()->subDays(7)->startOfDay()->format('Y-m-d H:i:s');
+        $startAt = $entryDate->copy()->subDays(self::INTRADAY_DAYS_BEFORE[$interval] ?? 30)->startOfDay()->format('Y-m-d H:i:s');
 
         $query = DB::table('intraday_prices')
             ->where('stock_code', $ticker)
-            ->where('interval', '15m')
+            ->where('interval', $interval)
             ->where('bar_time', '>=', $startAt);
 
         if ($trade->status === 'closed' && ($trade->closed_at || $trade->exit_date)) {
@@ -298,6 +360,9 @@ class TradeChartService
             }
         }
 
+        $ma50 = $this->simpleMovingAverage($bars, $closes, 50);
+        $ma200 = $this->simpleMovingAverage($bars, $closes, 200);
+
         // RSI(14) Wilder EWM
         $rsi14 = [];
         $period = 14;
@@ -358,6 +423,8 @@ class TradeChartService
         return [
             'volume' => $volumeSeries,
             'ma20' => $ma20,
+            'ma50' => $ma50,
+            'ma200' => $ma200,
             'high20' => $high20,
             'bb_upper' => $bbUpper,
             'bb_lower' => $bbLower,
@@ -368,6 +435,28 @@ class TradeChartService
                 'histogram' => $histogram,
             ],
         ];
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $bars
+     * @param  list<float>  $closes
+     * @return list<array{time: mixed, value: float}>
+     */
+    private function simpleMovingAverage(array $bars, array $closes, int $period): array
+    {
+        $out = [];
+        $sum = 0.0;
+        foreach ($closes as $i => $c) {
+            $sum += $c;
+            if ($i >= $period) {
+                $sum -= $closes[$i - $period];
+            }
+            if ($i >= $period - 1) {
+                $out[] = ['time' => $bars[$i]['time'], 'value' => round($sum / $period, 2)];
+            }
+        }
+
+        return $out;
     }
 
     /**
@@ -485,13 +574,13 @@ class TradeChartService
         $entryBar = $this->findClosestBar($bars, $entryDateStr, true);
 
         if ($entryBar !== null) {
-            $grade = $trade->signal_quality ? ' ' . strtoupper((string) $trade->signal_quality) : '';
+            $grade = $trade->signal_quality ? ' '.strtoupper((string) $trade->signal_quality) : '';
             $markers[] = [
                 'time' => $entryBar['time'],
                 'position' => 'belowBar',
                 'color' => '#38bdf8',
                 'shape' => 'arrowUp',
-                'text' => 'BUY' . $grade . ' @ ' . number_format((float) $trade->entry_price, 0, ',', '.'),
+                'text' => 'BUY'.$grade.' @ '.number_format((float) $trade->entry_price, 0, ',', '.'),
             ];
         }
 
@@ -501,7 +590,7 @@ class TradeChartService
                 'position' => 'aboveBar',
                 'color' => '#fbbf24',
                 'shape' => 'circle',
-                'text' => 'PEAK +' . number_format((float) $levels['mfe_pct'], 1) . '%',
+                'text' => 'PEAK +'.number_format((float) $levels['mfe_pct'], 1).'%',
             ];
         }
 
@@ -527,7 +616,7 @@ class TradeChartService
                     'position' => 'aboveBar',
                     'color' => $isWin ? '#10b981' : '#f43f5e',
                     'shape' => 'arrowDown',
-                    'text' => "{$resTag} {$sign}" . number_format($pnlPct, 2) . '%',
+                    'text' => "{$resTag} {$sign}".number_format($pnlPct, 2).'%',
                 ];
             }
         }
@@ -554,9 +643,16 @@ class TradeChartService
                 $markers[] = [
                     'time' => $newsBar['time'],
                     'position' => $tag === 'CATALYST' ? 'belowBar' : 'aboveBar',
-                    'color' => $tag === 'CATALYST' ? '#10b981' : '#f43f5e',
-                    'shape' => 'square',
-                    'text' => $tag === 'CATALYST' ? '📰 CATALYST' : ($tag === 'SUSPENSION_ALERT' ? '⛔ UMA/SUSP' : '📰 RISK'),
+                    'color' => $tag === 'CATALYST' ? 'rgba(16, 185, 129, 0.85)' : 'rgba(244, 63, 94, 0.85)',
+                    'shape' => 'circle',
+                    // Teks dikosongkan (dulu 'CATALYST' + emoji bertumpuk di bar berdekatan); detail berita
+                    // ditampilkan di info hover lewat field 'news' (dibuang sebelum setMarkers di JS).
+                    'text' => '',
+                    'news' => [
+                        'tag' => $tag,
+                        'title' => (string) ($ev['title'] ?? ''),
+                        'date' => $evDate,
+                    ],
                 ];
             }
         }
@@ -582,6 +678,13 @@ class TradeChartService
             return $preferLastOfDay ? $exactMatches[count($exactMatches) - 1] : $exactMatches[0];
         }
 
+        // Bar gabungan (1H/1W): pilih bar yang rentangnya mencakup targetDate
+        foreach ($bars as $b) {
+            if (isset($b['last_raw_date']) && $b['raw_date'] <= $targetDate && $targetDate <= $b['last_raw_date']) {
+                return $b;
+            }
+        }
+
         // Nearest bar on or after targetDate
         foreach ($bars as $b) {
             if ($b['raw_date'] >= $targetDate) {
@@ -592,4 +695,3 @@ class TradeChartService
         return $bars[count($bars) - 1] ?? null;
     }
 }
-

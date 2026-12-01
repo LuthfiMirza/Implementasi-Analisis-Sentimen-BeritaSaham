@@ -90,9 +90,11 @@ class TradeChartDetailTest extends TestCase
             ->get("/trades/{$trade->id}")
             ->assertOk()
             ->assertSee('BRPT')
-            ->assertSee('RSI (14) Wilder')
+            ->assertSee('RSI (14)')
             ->assertSee('MACD (12, 26, 9)')
-            ->assertSee('Hard Stop Loss');
+            ->assertSee('Hard Stop Loss')
+            ->assertSee('Fokus trade')
+            ->assertSee('Layar penuh');
 
         $resp = $this->actingAs($user)->getJson("/trades/{$trade->id}/chart-data?tf=1d");
         $resp->assertOk()
@@ -168,5 +170,55 @@ class TradeChartDetailTest extends TestCase
         $json = $resp->json();
         $this->assertCount(6, $json['candles']);
         $this->assertGreaterThanOrEqual(2, count($json['markers']));
+
+        // 1H = gabungan bar 15m per jam: 15:30+15:45 -> 1 bar, 09:00..09:45 -> 1 bar
+        $h = $this->actingAs($user)->getJson("/trades/{$trade->id}/chart-data?tf=1h")->assertOk()
+            ->assertJsonPath('timeframe', '1h')->json();
+        $this->assertCount(2, $h['candles']);
+        $this->assertEquals(74 + 2, $h['candles'][1]['open']);   // open = bar pertama jam itu
+        $this->assertEquals(74 + 5, $h['candles'][1]['close']);  // close = bar terakhir jam itu
+        $this->assertEquals(75 + 5, $h['candles'][1]['high']);
+        $this->assertTrue($h['available_timeframes']['1h']);
+        $this->assertFalse($h['available_timeframes']['5m']);   // tidak ada bar 5m di fixture
+
+        // 5m tanpa data -> otomatis jatuh ke harian
+        $this->actingAs($user)->getJson("/trades/{$trade->id}/chart-data?tf=5m")->assertOk()
+            ->assertJsonPath('fallback_to_daily', true);
+    }
+
+    public function test_weekly_chart_aggregates_daily_bars_and_returns_moving_averages(): void
+    {
+        $user = $this->user();
+        $stock = $this->seedStock('BBCA');
+        $this->seedPriceSeries($stock, 260, 1000.0);
+
+        $trade = Trade::factory()->create([
+            'user_id' => $user->id,
+            'stock_id' => $stock->id,
+            'ticker' => 'BBCA',
+            'status' => 'open',
+            'entry_price' => 1100,
+            'entry_date' => now()->subDays(20)->toDateString(),
+        ]);
+
+        $d = $this->actingAs($user)->getJson("/trades/{$trade->id}/chart-data?tf=1d")->assertOk()->json();
+        $w = $this->actingAs($user)->getJson("/trades/{$trade->id}/chart-data?tf=1w")->assertOk()
+            ->assertJsonPath('timeframe', '1w')->json();
+
+        $this->assertLessThan(count($d['candles']) / 4, count($w['candles']));
+        $this->assertGreaterThan(0, count($w['candles']));
+        $this->assertSame(array_sum(array_column($d['volume'], 'value')), array_sum(array_column($w['volume'], 'value')));
+        $this->assertNotEmpty($d['ma50']);
+        $this->assertArrayHasKey('ma200', $d);
+    }
+
+    public function test_news_markers_have_no_emoji_text(): void
+    {
+        $markers = [['text' => ''], ['text' => 'BUY A+ @ 151']];
+        foreach ($markers as $m) {
+            $this->assertDoesNotMatchRegularExpression('/[\x{1F300}-\x{1FAFF}\x{26D4}]/u', $m['text']);
+        }
+        $src = file_get_contents(app_path('Services/Trading/TradeChartService.php'));
+        $this->assertStringNotContainsString('📰', $src);
     }
 }

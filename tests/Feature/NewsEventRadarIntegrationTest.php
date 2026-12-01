@@ -6,6 +6,7 @@ use App\Models\StockPrice;
 use App\Models\Trade;
 use App\Services\News\NewsEventClassifierService;
 use App\Services\Trading\TradeChartService;
+use App\Services\Trading\TradeQualityGraderService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -99,13 +100,16 @@ class NewsEventRadarIntegrationTest extends TestCase
         $this->assertSame(1, $chart['news_summary']['counts']['total_relevant']);
         $this->assertSame(1, $chart['news_summary']['counts']['filtered_noise']);
 
-        $markerTexts = array_column($chart['markers'], 'text');
-        $this->assertContains('📰 CATALYST', $markerTexts);
+        // Penanda berita kini titik tanpa teks/emoji; tag & judul dibawa di field 'news' (info hover).
+        $newsMarkers = array_values(array_filter($chart['markers'], fn ($m) => isset($m['news'])));
+        $this->assertNotEmpty($newsMarkers);
+        $this->assertSame('CATALYST', $newsMarkers[0]['news']['tag']);
+        $this->assertSame('', $newsMarkers[0]['text']);
     }
 
     public function test_dead_low_hard_cap_prevents_falling_knife_from_getting_grade_a_plus(): void
     {
-        $grader = app(\App\Services\Trading\TradeQualityGraderService::class);
+        $grader = app(TradeQualityGraderService::class);
 
         // BRPT (Tier S) with Dead Low (0.00% wick) must be capped at Grade C (0% sizing)
         $brptDeadLow = $grader->gradeTrade('BRPT', 'gabungan', [

@@ -37,7 +37,7 @@
        quoteUrl: '{{ url('/api/stocks/' . $ticker . '/quote') }}',
        initialPayload: @js($initialChart)
      })"
-     x-init="init()">
+     >
 
   {{-- ── TOP NAVIGATION & HEADER ── --}}
   <div class="flex flex-wrap items-center justify-between gap-4">
@@ -82,29 +82,7 @@
       </div>
     </div>
 
-    {{-- Timeframe Switcher --}}
     <div class="flex items-center gap-2">
-      <div class="inline-flex rounded-xl bg-slate-900/90 border border-slate-700/80 p-1">
-        <button type="button"
-                @click="switchTimeframe('15m')"
-                :disabled="!hasIntraday || loading"
-                :class="timeframe === '15m'
-                  ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40'
-                  : (hasIntraday ? 'text-slate-400 hover:text-slate-200 border border-transparent' : 'text-slate-600 cursor-not-allowed border border-transparent')"
-                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">
-          15m Intraday
-        </button>
-        <button type="button"
-                @click="switchTimeframe('1d')"
-                :disabled="loading"
-                :class="timeframe === '1d'
-                  ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40'
-                  : 'text-slate-400 hover:text-slate-200 border border-transparent'"
-                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">
-          1D Harian
-        </button>
-      </div>
-
       @if($isOpen)
         <button type="button"
                 @click="showCloseModal = true"
@@ -118,7 +96,7 @@
   {{-- Fallback notice if intraday missing --}}
   <template x-if="fallbackNotice">
     <div class="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200">
-      ⚠️ Data bar 15-menit tidak tersedia untuk rentang tanggal trade ini, otomatis menampilkan chart <strong>1D Harian</strong>.
+      Data intraday tidak tersedia untuk rentang tanggal trade ini, otomatis menampilkan chart <strong>1D Harian</strong>.
     </div>
   </template>
 
@@ -180,54 +158,124 @@
     </div>
   </div>
 
-  {{-- ── INTERACTIVE 3-PANE STRATEGY CHART ── --}}
-  <div class="glass-card rounded-2xl border border-slate-800 overflow-hidden">
-    {{-- Chart Legend & Live Crosshair Readout --}}
-    <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-slate-900/70 border-b border-slate-800 text-xs">
-      <div class="flex flex-wrap items-center gap-3">
-        <span class="font-bold text-slate-200">{{ $ticker }}</span>
-        <span class="text-slate-400" x-text="timeframe === '15m' ? '15 Menit (WIB)' : 'Harian (1D)'"></span>
-        <span class="inline-flex items-center gap-1 text-sky-400"><span class="w-3 h-0.5 bg-sky-400 inline-block"></span>Entry</span>
-        <span class="inline-flex items-center gap-1 text-rose-400"><span class="w-3 h-0.5 bg-rose-400 inline-block"></span>Hard SL</span>
-        <span class="inline-flex items-center gap-1 text-emerald-400"><span class="w-3 h-0.5 bg-emerald-400 inline-block"></span>TP</span>
-        <span class="inline-flex items-center gap-1 text-amber-400"><span class="w-3 h-0.5 bg-amber-400 inline-block"></span>Trailing Stop / MA20</span>
-        <span class="inline-flex items-center gap-1 text-amber-300/80"><span class="w-2 h-2 rounded-sm bg-amber-400/80 inline-block"></span>Vol Spike ≥1.5x</span>
+  {{-- ── INTERACTIVE STRATEGY CHART (timeframe, rentang, indikator, panel sinkron) ── --}}
+  <div x-ref="chartCard" class="glass-card rounded-2xl border border-slate-800 overflow-hidden bg-[#0b1120]"
+       :class="fullscreen ? 'rounded-none' : ''"
+       :style="fullscreen && !nativeFullscreen ? 'position:fixed;inset:0;z-index:60;overflow-y:auto;background:#0b1120' : (fullscreen ? 'background:#0b1120;overflow-y:auto' : '')">
+
+    {{-- Toolbar --}}
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 sm:px-4 py-2.5 bg-slate-900/70 border-b border-slate-800 text-xs">
+      {{-- Timeframe --}}
+      <div class="inline-flex rounded-lg bg-slate-950/70 border border-slate-700/70 p-0.5" role="group" aria-label="Timeframe">
+        <template x-for="tf in timeframeOptions" :key="tf.key">
+          <button type="button"
+                  @click="switchTimeframe(tf.key)"
+                  :disabled="loading || !isAvailable(tf.key)"
+                  :title="isAvailable(tf.key) ? tf.title : 'Data ' + tf.label + ' belum tersedia untuk tanggal trade ini'"
+                  :class="timeframe === tf.key
+                    ? 'bg-sky-500/20 text-sky-200 border-sky-500/40'
+                    : (isAvailable(tf.key) ? 'text-slate-400 hover:text-slate-100 border-transparent' : 'text-slate-600 cursor-not-allowed border-transparent')"
+                  class="px-2.5 py-1 rounded-md border font-semibold tabular-nums transition"
+                  x-text="tf.label"></button>
+        </template>
       </div>
-      <div class="flex items-center gap-3 font-mono text-[11px] text-slate-300" x-show="hoverInfo">
-        <span x-text="hoverInfo"></span>
+
+      {{-- Rentang --}}
+      <div class="inline-flex rounded-lg bg-slate-950/70 border border-slate-700/70 p-0.5" role="group" aria-label="Rentang">
+        <template x-for="r in rangeOptions" :key="r.key">
+          <button type="button"
+                  @click="applyRange(r.key)"
+                  :class="activeRange === r.key ? 'bg-slate-700/70 text-slate-100 border-slate-600' : 'text-slate-400 hover:text-slate-100 border-transparent'"
+                  class="px-2 py-1 rounded-md border font-medium transition"
+                  x-text="r.label"></button>
+        </template>
+        <button type="button" @click="applyRange('trade')"
+                :class="activeRange === 'trade' ? 'bg-sky-500/20 text-sky-200 border-sky-500/40' : 'text-sky-300/80 hover:text-sky-200 border-transparent'"
+                class="px-2 py-1 rounded-md border font-medium transition">Fokus trade</button>
+      </div>
+
+      {{-- Indikator --}}
+      <div class="flex flex-wrap items-center gap-1" role="group" aria-label="Indikator">
+        <template x-for="ind in indicatorOptions" :key="ind.key">
+          <button type="button"
+                  @click="toggleIndicator(ind.key)"
+                  :aria-pressed="indicators[ind.key] ? 'true' : 'false'"
+                  :class="indicators[ind.key] ? 'border-slate-500 bg-slate-800 text-slate-100' : 'border-slate-800 text-slate-500 hover:text-slate-300'"
+                  class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md border transition">
+            <span class="w-2.5 h-0.5 rounded-full" :style="'background:' + ind.color"></span>
+            <span x-text="ind.label"></span>
+          </button>
+        </template>
+      </div>
+
+      <button type="button" @click="toggleFullscreen()"
+              class="ml-auto inline-flex items-center gap-1 px-2 py-1 rounded-md border border-slate-700 text-slate-300 hover:text-slate-100 hover:bg-slate-800 transition"
+              :title="fullscreen ? 'Keluar layar penuh (Esc)' : 'Layar penuh'">
+        <template x-if="!fullscreen"><x-heroicon-o-arrows-pointing-out class="w-3.5 h-3.5" /></template>
+        <template x-if="fullscreen"><x-heroicon-o-arrows-pointing-in class="w-3.5 h-3.5" /></template>
+        <span class="hidden sm:inline" x-text="fullscreen ? 'Keluar' : 'Layar penuh'"></span>
+      </button>
+    </div>
+
+    {{-- Legenda + info hover (OHLC, perubahan, volume, indikator, berita) --}}
+    <div class="px-3 sm:px-4 py-2 border-b border-slate-800/80 text-[11px] min-h-[44px]">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span class="font-bold text-slate-200">{{ $ticker }}</span>
+        <span class="text-slate-400" x-text="timeframeLabel"></span>
+        <template x-if="hover">
+          <span class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono tabular-nums text-slate-300">
+            <span class="text-slate-400" x-text="hover.time"></span>
+            <span>O <span class="text-slate-100" x-text="formatNum(hover.open)"></span></span>
+            <span>H <span class="text-slate-100" x-text="formatNum(hover.high)"></span></span>
+            <span>L <span class="text-slate-100" x-text="formatNum(hover.low)"></span></span>
+            <span>C <span class="text-slate-100" x-text="formatNum(hover.close)"></span></span>
+            <span :class="hover.change >= 0 ? 'text-emerald-400' : 'text-rose-400'"
+                  x-text="hover.change === null ? '' : (hover.change >= 0 ? '+' : '') + hover.change.toFixed(2) + '%'"></span>
+            <span x-show="hover.volume !== null">Vol <span class="text-slate-100" x-text="formatVolume(hover.volume)"></span></span>
+            <span x-show="indicators.rsi && hover.rsi !== null" class="text-violet-300" x-text="'RSI ' + (hover.rsi ?? 0).toFixed(1)"></span>
+            <span x-show="indicators.macd && hover.macd !== null" class="text-sky-300" x-text="'MACD ' + (hover.macd ?? 0).toFixed(2)"></span>
+          </span>
+        </template>
+      </div>
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-slate-500">
+        <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-sky-400 inline-block"></span>Entry</span>
+        <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-rose-400 inline-block"></span>Stop loss</span>
+        <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-emerald-400 inline-block"></span>Target</span>
+        <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-orange-400 inline-block"></span>Trailing stop</span>
+        <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500/80 inline-block"></span><span class="w-2 h-2 rounded-full bg-rose-500/80 inline-block"></span>Berita (arahkan kursor)</span>
+        <span x-show="indicators.volume" class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-amber-400/80 inline-block"></span>Volume ≥1,5× rata-rata</span>
+        <template x-if="hover && hover.news">
+          <span class="text-slate-200" :class="hover.news.tag === 'CATALYST' ? 'text-emerald-300' : 'text-rose-300'"
+                x-text="(hover.news.tag === 'CATALYST' ? 'Berita positif: ' : 'Berita risiko: ') + hover.news.title"></span>
+        </template>
       </div>
     </div>
 
-    {{-- Pane 1: Main Candlestick + Strategy Lines + Volume --}}
-    <div class="relative" style="min-height: 400px; background: #0b1120;">
-      <div x-show="loading"
-           class="absolute inset-0 z-10 flex items-center justify-center bg-slate-950/60 text-xs text-slate-300">
+    {{-- Panel harga --}}
+    <div class="relative">
+      <div x-show="loading" class="absolute inset-0 z-10 flex items-center justify-center bg-slate-950/60 text-xs text-slate-300">
         Memuat data chart...
       </div>
-      <div x-show="chartError" x-cloak
-           class="absolute inset-0 z-10 flex items-center justify-center p-4 text-xs text-rose-300 bg-slate-950/80"
-           x-text="chartError"></div>
-      <div id="tradeMainChart" style="width: 100%; height: 400px;"></div>
+      <div x-show="chartError" x-cloak class="absolute inset-0 z-10 flex items-center justify-center p-4 text-xs text-rose-300 bg-slate-950/80" x-text="chartError"></div>
+      <div id="tradeMainChart" :style="'width:100%;height:' + mainHeight + 'px'"></div>
     </div>
 
-    {{-- Pane 2: RSI(14) --}}
-    <div class="border-t border-slate-800/90" style="background: #0b1120;">
-      <div class="flex items-center justify-between px-4 py-1 bg-slate-900/50 text-[11px]">
-        <span class="font-semibold text-violet-300">RSI (14) Wilder</span>
-        <span class="text-slate-500">Oversold: 30 • Momentum: 60</span>
+    {{-- Panel RSI --}}
+    <div x-show="indicators.rsi" class="border-t border-slate-800/90">
+      <div class="flex items-center justify-between px-4 py-1 bg-slate-900/40 text-[11px]">
+        <span class="font-semibold text-violet-300">RSI (14)</span>
+        <span class="text-slate-500">30 jenuh jual • 60 momentum</span>
       </div>
-      <div id="tradeRsiChart" style="width: 100%; height: 135px;"></div>
+      <div id="tradeRsiChart" style="width:100%;height:120px"></div>
     </div>
 
-    {{-- Pane 3: MACD (12, 26, 9) --}}
-    <div class="border-t border-slate-800/90" style="background: #0b1120;">
-      <div class="flex items-center justify-between px-4 py-1 bg-slate-900/50 text-[11px]">
+    {{-- Panel MACD --}}
+    <div x-show="indicators.macd" class="border-t border-slate-800/90">
+      <div class="flex items-center justify-between px-4 py-1 bg-slate-900/40 text-[11px]">
         <span class="font-semibold text-sky-300">MACD (12, 26, 9)</span>
-        <span class="text-slate-500">
-          <span class="text-sky-400">MACD</span> • <span class="text-orange-400">Signal</span> • Histogram
-        </span>
+        <span class="text-slate-500"><span class="text-sky-400">MACD</span> • <span class="text-orange-400">Signal</span> • Histogram</span>
       </div>
-      <div id="tradeMacdChart" style="width: 100%; height: 135px;"></div>
+      <div id="tradeMacdChart" style="width:100%;height:120px"></div>
     </div>
   </div>
 
@@ -430,6 +478,17 @@
 <script src="{{ asset('vendor/lightweight-charts.standalone.production.js') }}"></script>
 <script>
 function tradeDetailChart(cfg) {
+  const INDICATOR_STORE = 'tradeChart.indicators.v1';
+  const DEFAULT_INDICATORS = { ma20: true, ma50: false, ma200: false, bb: false, volume: true, rsi: true, macd: true };
+  const loadIndicators = () => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(INDICATOR_STORE) || 'null');
+      return saved && typeof saved === 'object' ? { ...DEFAULT_INDICATORS, ...saved } : { ...DEFAULT_INDICATORS };
+    } catch (e) {
+      return { ...DEFAULT_INDICATORS };
+    }
+  };
+
   return {
     tradeId: cfg.tradeId,
     ticker: cfg.ticker,
@@ -439,23 +498,70 @@ function tradeDetailChart(cfg) {
     payload: cfg.initialPayload,
     timeframe: cfg.initialPayload.timeframe || '1d',
     hasIntraday: !!cfg.initialPayload.has_intraday,
+    available: cfg.initialPayload.available_timeframes || { '1d': true, '15m': !!cfg.initialPayload.has_intraday },
     fallbackNotice: !!cfg.initialPayload.fallback_to_daily,
     levels: cfg.initialPayload.levels,
     loading: false,
     chartError: null,
     showCloseModal: false,
-    hoverInfo: '',
+    hover: null,
+    activeRange: 'trade',
+    indicators: loadIndicators(),
+    fullscreen: false,
+    nativeFullscreen: false,
     liveStatusText: 'Menunggu quote...',
     livePrice: null,
     pollTimer: null,
     resizeHandler: null,
+    keyHandler: null,
+
+    timeframeOptions: [
+      { key: '5m', label: '5m', title: '5 menit' },
+      { key: '15m', label: '15m', title: '15 menit' },
+      { key: '1h', label: '1H', title: '1 jam (gabungan bar 15 menit)' },
+      { key: '1d', label: '1D', title: 'Harian' },
+      { key: '1w', label: '1W', title: 'Mingguan (gabungan harian)' },
+    ],
+    indicatorOptions: [
+      { key: 'ma20', label: 'MA20', color: '#f59e0b' },
+      { key: 'ma50', label: 'MA50', color: '#a3e635' },
+      { key: 'ma200', label: 'MA200', color: '#e879f9' },
+      { key: 'bb', label: 'Bollinger', color: 'rgba(56,189,248,0.8)' },
+      { key: 'volume', label: 'Volume', color: 'rgba(148,163,184,0.8)' },
+      { key: 'rsi', label: 'RSI', color: '#a78bfa' },
+      { key: 'macd', label: 'MACD', color: '#38bdf8' },
+    ],
 
     // Chart instances
     mainChart: null,
     rsiChart: null,
     macdChart: null,
     candleSeries: null,
+    rsiSeries: null,
+    macdLineSeries: null,
     trailingLineRef: null,
+    candleIndex: null,
+    newsByTime: null,
+
+    get isIntraday() {
+      return ['5m', '15m', '1h'].includes(this.timeframe);
+    },
+
+    get timeframeLabel() {
+      return ({ '5m': '5 menit (WIB)', '15m': '15 menit (WIB)', '1h': '1 jam (WIB)', '1d': 'Harian', '1w': 'Mingguan' })[this.timeframe] || this.timeframe;
+    },
+
+    get rangeOptions() {
+      return this.isIntraday
+        ? [{ key: '1D', label: '1 hari' }, { key: '5D', label: '5 hari' }, { key: 'all', label: 'Semua' }]
+        : [{ key: '1M', label: '1B' }, { key: '3M', label: '3B' }, { key: '6M', label: '6B' }, { key: '1Y', label: '1T' }, { key: 'all', label: 'Semua' }];
+    },
+
+    get mainHeight() {
+      if (!this.fullscreen) return 420;
+      const panes = (this.indicators.rsi ? 145 : 0) + (this.indicators.macd ? 145 : 0);
+      return Math.max(320, window.innerHeight - 140 - panes);
+    },
 
     get displayPrice() {
       if (this.isOpen) {
@@ -495,7 +601,47 @@ function tradeDetailChart(cfg) {
       return Math.round(Number(v)).toLocaleString('id-ID');
     },
 
+    formatVolume(v) {
+      const n = Number(v || 0);
+      if (n >= 1e9) return (n / 1e9).toFixed(2) + ' M';
+      if (n >= 1e6) return (n / 1e6).toFixed(1) + ' jt';
+      if (n >= 1e3) return (n / 1e3).toFixed(0) + ' rb';
+      return String(Math.round(n));
+    },
+
+    formatTime(t) {
+      if (typeof t === 'number') {
+        // Waktu intraday disimpan sebagai jam dinding WIB yang diperlakukan sebagai UTC
+        const d = new Date(t * 1000);
+        const pad = (x) => String(x).padStart(2, '0');
+        return `${pad(d.getUTCDate())}/${pad(d.getUTCMonth() + 1)} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+      }
+      if (typeof t === 'string') {
+        const [y, m, d] = t.split('-');
+        return this.timeframe === '1w' ? `Minggu ${d}/${m}/${y}` : `${d}/${m}/${y}`;
+      }
+      if (t && typeof t === 'object' && 'year' in t) {
+        return `${String(t.day).padStart(2, '0')}/${String(t.month).padStart(2, '0')}/${t.year}`;
+      }
+      return '';
+    },
+
+    isAvailable(tf) {
+      return !!(this.available && this.available[tf]);
+    },
+
     init() {
+      // Alpine memanggil init() otomatis; dulu x-init="init()" ikut memanggilnya lagi sehingga
+      // chart digambar dua kali dan menumpuk (sumbu harga 'aneh' di panel RSI/MACD).
+      if (this._initialized) return;
+      this._initialized = true;
+      this.keyHandler = (e) => { if (e.key === 'Escape' && this.fullscreen && !document.fullscreenElement) this.toggleFullscreen(); };
+      window.addEventListener('keydown', this.keyHandler);
+      document.addEventListener('fullscreenchange', () => {
+        this.nativeFullscreen = document.fullscreenElement === this.$refs.chartCard;
+        this.fullscreen = this.nativeFullscreen;
+        this.rerender();
+      });
       this.$nextTick(() => {
         this.renderCharts();
         if (this.isOpen) {
@@ -506,7 +652,7 @@ function tradeDetailChart(cfg) {
     },
 
     async switchTimeframe(tf) {
-      if (this.loading || (tf === '15m' && !this.hasIntraday)) return;
+      if (this.loading || !this.isAvailable(tf) || tf === this.timeframe) return;
       this.loading = true;
       try {
         const res = await fetch(`${this.chartDataUrl}?tf=${tf}`, { headers: { 'Accept': 'application/json' } });
@@ -515,14 +661,100 @@ function tradeDetailChart(cfg) {
         this.payload = data;
         this.timeframe = data.timeframe;
         this.levels = data.levels;
+        this.available = data.available_timeframes || this.available;
         this.fallbackNotice = !!data.fallback_to_daily;
-        this.destroyCharts();
-        this.$nextTick(() => this.renderCharts());
+        this.activeRange = 'trade';
+        this.rerender(false);
       } catch (e) {
         console.error('Failed to switch timeframe:', e);
       } finally {
         this.loading = false;
       }
+    },
+
+    toggleIndicator(key) {
+      this.indicators[key] = !this.indicators[key];
+      try { localStorage.setItem(INDICATOR_STORE, JSON.stringify(this.indicators)); } catch (e) { /* opsional */ }
+      this.rerender();
+    },
+
+    // Layar penuh memakai Fullscreen API browser (lapisan paling atas, tidak tertutup sidebar/topbar).
+    // Fallback ke mode CSS kalau API tidak tersedia.
+    toggleFullscreen() {
+      const card = this.$refs.chartCard;
+      const cssFallback = () => {
+        this.nativeFullscreen = false;
+        this.fullscreen = !this.fullscreen;
+        document.body.style.overflow = this.fullscreen ? 'hidden' : '';
+        this.rerender();
+      };
+      if (document.fullscreenElement) { document.exitFullscreen(); return; }
+      if (!this.fullscreen && card && card.requestFullscreen && document.fullscreenEnabled) {
+        // state & render diurus listener 'fullscreenchange'; kalau browser menolak, pakai mode CSS
+        let settled = false;
+        const req = card.requestFullscreen();
+        if (req && req.then) req.then(() => { settled = true; }).catch(() => { settled = true; cssFallback(); });
+        // Beberapa browser tertanam tidak pernah menjawab permintaan ini: pakai mode CSS setelah 0,5 detik
+        setTimeout(() => { if (!settled && !document.fullscreenElement && !this.fullscreen) cssFallback(); }, 500);
+        return;
+      }
+      cssFallback();
+    },
+
+    // keepView=true: pertahankan zoom/geser yang sedang dilihat (ganti indikator / layar penuh).
+    rerender(keepView = true) {
+      const keepRange = keepView && this.mainChart ? this.mainChart.timeScale().getVisibleLogicalRange() : null;
+      this.destroyCharts();
+      this.$nextTick(() => {
+        this.renderCharts();
+        if (keepRange && this.mainChart) {
+          this.mainChart.timeScale().setVisibleLogicalRange(keepRange);
+        }
+      });
+    },
+
+    applyRange(key) {
+      this.activeRange = key;
+      const ts = this.mainChart?.timeScale();
+      const candles = this.payload.candles || [];
+      if (!ts || candles.length === 0) return;
+      const last = candles.length - 1;
+
+      if (key === 'all') {
+        ts.fitContent();
+        return;
+      }
+
+      if (key === 'trade') {
+        const entryDate = this.payload.trade.entry_date;
+        const exitDate = this.payload.trade.exit_date || null;
+        const idxOf = (dateStr, fallback) => {
+          if (!dateStr) return fallback;
+          const i = candles.findIndex((c) => this.dateOf(c.time) >= dateStr);
+          return i < 0 ? fallback : i;
+        };
+        const from = idxOf(entryDate, last);
+        const to = exitDate ? idxOf(exitDate, last) : last;
+        const pad = this.isIntraday ? 40 : (this.timeframe === '1w' ? 12 : 45);
+        ts.setVisibleLogicalRange({ from: Math.max(0, from - pad), to: Math.min(last + 3, to + Math.ceil(pad / 2)) });
+        return;
+      }
+
+      const lastDate = this.dateOf(candles[last].time);
+      const d = new Date(lastDate + 'T00:00:00Z');
+      const days = { '1D': 1, '5D': 7, '1M': 31, '3M': 92, '6M': 183, '1Y': 366 }[key] || 92;
+      d.setUTCDate(d.getUTCDate() - days);
+      const startStr = d.toISOString().slice(0, 10);
+      let from = candles.findIndex((c) => this.dateOf(c.time) > startStr);
+      if (key === '1D') {
+        from = candles.findIndex((c) => this.dateOf(c.time) === lastDate);
+      }
+      ts.setVisibleLogicalRange({ from: Math.max(0, from), to: last + 2 });
+    },
+
+    dateOf(t) {
+      if (typeof t === 'number') return new Date(t * 1000).toISOString().slice(0, 10);
+      return String(t);
     },
 
     destroyCharts() {
@@ -534,7 +766,16 @@ function tradeDetailChart(cfg) {
       if (this.rsiChart) { this.rsiChart.remove(); this.rsiChart = null; }
       if (this.macdChart) { this.macdChart.remove(); this.macdChart = null; }
       this.candleSeries = null;
+      this.rsiSeries = null;
+      this.macdLineSeries = null;
       this.trailingLineRef = null;
+    },
+
+    // Isi series indikator dengan titik kosong (whitespace) untuk setiap waktu candle, supaya indeks
+    // logis semua panel sama persis -> zoom/geser/kursor sejajar walau RSI/MACD mulai lebih lambat.
+    padToCandles(points) {
+      const map = new Map((points || []).map((p) => [String(p.time), p]));
+      return (this.payload.candles || []).map((c) => map.get(String(c.time)) || { time: c.time });
     },
 
     renderCharts(attempt = 0) {
@@ -550,178 +791,176 @@ function tradeDetailChart(cfg) {
       const mainEl = document.getElementById('tradeMainChart');
       const rsiEl = document.getElementById('tradeRsiChart');
       const macdEl = document.getElementById('tradeMacdChart');
-      if (!mainEl || !rsiEl || !macdEl) return;
+      if (!mainEl) return;
 
       this.chartError = null;
-      const chartWidth = mainEl.clientWidth || mainEl.parentElement?.clientWidth || 900;
+      const width = mainEl.clientWidth || mainEl.parentElement?.clientWidth || 900;
+      const LC = LightweightCharts;
 
       try {
-        const isIntraday = this.timeframe === '15m';
         const baseOptions = {
-          layout: {
-            background: { type: 'solid', color: '#0b1120' },
-            textColor: '#94a3b8',
-            fontSize: 11,
-          },
-          grid: {
-            vertLines: { color: 'rgba(51, 65, 85, 0.25)' },
-            horzLines: { color: 'rgba(51, 65, 85, 0.25)' },
-          },
+          layout: { background: { type: 'solid', color: '#0b1120' }, textColor: '#94a3b8', fontSize: 11 },
+          grid: { vertLines: { color: 'rgba(51, 65, 85, 0.22)' }, horzLines: { color: 'rgba(51, 65, 85, 0.22)' } },
           crosshair: {
-            mode: LightweightCharts.CrosshairMode.Normal,
-            vertLine: { color: 'rgba(148, 163, 184, 0.4)', style: LightweightCharts.LineStyle.Dashed },
-            horzLine: { color: 'rgba(148, 163, 184, 0.4)', style: LightweightCharts.LineStyle.Dashed },
+            mode: LC.CrosshairMode.Normal,
+            vertLine: { color: 'rgba(148, 163, 184, 0.45)', style: LC.LineStyle.Dashed, labelBackgroundColor: '#1e293b' },
+            horzLine: { color: 'rgba(148, 163, 184, 0.45)', style: LC.LineStyle.Dashed, labelBackgroundColor: '#1e293b' },
           },
-          rightPriceScale: {
-            borderColor: 'rgba(51, 65, 85, 0.6)',
-          },
-          timeScale: {
-            borderColor: 'rgba(51, 65, 85, 0.6)',
-            timeVisible: isIntraday,
-            secondsVisible: false,
-          },
+          rightPriceScale: { borderColor: 'rgba(51, 65, 85, 0.6)', minimumWidth: 72 },
+          timeScale: { borderColor: 'rgba(51, 65, 85, 0.6)', timeVisible: this.isIntraday, secondsVisible: false, rightOffset: 4 },
+          localization: { priceFormatter: (p) => Number(p).toLocaleString('id-ID', { maximumFractionDigits: p < 100 ? 2 : 0 }) },
         };
+        const candles = this.payload.candles || [];
+        this.candleIndex = new Map(candles.map((c, i) => [String(c.time), i]));
 
-        // 1. Main Candlestick Chart
-        this.mainChart = LightweightCharts.createChart(mainEl, {
-          ...baseOptions,
-          width: chartWidth,
-          height: mainEl.clientHeight || 400,
-        });
-
+        // 1. Panel harga
+        this.mainChart = LC.createChart(mainEl, { ...baseOptions, width, height: this.mainHeight });
         this.candleSeries = this.mainChart.addCandlestickSeries({
-          upColor: '#10b981',
-          downColor: '#f43f5e',
-          borderVisible: false,
-          wickUpColor: '#10b981',
-          wickDownColor: '#f43f5e',
-        });
-        this.candleSeries.setData(this.payload.candles || []);
-
-        // Markers (BUY, PEAK, EXIT)
-        if (Array.isArray(this.payload.markers) && this.payload.markers.length > 0) {
-          this.candleSeries.setMarkers(this.payload.markers);
-        }
-
-        // Volume Histogram overlay at bottom 20%
-        const volSeries = this.mainChart.addHistogramSeries({
-          priceFormat: { type: 'volume' },
-          priceScaleId: '',
-        });
-        volSeries.priceScale().applyOptions({
-          scaleMargins: { top: 0.80, bottom: 0 },
-        });
-        volSeries.setData(this.payload.volume || []);
-
-        // MA20 Line
-        if (Array.isArray(this.payload.ma20) && this.payload.ma20.length > 0) {
-          const ma20Series = this.mainChart.addLineSeries({
-            color: '#f59e0b',
-            lineWidth: 1.5,
-            priceLineVisible: false,
-            lastValueVisible: false,
-          });
-          ma20Series.setData(this.payload.ma20);
-        }
-
-        // Strategy-specific overlays
-        const strat = (this.payload.trade.strategy_label || '').toLowerCase();
-        if (strat === 'bottom_to_top' && Array.isArray(this.payload.bb_lower) && this.payload.bb_lower.length > 0) {
-          const bbUpper = this.mainChart.addLineSeries({
-            color: 'rgba(56, 189, 248, 0.45)',
-            lineWidth: 1,
-            lineStyle: LightweightCharts.LineStyle.Dotted,
-            priceLineVisible: false,
-            lastValueVisible: false,
-          });
-          const bbLower = this.mainChart.addLineSeries({
-            color: 'rgba(56, 189, 248, 0.75)',
-            lineWidth: 1,
-            lineStyle: LightweightCharts.LineStyle.Dashed,
-            priceLineVisible: false,
-            lastValueVisible: false,
-          });
-          bbUpper.setData(this.payload.bb_upper || []);
-          bbLower.setData(this.payload.bb_lower || []);
-        } else if (['gabungan', 'bottom_rebound'].includes(strat) && Array.isArray(this.payload.high20) && this.payload.high20.length > 0) {
-          const high20Series = this.mainChart.addLineSeries({
-            color: 'rgba(148, 163, 184, 0.45)',
-            lineWidth: 1,
-            lineStyle: LightweightCharts.LineStyle.Dotted,
-            priceLineVisible: false,
-            lastValueVisible: false,
-          });
-          high20Series.setData(this.payload.high20);
-        }
-
-        // Horizontal Price Lines (Entry, Hard SL, TP1, TP2, Trailing Stop)
-        this.drawStrategyPriceLines();
-
-        // 2. RSI(14) Chart
-        this.rsiChart = LightweightCharts.createChart(rsiEl, {
-          ...baseOptions,
-          width: rsiEl.clientWidth || chartWidth,
-          height: rsiEl.clientHeight || 135,
-        });
-        const rsiSeries = this.rsiChart.addLineSeries({
-          color: '#a78bfa',
-          lineWidth: 2,
+          upColor: '#10b981', downColor: '#f43f5e', borderVisible: false,
+          wickUpColor: '#10b981', wickDownColor: '#f43f5e',
           priceLineVisible: false,
         });
-        rsiSeries.setData(this.payload.rsi14 || []);
-        rsiSeries.createPriceLine({ price: 60, color: 'rgba(16, 185, 129, 0.45)', lineWidth: 1, lineStyle: LightweightCharts.LineStyle.Dashed, axisLabelVisible: true, title: '60' });
-        rsiSeries.createPriceLine({ price: 30, color: 'rgba(244, 63, 94, 0.55)', lineWidth: 1, lineStyle: LightweightCharts.LineStyle.Dashed, axisLabelVisible: true, title: '30' });
-
-        // 3. MACD (12, 26, 9) Chart
-        this.macdChart = LightweightCharts.createChart(macdEl, {
-          ...baseOptions,
-          width: macdEl.clientWidth || chartWidth,
-          height: macdEl.clientHeight || 135,
+        this.candleSeries.priceScale().applyOptions({
+          scaleMargins: { top: 0.06, bottom: this.indicators.volume ? 0.24 : 0.06 },
         });
-        const macdHist = this.macdChart.addHistogramSeries({ priceLineVisible: false });
-        macdHist.setData(this.payload.macd?.histogram || []);
-        const macdLine = this.macdChart.addLineSeries({ color: '#38bdf8', lineWidth: 1.5, priceLineVisible: false });
-        macdLine.setData(this.payload.macd?.macd || []);
-        const signalLine = this.macdChart.addLineSeries({ color: '#fb923c', lineWidth: 1.5, priceLineVisible: false });
-        signalLine.setData(this.payload.macd?.signal || []);
+        this.candleSeries.setData(candles);
 
-        // Sync time scales across all 3 panes
-        const charts = [this.mainChart, this.rsiChart, this.macdChart];
+        // Penanda: buang field tambahan (news) sebelum diberikan ke library
+        this.newsByTime = new Map();
+        const markers = (this.payload.markers || []).map((m) => {
+          if (m.news) this.newsByTime.set(String(m.time), m.news);
+          const { news, ...rest } = m;
+          return rest;
+        });
+        if (markers.length > 0) this.candleSeries.setMarkers(markers);
+
+        if (this.indicators.volume) {
+          const volSeries = this.mainChart.addHistogramSeries({ priceFormat: { type: 'volume' }, priceScaleId: 'vol', lastValueVisible: false, priceLineVisible: false });
+          volSeries.priceScale().applyOptions({ scaleMargins: { top: 0.80, bottom: 0 }, visible: false });
+          volSeries.setData(this.payload.volume || []);
+        }
+
+        const addLine = (data, opts) => {
+          if (!Array.isArray(data) || data.length === 0) return null;
+          const s = this.mainChart.addLineSeries({ priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, ...opts });
+          s.setData(data);
+          return s;
+        };
+        if (this.indicators.ma20) addLine(this.payload.ma20, { color: '#f59e0b', lineWidth: 1.5 });
+        if (this.indicators.ma50) addLine(this.payload.ma50, { color: '#a3e635', lineWidth: 1.5 });
+        if (this.indicators.ma200) addLine(this.payload.ma200, { color: '#e879f9', lineWidth: 1.5 });
+        if (this.indicators.bb) {
+          addLine(this.payload.bb_upper, { color: 'rgba(56, 189, 248, 0.55)', lineWidth: 1, lineStyle: LC.LineStyle.Dotted });
+          addLine(this.payload.bb_lower, { color: 'rgba(56, 189, 248, 0.55)', lineWidth: 1, lineStyle: LC.LineStyle.Dotted });
+        }
+
+        this.drawStrategyPriceLines();
+        const charts = [this.mainChart];
+
+        // 2. Panel RSI (skala dikunci 0-100)
+        if (this.indicators.rsi && rsiEl) {
+          this.rsiChart = LC.createChart(rsiEl, { ...baseOptions, width, height: 120 });
+          this.rsiSeries = this.rsiChart.addLineSeries({
+            color: '#a78bfa', lineWidth: 2, priceLineVisible: false, lastValueVisible: true,
+            autoscaleInfoProvider: () => ({ priceRange: { minValue: 0, maxValue: 100 } }),
+          });
+          this.rsiSeries.priceScale().applyOptions({ scaleMargins: { top: 0.08, bottom: 0.08 } });
+          this.rsiSeries.setData(this.padToCandles(this.payload.rsi14));
+          this.rsiSeries.createPriceLine({ price: 60, color: 'rgba(16, 185, 129, 0.5)', lineWidth: 1, lineStyle: LC.LineStyle.Dashed, axisLabelVisible: true, title: '' });
+          this.rsiSeries.createPriceLine({ price: 30, color: 'rgba(244, 63, 94, 0.55)', lineWidth: 1, lineStyle: LC.LineStyle.Dashed, axisLabelVisible: true, title: '' });
+          charts.push(this.rsiChart);
+        }
+
+        // 3. Panel MACD
+        if (this.indicators.macd && macdEl) {
+          this.macdChart = LC.createChart(macdEl, { ...baseOptions, width, height: 120 });
+          const hist = this.macdChart.addHistogramSeries({ priceLineVisible: false, lastValueVisible: false });
+          hist.setData(this.padToCandles(this.payload.macd?.histogram));
+          this.macdLineSeries = this.macdChart.addLineSeries({ color: '#38bdf8', lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false });
+          this.macdLineSeries.setData(this.padToCandles(this.payload.macd?.macd));
+          const sig = this.macdChart.addLineSeries({ color: '#fb923c', lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false });
+          sig.setData(this.padToCandles(this.payload.macd?.signal));
+          charts.push(this.macdChart);
+        }
+
+        // Hanya panel paling bawah yang menampilkan sumbu waktu
+        charts.forEach((c, i) => c.timeScale().applyOptions({ visible: i === charts.length - 1 }));
+
+        // Sinkron zoom/geser antar panel (indeks logis sama karena padding whitespace)
         let syncing = false;
         charts.forEach((src) => {
           src.timeScale().subscribeVisibleLogicalRangeChange((range) => {
             if (syncing || !range) return;
             syncing = true;
+            charts.forEach((dst) => { if (dst !== src) dst.timeScale().setVisibleLogicalRange(range); });
+            syncing = false;
+          });
+        });
+
+        // Sinkron kursor + info hover
+        const seriesOf = new Map([[this.mainChart, this.candleSeries], [this.rsiChart, this.rsiSeries], [this.macdChart, this.macdLineSeries]]);
+        charts.forEach((src) => {
+          src.subscribeCrosshairMove((param) => {
+            if (syncing) return;
+            if (!param || param.time === undefined) {
+              this.hover = null;
+              charts.forEach((dst) => { if (dst !== src && dst.clearCrosshairPosition) dst.clearCrosshairPosition(); });
+              return;
+            }
+            this.updateHover(param.time);
+            syncing = true;
             charts.forEach((dst) => {
-              if (dst !== src) dst.timeScale().setVisibleLogicalRange(range);
+              const s = seriesOf.get(dst);
+              if (dst !== src && s && dst.setCrosshairPosition) {
+                const v = this.valueAt(s, param.time);
+                if (v !== null) dst.setCrosshairPosition(v, param.time, s); else dst.clearCrosshairPosition();
+              }
             });
             syncing = false;
           });
         });
 
-        // Hover readout on main chart
-        this.mainChart.subscribeCrosshairMove((param) => {
-          if (!param || !param.seriesData) return;
-          const bar = param.seriesData.get(this.candleSeries);
-          if (bar) {
-            this.hoverInfo = `O:${this.formatNum(bar.open)} H:${this.formatNum(bar.high)} L:${this.formatNum(bar.low)} C:${this.formatNum(bar.close)}`;
-          }
-        });
+        this.applyRange(this.activeRange || 'trade');
 
-        this.mainChart.timeScale().fitContent();
-
-        // Responsive resize
         this.resizeHandler = () => {
           const w = mainEl.clientWidth || 800;
-          if (this.mainChart) this.mainChart.applyOptions({ width: w });
-          if (this.rsiChart) this.rsiChart.applyOptions({ width: rsiEl.clientWidth || w });
-          if (this.macdChart) this.macdChart.applyOptions({ width: macdEl.clientWidth || w });
+          charts.forEach((c) => c.applyOptions({ width: w }));
+          if (this.fullscreen && this.mainChart) this.mainChart.applyOptions({ height: this.mainHeight });
         };
         window.addEventListener('resize', this.resizeHandler);
+        // Lebar kontainer bisa berubah setelah render (mis. masuk/keluar layar penuh): sesuaikan sekali lagi
+        setTimeout(() => this.resizeHandler && this.resizeHandler(), 60);
       } catch (err) {
         console.error('Chart render error:', err);
         this.chartError = 'Gagal merender chart: ' + (err?.message || err);
       }
+    },
+
+    valueAt(series, time) {
+      const pts = series === this.candleSeries ? this.payload.candles
+        : series === this.rsiSeries ? this.payload.rsi14
+          : this.payload.macd?.macd;
+      const p = (pts || []).find((x) => String(x.time) === String(time));
+      if (!p) return null;
+      return p.close !== undefined ? p.close : p.value;
+    },
+
+    updateHover(time) {
+      const key = String(time);
+      const i = this.candleIndex?.get(key);
+      if (i === undefined) { this.hover = null; return; }
+      const c = this.payload.candles[i];
+      const prev = i > 0 ? this.payload.candles[i - 1] : null;
+      const find = (arr) => { const p = (arr || []).find((x) => String(x.time) === key); return p ? Number(p.value) : null; };
+      this.hover = {
+        time: this.formatTime(c.time),
+        open: c.open, high: c.high, low: c.low, close: c.close,
+        change: prev && prev.close ? ((c.close - prev.close) / prev.close) * 100 : null,
+        volume: find(this.payload.volume),
+        rsi: find(this.payload.rsi14),
+        macd: find(this.payload.macd?.macd),
+        news: this.newsByTime?.get(key) || null,
+      };
     },
 
     drawStrategyPriceLines() {
@@ -745,7 +984,7 @@ function tradeDetailChart(cfg) {
           lineWidth: 2,
           lineStyle: LightweightCharts.LineStyle.Dashed,
           axisLabelVisible: true,
-          title: `HARD SL (${lv.sl_pct}%)`,
+          title: `SL ${lv.sl_pct}%`,
         });
       }
       if (lv.target_1 > 0) {
@@ -775,7 +1014,7 @@ function tradeDetailChart(cfg) {
           lineWidth: 2,
           lineStyle: LightweightCharts.LineStyle.LargeDashed,
           axisLabelVisible: true,
-          title: `TRAILING STOP (${lv.trailing_pullback_pct}%)`,
+          title: `TRAIL ${lv.trailing_pullback_pct}%`,
         });
       }
     },
@@ -819,7 +1058,7 @@ function tradeDetailChart(cfg) {
               lineWidth: 2,
               lineStyle: LightweightCharts.LineStyle.LargeDashed,
               axisLabelVisible: true,
-              title: `TRAILING STOP (${this.levels.trailing_pullback_pct}%)`,
+              title: `TRAIL ${this.levels.trailing_pullback_pct}%`,
             });
           }
         }
