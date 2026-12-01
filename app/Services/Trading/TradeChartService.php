@@ -19,6 +19,11 @@ class TradeChartService
     /** Rentang hari kalender data intraday di sekitar trade. */
     private const INTRADAY_DAYS_BEFORE = ['5m' => 10, '15m' => 30];
 
+    /** Lab Pola (chart per saham, tanpa trade): riwayat intraday lebih panjang. */
+    private const STOCK_INTRADAY_DAYS = ['5m' => 45, '15m' => 120];
+
+    private bool $stockMode = false;
+
     private NewsEventClassifierService $newsClassifier;
 
     private IdxForeignFlowService $foreignFlowService;
@@ -57,7 +62,7 @@ class TradeChartService
         }
 
         $indicators = $this->computeIndicators($bars);
-        $levels = $this->computeStrategyLevels($trade, $bars, $tf);
+        $levels = $this->stockMode ? ['peak_time' => null, 'peak_price' => 0.0] : $this->computeStrategyLevels($trade, $bars, $tf);
 
         $untilDate = ($trade->status === 'closed' && ($trade->closed_at || $trade->exit_date))
             ? Carbon::parse($trade->closed_at ?? $trade->exit_date)->timezone('Asia/Jakarta')->addDays(7)->toDateString()
@@ -121,6 +126,45 @@ class TradeChartService
             'foreign_flow' => $this->foreignFlowService->summarize($ticker, 5),
             'last_bar' => $lastBar,
         ];
+    }
+
+    /**
+     * Payload chart untuk satu saham tanpa trade (laman Lab Pola): candle, indikator, berita.
+     * Tanpa level/penanda trade.
+     *
+     * @return array<string, mixed>
+     */
+    public function buildStockPayload(Stock $stock, string $timeframe = '1d'): array
+    {
+        $t = new Trade;
+        $t->ticker = $stock->code;
+        $t->setRelation('stock', $stock);
+        $t->status = 'open';
+        $t->entry_price = 0;
+
+        $this->stockMode = true;
+        try {
+            $p = $this->buildChartPayload($t, $timeframe);
+        } finally {
+            $this->stockMode = false;
+        }
+        $p['trade'] = [
+            'id' => null, 'ticker' => $stock->code, 'company_name' => $stock->company_name ?? $stock->code,
+            'strategy_label' => null, 'signal_quality' => null, 'status' => 'open', 'result' => null,
+            'entry_price' => null, 'exit_price' => null, 'lot_size' => 0, 'lots' => 0, 'position_value' => 0,
+            'entry_date' => null, 'exit_date' => null, 'closed_at' => null, 'pnl_percent' => null, 'pnl_total' => null,
+        ];
+        $p['levels'] = null;
+        $p['stock_mode'] = true;
+
+        return $p;
+    }
+
+    private function intradayDays(string $interval): int
+    {
+        $map = $this->stockMode ? self::STOCK_INTRADAY_DAYS : self::INTRADAY_DAYS_BEFORE;
+
+        return $map[$interval] ?? 30;
     }
 
     /**
@@ -232,7 +276,7 @@ class TradeChartService
         }
 
         $entryDate = $trade->entry_date ? Carbon::parse($trade->entry_date)->timezone('Asia/Jakarta') : now('Asia/Jakarta');
-        $startAt = $entryDate->copy()->subDays(self::INTRADAY_DAYS_BEFORE[$interval] ?? 30)->startOfDay()->format('Y-m-d H:i:s');
+        $startAt = $entryDate->copy()->subDays($this->intradayDays($interval))->startOfDay()->format('Y-m-d H:i:s');
 
         $query = DB::table('intraday_prices')
             ->where('stock_code', $ticker)
@@ -288,7 +332,7 @@ class TradeChartService
         }
 
         $entryDate = $trade->entry_date ? Carbon::parse($trade->entry_date)->timezone('Asia/Jakarta') : now('Asia/Jakarta');
-        $startAt = $entryDate->copy()->subDays(self::INTRADAY_DAYS_BEFORE[$interval] ?? 30)->startOfDay()->format('Y-m-d H:i:s');
+        $startAt = $entryDate->copy()->subDays($this->intradayDays($interval))->startOfDay()->format('Y-m-d H:i:s');
 
         $query = DB::table('intraday_prices')
             ->where('stock_code', $ticker)

@@ -16,6 +16,7 @@ use App\Http\Controllers\HealthController;
 use App\Http\Controllers\MarketAlertController;
 use App\Http\Controllers\MarketIntelligenceController;
 use App\Http\Controllers\NewsController;
+use App\Http\Controllers\PatternLabController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SentimentValidationController;
@@ -79,6 +80,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/trades/{trade}/chart-data', [TradeController::class, 'chartData'])->whereNumber('trade')->name('trades.chart-data');
     Route::post('/trades/{trade}/close', [TradeController::class, 'close'])->name('trades.close');
     Route::patch('/trades/{trade}/real', [TradeController::class, 'toggleReal'])->whereNumber('trade')->name('trades.toggle-real');
+    Route::get('/pola', [PatternLabController::class, 'index'])->name('pola.index');
+    Route::get('/pola/{code}', [PatternLabController::class, 'show'])->where('code', '[A-Za-z0-9]{2,8}')->name('pola.show');
+    Route::get('/pola/{code}/chart-data', [PatternLabController::class, 'chartData'])->where('code', '[A-Za-z0-9]{2,8}')->name('pola.chart-data');
     Route::get('/chart-annotations', [ChartAnnotationController::class, 'index'])->name('chart-annotations.index');
     Route::get('/chart-annotations/trailing', [ChartAnnotationController::class, 'trailing'])->name('chart-annotations.trailing');
     Route::get('/chart-annotations/positions', [ChartAnnotationController::class, 'positions'])->name('chart-annotations.positions');
