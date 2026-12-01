@@ -247,3 +247,24 @@ berkali-kali dipakai, jadi hanya boleh jadi hipotesis forward.
 4. Bagian C: ringkasan kuintil aliran asing, tanggal data yang bolong, penyebab KSEI 1 snapshot,
    hipotesis forward yang dikunci.
 5. Hasil test.
+
+## Amandemen terkunci R5 (2026-12-01)
+
+- **Definisi pasar:** tetap lima varian yang dikunci di A.2: `close > SMA200`, `SMA50 > SMA200`,
+  momentum 126 hari positif, Donchian 100/50, dan gabungan minimal 2 dari 3 definisi pertama.
+  Sinyal dihitung pada close `t` dan mulai berlaku pada close `t+1`; kas diuji pada 0% dan 4% per tahun;
+  biaya perpindahan 0,4% per sisi.
+- **Masuk saham:** tetap E1 breakout Donchian 55, E2 tren tersusun dengan syarat first-true dan SMA50
+  naik 20 hari, serta E3 pemimpin return 126 hari akhir bulan dengan `close > SMA200`.
+- **Keluar saham:** tetap X1 close di bawah SMA50, X2 trailing `peak close - 3 x ATR20` yang tidak turun,
+  dan X3 close pada/di bawah titik terendah 20 hari; semua memakai stop bencana -15% dan filter pasar
+  padam. Versi tanpa filter pasar padam hanya dilaporkan sebagai sensitivitas.
+- **Periode dan universe:** tetap A-DISC 2001-2012, A-VAL1 2013-2020, A-VAL2 2021-2026-11-30;
+  B-DISC 2004-2012, B-VAL1 2013-2020 pada U-LONG 58 saham, dan B-VAL2 2021-09-02-2026-11-30
+  pada U-WIDE 130 saham, dengan filter likuiditas point-in-time sesuai B.4.
+- **Ambang:** tetap A.5 untuk pemilihan berdasarkan Calmar dan kelulusan DD/Calmar/CAGR; tetap H1-H5
+  B.6, termasuk profit factor, pembanding IHSG/universe, random control seed `20261201`, buang 5
+  trade terbaik, dan max drawdown 35%.
+- **Perubahan setelah membaca data:** tidak ada definisi, parameter, periode, biaya, universe, atau
+  ambang baru. Seri statis IHSG dan 58 saham tersedia; data asing/KSEI tetap hanya dianalisis deskriptif
+  sesuai C.1-C.2; broker summary tetap tidak dicari atau di-scrape.
