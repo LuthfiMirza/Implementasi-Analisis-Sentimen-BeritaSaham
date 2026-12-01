@@ -395,3 +395,11 @@ Implementasi produksi terbatas ketat pada temuan yang lolos OOS (`TradeQualityGr
 - **Hasil:** 2004–2012 Rp18→284 jt (CAGR 36,5%, DD −34%, survivorship); **2013–2020 Rp18→33,9 jt (8,3% vs IHSG 4,2%)**; **2021–2026 Rp18→39,4 jt (16,8% vs IHSG −2,4%)**. Persentil vs 200 keranjang acak: 100 / 100 / 94.
 - **Gagal G3** (DD −44% 2013–2015 saat IHSG −5%; −54% Jan–Mar 2026) dan G5 di 2013–2020 (BRPT dominan). Tanpa filter tren: 2021–2026 DD −75%.
 - **Keputusan:** tidak untuk uang riil; arah riset terbaik sejauh ini. Lanjutan yang disarankan: rem risiko lebih cepat / batas per sektor / sizing volatilitas (dikunci dulu) + paper forward test.
+
+### Fase R7 — Rem Risiko untuk Keranjang Momentum R6 — VONIS: TIDAK LAYAK (1 Des 2026)
+
+- **Aturan dikunci** `docs/research/R7_PLAN_rem_risiko_keranjang.md` (`0d00daa`); laporan `reports/research_r7_rem_risiko_20261201.md`; kode `quant/research_r5/basket_risk.py`.
+- Varian: A rem cepat (IHSG<MA50 → 50%), C bobot 1/volatilitas, D stop per saham <SMA50, ALL. Dipilih dari 2004–2012 by Calmar → **C** (1,03 vs A 1,01).
+- C di uji: 2013–2020 4,1%/th DD −43% (kalah IHSG), 2021–2026 8,1%/th DD −50% → gagal G1/G2/G3 → **TIDAK LAYAK**. A paling seimbang (7,8%/DD −35%; 13,4%/DD −43%) tapi tidak terpilih; ALL DD −24/−33% tapi untung ≈ IHSG atau di bawahnya.
+- Bug run pertama (bobot dipaksa sama tiap bulan → BASE ≠ R6) tertangkap oleh syarat reproduksi BASE; diperbaiki & semua varian dijalankan ulang, pilihan & vonis tidak berubah.
+- **Kesimpulan seri R:** keunggulan momentum R6 nyata tapi datang bersama risiko jatuh ~45–55%; rem sederhana menurunkan untung ke level ≈ IHSG. Tidak ada strategi layak uang riil. Langkah jujur berikutnya hanya paper forward test.
