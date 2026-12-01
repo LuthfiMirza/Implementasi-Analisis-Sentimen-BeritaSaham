@@ -774,9 +774,23 @@ function tradeDetailChart(cfg) {
     },
 
     get patternOptions() {
-      const base = ['jenuh jual', 'hijau kuat', 'pantul MA20', 'tembus resistance', 'volume besar', 'gap up'];
+      const base = @js(array_keys(\App\Services\Trading\PatternClassifierService::PATTERNS));
       const used = this.annotations.map((a) => (a.note || '').trim()).filter(Boolean);
       return [...new Set([...used, ...base])];
+    },
+
+    autoPola(a) {
+      return a.kind === 'buy' ? (a.meta?.pola_auto || null) : null;
+    },
+
+    autoPolaTitle(a) {
+      const p = this.autoPola(a);
+      if (!p) return '';
+      const x = p.angka || {};
+      const f = (v) => (v >= 0 ? '+' : '') + Number(v).toFixed(1).replace('.', ',') + '%';
+      return 'Saran otomatis: ' + p.pola + ' (' + p.alasan + ')\n'
+        + 'Konteks: ' + f(x.vs_ma20) + ' dari MA20, MA20 ' + f(x.ma20_5hari) + ' dalam 5 hari, ' + f(x.vs_high60) + ' dari high 60 hari.\n'
+        + 'Dihitung dari candle harian SEBELUM tanggal tanda. Deskriptif, bukan sinyal beli.';
     },
 
     async saveNote(a, value) {

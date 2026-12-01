@@ -6,6 +6,7 @@ use App\Models\ChartAnnotation;
 use App\Models\Stock;
 use App\Models\StockPrice;
 use App\Services\Trading\ChartTrailingStopService;
+use App\Services\Trading\PatternClassifierService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -101,6 +102,13 @@ class ChartAnnotationController extends Controller
         $data['meta'] = $this->metaFrom($request, $data['kind']);
         $data['stock_code'] = strtoupper($data['stock_code']);
         $data['user_id'] = auth()->id();
+        if ($data['kind'] === 'buy') {
+            $auto = $this->suggest($data['stock_code'], $data['bar_date'], (float) $data['price']);
+            $data['meta'] = $auto ? ['pola_auto' => $auto] : null;
+            if ($auto && $auto['pola'] !== 'lainnya' && trim((string) ($data['note'] ?? '')) === '') {
+                $data['note'] = $auto['pola'];
+            }
+        }
 
         return response()->json($this->present(ChartAnnotation::create($data)), 201);
     }
@@ -113,6 +121,19 @@ class ChartAnnotationController extends Controller
         if ($request->has('meta')) {
             $data['meta'] = $this->metaFrom($request, $annotation->kind);
         }
+        if ($annotation->kind === 'buy') {
+            unset($data['meta']);
+            if (isset($data['price']) || isset($data['bar_date'])) {
+                // tanda digeser: hitung ulang saran; label ikut berubah hanya kalau user belum menggantinya
+                $old = $annotation->meta['pola_auto']['pola'] ?? null;
+                $auto = $this->suggest($annotation->stock_code, $data['bar_date'] ?? $annotation->bar_date->format('Y-m-d'), (float) ($data['price'] ?? $annotation->price));
+                $data['meta'] = $auto ? ['pola_auto' => $auto] : null;
+                $note = array_key_exists('note', $data) ? $data['note'] : $annotation->note;
+                if ($auto && ($note === null || trim($note) === '' || $note === $old)) {
+                    $data['note'] = $auto['pola'] !== 'lainnya' ? $auto['pola'] : ($note === $old ? null : $note);
+                }
+            }
+        }
         $annotation->update($data);
 
         return response()->json($this->present($annotation));
@@ -124,6 +145,14 @@ class ChartAnnotationController extends Controller
         $annotation->delete();
 
         return response()->json(['deleted' => true]);
+    }
+
+    /** @return array<string, mixed>|null */
+    private function suggest(string $code, string $date, float $price): ?array
+    {
+        $r = app(PatternClassifierService::class)->classify($code, substr($date, 0, 10), $price);
+
+        return $r ? $r + ['dihitung' => now('Asia/Jakarta')->format('Y-m-d H:i')] : null;
     }
 
     /** Aturan meta untuk alat Posisi: target, stop, batas waktu, trailing %. */

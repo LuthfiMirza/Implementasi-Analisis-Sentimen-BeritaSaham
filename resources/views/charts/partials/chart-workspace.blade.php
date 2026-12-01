@@ -376,6 +376,17 @@
                        :placeholder="a.kind === 'buy' ? 'pola, mis. jenuh jual' : 'catatan'"
                        class="w-full border border-slate-700 hover:border-slate-500 focus:border-cyan-500 rounded px-1.5 py-0.5 text-xs"
                        style="min-width:170px;background:#0b1120;color:#e2e8f0">
+                <div x-show="autoPola(a)" class="mt-0.5 text-[10px] leading-tight" :title="autoPolaTitle(a)">
+                  <template x-if="autoPola(a) && (a.note || '') === autoPola(a).pola">
+                    <span class="inline-flex items-center gap-1 text-slate-500"><x-heroicon-o-sparkles class="w-3 h-3" /> otomatis • <span x-text="autoPola(a).alasan"></span></span>
+                  </template>
+                  <template x-if="autoPola(a) && (a.note || '') !== autoPola(a).pola">
+                    <span class="text-slate-500">saran aturan:
+                      <button type="button" class="text-cyan-300 hover:underline" x-show="autoPola(a).pola !== 'lainnya'" @click="saveNote(a, autoPola(a).pola)" x-text="autoPola(a).pola"></button>
+                      <span x-show="autoPola(a).pola === 'lainnya'">tidak cocok aturan mana pun</span>
+                    </span>
+                  </template>
+                </div>
               </td>
               <td class="py-1.5 text-right whitespace-nowrap">
                 <button type="button" x-show="a.kind === 'buy'" @click="toggleFocus(a)" class="mr-2"
@@ -396,6 +407,15 @@
       <datalist id="patternOptions">
         <template x-for="o in patternOptions" :key="o"><option :value="o"></option></template>
       </datalist>
+      <details class="mt-2 text-[11px] text-slate-400">
+        <summary class="cursor-pointer text-slate-500 hover:text-slate-300">Aturan saran pola otomatis (diisi saat tanda Beli dibuat; boleh diganti)</summary>
+        <ul class="mt-1 space-y-0.5 pl-3">
+          @foreach(\App\Services\Trading\PatternClassifierService::PATTERNS as $nama => $aturan)
+            <li><span class="font-mono text-slate-300">{{ $nama }}</span> — {{ $aturan }}</li>
+          @endforeach
+          <li class="text-slate-500">Dicek berurutan dari atas; hanya memakai candle harian sebelum tanggal tanda. Deskriptif, bukan sinyal beli.</li>
+        </ul>
+      </details>
       <p class="text-[11px] text-slate-500 mt-2">Hasil posisi belum dipotong biaya. Tanda disimpan per saham dan muncul di semua trade {{ $ticker }}.
         Klik ikon mata untuk melihat garis & TS satu tanda saja di chart.</p>
 
