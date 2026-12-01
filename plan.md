@@ -410,3 +410,9 @@ Implementasi produksi terbatas ketat pada temuan yang lolos OOS (`TradeQualityGr
 - Otomatis tiap hari bursa 17:15 WIB: `php artisan research:forward-basket` (segarkan harga final → `quant/forward_basket/run_forward.py`) → `storage/app/forward_basket/log.jsonl` (append-only, kini ikut di-commit) + `output/forward_basket/latest.json`. PAPER saja: tidak menyentuh `trades`, order, atau Telegram.
 - Status awal (data 30 Nov): filter tren IHSG MATI (MA50 < MA200 sejak crash Okt) → kedua portofolio 100% kas. Masuk pertama terjadi di akhir bulan pertama saat filter hidup.
 - Catatan teknis: snapshot harga 15:10 masih harga tengah sesi; skrip membuang data hari ini kalau dijalankan sebelum 16:30 WIB.
+
+### Paper Forward Test Pola A (Jenuh Jual) & B (Hijau Kuat) — DIMULAI 1 Des 2026
+
+- Asal: 7 tanggal beli BUMI yang ditandai user (4–30 Nov). Tanggal tak ditandai di periode sama ternyata sama untungnya (+18,4% vs +17,2%) → untung dari rally, bukan tanda. Dua pola diuji 2021–2026 saham likuid (tahan 20 hari, biaya 0,8%): A +1,2/+7,1/−3,5%, B +1,5/+6,1/−6,8% per periode; keduanya konsisten lebih baik dari beli acak (+2–5 pp) tapi absolut ikut arah pasar.
+- Protokol terkunci `docs/research/FORWARD_PATTERNS_PROTOCOL.md` (`f6d09f4`). Jalan bersama `research:forward-basket` (17:15 WIB) → `quant/forward_basket/run_patterns.py`, log `storage/app/forward_patterns/log.jsonl`, /trades label `pola_jenuh_jual`/`pola_hijau_kuat` (paper).
+- Sinyal pertama (1 Des): 7 pola B — ADRO, BREN, BRMS, BULL, INCO, MBMA, RAJA; masuk paper di close 2 Des, keluar hari bursa ke-20. Filter tren IHSG saat ini OFF (dicatat, tidak menyaring).

@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Services\Trading\ForwardBasketTradeSyncService;
+use App\Services\Trading\ForwardPatternTradeSyncService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Process;
@@ -64,6 +65,35 @@ class RunForwardBasketCommand extends Command
             if (is_array($latest)) {
                 $r = app(ForwardBasketTradeSyncService::class)->sync($latest);
                 $this->info("Sinkron /trades (paper): {$r['opened']} dibuka, {$r['closed']} ditutup.");
+                foreach ($r['skipped'] as $s) {
+                    $this->warn("Dilewati: {$s}");
+                }
+            }
+        }
+
+        // Paper forward test pola A & B (docs/research/FORWARD_PATTERNS_PROTOCOL.md). Kegagalan di sini
+        // tidak menggagalkan keranjang di atas (sudah tercatat), cukup dilaporkan.
+        $patternArgs = [$python, base_path('quant/forward_basket/run_patterns.py')];
+        if ($this->option('dry-run')) {
+            $patternArgs[] = '--dry-run';
+        }
+        $pr = Process::timeout(600)->path(base_path())->run($patternArgs);
+        foreach (explode("\n", trim($pr->output())) as $line) {
+            if ($line !== '') {
+                $this->line($line);
+            }
+        }
+        if (! $pr->successful()) {
+            $this->error('Forward pola gagal: '.trim($pr->errorOutput()));
+
+            return self::FAILURE;
+        }
+        if (! $this->option('dry-run')) {
+            $path = base_path('output/forward_patterns/latest.json');
+            $latest = is_file($path) ? json_decode((string) file_get_contents($path), true) : null;
+            if (is_array($latest)) {
+                $r = app(ForwardPatternTradeSyncService::class)->sync($latest);
+                $this->info("Sinkron /trades (pola paper): {$r['opened']} dibuka, {$r['closed']} ditutup.");
                 foreach ($r['skipped'] as $s) {
                     $this->warn("Dilewati: {$s}");
                 }

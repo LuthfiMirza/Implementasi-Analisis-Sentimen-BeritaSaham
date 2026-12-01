@@ -4,3 +4,5 @@
 !.gitignore
 !forward_basket/
 !forward_basket/log.jsonl
+!forward_patterns/
+!forward_patterns/log.jsonl

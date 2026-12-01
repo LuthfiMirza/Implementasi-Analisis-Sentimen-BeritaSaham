@@ -12,6 +12,8 @@
     'bsjp'                  => ['bg-emerald-500/10 text-emerald-400 border-emerald-500/30', 'BSJP MOMENTUM'],
     'basket_r6'             => ['bg-teal-500/10 text-teal-300 border-teal-500/30', 'KERANJANG R6 (PAPER)'],
     'basket_r6a'            => ['bg-teal-500/10 text-teal-300 border-teal-500/30', 'KERANJANG R6+REM (PAPER)'],
+    'pola_jenuh_jual'       => ['bg-violet-500/10 text-violet-300 border-violet-500/30', 'POLA JENUH JUAL (PAPER)'],
+    'pola_hijau_kuat'       => ['bg-lime-500/10 text-lime-300 border-lime-500/30', 'POLA HIJAU KUAT (PAPER)'],
     default                 => ['bg-slate-800 text-slate-400 border-slate-700', strtoupper((string) ($trade->strategy_label ?? 'TRADE'))],
   };
 
