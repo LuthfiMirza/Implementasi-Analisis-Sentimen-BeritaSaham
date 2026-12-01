@@ -24,6 +24,14 @@ use Illuminate\Support\Facades\Schema;
  */
 class ChartTrailingStopService
 {
+    /**
+     * Aturan jual yang DIKUNCI 1 Des 2026 (docs/research/MANUAL_MARKS_TS_PROTOCOL.md). Jangan diubah;
+     * kalau mau aturan lain, buat versi baru dengan tanggal kunci baru supaya uji maju tetap jujur.
+     */
+    public const LOCKED_RULE = ['pct' => 5.0, 'trigger' => 'low', 'tight_after' => 10.0, 'tight_pct' => 2.5];
+
+    public const LOCK_DATE = '2026-12-01';
+
     /** @var array<string, list<array{t: string, open: float, high: float, low: float, close: float}>> */
     private array $cache = [];
 

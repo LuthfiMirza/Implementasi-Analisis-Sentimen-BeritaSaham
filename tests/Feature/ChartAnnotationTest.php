@@ -20,7 +20,8 @@ class ChartAnnotationTest extends TestCase
 
         $this->actingAs($user)->postJson('/chart-annotations', [
             'stock_code' => 'bumi', 'kind' => 'buy', 'timeframe' => '1d', 'bar_date' => '2026-11-06', 'price' => 113,
-        ])->assertCreated()->assertJsonPath('kind', 'buy')->assertJsonPath('bar_date', '2026-11-06');
+        ])->assertCreated()->assertJsonPath('kind', 'buy')->assertJsonPath('bar_date', '2026-11-06')
+            ->assertJsonStructure(['created_at']);
 
         $this->actingAs($user)->postJson('/chart-annotations', [
             'stock_code' => 'BUMI', 'kind' => 'sell', 'timeframe' => '15m', 'bar_date' => '2026-11-27',

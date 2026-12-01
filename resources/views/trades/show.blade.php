@@ -268,6 +268,13 @@
                    class="bg-slate-900 border border-slate-700 rounded px-1 py-0 text-xs text-orange-100" style="width:52px">%
           </span>
         </span>
+        <span x-show="isLockedSettings" class="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-emerald-500/50 text-emerald-200 bg-emerald-500/10" title="Pengaturan sama dengan aturan yang dikunci 1 Des 2026">
+          <x-heroicon-o-lock-closed class="w-3.5 h-3.5" /> aturan terkunci
+        </span>
+        <button type="button" x-show="lockedRule && !isLockedSettings" @click="useLockedRule()"
+                class="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-slate-700 text-emerald-300 hover:bg-emerald-500/10">
+          <x-heroicon-o-lock-closed class="w-3.5 h-3.5" /> Pakai aturan terkunci
+        </button>
       </div>
 
       <button type="button" @click="toggleFullscreen()"
@@ -415,10 +422,20 @@
         <span x-text="positions.length"></span> posisi •
         rata-rata <span :class="avgPositionPct >= 0 ? 'text-emerald-300' : 'text-rose-300'" x-text="(avgPositionPct >= 0 ? '+' : '') + avgPositionPct.toFixed(2) + '%'"></span>
         • untung <span x-text="positionsWinRate"></span>%
-        <template x-if="trailSummary">
-          <span class="text-orange-200" x-text="' • ' + trailLabel + ': rata-rata ' + (trailSummary.avg >= 0 ? '+' : '') + trailSummary.avg.toFixed(2) + '%, untung ' + trailSummary.win + '%'"></span>
+        <template x-if="trailSummary && !isLockedSettings">
+          <span class="text-orange-200" x-text="' • coba ' + trailLabel + ': rata-rata ' + (trailSummary.avg >= 0 ? '+' : '') + trailSummary.avg.toFixed(2) + '%, untung ' + trailSummary.win + '%'"></span>
         </template>
       </p>
+    </div>
+    <div x-show="lockedRule && annotations.some((a) => a.kind === 'buy')" x-cloak
+         class="mb-3 rounded-xl border border-emerald-500/30 bg-emerald-500/5 px-3 py-2 text-[11px] text-slate-300 flex flex-wrap items-center gap-x-4 gap-y-1">
+      <span class="inline-flex items-center gap-1 font-semibold text-emerald-300"><x-heroicon-o-lock-closed class="w-3.5 h-3.5" /> Aturan terkunci <span x-text="lockedLabel"></span></span>
+      <span>Uji maju: <b class="text-slate-100" x-text="lockedForward.n"></b> dari target 20–30 tanda
+        <template x-if="lockedForward.n">
+          <span x-text="' • rata-rata ' + (lockedForward.avg >= 0 ? '+' : '') + lockedForward.avg.toFixed(2) + '% • untung ' + lockedForward.win + '%'"></span>
+        </template>
+      </span>
+      <span class="text-slate-500">Yang dihitung: tanda Beli mulai 2 Des 2026 yang dipasang paling lambat 3 hari setelah candle-nya. Tanda lama hanya untuk belajar pola.</span>
     </div>
     <template x-if="annotations.length === 0">
       <p class="text-xs text-slate-500">Belum ada tanda. Pilih <span class="text-cyan-300">Beli</span>, <span class="text-pink-300">Jual</span>, atau <span class="text-amber-300">Catatan</span> di toolbar chart, lalu klik candle.</p>
@@ -437,15 +454,19 @@
             <th class="text-left py-1.5 pr-3 font-medium">Jenis</th>
             <th class="text-right py-1.5 pr-3 font-medium">Harga</th>
             <th class="text-left py-1.5 pr-3 font-medium">Posisi (beli → jual berikutnya / harga terakhir)</th>
-            <th class="text-left py-1.5 pr-3 font-medium text-orange-300" x-text="'Jual otomatis ' + trailLabel"></th>
-            <th class="text-left py-1.5 pr-3 font-medium">Catatan</th>
+            <th class="text-left py-1.5 pr-3 font-medium text-emerald-300" x-text="'Aturan terkunci ' + lockedLabel"></th>
+            <th x-show="!isLockedSettings" class="text-left py-1.5 pr-3 font-medium text-orange-300" x-text="'Coba: ' + trailLabel"></th>
+            <th class="text-left py-1.5 pr-3 font-medium">Pola / catatan</th>
             <th class="py-1.5"></th>
           </tr>
         </thead>
         <tbody>
           <template x-for="a in annotations.filter((x) => x.kind !== 'position')" :key="a.id">
-            <tr class="border-b border-slate-800/60">
-              <td class="py-1.5 pr-3 font-mono text-slate-300 whitespace-nowrap" x-text="a.bar_time ? a.bar_time.slice(0,16) : a.bar_date"></td>
+            <tr class="border-b border-slate-800/60" :class="focusBuyId === a.id ? 'bg-cyan-500/10' : ''">
+              <td class="py-1.5 pr-3 font-mono text-slate-300 whitespace-nowrap">
+                <span x-text="a.bar_time ? a.bar_time.slice(0,16) : a.bar_date"></span>
+                <span x-show="isForwardMark(a)" class="ml-1 px-1 rounded border border-emerald-500/40 text-emerald-300 text-[10px]" title="Dihitung di uji maju aturan terkunci">uji maju</span>
+              </td>
               <td class="py-1.5 pr-3">
                 <span class="px-1.5 py-0.5 rounded border text-[10px] font-semibold"
                       :class="a.kind === 'buy' ? 'border-cyan-500/40 text-cyan-300 bg-cyan-500/10' : (a.kind === 'sell' ? 'border-pink-500/40 text-pink-300 bg-pink-500/10' : 'border-amber-500/40 text-amber-300 bg-amber-500/10')"
@@ -462,6 +483,23 @@
                 </template>
               </td>
               <td class="py-1.5 pr-3 font-mono">
+                <template x-if="a.kind === 'buy' && lockedResults[a.id]">
+                  <span>
+                    <template x-if="lockedResults[a.id].exit">
+                      <span>
+                        <span :class="lockedResults[a.id].exit.pct >= 0 ? 'text-emerald-300' : 'text-rose-300'"
+                              x-text="'jual ' + formatNum(lockedResults[a.id].exit.price) + ' (' + (lockedResults[a.id].exit.pct >= 0 ? '+' : '') + lockedResults[a.id].exit.pct.toFixed(2) + '%)'"></span>
+                        <span class="text-slate-500" x-text="' ' + lockedResults[a.id].exit.time.slice(5, 16) + (lockedResults[a.id].exit.gap ? ' (gap)' : '')"></span>
+                      </span>
+                    </template>
+                    <template x-if="!lockedResults[a.id].exit">
+                      <span class="text-sky-300" x-text="'masih jalan • stop ' + formatNum(lockedResults[a.id].stop_now) + ' (' + (lockedResults[a.id].last.pct >= 0 ? '+' : '') + lockedResults[a.id].last.pct.toFixed(2) + '% skrg)'"></span>
+                    </template>
+                    <span class="text-slate-500" x-text="' • puncak +' + lockedResults[a.id].peak.pct.toFixed(1) + '%' + (lockedResults[a.id].tiered?.since ? ' • rapat ' + lockedResults[a.id].tiered.since.slice(5, 16) : '')"></span>
+                  </span>
+                </template>
+              </td>
+              <td x-show="!isLockedSettings" class="py-1.5 pr-3 font-mono">
                 <template x-if="a.kind === 'buy' && trailing[a.id]">
                   <span>
                     <template x-if="trailing[a.id].exit">
@@ -479,8 +517,18 @@
                   </span>
                 </template>
               </td>
-              <td class="py-1.5 pr-3 text-slate-400" x-text="a.note || ''"></td>
-              <td class="py-1.5 text-right">
+              <td class="py-1.5 pr-3">
+                <input type="text" maxlength="255" list="patternOptions" :value="a.note || ''" @change="saveNote(a, $event.target.value)"
+                       :placeholder="a.kind === 'buy' ? 'pola, mis. jenuh jual' : 'catatan'"
+                       class="w-full border border-slate-700 hover:border-slate-500 focus:border-cyan-500 rounded px-1.5 py-0.5 text-xs"
+                       style="min-width:170px;background:#0b1120;color:#e2e8f0">
+              </td>
+              <td class="py-1.5 text-right whitespace-nowrap">
+                <button type="button" x-show="a.kind === 'buy'" @click="toggleFocus(a)" class="mr-2"
+                        :class="focusBuyId === a.id ? 'text-cyan-300' : 'text-slate-500 hover:text-cyan-300'"
+                        :title="focusBuyId === a.id ? 'Tampilkan semua tanda' : 'Fokus: tampilkan garis & TS tanda ini saja di chart'">
+                  <x-heroicon-o-eye class="w-3.5 h-3.5" />
+                </button>
                 <button type="button" @click="deleteAnnotation(a)" class="hover:text-rose-300 inline-flex items-center gap-1"
                         :class="pendingDeleteId === a.id ? 'text-rose-400' : 'text-slate-500'" title="Hapus tanda (klik 2x)">
                   <span x-show="pendingDeleteId === a.id" class="text-[11px]">klik lagi</span>
@@ -491,7 +539,41 @@
           </template>
         </tbody>
       </table>
-      <p class="text-[11px] text-slate-500 mt-2">Hasil posisi belum dipotong biaya. Tanda disimpan per saham dan muncul di semua trade {{ $ticker }}.</p>
+      <datalist id="patternOptions">
+        <template x-for="o in patternOptions" :key="o"><option :value="o"></option></template>
+      </datalist>
+      <p class="text-[11px] text-slate-500 mt-2">Hasil posisi belum dipotong biaya. Tanda disimpan per saham dan muncul di semua trade {{ $ticker }}.
+        Klik ikon mata untuk melihat garis & TS satu tanda saja di chart.</p>
+
+      <template x-if="patternSummary.length">
+        <div class="mt-4">
+          <h3 class="text-xs font-semibold text-slate-300 mb-1.5">Ringkasan per pola (aturan terkunci)</h3>
+          <table class="w-full text-xs">
+            <thead>
+              <tr class="text-slate-500 border-b border-slate-800">
+                <th class="text-left py-1 pr-3 font-medium">Pola</th>
+                <th class="text-right py-1 pr-3 font-medium">Tanda</th>
+                <th class="text-right py-1 pr-3 font-medium">Uji maju</th>
+                <th class="text-right py-1 pr-3 font-medium">Rata-rata</th>
+                <th class="text-right py-1 pr-3 font-medium">Untung</th>
+                <th class="text-left py-1 font-medium">Kapan saja</th>
+              </tr>
+            </thead>
+            <tbody>
+              <template x-for="g in patternSummary" :key="g.pola">
+                <tr class="border-b border-slate-800/60">
+                  <td class="py-1 pr-3 text-slate-200" x-text="g.pola"></td>
+                  <td class="py-1 pr-3 text-right font-mono" x-text="g.n"></td>
+                  <td class="py-1 pr-3 text-right font-mono text-emerald-300" x-text="g.fwd"></td>
+                  <td class="py-1 pr-3 text-right font-mono" :class="g.avg >= 0 ? 'text-emerald-300' : 'text-rose-300'" x-text="(g.avg >= 0 ? '+' : '') + g.avg.toFixed(2) + '%'"></td>
+                  <td class="py-1 pr-3 text-right font-mono" x-text="g.winPct + '%'"></td>
+                  <td class="py-1 font-mono text-slate-400" x-text="g.dates.join(', ')"></td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
+      </template>
     </div>
   </div>
 
@@ -729,12 +811,15 @@ function tradeDetailChart(cfg) {
     trailingUrl: cfg.trailingUrl,
     magnet: (() => { try { return localStorage.getItem('chart.magnet') !== '0'; } catch (e) { return true; } })(),
     ruler: (() => { try { return localStorage.getItem('chart.ruler') !== '0'; } catch (e) { return true; } })(),
-    trailPct: (() => { try { return Number(localStorage.getItem('chart.trailPct')) || 2; } catch (e) { return 2; } })(),
+    trailPct: (() => { try { return Number(localStorage.getItem('chart.trailPct')) || 5; } catch (e) { return 5; } })(),
     trailTrigger: (() => { try { return localStorage.getItem('chart.trailTrigger') || 'low'; } catch (e) { return 'low'; } })(),
-    trailTiered: (() => { try { return localStorage.getItem('chart.trailTiered') === '1'; } catch (e) { return false; } })(),
+    trailTiered: (() => { try { return localStorage.getItem('chart.trailTiered') !== '0'; } catch (e) { return true; } })(),
     tightAfter: (() => { try { return Number(localStorage.getItem('chart.tightAfter')) || 10; } catch (e) { return 10; } })(),
     tightPct: (() => { try { return Number(localStorage.getItem('chart.tightPct')) || 2.5; } catch (e) { return 2.5; } })(),
     trailing: {},
+    lockedResults: {},
+    lockedRule: null,
+    focusBuyId: null,
     trailSeries: [],
     rulerTip: null,
     csrf: cfg.csrf,
@@ -1287,14 +1372,25 @@ function tradeDetailChart(cfg) {
         const t = this.annotationCandleTime(a);
         if (t === null) continue;
         if (a.kind === 'position') continue;
-        if (a.kind === 'buy') mine.push({ time: t, position: 'belowBar', color: '#22d3ee', shape: 'arrowUp', text: 'B ' + this.formatNum(a.price) });
+        if (a.kind === 'buy') mine.push({ time: t, position: 'belowBar', color: this.focusBuyId && this.focusBuyId !== a.id ? '#155e75' : '#22d3ee', shape: 'arrowUp', text: (this.focusBuyId && this.focusBuyId !== a.id) ? '' : 'B ' + this.formatNum(a.price) });
         else if (a.kind === 'sell') mine.push({ time: t, position: 'aboveBar', color: '#f472b6', shape: 'arrowDown', text: 'S ' + this.formatNum(a.price) });
         else mine.push({ time: t, position: 'aboveBar', color: '#fbbf24', shape: 'square', text: (a.note || 'catatan').slice(0, 18) });
-        const r = a.kind === 'buy' ? this.trailing[a.id] : null;
-        if (r && r.exit) {
-          const et = this.annotationCandleTime({ bar_date: r.exit.time.slice(0, 10), bar_time: r.exit.time.length > 10 ? r.exit.time : null });
-          if (et !== null) mine.push({ time: et, position: 'aboveBar', color: '#fb923c', shape: 'arrowDown', text: 'TS ' + this.formatNum(r.exit.price) + ' (' + (r.exit.pct >= 0 ? '+' : '') + r.exit.pct.toFixed(1) + '%)' });
-        }
+      }
+      // Jual otomatis (TS): beberapa tanda yang keluar di candle & harga yang sama digabung jadi satu penanda
+      const ts = new Map();
+      for (const a of this.annotations) {
+        if (a.kind !== 'buy' || (this.focusBuyId && this.focusBuyId !== a.id)) continue;
+        const r = this.trailing[a.id];
+        if (!r || !r.exit) continue;
+        const et = this.annotationCandleTime({ bar_date: r.exit.time.slice(0, 10), bar_time: r.exit.time.length > 10 ? r.exit.time : null });
+        if (et === null) continue;
+        const key = String(et) + '|' + r.exit.price;
+        const cur = ts.get(key) || { time: et, price: r.exit.price, n: 0, pct: r.exit.pct };
+        cur.n++; ts.set(key, cur);
+      }
+      for (const x of ts.values()) {
+        mine.push({ time: x.time, position: 'aboveBar', color: '#fb923c', shape: 'arrowDown',
+          text: 'TS ' + this.formatNum(x.price) + (x.n > 1 ? ' ×' + x.n : (this.focusBuyId ? ' (' + (x.pct >= 0 ? '+' : '') + x.pct.toFixed(1) + '%)' : '')) });
       }
       const all = [...(this.baseMarkers || []), ...mine].sort((x, y) => (x.time < y.time ? -1 : x.time > y.time ? 1 : 0));
       this.candleSeries.setMarkers(all);
@@ -1372,8 +1468,87 @@ function tradeDetailChart(cfg) {
         if (!res.ok) return;
         const data = await res.json();
         this.trailing = data.results || {};
+        this.lockedResults = data.locked || {};
+        this.lockedRule = data.locked_rule || null;
         this.applyMarkers();
       } catch (e) { /* tidak fatal */ }
+    },
+
+    get isLockedSettings() {
+      const L = this.lockedRule;
+      return !!L && Number(this.trailPct) === L.pct && this.trailTrigger === L.trigger && this.trailTiered
+        && Number(this.tightAfter) === L.tight_after && Number(this.tightPct) === L.tight_pct;
+    },
+
+    useLockedRule() {
+      const L = this.lockedRule;
+      if (!L) return;
+      this.trailPct = L.pct; this.trailTrigger = L.trigger; this.trailTiered = true;
+      this.tightAfter = L.tight_after; this.tightPct = L.tight_pct;
+      this.setTrail();
+    },
+
+    get lockedLabel() {
+      const L = this.lockedRule;
+      return L ? `${L.pct}% → ${L.tight_pct}% setelah +${L.tight_after}%` : '';
+    },
+
+    // hasil aturan terkunci untuk 1 tanda: % keluar, atau % sekarang kalau masih jalan
+    lockedPct(a) {
+      const r = this.lockedResults[a.id];
+      return r ? (r.exit ? r.exit.pct : r.last.pct) : null;
+    },
+
+    // uji maju: tanda Beli tanggal >= hari setelah kunci dan dipasang maks 3 hari setelah candle-nya
+    isForwardMark(a) {
+      const L = this.lockedRule;
+      if (!L || a.kind !== 'buy' || !a.created_at) return false;
+      if (a.bar_date <= L.lock_date) return false;
+      const lim = new Date(a.bar_date + 'T00:00:00Z'); lim.setUTCDate(lim.getUTCDate() + 4);
+      return a.created_at.slice(0, 10) < lim.toISOString().slice(0, 10);
+    },
+
+    get lockedForward() {
+      const xs = this.annotations.filter((a) => this.isForwardMark(a)).map((a) => this.lockedPct(a)).filter((x) => x !== null);
+      return { n: xs.length, avg: xs.length ? xs.reduce((x, y) => x + y, 0) / xs.length : 0, win: xs.length ? Math.round(100 * xs.filter((x) => x > 0).length / xs.length) : 0 };
+    },
+
+    // ringkasan per pola (isi kolom catatan tanda Beli), memakai aturan terkunci
+    get patternSummary() {
+      const g = {};
+      for (const a of this.annotations) {
+        if (a.kind !== 'buy') continue;
+        const k = (a.note || '').trim().toLowerCase() || '(belum diberi pola)';
+        const v = this.lockedPct(a);
+        (g[k] ??= { pola: k, n: 0, sum: 0, win: 0, fwd: 0, dates: [] });
+        g[k].n++; g[k].dates.push((a.bar_time || a.bar_date).slice(5, 16));
+        if (this.isForwardMark(a)) g[k].fwd++;
+        if (v !== null) { g[k].sum += v; if (v > 0) g[k].win++; }
+      }
+      return Object.values(g).map((x) => ({ ...x, avg: x.n ? x.sum / x.n : 0, winPct: x.n ? Math.round(100 * x.win / x.n) : 0 }))
+        .sort((x, y) => y.n - x.n);
+    },
+
+    get patternOptions() {
+      const base = ['jenuh jual', 'hijau kuat', 'pantul MA20', 'tembus resistance', 'volume besar', 'gap up'];
+      const used = this.annotations.map((a) => (a.note || '').trim()).filter(Boolean);
+      return [...new Set([...used, ...base])];
+    },
+
+    async saveNote(a, value) {
+      const note = (value || '').trim() || null;
+      if (note === (a.note || null)) return;
+      const res = await fetch(`${this.annotationsUrl}/${a.id}`, {
+        method: 'PATCH', headers: { 'Accept': 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': this.csrf },
+        body: JSON.stringify({ note }),
+      });
+      if (res.ok) { a.note = note; if (a.kind === 'note') this.applyMarkers(); }
+      else this.annotationError = 'Gagal menyimpan catatan (' + res.status + ').';
+    },
+
+    toggleFocus(a) {
+      this.focusBuyId = this.focusBuyId === a.id ? null : a.id;
+      this.applyMarkers();
     },
 
     get trailLabel() {
@@ -1405,6 +1580,7 @@ function tradeDetailChart(cfg) {
       if (!chart || !this.payload?.candles?.length) return;
       const candles = this.payload.candles;
       for (const a of this.annotations) {
+        if (this.focusBuyId && this.focusBuyId !== a.id) continue;
         const r = a.kind === 'buy' ? this.trailing[a.id] : null;
         if (!r || !r.path?.length) continue;
         const st = this.annotationCandleTime(a);

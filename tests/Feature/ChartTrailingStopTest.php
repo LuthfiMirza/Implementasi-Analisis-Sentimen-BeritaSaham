@@ -131,6 +131,9 @@ class ChartTrailingStopTest extends TestCase
 
         $this->assertSame([(string) $buy->id], array_map('strval', array_keys($json['results'])));
         $this->assertEqualsWithDelta(98, $json['results'][$buy->id]['exit']['price'], 0.001);
+        // aturan terkunci selalu ikut dihitung: 5% -> stop 95, low 90 -> jual 95
+        $this->assertSame(['pct' => 5, 'trigger' => 'low', 'tight_after' => 10, 'tight_pct' => 2.5, 'lock_date' => '2026-12-01'], $json['locked_rule']);
+        $this->assertEqualsWithDelta(95, $json['locked'][$buy->id]['exit']['price'], 0.001);
 
         $this->actingAs($user)->getJson('/chart-annotations/trailing?code=XTST&pct=0')->assertUnprocessable();
         $t = $this->actingAs($user)->getJson('/chart-annotations/trailing?code=XTST&pct=5&tight_after=10&tight_pct=2')->assertOk()->json();

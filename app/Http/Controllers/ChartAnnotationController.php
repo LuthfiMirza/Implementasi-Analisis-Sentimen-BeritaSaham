@@ -45,13 +45,23 @@ class ChartAnnotationController extends Controller
         $code = strtoupper($data['code']);
         $buys = ChartAnnotation::where('user_id', auth()->id())->where('stock_code', $code)->where('kind', 'buy')->get();
 
+        $L = ChartTrailingStopService::LOCKED_RULE;
         $results = [];
+        $locked = [];
         foreach ($buys as $a) {
-            $results[$a->id] = $svc->simulate($code, $a->bar_date->format('Y-m-d'), $a->bar_time?->format('Y-m-d H:i:s'),
-                (float) $a->price, (float) $data['pct'], $data['trigger'] ?? 'low', $tightAfter, $tightPct);
+            $date = $a->bar_date->format('Y-m-d');
+            $time = $a->bar_time?->format('Y-m-d H:i:s');
+            $results[$a->id] = $svc->simulate($code, $date, $time, (float) $a->price, (float) $data['pct'], $data['trigger'] ?? 'low', $tightAfter, $tightPct);
+            $locked[$a->id] = $svc->simulate($code, $date, $time, (float) $a->price, $L['pct'], $L['trigger'], $L['tight_after'], $L['tight_pct']);
         }
 
-        return response()->json(['code' => $code, 'pct' => (float) $data['pct'], 'results' => (object) $results]);
+        return response()->json([
+            'code' => $code,
+            'pct' => (float) $data['pct'],
+            'results' => (object) $results,
+            'locked_rule' => $L + ['lock_date' => ChartTrailingStopService::LOCK_DATE],
+            'locked' => (object) $locked,
+        ]);
     }
 
     public function store(Request $request): JsonResponse
@@ -133,6 +143,7 @@ class ChartAnnotationController extends Controller
             'price' => (float) $a->price,
             'note' => $a->note,
             'meta' => $a->meta,
+            'created_at' => $a->created_at?->timezone('Asia/Jakarta')->format('Y-m-d H:i:s'),
         ];
     }
 
