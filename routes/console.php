@@ -53,7 +53,6 @@ Schedule::command('trade:evaluate-bsjp')
     ->withoutOverlapping()
     ->appendOutputTo(storage_path('logs/scheduler.log'));
 
-
 Schedule::command('news:fetch-ojk --limit=50')
     ->everyTwoHours()
     ->timezone('Asia/Jakarta')
@@ -223,6 +222,18 @@ Schedule::command('research:evaluate-drawdown-bounce-signal')
 Schedule::command('stocks:archive-intraday --days=5')
     ->weekdays()
     ->dailyAt('16:15')
+    ->timezone('Asia/Jakarta')
+    ->withoutOverlapping()
+    ->appendOutputTo(storage_path('logs/scheduler.log'));
+
+// POST-MARKET: 16.25 WIB
+// Arsipkan bar 5 menit (riset pola low/high intraday, 2026-12-01). Yahoo hanya menyimpan 5m
+// selama 60 hari, jadi histori panjang cuma bisa didapat dengan mengumpulkannya sendiri tiap hari.
+// Jendela 5 hari menambal hari yang terlewat kalau sistem sempat mati. Data riset, bukan fitur
+// produksi: konsumen produksi (TradeChart, SignalRadar, RestateHonestPnl) dikunci ke interval 15m.
+Schedule::command('stocks:archive-intraday --days=5 --interval=5m')
+    ->weekdays()
+    ->dailyAt('16:25')
     ->timezone('Asia/Jakarta')
     ->withoutOverlapping()
     ->appendOutputTo(storage_path('logs/scheduler.log'));

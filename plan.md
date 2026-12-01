@@ -356,3 +356,14 @@ Implementasi produksi terbatas ketat pada temuan yang lolos OOS (`TradeQualityGr
 
 
 
+
+---
+
+### Fase R5 — Pola Low/High Intraday 22 Saham `trades` + Arsip 5 Menit — VONIS: BELUM ADA POLA LAYAK (1 Des 2026)
+
+- **Data:** `intraday_prices` 15m (26 Agu–30 Nov 2026, ~69 hari/saham, hanya bar sejajar menit; bar 16:00 = closing auction dipisah) + 5m Yahoo 60 hari (9 Sep–30 Nov) untuk 16 saham. Biaya `0,8%` roundtrip, exit 15:45.
+- **Jam low/high:** 15m — `41%` low & `48%` high harian terjadi di bar 09:00; 5m — `28%` low & `41%` high di 5 menit pertama. Low kedua tersering 14:30–15:30. Low-sebelum-high hanya `41%` hari (n=1.498).
+- **Aturan entry jujur semuanya negatif:** beli 09:15 `-1,03%` (n=1.493), dip ≥2% jam 10:00 `-1,09%`, ORB 30 menit `-0,63%`, sesi 2 setelah pagi merah `-1,04%`, 5m dip-lalu-reversal `-0,98%` (n=51). Pembanding hindsight (beli tepat di low) `+1,66%`.
+- **Jebakan yang ditemukan:** gap-down ≥3% tampak `+0,99%` (t=`+2,46`, n=96) tetapi saat di-cluster per tanggal jadi `-0,24%` (t=`-0,32`, 23 tanggal) — didorong 2 hari crash massal (16 & 19 Okt). **Tidak dipromosikan.**
+- **Tindak lanjut (bukan fitur produksi):** `stocks:archive-intraday --interval=5m` dijadwalkan harian 16.25 WIB (backfill 60 hari: 475.582 bar, 131 simbol) supaya histori 5m terkumpul untuk uji ulang. Command kini melewati bar live yang belum selesai (timestamp tidak sejajar, mis. 11:59:51). `SignalRadarService` dikunci ke interval 15m agar tidak tercampur bar 5m.
+- **Data yang masih kurang:** IEP pre-opening, orderbook, broker summary/running trade — tidak tersedia gratis.

@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\Stock;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
@@ -18,8 +19,8 @@ use Illuminate\Support\Facades\Schema;
 class ArchiveIntradayPricesCommand extends Command
 {
     protected $signature = 'stocks:archive-intraday
-        {--days=10 : Jendela hari kalender ke belakang (maks 60, batas Yahoo untuk 15m)}
-        {--interval=15m : Interval bar Yahoo (15m/30m/60m)}
+        {--days=10 : Jendela hari kalender ke belakang (maks 60, batas Yahoo untuk 5m/15m)}
+        {--interval=15m : Interval bar Yahoo (5m/15m/30m/60m)}
         {--stock=* : Batasi ke kode saham tertentu}
         {--no-index : Jangan ikut arsipkan IHSG (^JKSE, disimpan sebagai COMPOSITE)}';
 
@@ -68,7 +69,7 @@ class ArchiveIntradayPricesCommand extends Command
 
             foreach ($chunk as $code => $symbol) {
                 $res = $responses[$code] ?? null;
-                if (! $res instanceof \Illuminate\Http\Client\Response || ! $res->successful()) {
+                if (! $res instanceof Response || ! $res->successful()) {
                     $failed[] = $code;
 
                     continue;
@@ -108,8 +109,16 @@ class ArchiveIntradayPricesCommand extends Command
         $quote = $result['indicators']['quote'][0] ?? [];
         $now = now('Asia/Jakarta')->toDateTimeString();
         $rows = [];
+        $step = $this->intervalSeconds($interval);
 
         foreach ($timestamps as $i => $ts) {
+            // Bar yang masih berjalan (run di tengah sesi) diberi timestamp transaksi terakhir,
+            // mis. 11:59:51, bukan awal bar. Bar seperti itu duplikat bar resmi dan tidak pernah
+            // tertimpa upsert, jadi dilewati; bar lengkapnya ikut tersimpan di run berikutnya.
+            if ($step > 0 && $ts % $step !== 0) {
+                continue;
+            }
+
             $o = $quote['open'][$i] ?? null;
             $h = $quote['high'][$i] ?? null;
             $l = $quote['low'][$i] ?? null;
@@ -135,5 +144,13 @@ class ArchiveIntradayPricesCommand extends Command
 
         return $rows;
     }
-}
 
+    private function intervalSeconds(string $interval): int
+    {
+        if (preg_match('/^(\d+)(m|h)$/', $interval, $m)) {
+            return (int) $m[1] * ($m[2] === 'h' ? 3600 : 60);
+        }
+
+        return 0;
+    }
+}

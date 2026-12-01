@@ -2,9 +2,9 @@
 
 namespace App\Services\Trading;
 
+use App\Models\SelfRadarSignalLog;
 use App\Models\Stock;
 use App\Models\StockPrice;
-use App\Models\SelfRadarSignalLog;
 use App\Services\MarketData\IdxForeignFlowService;
 use App\Services\MarketData\LiveMarketDataService;
 use App\Services\MarketData\MarketBreadthAndMacroService;
@@ -463,6 +463,7 @@ class SignalRadarService
             $code = strtoupper(trim($ticker));
             $latestBarTime = DB::table('intraday_prices')
                 ->where('stock_code', $code)
+                ->where('interval', '15m')
                 ->max('bar_time');
 
             if (! $latestBarTime) {
@@ -477,6 +478,7 @@ class SignalRadarService
             if ($latestTime < '14:30:00') {
                 $prevBarTime = DB::table('intraday_prices')
                     ->where('stock_code', $code)
+                    ->where('interval', '15m')
                     ->where('bar_time', '<', $latestDate.' 00:00:00')
                     ->max('bar_time');
                 if (! $prevBarTime) {
@@ -487,6 +489,7 @@ class SignalRadarService
 
             $bars = DB::table('intraday_prices')
                 ->where('stock_code', $code)
+                ->where('interval', '15m')
                 ->where('bar_time', '>=', $latestDate.' 00:00:00')
                 ->where('bar_time', '<=', $latestDate.' 23:59:59')
                 ->orderBy('bar_time')
@@ -1047,8 +1050,8 @@ class SignalRadarService
                 Cache::put('bsjp_live_sync_throttle', true, now()->addMinutes(10));
                 try {
                     Artisan::call('trade:sync-bsjp-live');
-                } catch (\Throwable $e) {
-                    Log::warning('Auto sync BSJP live error: ' . $e->getMessage());
+                } catch (Throwable $e) {
+                    Log::warning('Auto sync BSJP live error: '.$e->getMessage());
                 }
             }
         }
@@ -1122,7 +1125,7 @@ class SignalRadarService
             'trade_date' => $latestDate,
             'trade_date_formatted' => Carbon::parse($latestDate)->locale('id')->isoFormat('D MMM Y'),
             'is_today' => $isToday,
-            'last_sync_at' => $lastSyncTime ? Carbon::parse($lastSyncTime)->timezone('Asia/Jakarta')->format('H:i') . ' WIB' : null,
+            'last_sync_at' => $lastSyncTime ? Carbon::parse($lastSyncTime)->timezone('Asia/Jakarta')->format('H:i').' WIB' : null,
             'candidates' => $rows->map(function ($r) {
                 $price = (float) $r->price;
                 $retPct = (float) $r->return_pct;
