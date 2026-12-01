@@ -367,3 +367,14 @@ Implementasi produksi terbatas ketat pada temuan yang lolos OOS (`TradeQualityGr
 - **Jebakan yang ditemukan:** gap-down ≥3% tampak `+0,99%` (t=`+2,46`, n=96) tetapi saat di-cluster per tanggal jadi `-0,24%` (t=`-0,32`, 23 tanggal) — didorong 2 hari crash massal (16 & 19 Okt). **Tidak dipromosikan.**
 - **Tindak lanjut (bukan fitur produksi):** `stocks:archive-intraday --interval=5m` dijadwalkan harian 16.25 WIB (backfill 60 hari: 475.582 bar, 131 simbol) supaya histori 5m terkumpul untuk uji ulang. Command kini melewati bar live yang belum selesai (timestamp tidak sejajar, mis. 11:59:51). `SignalRadarService` dikunci ke interval 15m agar tidak tercampur bar 5m.
 - **Data yang masih kurang:** IEP pre-opening, orderbook, broker summary/running trade — tidak tersedia gratis.
+
+---
+
+### Fase IL2 — "Jebol ke Bawah → Balik Naik Ramai Pembeli → Keluar Saat Ramai Jual" — VONIS: TIDAK LAYAK (1 Des 2026, EKSPLORATIF)
+
+- **Pemicu:** BUMI 115 (6 Nov) → 144 (30 Nov), +25%, setelah turun -41% dari 193 (21 Sep). Aturan dirancang dari kasus ini lalu **dikunci di header** `quant/research_il/breakdown_reclaim.py` sebelum uji universe.
+- **Aturan:** breakdown close terendah 60 hari dalam 15 hari terakhir + turun ≥20% dari puncak 60 hari; masuk saat close pertama kali > SMA20, candle hijau, volume ≥1,5× rata-rata 20 hari (beli close t+1). Keluar: hari "ramai jual" (volume ≥1,5×, merah, close < kemarin), close < SMA20, atau stop -15%. Biaya 0,8%, likuiditas ≥Rp10 miliar.
+- **Hasil 130 saham 2021-09→2026-11:** 129 trade, net rata-rata **-1,59%**, median -3,16%, win 31,8%, **PF 0,69**; entry acak dengan exit sama -0,18% → selisih -1,40 pp (CI95 [-3,34; +0,72]). Tanpa 5 trade terbaik -3,03%. Tahun 2026 paling buruk (-4,68%, n=58).
+- **BUMI sendiri:** 4 sinyal historis, semuanya rugi (total -28,5%); kenaikan Nov 2026 **tidak tertangkap** (volume saat menembus SMA20 cuma 1,07–1,34×). Pantulan "ramai beli" 20 Okt (volume 4×) adalah jebakan: harga turun lagi -15% ke 115.
+- **Catatan data:** `idx_daily_summaries` BUMI banyak bernilai 0 dengan frequency 0 (Sep–Okt) = hari gagal scrape, bukan aliran asing nol.
+- **Keputusan:** tidak dipakai. Pertanyaan ikut-tren/aliran dana diteruskan ke R5 (aturan terkunci, sedang berjalan).
