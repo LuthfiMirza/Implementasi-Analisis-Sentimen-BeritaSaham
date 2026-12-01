@@ -138,6 +138,26 @@ class ChartTrailingStopTest extends TestCase
         $this->assertNull($r['activation']['since']);
     }
 
+    public function test_breakeven_floor_after_activation(): void
+    {
+        $this->intraday('XTST', [
+            ['2026-11-04 09:00:00', 100, 100, 100, 100],
+            ['2026-11-04 09:05:00', 100, 101, 100, 101],  // puncak 101 = +1%: aktif; trailing 2% = 98, impas -> stop 100
+            ['2026-11-04 09:10:00', 101, 101, 99, 99],    // low 99 sentuh stop 100 -> jual impas 100
+        ]);
+        $svc = app(ChartTrailingStopService::class);
+
+        $be = $svc->simulate('XTST', '2026-11-04', null, 100, 2, 'low', null, null, 1, 2, true);
+        $this->assertEqualsWithDelta(100, $be['exit']['price'], 0.001);
+        $this->assertEqualsWithDelta(0.0, $be['exit']['pct'], 0.001);
+        $this->assertTrue($be['activation']['breakeven']);
+
+        // tanpa impas: stop 98 (dari puncak 101), low 99 tidak kena
+        $plain = $svc->simulate('XTST', '2026-11-04', null, 100, 2, 'low', null, null, 1, 2);
+        $this->assertTrue($plain['open']);
+        $this->assertEqualsWithDelta(98, $plain['stop_now'], 0.001);
+    }
+
     public function test_falls_back_to_daily_when_no_intraday(): void
     {
         $stock = $this->seedStock('XDLY');

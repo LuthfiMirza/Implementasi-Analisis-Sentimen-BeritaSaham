@@ -41,7 +41,9 @@ class ChartAnnotationController extends Controller
             'tight_pct' => 'nullable|numeric|min:0.5|max:50',
             'activate_at' => 'nullable|numeric|min:0.1|max:500',
             'pre_sl' => 'nullable|numeric|min:0.1|max:50',
+            'breakeven' => 'nullable|boolean',
         ]);
+        $breakeven = (bool) ($data['breakeven'] ?? false);
         $activateAt = isset($data['activate_at']) ? (float) $data['activate_at'] : null;
         $preSl = $activateAt !== null && isset($data['pre_sl']) ? (float) $data['pre_sl'] : null;
         $tightAfter = isset($data['tight_after'], $data['tight_pct']) ? (float) $data['tight_after'] : null;
@@ -55,7 +57,7 @@ class ChartAnnotationController extends Controller
         foreach ($buys as $a) {
             $date = $a->bar_date->format('Y-m-d');
             $time = $a->bar_time?->format('Y-m-d H:i:s');
-            $results[$a->id] = $svc->simulate($code, $date, $time, (float) $a->price, (float) $data['pct'], $data['trigger'] ?? 'low', $tightAfter, $tightPct, $activateAt, $preSl);
+            $results[$a->id] = $svc->simulate($code, $date, $time, (float) $a->price, (float) $data['pct'], $data['trigger'] ?? 'low', $tightAfter, $tightPct, $activateAt, $preSl, $breakeven);
             $locked[$a->id] = $svc->simulate($code, $date, $time, (float) $a->price, $L['pct'], $L['trigger'], $L['tight_after'], $L['tight_pct']);
         }
 

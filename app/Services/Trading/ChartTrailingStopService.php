@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\Schema;
  *   Stop tidak pernah turun.
  * - Aktivasi (opsional): trailing baru dipasang setelah puncak >= entry + activateAt%. Sebelum itu hanya ada
  *   stop awal tetap di entry - preSl% (atau tanpa stop sama sekali bila preSl kosong).
+ * - Impas (opsional, bersama aktivasi): begitu trailing aktif, stop minimal di harga beli.
  */
 class ChartTrailingStopService
 {
@@ -59,7 +60,7 @@ class ChartTrailingStopService
      * @return array<string, mixed>|null null bila tidak ada data harga setelah tanggal beli
      */
     public function simulate(string $code, string $entryDate, ?string $entryTime, float $entryPrice, float $pct, string $trigger = 'low',
-        ?float $tightAfter = null, ?float $tightPct = null, ?float $activateAt = null, ?float $preSl = null): ?array
+        ?float $tightAfter = null, ?float $tightPct = null, ?float $activateAt = null, ?float $preSl = null, bool $breakeven = false): ?array
     {
         $usesActivation = $activateAt !== null;
         $activated = ! $usesActivation;
@@ -132,6 +133,9 @@ class ChartTrailingStopService
                     $tightAt ??= $b['t'];
                 }
                 $newStop = self::tickFloor($peak * (1 - $dist));
+                if ($breakeven && $usesActivation) {
+                    $newStop = max($newStop, $entryPrice);
+                }
                 if ($stop === null || $newStop > $stop) {
                     $stop = $newStop;
                     $path[] = ['t' => $b['t'], 'stop' => $stop];
@@ -148,7 +152,7 @@ class ChartTrailingStopService
             'pct' => $pct,
             'trigger' => $trigger,
             'tiered' => $tiered ? ['after' => $tightAfter, 'pct' => $tightPct, 'since' => $tightAt] : null,
-            'activation' => $usesActivation ? ['at' => $activateAt, 'pre_sl' => $preSl, 'since' => $activatedAt] : null,
+            'activation' => $usesActivation ? ['at' => $activateAt, 'pre_sl' => $preSl, 'breakeven' => $breakeven, 'since' => $activatedAt] : null,
             'peak' => ['price' => $peak, 'time' => $peakTime, 'pct' => $pctOf($peak)],
             'exit' => $exit ? $exit + ['pct' => $pctOf($exit['price'])] : null,
             'open' => $exit === null,

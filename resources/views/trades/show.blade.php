@@ -267,6 +267,9 @@
                    class="bg-slate-900 border border-slate-700 rounded px-1 py-0 text-xs text-orange-100" style="width:52px">% • stop awal
             <input type="number" min="0" max="50" step="0.5" x-model="preSl" @change="setTrail()" placeholder="-"
                    class="bg-slate-900 border border-slate-700 rounded px-1 py-0 text-xs text-orange-100" style="width:52px">%
+            <label class="inline-flex items-center gap-1 cursor-pointer" title="Begitu trailing aktif, stop tidak boleh di bawah harga beli">
+              <input type="checkbox" x-model="breakeven" @change="setTrail()" class="rounded border-slate-600 bg-slate-900 text-orange-500"> stop minimal impas
+            </label>
           </span>
           <span x-show="trailTiered" class="inline-flex items-center gap-1">
             → rapat
@@ -830,6 +833,7 @@ function tradeDetailChart(cfg) {
     trailActivate: (() => { try { return localStorage.getItem('chart.trailActivate') === '1'; } catch (e) { return false; } })(),
     activateAt: (() => { try { return Number(localStorage.getItem('chart.activateAt')) || 1; } catch (e) { return 1; } })(),
     preSl: (() => { try { const v = localStorage.getItem('chart.preSl'); return v === null ? 2 : (v === '' ? '' : Number(v)); } catch (e) { return 2; } })(),
+    breakeven: (() => { try { return localStorage.getItem('chart.breakeven') === '1'; } catch (e) { return false; } })(),
     trailing: {},
     lockedResults: {},
     lockedRule: null,
@@ -1470,6 +1474,7 @@ function tradeDetailChart(cfg) {
         localStorage.setItem('chart.trailTiered', this.trailTiered ? '1' : '0');
         localStorage.setItem('chart.tightAfter', String(this.tightAfter)); localStorage.setItem('chart.tightPct', String(this.tightPct));
         localStorage.setItem('chart.trailActivate', this.trailActivate ? '1' : '0');
+        localStorage.setItem('chart.breakeven', this.breakeven ? '1' : '0');
         localStorage.setItem('chart.activateAt', String(this.activateAt)); localStorage.setItem('chart.preSl', String(this.preSl ?? ''));
       } catch (e) {}
       this.loadTrailing();
@@ -1483,6 +1488,7 @@ function tradeDetailChart(cfg) {
         if (this.trailActivate) {
           q += `&activate_at=${encodeURIComponent(this.activateAt)}`;
           if (Number(this.preSl) > 0) q += `&pre_sl=${encodeURIComponent(this.preSl)}`;
+          if (this.breakeven) q += '&breakeven=1';
         }
         const res = await fetch(`${this.trailingUrl}?${q}`, { headers: { 'Accept': 'application/json' } });
         if (!res.ok) return;
@@ -1572,7 +1578,7 @@ function tradeDetailChart(cfg) {
     },
 
     get trailLabel() {
-      const act = this.trailActivate ? `aktif setelah +${this.activateAt}% (stop awal ${Number(this.preSl) > 0 ? this.preSl + '%' : 'tidak ada'}), ` : '';
+      const act = this.trailActivate ? `aktif setelah +${this.activateAt}% (stop awal ${Number(this.preSl) > 0 ? this.preSl + '%' : 'tidak ada'}${this.breakeven ? ', lalu minimal impas' : ''}), ` : '';
       return act + 'trailing ' + this.trailPct + '%' + (this.trailTiered ? ` → ${this.tightPct}% setelah +${this.tightAfter}%` : '');
     },
 
@@ -1666,7 +1672,10 @@ function tradeDetailChart(cfg) {
             return;
           }
           const dist = this.trailDistFor(ref.price, peak);
-          lines.push({ t: 'stop trailing ' + +(dist * 100).toFixed(2) + '%: ' + this.formatNum(this.tickFloor(peak * (1 - dist))), cls: 'text-orange-300' });
+          let lvl = this.tickFloor(peak * (1 - dist));
+          const be = this.trailActivate && this.breakeven && lvl < ref.price;
+          if (be) lvl = ref.price;
+          lines.push({ t: 'stop trailing ' + +(dist * 100).toFixed(2) + '%: ' + this.formatNum(lvl) + (be ? ' (impas)' : ''), cls: 'text-orange-300' });
         }
       }
       const el = document.getElementById('tradeMainChart');
