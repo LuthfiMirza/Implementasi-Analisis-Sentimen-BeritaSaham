@@ -103,6 +103,41 @@ class ChartTrailingStopTest extends TestCase
         $this->assertSame([95.0, 99.0, 109.0], array_column($tiered['path'], 'stop'));
     }
 
+    public function test_activated_trailing_waits_for_profit_and_uses_initial_stop(): void
+    {
+        $this->intraday('XTST', [
+            ['2026-11-04 09:00:00', 200, 200, 200, 200],  // beli 200 (fraksi Rp2)
+            ['2026-11-04 09:05:00', 200, 201, 197, 199],  // puncak 201 < +1% (202): belum aktif; stop awal 2% = 196, low 197 aman
+            ['2026-11-04 09:10:00', 199, 210, 199, 209],  // puncak 210 >= 202: aktif, trailing 2% -> floor(205,8) = 204
+            ['2026-11-04 09:15:00', 209, 209, 204, 205],  // low sentuh 204 -> jual
+        ]);
+        $svc = app(ChartTrailingStopService::class);
+
+        $r = $svc->simulate('XTST', '2026-11-04', null, 200, 2, 'low', null, null, 1, 2);
+        $this->assertSame([196.0, 204.0], array_column($r['path'], 'stop'));
+        $this->assertSame('2026-11-04 09:10:00', $r['activation']['since']);
+        $this->assertEqualsWithDelta(204, $r['exit']['price'], 0.001);
+
+        // tanpa aktivasi, trailing 2% langsung: stop 196 lalu naik 196 (puncak 201 -> 196,98) -> sama, lalu 204
+        $plain = $svc->simulate('XTST', '2026-11-04', null, 200, 2);
+        $this->assertNull($plain['activation']);
+
+        // aktivasi tanpa stop awal: tidak ada stop sampai aktif
+        $none = $svc->simulate('XTST', '2026-11-04', null, 200, 2, 'low', null, null, 1, null);
+        $this->assertSame([204.0], array_column($none['path'], 'stop'));
+    }
+
+    public function test_activated_trailing_initial_stop_hit_before_activation(): void
+    {
+        $this->intraday('XTST', [
+            ['2026-11-04 09:00:00', 100, 100, 100, 100],
+            ['2026-11-04 09:05:00', 100, 100, 97, 97],    // stop awal 2% = 98 kena sebelum sempat +1%
+        ]);
+        $r = app(ChartTrailingStopService::class)->simulate('XTST', '2026-11-04', null, 100, 2, 'low', null, null, 1, 2);
+        $this->assertEqualsWithDelta(98, $r['exit']['price'], 0.001);
+        $this->assertNull($r['activation']['since']);
+    }
+
     public function test_falls_back_to_daily_when_no_intraday(): void
     {
         $stock = $this->seedStock('XDLY');

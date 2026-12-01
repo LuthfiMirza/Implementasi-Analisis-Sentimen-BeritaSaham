@@ -259,6 +259,15 @@
           <label class="inline-flex items-center gap-1 ml-1 cursor-pointer" title="Trailing bertingkat: longgar di awal, dirapatkan setelah untung besar">
             <input type="checkbox" x-model="trailTiered" @change="setTrail()" class="rounded border-slate-600 bg-slate-900 text-orange-500"> bertingkat
           </label>
+          <label class="inline-flex items-center gap-1 ml-1 cursor-pointer" title="Trailing baru dipasang setelah untung X%; sebelum itu hanya stop awal tetap">
+            <input type="checkbox" x-model="trailActivate" @change="setTrail()" class="rounded border-slate-600 bg-slate-900 text-orange-500"> aktif setelah untung
+          </label>
+          <span x-show="trailActivate" class="inline-flex items-center gap-1">
+            <input type="number" min="0.1" max="500" step="0.5" x-model.number="activateAt" @change="setTrail()"
+                   class="bg-slate-900 border border-slate-700 rounded px-1 py-0 text-xs text-orange-100" style="width:52px">% • stop awal
+            <input type="number" min="0" max="50" step="0.5" x-model="preSl" @change="setTrail()" placeholder="-"
+                   class="bg-slate-900 border border-slate-700 rounded px-1 py-0 text-xs text-orange-100" style="width:52px">%
+          </span>
           <span x-show="trailTiered" class="inline-flex items-center gap-1">
             → rapat
             <input type="number" min="0.5" max="50" step="0.5" x-model.number="tightPct" @change="setTrail()"
@@ -510,8 +519,10 @@
                       </span>
                     </template>
                     <template x-if="!trailing[a.id].exit">
-                      <span class="text-sky-300" x-text="'masih jalan • stop sekarang ' + formatNum(trailing[a.id].stop_now) + ' (' + (trailing[a.id].last.pct >= 0 ? '+' : '') + trailing[a.id].last.pct.toFixed(2) + '% skrg)'"></span>
+                      <span class="text-sky-300" x-text="'masih jalan • ' + (trailing[a.id].stop_now ? 'stop sekarang ' + formatNum(trailing[a.id].stop_now) : 'belum ada stop') + ' (' + (trailing[a.id].last.pct >= 0 ? '+' : '') + trailing[a.id].last.pct.toFixed(2) + '% skrg)'"></span>
                     </template>
+                    <span x-show="trailing[a.id].activation" class="text-orange-300"
+                          x-text="trailing[a.id].activation?.since ? ' • aktif ' + trailing[a.id].activation.since.slice(5, 16) : ' • trailing tidak pernah aktif'"></span>
                     <span x-show="trailing[a.id].tiered && trailing[a.id].tiered.since" class="text-orange-300" x-text="' • rapat sejak ' + (trailing[a.id].tiered?.since || '').slice(5, 16)"></span>
                     <span class="text-slate-500" x-text="' • puncak ' + formatNum(trailing[a.id].peak.price) + ' (+' + trailing[a.id].peak.pct.toFixed(1) + '%) • data ' + trailing[a.id].source"></span>
                   </span>
@@ -816,6 +827,9 @@ function tradeDetailChart(cfg) {
     trailTiered: (() => { try { return localStorage.getItem('chart.trailTiered') !== '0'; } catch (e) { return true; } })(),
     tightAfter: (() => { try { return Number(localStorage.getItem('chart.tightAfter')) || 10; } catch (e) { return 10; } })(),
     tightPct: (() => { try { return Number(localStorage.getItem('chart.tightPct')) || 2.5; } catch (e) { return 2.5; } })(),
+    trailActivate: (() => { try { return localStorage.getItem('chart.trailActivate') === '1'; } catch (e) { return false; } })(),
+    activateAt: (() => { try { return Number(localStorage.getItem('chart.activateAt')) || 1; } catch (e) { return 1; } })(),
+    preSl: (() => { try { const v = localStorage.getItem('chart.preSl'); return v === null ? 2 : (v === '' ? '' : Number(v)); } catch (e) { return 2; } })(),
     trailing: {},
     lockedResults: {},
     lockedRule: null,
@@ -1455,6 +1469,8 @@ function tradeDetailChart(cfg) {
         localStorage.setItem('chart.trailPct', String(v)); localStorage.setItem('chart.trailTrigger', this.trailTrigger);
         localStorage.setItem('chart.trailTiered', this.trailTiered ? '1' : '0');
         localStorage.setItem('chart.tightAfter', String(this.tightAfter)); localStorage.setItem('chart.tightPct', String(this.tightPct));
+        localStorage.setItem('chart.trailActivate', this.trailActivate ? '1' : '0');
+        localStorage.setItem('chart.activateAt', String(this.activateAt)); localStorage.setItem('chart.preSl', String(this.preSl ?? ''));
       } catch (e) {}
       this.loadTrailing();
     },
@@ -1464,6 +1480,10 @@ function tradeDetailChart(cfg) {
       try {
         let q = `code=${encodeURIComponent(this.ticker)}&pct=${encodeURIComponent(this.trailPct)}&trigger=${this.trailTrigger}`;
         if (this.trailTiered) q += `&tight_after=${encodeURIComponent(this.tightAfter)}&tight_pct=${encodeURIComponent(this.tightPct)}`;
+        if (this.trailActivate) {
+          q += `&activate_at=${encodeURIComponent(this.activateAt)}`;
+          if (Number(this.preSl) > 0) q += `&pre_sl=${encodeURIComponent(this.preSl)}`;
+        }
         const res = await fetch(`${this.trailingUrl}?${q}`, { headers: { 'Accept': 'application/json' } });
         if (!res.ok) return;
         const data = await res.json();
@@ -1476,14 +1496,14 @@ function tradeDetailChart(cfg) {
 
     get isLockedSettings() {
       const L = this.lockedRule;
-      return !!L && Number(this.trailPct) === L.pct && this.trailTrigger === L.trigger && this.trailTiered
+      return !!L && !this.trailActivate && Number(this.trailPct) === L.pct && this.trailTrigger === L.trigger && this.trailTiered
         && Number(this.tightAfter) === L.tight_after && Number(this.tightPct) === L.tight_pct;
     },
 
     useLockedRule() {
       const L = this.lockedRule;
       if (!L) return;
-      this.trailPct = L.pct; this.trailTrigger = L.trigger; this.trailTiered = true;
+      this.trailPct = L.pct; this.trailTrigger = L.trigger; this.trailTiered = true; this.trailActivate = false;
       this.tightAfter = L.tight_after; this.tightPct = L.tight_pct;
       this.setTrail();
     },
@@ -1552,7 +1572,8 @@ function tradeDetailChart(cfg) {
     },
 
     get trailLabel() {
-      return 'trailing ' + this.trailPct + '%' + (this.trailTiered ? ` → ${this.tightPct}% setelah +${this.tightAfter}%` : '');
+      const act = this.trailActivate ? `aktif setelah +${this.activateAt}% (stop awal ${Number(this.preSl) > 0 ? this.preSl + '%' : 'tidak ada'}), ` : '';
+      return act + 'trailing ' + this.trailPct + '%' + (this.trailTiered ? ` → ${this.tightPct}% setelah +${this.tightAfter}%` : '');
     },
 
     // Jarak trailing yang berlaku untuk puncak tertentu (bertingkat bila aktif)
@@ -1636,6 +1657,14 @@ function tradeDetailChart(cfg) {
           let peak = ref.price;
           for (let k = ref.idx + 1; k <= idx; k++) peak = Math.max(peak, candles[k].high);
           lines.push({ t: sign((price / peak - 1) * 100) + ' dari puncak ' + this.formatNum(peak), cls: 'text-amber-300' });
+          if (this.trailActivate && peak < ref.price * (1 + this.activateAt / 100)) {
+            const sl = Number(this.preSl) > 0 ? 'stop awal ' + this.formatNum(this.tickFloor(ref.price * (1 - this.preSl / 100))) : 'tanpa stop awal';
+            lines.push({ t: 'trailing belum aktif (perlu puncak ≥ ' + this.formatNum(ref.price * (1 + this.activateAt / 100)) + ') • ' + sl, cls: 'text-orange-300' });
+            const el0 = document.getElementById('tradeMainChart');
+            const w0 = el0 ? el0.clientWidth : 800;
+            this.rulerTip = { x: Math.max(0, param.point.x + 16 + 260 > w0 ? param.point.x - 16 - 260 : param.point.x + 16), y: Math.max(0, param.point.y - 10), lines };
+            return;
+          }
           const dist = this.trailDistFor(ref.price, peak);
           lines.push({ t: 'stop trailing ' + +(dist * 100).toFixed(2) + '%: ' + this.formatNum(this.tickFloor(peak * (1 - dist))), cls: 'text-orange-300' });
         }

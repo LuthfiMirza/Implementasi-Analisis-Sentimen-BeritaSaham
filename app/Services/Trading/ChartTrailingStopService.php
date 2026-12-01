@@ -21,6 +21,8 @@ use Illuminate\Support\Facades\Schema;
  * - Level stop dibulatkan ke bawah sesuai fraksi harga BEI.
  * - Bertingkat (opsional): setelah puncak >= entry + tightAfter%, jarak trailing dirapatkan ke tightPct.
  *   Stop tidak pernah turun.
+ * - Aktivasi (opsional): trailing baru dipasang setelah puncak >= entry + activateAt%. Sebelum itu hanya ada
+ *   stop awal tetap di entry - preSl% (atau tanpa stop sama sekali bila preSl kosong).
  */
 class ChartTrailingStopService
 {
@@ -57,8 +59,11 @@ class ChartTrailingStopService
      * @return array<string, mixed>|null null bila tidak ada data harga setelah tanggal beli
      */
     public function simulate(string $code, string $entryDate, ?string $entryTime, float $entryPrice, float $pct, string $trigger = 'low',
-        ?float $tightAfter = null, ?float $tightPct = null): ?array
+        ?float $tightAfter = null, ?float $tightPct = null, ?float $activateAt = null, ?float $preSl = null): ?array
     {
+        $usesActivation = $activateAt !== null;
+        $activated = ! $usesActivation;
+        $activatedAt = null;
         $tiered = $tightAfter !== null && $tightPct !== null && $tightPct > 0;
         $code = strtoupper($code);
         $source = null;
@@ -86,8 +91,10 @@ class ChartTrailingStopService
         $f = $pct / 100;
         $peak = $entryPrice;
         $peakTime = $bars[$fillIdx]['t'];
-        $stop = self::tickFloor($peak * (1 - $f));
-        $path = [['t' => $bars[$fillIdx]['t'], 'stop' => $stop]];
+        $stop = $usesActivation
+            ? ($preSl !== null && $preSl > 0 ? self::tickFloor($entryPrice * (1 - $preSl / 100)) : null)
+            : self::tickFloor($peak * (1 - $f));
+        $path = $stop !== null ? [['t' => $bars[$fillIdx]['t'], 'stop' => $stop]] : [];
         $exit = null;
         $tightAt = null;
         $last = $bars[$fillIdx];
@@ -95,7 +102,9 @@ class ChartTrailingStopService
         for ($i = $fillIdx + 1, $n = count($bars); $i < $n; $i++) {
             $b = $bars[$i];
             $last = $b;
-            if ($trigger === 'close') {
+            if ($stop === null) {
+                // belum ada stop (mode aktivasi tanpa stop awal)
+            } elseif ($trigger === 'close') {
                 if ($b['close'] <= $stop) {
                     $exit = ['price' => $b['close'], 'time' => $b['t'], 'gap' => false];
                 }
@@ -110,13 +119,20 @@ class ChartTrailingStopService
             if ($b['high'] > $peak) {
                 $peak = $b['high'];
                 $peakTime = $b['t'];
+                if (! $activated && $peak >= $entryPrice * (1 + $activateAt / 100)) {
+                    $activated = true;
+                    $activatedAt = $b['t'];
+                }
+                if (! $activated) {
+                    continue;
+                }
                 $dist = $f;
                 if ($tiered && $peak >= $entryPrice * (1 + $tightAfter / 100)) {
                     $dist = $tightPct / 100;
                     $tightAt ??= $b['t'];
                 }
                 $newStop = self::tickFloor($peak * (1 - $dist));
-                if ($newStop > $stop) {
+                if ($stop === null || $newStop > $stop) {
                     $stop = $newStop;
                     $path[] = ['t' => $b['t'], 'stop' => $stop];
                 }
@@ -132,6 +148,7 @@ class ChartTrailingStopService
             'pct' => $pct,
             'trigger' => $trigger,
             'tiered' => $tiered ? ['after' => $tightAfter, 'pct' => $tightPct, 'since' => $tightAt] : null,
+            'activation' => $usesActivation ? ['at' => $activateAt, 'pre_sl' => $preSl, 'since' => $activatedAt] : null,
             'peak' => ['price' => $peak, 'time' => $peakTime, 'pct' => $pctOf($peak)],
             'exit' => $exit ? $exit + ['pct' => $pctOf($exit['price'])] : null,
             'open' => $exit === null,
