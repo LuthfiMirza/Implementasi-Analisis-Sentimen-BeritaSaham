@@ -2,3 +2,5 @@
 !private/
 !public/
 !.gitignore
+!forward_basket/
+!forward_basket/log.jsonl

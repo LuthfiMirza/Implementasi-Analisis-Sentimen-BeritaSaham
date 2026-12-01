@@ -36,7 +36,7 @@ def panels(frames):
     return p
 
 
-def simulate(P, mkt, start, end, liq_min, flags, rng=None):
+def simulate(P, mkt, start, end, liq_min, flags, rng=None, return_state=False, decide_last=False):
     days = P["close"].index[(P["close"].index >= start) & (P["close"].index <= end)]
     cl = P["close"].loc[days]
     m = mkt.reindex(days, method="ffill")
@@ -101,7 +101,7 @@ def simulate(P, mkt, start, end, liq_min, flags, rng=None):
                 for t in payload:
                     if t in hold:
                         adjust(t, 0.0)
-        if k + 1 < len(days):
+        if k + 1 < len(days) or decide_last:  # decide_last: rencana untuk hari bursa berikutnya (forward test)
             # tingkat eksposur yang diinginkan
             if not trend[k]:
                 want_level = 0.0
@@ -144,6 +144,11 @@ def simulate(P, mkt, start, end, liq_min, flags, rng=None):
                             del base_w[t]
                         pending = ("sell", broken)
         eq.append(cash + sum(s * last[t] for t, s in hold.items()))
+    if return_state:  # dipakai paper forward test: ekuitas mark-to-market (tanpa likuidasi) + isi portofolio
+        state = {"cash": cash, "hold": {t: {"shares": s, "price": last[t], "value": s * last[t]} for t, s in hold.items()},
+                 "level_decided": level, "level_applied": applied_level, "pending": pending, "base_weights": base_w,
+                 "trend_on": bool(trend[-1]), "ihsg_above_ma50": bool(above50[-1]), "last_date": str(days[-1].date())}
+        return pd.Series(eq, index=days), state
     final = cash + sum(s * last[t] * (1 - FEE) for t, s in hold.items())
     s = pd.Series(eq, index=days)
     s.iloc[-1] = final

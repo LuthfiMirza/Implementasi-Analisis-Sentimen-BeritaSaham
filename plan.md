@@ -403,3 +403,10 @@ Implementasi produksi terbatas ketat pada temuan yang lolos OOS (`TradeQualityGr
 - C di uji: 2013–2020 4,1%/th DD −43% (kalah IHSG), 2021–2026 8,1%/th DD −50% → gagal G1/G2/G3 → **TIDAK LAYAK**. A paling seimbang (7,8%/DD −35%; 13,4%/DD −43%) tapi tidak terpilih; ALL DD −24/−33% tapi untung ≈ IHSG atau di bawahnya.
 - Bug run pertama (bobot dipaksa sama tiap bulan → BASE ≠ R6) tertangkap oleh syarat reproduksi BASE; diperbaiki & semua varian dijalankan ulang, pilihan & vonis tidak berubah.
 - **Kesimpulan seri R:** keunggulan momentum R6 nyata tapi datang bersama risiko jatuh ~45–55%; rem sederhana menurunkan untung ke level ≈ IHSG. Tidak ada strategi layak uang riil. Langkah jujur berikutnya hanya paper forward test.
+
+### Paper Forward Test Keranjang Momentum (FWD-R6 & FWD-R6A) — DIMULAI 1 Des 2026
+
+- Protokol terkunci `docs/research/FORWARD_BASKET_PROTOCOL.md` (`5d9af7a`): dua portofolio paper Rp18 jt (R6 persis, dan R6 + rem cepat A), keputusan pertama close 30 Nov 2026, evaluasi 12 bulan (E1 > IHSG, E2 DD ≤ 35%, E3 return > 0).
+- Otomatis tiap hari bursa 17:15 WIB: `php artisan research:forward-basket` (segarkan harga final → `quant/forward_basket/run_forward.py`) → `storage/app/forward_basket/log.jsonl` (append-only, kini ikut di-commit) + `output/forward_basket/latest.json`. PAPER saja: tidak menyentuh `trades`, order, atau Telegram.
+- Status awal (data 30 Nov): filter tren IHSG MATI (MA50 < MA200 sejak crash Okt) → kedua portofolio 100% kas. Masuk pertama terjadi di akhir bulan pertama saat filter hidup.
+- Catatan teknis: snapshot harga 15:10 masih harga tengah sesi; skrip membuang data hari ini kalau dijalankan sebelum 16:30 WIB.

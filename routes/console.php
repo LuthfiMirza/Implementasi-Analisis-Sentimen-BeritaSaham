@@ -238,6 +238,18 @@ Schedule::command('stocks:archive-intraday --days=5 --interval=5m')
     ->withoutOverlapping()
     ->appendOutputTo(storage_path('logs/scheduler.log'));
 
+// POST-MARKET: 17.15 WIB
+// Paper forward test keranjang momentum R6 & R6+A (protokol terkunci docs/research/FORWARD_BASKET_PROTOCOL.md,
+// mulai 1 Des 2026, evaluasi 12 bulan). PAPER: tidak menyentuh trades/order/Telegram. Command menyegarkan
+// harga harian final dulu (snapshot 15:10 masih harga tengah sesi), lalu menambah baris ke
+// storage/app/forward_basket/log.jsonl (append-only).
+Schedule::command('research:forward-basket')
+    ->weekdays()
+    ->dailyAt('17:15')
+    ->timezone('Asia/Jakarta')
+    ->withoutOverlapping()
+    ->appendOutputTo(storage_path('logs/scheduler.log'));
+
 // JAM BURSA: tiap 15 menit, 09.00-16.00 WIB
 // Alert-only (BUKAN eksekusi order) untuk posisi BUMI/DEWA yang sedang open, terdaftar di
 // quant/drawdown_bounce_tracker/open_positions.json (dikelola via /open dan /close di Telegram).
