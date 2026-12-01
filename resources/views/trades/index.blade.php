@@ -250,6 +250,8 @@
           'bottom_rebound'        => ['bg-emerald-500/10 text-emerald-400 border-emerald-500/30', 'BOTTOM-REBOUND'],
           'bottom_to_top'         => ['bg-indigo-500/10 text-indigo-400 border-indigo-500/30', 'BOTTOM-TO-TOP'],
           'bsjp'                  => ['bg-emerald-500/10 text-emerald-400 border-emerald-500/30', 'BSJP MOMENTUM'],
+          'basket_r6'             => ['bg-teal-500/10 text-teal-300 border-teal-500/30', 'KERANJANG R6 (PAPER)'],
+          'basket_r6a'            => ['bg-teal-500/10 text-teal-300 border-teal-500/30', 'KERANJANG R6+REM (PAPER)'],
           default                 => ['bg-slate-800 text-slate-500 border-slate-700', '—'],
         };
       @endphp

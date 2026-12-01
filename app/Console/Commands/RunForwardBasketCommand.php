@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\Trading\ForwardBasketTradeSyncService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Process;
@@ -54,6 +55,19 @@ class RunForwardBasketCommand extends Command
             $this->error('Forward basket gagal: '.trim($result->errorOutput()));
 
             return self::FAILURE;
+        }
+
+        // Cerminkan posisi paper ke /trades (amandemen 1 Des 2026). Dilewati saat --dry-run.
+        if (! $this->option('dry-run')) {
+            $latestPath = base_path('output/forward_basket/latest.json');
+            $latest = is_file($latestPath) ? json_decode((string) file_get_contents($latestPath), true) : null;
+            if (is_array($latest)) {
+                $r = app(ForwardBasketTradeSyncService::class)->sync($latest);
+                $this->info("Sinkron /trades (paper): {$r['opened']} dibuka, {$r['closed']} ditutup.");
+                foreach ($r['skipped'] as $s) {
+                    $this->warn("Dilewati: {$s}");
+                }
+            }
         }
 
         return self::SUCCESS;

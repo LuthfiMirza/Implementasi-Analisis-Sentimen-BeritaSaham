@@ -57,3 +57,15 @@ Untuk masing-masing portofolio, dibandingkan dengan IHSG beli-diamkan pada perio
 
 12 bulan tetap sampel pendek, jadi hasil bagus pun bukan jaminan. Tujuannya memastikan perilaku nyata
 strategi tidak jauh lebih buruk dari simulasi.
+
+## Amandemen 1 (1 Desember 2026) — tampil di /trades
+
+Atas permintaan user, posisi paper juga **dicerminkan ke tabel `trades`** supaya terlihat di /trades:
+- `strategy_label` = `basket_r6` (FWD-R6) dan `basket_r6a` (FWD-R6A), `is_real = false`, `signal_quality = basket`,
+  catatan "PAPER — forward test ... Bukan transaksi riil".
+- Disinkronkan oleh `research:forward-basket` (`App\Services\Trading\ForwardBasketTradeSyncService`) setelah
+  simulasi: saham baru dipegang → trade open (harga beli rata-rata simulasi); saham dilepas → trade ditutup di
+  harga jual simulasi, dengan alasan `rebalance` / `filter_tren_mati` / `rem_eksposur`.
+- Perubahan porsi (rebalance parsial, rem 50%) **tidak** tercermin sebagai baris baru, jadi P&L di /trades
+  per baris hanya gambaran. **Aturan strategi dan sumber evaluasi tidak berubah**: evaluasi tetap dari
+  `storage/app/forward_basket/log.jsonl`.

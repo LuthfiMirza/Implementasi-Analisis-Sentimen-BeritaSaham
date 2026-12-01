@@ -45,6 +45,8 @@ def simulate(P, mkt, start, end, liq_min, flags, rng=None, return_state=False, d
     month = pd.Series(days).dt.to_period("M").to_numpy()
     month_end = np.r_[month[1:] != month[:-1], True]
     cash, hold, last = CAPITAL, {}, {}
+    basis: dict[str, dict] = {}     # info saja (forward test): biaya beli rata-rata & tanggal masuk
+    events: list[dict] = []         # info saja: catatan beli/jual (tanggal, saham, lembar, harga)
     base_w: dict[str, float] = {}   # bobot dasar keranjang (sebelum skala eksposur)
     level = 0.0                     # eksposur yang sudah diputuskan
     applied_level = 0.0             # eksposur yang sudah dieksekusi
@@ -62,6 +64,9 @@ def simulate(P, mkt, start, end, liq_min, flags, rng=None, return_state=False, d
             kind, payload = pending
             pending = None
             V = cash + sum(s * last[t] for t, s in hold.items())
+            reason_tag = {"rebal": "rebalance", "scale": "rem_eksposur", "sell": "stop_saham"}[kind]
+            if kind == "rebal" and not payload[0]:
+                reason_tag = "filter_tren_mati"
 
             def adjust(t, want_value):
                 nonlocal cash
@@ -69,15 +74,23 @@ def simulate(P, mkt, start, end, liq_min, flags, rng=None, return_state=False, d
                 if have > want_value + 1:
                     sell = have - want_value
                     cash += sell * (1 - FEE)
-                    hold[t] -= sell / last[t]
+                    sold = sell / last[t]
+                    hold[t] -= sold
+                    events.append({"date": str(d.date()), "ticker": t, "side": "sell", "shares": sold, "price": last[t], "reason": reason_tag})
                     if hold[t] * last[t] < 1:
                         del hold[t]
+                        basis.pop(t, None)
                 elif want_value > have + 1 and pd.notna(px.get(t)):
                     buy = min(want_value - have, cash)
                     if buy > 1:
-                        hold[t] = hold.get(t, 0.0) + buy / (1 + FEE) / float(px[t])
+                        got = buy / (1 + FEE) / float(px[t])
+                        b = basis.setdefault(t, {"shares": 0.0, "cost": 0.0, "entry_date": str(d.date())})
+                        b["shares"] += got
+                        b["cost"] += got * float(px[t])
+                        hold[t] = hold.get(t, 0.0) + got
                         last[t] = float(px[t])
                         cash -= buy
+                        events.append({"date": str(d.date()), "ticker": t, "side": "buy", "shares": got, "price": float(px[t]), "reason": reason_tag})
 
             if kind == "rebal":
                 weights, L, set_w = payload
@@ -145,7 +158,11 @@ def simulate(P, mkt, start, end, liq_min, flags, rng=None, return_state=False, d
                         pending = ("sell", broken)
         eq.append(cash + sum(s * last[t] for t, s in hold.items()))
     if return_state:  # dipakai paper forward test: ekuitas mark-to-market (tanpa likuidasi) + isi portofolio
-        state = {"cash": cash, "hold": {t: {"shares": s, "price": last[t], "value": s * last[t]} for t, s in hold.items()},
+        state = {"cash": cash, "events": events,
+                 "hold": {t: {"shares": s, "price": last[t], "value": s * last[t],
+                              "entry_date": basis.get(t, {}).get("entry_date"),
+                              "avg_entry_price": (basis[t]["cost"] / basis[t]["shares"]) if t in basis and basis[t]["shares"] else None}
+                          for t, s in hold.items()},
                  "level_decided": level, "level_applied": applied_level, "pending": pending, "base_weights": base_w,
                  "trend_on": bool(trend[-1]), "ihsg_above_ma50": bool(above50[-1]), "last_date": str(days[-1].date())}
         return pd.Series(eq, index=days), state

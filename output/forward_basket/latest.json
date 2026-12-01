@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T09:57:10.185961+00:00",
+  "generated_at": "2026-12-01T10:07:33.708248+00:00",
   "data_date": "2026-12-01",
   "ihsg_close": 5476.17919921875,
   "ihsg_return_since_start": 0.015179424884498971,
@@ -19,7 +19,8 @@
         "aksi": "tetap kas (filter tren IHSG mati)",
         "eksposur": 0.0
       },
-      "warnings": []
+      "warnings": [],
+      "events": []
     },
     "FWD-R6A": {
       "portfolio": "FWD-R6A",
@@ -36,7 +37,8 @@
         "aksi": "tetap kas (filter tren IHSG mati)",
         "eksposur": 0.0
       },
-      "warnings": []
+      "warnings": [],
+      "events": []
     }
   }
 }

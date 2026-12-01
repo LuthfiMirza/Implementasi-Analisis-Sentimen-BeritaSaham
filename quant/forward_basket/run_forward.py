@@ -146,7 +146,8 @@ def main(dry_run: bool = False) -> dict:
                "trend_ihsg_ma50_gt_ma200": st["trend_on"], "ihsg_above_ma50": st["ihsg_above_ma50"],
                "exposure_applied": st["level_applied"], "holdings": hold,
                "plan_next_session": describe_pending(st["pending"], bool(hold)), "warnings": warnings}
-        result["portfolios"][name] = rec
+        # events (riwayat beli/jual) hanya di latest.json, dipakai sinkronisasi /trades; log tetap ringkas
+        result["portfolios"][name] = {**rec, "events": st["events"]}
         if (name, rec["data_date"]) not in logged:
             new_lines.append(json.dumps({**rec, "logged_at": result["generated_at"]}, default=str))
     if not dry_run:
