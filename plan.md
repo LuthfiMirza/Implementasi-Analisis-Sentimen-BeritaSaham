@@ -387,3 +387,11 @@ Implementasi produksi terbatas ketat pada temuan yang lolos OOS (`TradeQualityGr
 - **C — aliran asing (94 hari, eksploratif):** asing beli terbanyak sudah naik +2,95% 5 hari sebelumnya (ikut harga); sesudahnya tidak searah. Data **bolong 22 Sep–30 Okt** (bug `yahoo_live_sync`, diperbaiki 25 Nov, belum di-backfill). KSEI di DB = `ksei_sample` (data contoh), wajib `--file`. Broker summary tidak ada. Hipotesis forward dikunci di laporan §4.
 - **Perbaikan bug implementasi** (aturan tidak diubah): gate A salah pembanding, lookahead 1 hari, crash `KeyError`, CAGR, Calmar, harga U-WIDE belum terkoreksi, 26 lonjakan palsu data 58 saham. Rincian di laporan §5.
 - **Keputusan:** challenge tetap ditunda; MA50>MA200 IHSG layak dipakai sebagai rem; E3+X2 boleh jadi paper forward test (pengumpul data, bukan bukti untung).
+
+### Fase R6 — Keranjang 10 Saham Terkuat 6 Bulan + Filter Tren IHSG — VONIS: TIDAK LAYAK (risiko), TAPI KEUNGGULAN PERTAMA YANG TERBUKTI (1 Des 2026)
+
+- **Aturan dikunci** `docs/research/R6_PLAN_keranjang_momentum_filter_tren.md` (`cb98f8c`) sebelum dijalankan. Laporan `reports/research_r6_keranjang_momentum_20261201.md`, kode `quant/research_r5/basket_momentum.py`.
+- Rebalance bulanan 10 saham return-126 tertinggi (close>MA200, likuid), hanya saat IHSG MA50>MA200, biaya 0,8%, Rp18 jt.
+- **Hasil:** 2004–2012 Rp18→284 jt (CAGR 36,5%, DD −34%, survivorship); **2013–2020 Rp18→33,9 jt (8,3% vs IHSG 4,2%)**; **2021–2026 Rp18→39,4 jt (16,8% vs IHSG −2,4%)**. Persentil vs 200 keranjang acak: 100 / 100 / 94.
+- **Gagal G3** (DD −44% 2013–2015 saat IHSG −5%; −54% Jan–Mar 2026) dan G5 di 2013–2020 (BRPT dominan). Tanpa filter tren: 2021–2026 DD −75%.
+- **Keputusan:** tidak untuk uang riil; arah riset terbaik sejauh ini. Lanjutan yang disarankan: rem risiko lebih cepat / batas per sektor / sizing volatilitas (dikunci dulu) + paper forward test.
