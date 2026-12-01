@@ -359,7 +359,7 @@ Implementasi produksi terbatas ketat pada temuan yang lolos OOS (`TradeQualityGr
 
 ---
 
-### Fase R5 — Pola Low/High Intraday 22 Saham `trades` + Arsip 5 Menit — VONIS: BELUM ADA POLA LAYAK (1 Des 2026)
+### Fase IL1 — Pola Low/High Intraday 22 Saham `trades` + Arsip 5 Menit — VONIS: BELUM ADA POLA LAYAK (1 Des 2026)
 
 - **Data:** `intraday_prices` 15m (26 Agu–30 Nov 2026, ~69 hari/saham, hanya bar sejajar menit; bar 16:00 = closing auction dipisah) + 5m Yahoo 60 hari (9 Sep–30 Nov) untuk 16 saham. Biaya `0,8%` roundtrip, exit 15:45.
 - **Jam low/high:** 15m — `41%` low & `48%` high harian terjadi di bar 09:00; 5m — `28%` low & `41%` high di 5 menit pertama. Low kedua tersering 14:30–15:30. Low-sebelum-high hanya `41%` hari (n=1.498).
