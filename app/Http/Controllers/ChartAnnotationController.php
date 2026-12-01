@@ -50,7 +50,8 @@ class ChartAnnotationController extends Controller
     public function update(Request $request, ChartAnnotation $annotation): JsonResponse
     {
         abort_if($annotation->user_id !== auth()->id(), 403);
-        $data = $request->validate(['note' => 'nullable|string|max:255', 'price' => 'sometimes|numeric|min:0'] + $this->metaRules());
+        $data = $request->validate(['note' => 'nullable|string|max:255', 'price' => 'sometimes|numeric|min:0',
+            'bar_date' => 'sometimes|date', 'bar_time' => 'sometimes|nullable|date'] + $this->metaRules());
         if ($request->has('meta')) {
             $data['meta'] = $this->metaFrom($request, $annotation->kind);
         }

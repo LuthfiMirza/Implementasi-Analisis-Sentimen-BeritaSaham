@@ -50,6 +50,10 @@ class ChartAnnotationTest extends TestCase
             'price' => 121, 'meta' => ['tp' => 135, 'sl' => 117, 'end_date' => '2026-12-10', 'trail_pct' => 3],
         ])->assertOk()->assertJsonPath('meta.tp', 135)->assertJsonPath('meta.trail_pct', 3);
 
+        // geser kotak ke tanggal lain
+        $this->actingAs($user)->patchJson("/chart-annotations/{$id}", ['bar_date' => '2026-11-06', 'bar_time' => null])
+            ->assertOk()->assertJsonPath('bar_date', '2026-11-06');
+
         $a = ChartAnnotation::findOrFail($id);
         $this->assertEqualsWithDelta(121.0, $a->price, 0.01);
         $this->assertSame('2026-12-10', $a->meta['end_date']);

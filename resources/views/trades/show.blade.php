@@ -224,6 +224,8 @@
         <button type="button" @click="setAnnotateMode('note')"
                 :class="annotateMode === 'note' ? 'bg-amber-500/25 border-amber-400 text-amber-100' : 'border-slate-700 text-amber-300 hover:bg-amber-500/10'"
                 class="px-2 py-1 rounded-md border font-semibold transition">Catatan</button>
+        <input x-show="annotateMode === 'note'" x-model="noteDraft" type="text" maxlength="255" placeholder="tulis catatan, lalu klik candle"
+               class="px-2 py-1 rounded-md bg-slate-900 border border-amber-500/40 text-amber-100 text-xs" style="width:220px">
         <button type="button" @click="setAnnotateMode('position')"
                 :class="annotateMode === 'position' ? 'bg-emerald-500/25 border-emerald-400 text-emerald-100' : 'border-slate-700 text-emerald-300 hover:bg-emerald-500/10'"
                 class="inline-flex items-center gap-1 px-2 py-1 rounded-md border font-semibold transition" title="Posisi Pembelian: entry, target, stop, trailing">
@@ -242,7 +244,7 @@
 
     <div x-show="annotateMode" x-cloak class="px-3 sm:px-4 py-1.5 border-b border-slate-800 text-[11px] bg-slate-900/60 text-slate-300 flex flex-wrap items-center gap-2">
       <span x-text="({buy:'Mode BELI aktif', sell:'Mode JUAL aktif', note:'Mode CATATAN aktif', position:'Mode POSISI PEMBELIAN aktif'})[annotateMode]" class="font-semibold"></span>
-      <span x-show="annotateMode === 'position'" class="text-emerald-300">Klik candle untuk titik entry. Kotak target (+5%) & stop (-3,5%) dibuat otomatis, lalu tarik garisnya atau ubah angkanya.</span>
+      <span x-show="annotateMode === 'position'" class="text-emerald-300">Klik candle untuk titik entry. Kotak target (+5%) & stop (-3,5%) dibuat otomatis.</span>
       <span class="text-slate-400">Klik candle di chart untuk menaruh tanda (harga = titik yang diklik, dibatasi rentang candle itu). Klik tombol yang sama untuk selesai.</span>
       <span x-show="annotationError" class="text-rose-300" x-text="annotationError"></span>
     </div>
@@ -285,7 +287,10 @@
     <template x-if="selectedPosition">
       <div class="px-3 sm:px-4 py-3 border-b border-slate-800 bg-slate-950/40 text-[11px]">
         <div class="flex flex-wrap items-end gap-3">
-          <div class="font-semibold text-emerald-300 self-center">Posisi Pembelian</div>
+          <div class="self-center">
+            <div class="font-semibold text-emerald-300">Posisi Pembelian</div>
+            <div class="text-slate-500" style="max-width:220px">Tarik badan kotak = geser. Tarik kotak kecil putih = ubah target/entry/stop, tepi kanan = durasi. Tombol × atau Delete = hapus.</div>
+          </div>
           <label class="flex flex-col gap-0.5"><span class="text-slate-500">Entry (Rp)</span>
             <input type="number" step="any" class="w-24 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-slate-100"
                    :value="selectedPosition.price" @change="updatePosition('price', $event.target.value)"></label>
@@ -301,7 +306,9 @@
           <label class="flex flex-col gap-0.5"><span class="text-slate-500">Lama (bar)</span>
             <input type="number" step="1" min="1" class="w-16 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-slate-100"
                    :value="positionStats?.bars ?? ''" @change="updatePosition('bars', $event.target.value)"></label>
-          <button type="button" @click="deleteAnnotation(selectedPosition)" class="px-2 py-1 rounded border border-slate-700 text-slate-400 hover:text-rose-300">Hapus</button>
+          <button type="button" @click="deleteAnnotation(selectedPosition)" class="px-2 py-1 rounded border"
+                  :class="pendingDeleteId === selectedPosition.id ? 'border-rose-500 bg-rose-600 text-white' : 'border-slate-700 text-slate-400 hover:text-rose-300'"
+                  x-text="pendingDeleteId === selectedPosition.id ? 'Yakin? Klik lagi' : 'Hapus'"></button>
           <button type="button" @click="selectedPositionId = null; drawPositions()" class="px-2 py-1 rounded border border-slate-700 text-slate-400 hover:text-slate-200">Tutup</button>
         </div>
         <template x-if="positionStats">
@@ -403,7 +410,9 @@
               </td>
               <td class="py-1.5 pr-3 text-slate-400" x-text="a.note || ''"></td>
               <td class="py-1.5 text-right">
-                <button type="button" @click="deleteAnnotation(a)" class="text-slate-500 hover:text-rose-300" title="Hapus tanda">
+                <button type="button" @click="deleteAnnotation(a)" class="hover:text-rose-300 inline-flex items-center gap-1"
+                        :class="pendingDeleteId === a.id ? 'text-rose-400' : 'text-slate-500'" title="Hapus tanda (klik 2x)">
+                  <span x-show="pendingDeleteId === a.id" class="text-[11px]">klik lagi</span>
                   <x-heroicon-o-trash class="w-3.5 h-3.5" />
                 </button>
               </td>
@@ -653,6 +662,8 @@ function tradeDetailChart(cfg) {
     annotationError: '',
     baseMarkers: [],
     selectedPositionId: null,
+    pendingDeleteId: null,
+    noteDraft: '',
     posDrag: null,
     _posRaf: null,
     liveStatusText: 'Menunggu quote...',
@@ -1122,8 +1133,8 @@ function tradeDetailChart(cfg) {
       price = price >= 50 ? Math.round(price) : Math.round(price * 10) / 10;
       let note = null;
       if (this.annotateMode === 'note') {
-        note = window.prompt('Catatan untuk tanda ini:') || null;
-        if (note === null) return;
+        note = (this.noteDraft || '').trim();
+        if (!note) { this.annotationError = 'Tulis catatannya dulu di kotak sebelah tombol Catatan, baru klik candle.'; return; }
       }
       const isIntra = typeof c.time === 'number';
       const d = isIntra ? new Date(c.time * 1000) : null;
@@ -1140,16 +1151,26 @@ function tradeDetailChart(cfg) {
         this.annotations.push(await res.json());
         this.annotations.sort((a, b) => (this.annoKey(a) < this.annoKey(b) ? -1 : 1));
         this.annotationError = '';
+        if (this.annotateMode === 'note') this.noteDraft = '';
         this.applyMarkers();
       } catch (e) {
         this.annotationError = 'Gagal menyimpan tanda.';
       }
     },
 
-    async deleteAnnotation(a) {
-      if (!confirm('Hapus tanda ini?')) return;
+    // Hapus 2 langkah (klik sekali = minta konfirmasi, klik lagi = hapus). confirm() tidak jalan di semua browser.
+    async deleteAnnotation(a, now = false) {
+      if (!now && this.pendingDeleteId !== a.id) {
+        this.pendingDeleteId = a.id;
+        clearTimeout(this._delTimer);
+        this._delTimer = setTimeout(() => { this.pendingDeleteId = null; this.drawPositions(); }, 4000);
+        this.drawPositions();
+        return;
+      }
+      this.pendingDeleteId = null;
       const res = await fetch(`${this.annotationsUrl}/${a.id}`, { method: 'DELETE', headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': this.csrf } });
-      if (res.ok) {
+      if (!res.ok && res.status !== 404) { this.annotationError = 'Gagal menghapus (' + res.status + ').'; return; }
+      {
         this.annotations = this.annotations.filter((x) => x.id !== a.id);
         if (this.selectedPositionId === a.id) this.selectedPositionId = null;
         this.applyMarkers();
@@ -1269,10 +1290,19 @@ function tradeDetailChart(cfg) {
     },
 
     async savePosition(p) {
-      await fetch(`${this.annotationsUrl}/${p.id}`, {
+      const res = await fetch(`${this.annotationsUrl}/${p.id}`, {
         method: 'PATCH', headers: { 'Accept': 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': this.csrf },
-        body: JSON.stringify({ price: p.price, meta: p.meta }),
+        body: JSON.stringify({ price: p.price, bar_date: p.bar_date, bar_time: p.bar_time, meta: p.meta }),
       });
+      if (res.status === 404) {
+        // posisi sudah terhapus di server (mis. dari tab lain): buang juga dari layar
+        this.annotations = this.annotations.filter((x) => x.id !== p.id);
+        if (this.selectedPositionId === p.id) this.selectedPositionId = null;
+        this.annotationError = 'Posisi ini sudah terhapus (mungkin dari tab lain). Muat ulang halaman bila perlu.';
+        this.drawPositions();
+      } else if (!res.ok) {
+        this.annotationError = 'Gagal menyimpan posisi (' + res.status + ').';
+      }
     },
 
     updatePosition(field, value) {
@@ -1392,17 +1422,31 @@ function tradeDetailChart(cfg) {
           if (yTr !== null) out.push(`<line x1="${x1}" x2="${x1 + w}" y1="${yTr}" y2="${yTr}" stroke="#fb923c" stroke-width="1.2" stroke-dasharray="5 3"/>`);
           if (yPk !== null) out.push(`<line x1="${x1}" x2="${x1 + w}" y1="${yPk}" y2="${yPk}" stroke="#fbbf24" stroke-width="0.8" stroke-dasharray="2 3"/>`);
         }
-        const lbl = (y, txt, color) => `<text x="${x1 + 4}" y="${y}" fill="${color}" font-size="10.5" font-family="ui-monospace,monospace" style="paint-order:stroke;stroke:#0b1120;stroke-width:3px">${txt}</text>`;
-        const lblR = (y, txt, color) => `<text x="${x1 + w - 6}" y="${y}" text-anchor="end" fill="${color}" font-size="10.5" font-family="ui-monospace,monospace" style="paint-order:stroke;stroke:#0b1120;stroke-width:3px">${txt}</text>`;
-        out.push(lbl(Math.min(yE, yT) - 4, `Target ${this.formatNum(p.meta.tp)} (+${pctT.toFixed(2)}%)`, '#6ee7b7'));
-        out.push(lbl(Math.max(yE, yS) + 12, `Stop ${this.formatNum(p.meta.sl)} (${pctS.toFixed(2)}%)`, '#fda4af'));
-        if (st) out.push(lblR(yE + 4, `Entry ${this.formatNum(p.price)} • R:R ${st.rr === null ? '-' : st.rr.toFixed(2)}${st.peak > p.price ? ' • puncak +' + st.mfe.toFixed(1) + '%' : ''}`, '#e2e8f0'));
+        const txt = (x, y, t, color, anchor = 'start', size = 10.5) => `<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${color}" font-size="${size}" font-family="ui-monospace,monospace" style="paint-order:stroke;stroke:#0b1120;stroke-width:3px;pointer-events:none">${t}</text>`;
+        out.push(txt(x1 + 4, Math.min(yE, yT) - 5, `Target ${this.formatNum(p.meta.tp)} (+${pctT.toFixed(2)}%)`, '#6ee7b7'));
+        out.push(txt(x1 + 4, Math.max(yE, yS) + 13, `Stop ${this.formatNum(p.meta.sl)} (${pctS.toFixed(2)}%)`, '#fda4af'));
+        if (st) {
+          const info = `${this.formatNum(p.price)} • R:R ${st.rr === null ? '-' : st.rr.toFixed(2)}${st.peak > p.price ? ' • puncak +' + st.mfe.toFixed(1) + '%' : ''}`;
+          const room = plotW - (x1 + w) > info.length * 6.4 + 10;
+          out.push(room ? txt(x1 + w + 6, yE + 4, info, '#e2e8f0') : txt(x1 + 4, yE + 13 > Math.max(yE, yS) ? yE - 3 : yE + 13, info, '#e2e8f0'));
+        }
         if (sel) {
-          // pegangan tarik: garis target, garis stop, tepi kanan
-          out.push(`<rect x="${x1}" y="${yT - 4}" width="${w}" height="8" fill="transparent" style="pointer-events:auto;cursor:ns-resize" data-part="tp"/>`);
-          out.push(`<rect x="${x1}" y="${yS - 4}" width="${w}" height="8" fill="transparent" style="pointer-events:auto;cursor:ns-resize" data-part="sl"/>`);
-          out.push(`<rect x="${x1}" y="${yE - 4}" width="${w}" height="8" fill="transparent" style="pointer-events:auto;cursor:ns-resize" data-part="entry"/>`);
-          out.push(`<rect x="${x1 + w - 4}" y="${Math.min(yT, yS)}" width="8" height="${Math.abs(yS - yT)}" fill="rgba(148,163,184,0.25)" style="pointer-events:auto;cursor:ew-resize" data-part="end"/>`);
+          const cx = x1 + w / 2;
+          // garis bantu tarik (tebal 14px, tidak terlihat) + kotak pegangan kecil yang terlihat
+          const grip = (y, part, cursor) => `<rect x="${x1}" y="${y - 7}" width="${w}" height="14" fill="transparent" style="pointer-events:auto;cursor:${cursor}" data-part="${part}"/>`
+            + `<rect x="${cx - 5}" y="${y - 5}" width="10" height="10" rx="2" fill="#0b1120" stroke="#e2e8f0" stroke-width="1.5" style="pointer-events:auto;cursor:${cursor}" data-part="${part}"/>`;
+          out.push(grip(yT, 'tp', 'ns-resize'));
+          out.push(grip(yS, 'sl', 'ns-resize'));
+          out.push(grip(yE, 'entry', 'ns-resize'));
+          const yTop = Math.min(yT, yS), yBot = Math.max(yT, yS);
+          out.push(`<rect x="${x1 + w - 7}" y="${yTop}" width="14" height="${yBot - yTop}" fill="transparent" style="pointer-events:auto;cursor:ew-resize" data-part="end"/>`);
+          out.push(`<rect x="${x1 + w - 5}" y="${yE - 5}" width="10" height="10" rx="2" fill="#0b1120" stroke="#94a3b8" stroke-width="1.5" style="pointer-events:auto;cursor:ew-resize" data-part="end"/>`);
+          // tombol hapus di pojok kanan atas kotak
+          const asking = this.pendingDeleteId === p.id;
+          const bx = x1 + w - 9, by = yTop + 9;
+          out.push(`<g style="pointer-events:auto;cursor:pointer" data-part="delete"><circle cx="${bx}" cy="${by}" r="8" fill="${asking ? '#e11d48' : '#0b1120'}" stroke="#fda4af" stroke-width="1.2" data-part="delete"/>`
+            + `<path d="M${bx - 3} ${by - 3} L${bx + 3} ${by + 3} M${bx + 3} ${by - 3} L${bx - 3} ${by + 3}" stroke="#fff" stroke-width="1.6" data-part="delete"/></g>`);
+          if (asking) out.push(txt(bx - 12, by + 4, 'klik lagi untuk hapus', '#fda4af', 'end'));
         }
         out.push('</g>');
       }
@@ -1410,33 +1454,59 @@ function tradeDetailChart(cfg) {
       if (!svg._bound) {
         svg._bound = true;
         svg.addEventListener('mousedown', (ev) => this.onPositionMouseDown(ev));
+        window.addEventListener('keydown', (ev) => this.onPositionKey(ev));
       }
     },
 
     onPositionMouseDown(ev) {
-      const part = ev.target?.getAttribute?.('data-part');
-      const g = ev.target?.closest?.('[data-pos]');
-      if (!part || !g) return;
+      const t = ev.target;
+      const part = t?.getAttribute?.('data-part') || t?.closest?.('[data-part]')?.getAttribute('data-part');
+      const g = t?.closest?.('[data-pos]');
+      if (!part || !g || ev.button !== 0) return;
       ev.preventDefault(); ev.stopPropagation();
       const id = Number(g.getAttribute('data-pos'));
+      const wasSelected = this.selectedPositionId === id;
       this.selectedPositionId = id;
-      if (part === 'body') { this.drawPositions(); return; }
-      const chart = Alpine.raw(this.mainChart), ser = Alpine.raw(this.candleSeries);
-      chart.applyOptions({ handleScroll: false, handleScale: false });
-      const el = document.getElementById('tradeMainChart');
       const p = this.selectedPosition;
+      if (!p) return;
+      if (part === 'delete') { this.deleteAnnotation(p, true); return; }
+      const chart = Alpine.raw(this.mainChart), ser = Alpine.raw(this.candleSeries);
+      const el = document.getElementById('tradeMainChart');
+      chart.applyOptions({ handleScroll: false, handleScale: false });
+      const r0 = el.getBoundingClientRect();
+      const s0 = this.positionIndexes(p);
+      const orig = { price: p.price, tp: p.meta.tp, sl: p.meta.sl, bars: s0 ? s0.end - s0.start : 20, start: s0 ? s0.start : 0,
+        lg: chart.timeScale().coordinateToLogical(ev.clientX - r0.left), pr: ser.coordinateToPrice(ev.clientY - r0.top) };
+      let moved = false;
       const move = (e) => {
+        if (!moved && Math.abs(e.clientX - ev.clientX) + Math.abs(e.clientY - ev.clientY) < 3) return;
+        moved = true;
         const r = el.getBoundingClientRect();
         if (part === 'end') {
           const lg = chart.timeScale().coordinateToLogical(e.clientX - r.left);
           const s = this.positionIndexes(p);
           if (lg !== null && s) { const end = this.endFor(s.start, Math.max(1, Math.round(lg) - s.start)); p.meta.end_date = end.date; p.meta.end_time = end.time; }
+        } else if (part === 'body') {
+          // geser seluruh kotak: waktu entry + semua harga ikut bergeser
+          const lg = chart.timeScale().coordinateToLogical(e.clientX - r.left);
+          const pr = ser.coordinateToPrice(e.clientY - r.top);
+          const candles = this.payload.candles;
+          if (lg !== null && orig.lg !== null) {
+            const k = Math.min(candles.length - 1, Math.max(0, orig.start + Math.round(lg - orig.lg)));
+            const info = this.candleBarInfo(candles[k]);
+            p.bar_date = info.date; p.bar_time = info.time;
+            const end = this.endFor(k, orig.bars); p.meta.end_date = end.date; p.meta.end_time = end.time;
+          }
+          if (pr !== null && orig.pr !== null) {
+            const d = pr - orig.pr;
+            if (orig.sl + d > 0) { p.price = this.roundPrice(orig.price + d); p.meta.tp = this.roundPrice(orig.tp + d); p.meta.sl = this.roundPrice(orig.sl + d); }
+          }
         } else {
           const price = ser.coordinateToPrice(e.clientY - r.top);
           if (price !== null && price > 0) {
             const v = this.roundPrice(price);
             if (part === 'tp' && v > p.price) p.meta.tp = v;
-            if (part === 'sl' && v < p.price) p.meta.sl = v;
+            if (part === 'sl' && v < p.price && v > 0) p.meta.sl = v;
             if (part === 'entry' && v < p.meta.tp && v > p.meta.sl) p.price = v;
           }
         }
@@ -1445,9 +1515,20 @@ function tradeDetailChart(cfg) {
       const up = () => {
         window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', up);
         chart.applyOptions({ handleScroll: true, handleScale: true });
-        this.savePosition(p);
+        if (moved) this.savePosition(p);
+        else if (part === 'body' && wasSelected) { /* klik biasa: tetap terpilih */ }
+        this.drawPositions();
       };
       window.addEventListener('mousemove', move); window.addEventListener('mouseup', up);
+      this.drawPositions();
+    },
+
+    onPositionKey(e) {
+      if (!this.selectedPosition) return;
+      const tag = (e.target?.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); this.deleteAnnotation(this.selectedPosition, true); }
+      if (e.key === 'Escape') { this.selectedPositionId = null; this.drawPositions(); }
     },
 
     valueAt(series, time) {
