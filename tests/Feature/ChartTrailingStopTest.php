@@ -158,6 +158,55 @@ class ChartTrailingStopTest extends TestCase
         $this->assertEqualsWithDelta(98, $plain['stop_now'], 0.001);
     }
 
+    public function test_position_box_exits_on_trailing_before_target(): void
+    {
+        $this->intraday('XTST', [
+            ['2026-11-30 15:00:00', 100, 100, 100, 100],
+            ['2026-11-30 15:05:00', 100, 105, 100, 104],  // puncak 105 -> trailing 2% = 102
+            ['2026-12-01 09:00:00', 104, 104, 101, 103],  // low 101 sentuh 102 -> keluar trailing
+            ['2026-12-01 09:05:00', 103, 112, 103, 111],  // (target 110 baru kena di sini)
+        ]);
+        $svc = app(ChartTrailingStopService::class);
+
+        $r = $svc->simulatePosition('XTST', '2026-11-30', null, 100, 110, 95, 2, '2026-12-01 10:00:00');
+        $this->assertSame('trail', $r['exit']['reason']);
+        $this->assertEqualsWithDelta(102, $r['exit']['price'], 0.001);
+        $this->assertSame('2026-12-01 09:00:00', $r['exit']['time']);
+
+        $noTrail = $svc->simulatePosition('XTST', '2026-11-30', null, 100, 110, 95, 0, '2026-12-01 10:00:00');
+        $this->assertSame('tp', $noTrail['exit']['reason']);
+        $this->assertEqualsWithDelta(110, $noTrail['exit']['price'], 0.001);
+
+        $short = $svc->simulatePosition('XTST', '2026-11-30', null, 100, 110, 95, 0, '2026-11-30');
+        $this->assertSame('end', $short['exit']['reason']);
+        $this->assertEqualsWithDelta(104, $short['exit']['price'], 0.001);
+    }
+
+    public function test_position_box_stop_checked_before_target_in_same_bar(): void
+    {
+        $this->intraday('XTST', [
+            ['2026-11-04 09:00:00', 100, 100, 100, 100],
+            ['2026-11-04 09:05:00', 100, 111, 94, 105],   // kena target 110 dan stop 95 di bar yang sama -> stop
+        ]);
+        $r = app(ChartTrailingStopService::class)->simulatePosition('XTST', '2026-11-04', null, 100, 110, 95, null, null);
+        $this->assertSame('sl', $r['exit']['reason']);
+        $this->assertEqualsWithDelta(95, $r['exit']['price'], 0.001);
+    }
+
+    public function test_positions_endpoint_returns_own_boxes(): void
+    {
+        $user = $this->user();
+        $this->intraday('XTST', [['2026-11-04 09:00:00', 100, 100, 100, 100], ['2026-11-04 09:05:00', 100, 111, 100, 110]]);
+        $box = ChartAnnotation::create(['user_id' => $user->id, 'stock_code' => 'XTST', 'kind' => 'position', 'timeframe' => '15m',
+            'bar_date' => '2026-11-04', 'price' => 100, 'meta' => ['tp' => 105, 'sl' => 97, 'trail_pct' => 2, 'end_date' => '2026-11-10']]);
+        ChartAnnotation::create(['user_id' => $this->user()->id, 'stock_code' => 'XTST', 'kind' => 'position', 'timeframe' => '15m',
+            'bar_date' => '2026-11-04', 'price' => 100, 'meta' => ['tp' => 105, 'sl' => 97]]);
+
+        $json = $this->actingAs($user)->getJson('/chart-annotations/positions?code=xtst')->assertOk()->json();
+        $this->assertSame([(string) $box->id], array_map('strval', array_keys($json['results'])));
+        $this->assertSame('tp', $json['results'][$box->id]['exit']['reason']);
+    }
+
     public function test_falls_back_to_daily_when_no_intraday(): void
     {
         $stock = $this->seedStock('XDLY');

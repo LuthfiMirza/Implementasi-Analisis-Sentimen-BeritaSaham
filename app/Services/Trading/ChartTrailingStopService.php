@@ -66,20 +66,7 @@ class ChartTrailingStopService
         $activated = ! $usesActivation;
         $activatedAt = null;
         $tiered = $tightAfter !== null && $tightPct !== null && $tightPct > 0;
-        $code = strtoupper($code);
-        $source = null;
-        $bars = [];
-        foreach (['5m', '15m'] as $interval) {
-            $bars = $this->intradayFrom($code, $interval, $entryDate);
-            if ($bars !== [] && str_starts_with($bars[0]['t'], $entryDate)) {
-                $source = $interval;
-                break;
-            }
-        }
-        if ($source === null) {
-            $bars = $this->dailyFrom($code, $entryDate);
-            $source = '1d';
-        }
+        [$bars, $source] = $this->barsFor(strtoupper($code), $entryDate);
         if ($bars === []) {
             return null;
         }
@@ -160,6 +147,110 @@ class ChartTrailingStopService
             'last' => ['price' => $last['close'], 'time' => $last['t'], 'pct' => $pctOf($last['close'])],
             'path' => $path,
         ];
+    }
+
+    /**
+     * Simulasi kotak Posisi: target (jual limit), stop tetap, trailing X% dari puncak (opsional), batas waktu.
+     * Urutan dalam satu bar konservatif: stop dicek dulu, baru target. Gap melewati level = jual di open.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function simulatePosition(string $code, string $entryDate, ?string $entryTime, float $entry, ?float $tp, ?float $sl,
+        ?float $trailPct, ?string $endAt): ?array
+    {
+        [$bars, $source] = $this->barsFor(strtoupper($code), $entryDate);
+        if ($bars === []) {
+            return null;
+        }
+        $fillIdx = $this->fillIndex($bars, $source, $entryDate, $entryTime, $entry);
+        if ($fillIdx === null) {
+            return null;
+        }
+        $f = ($trailPct ?? 0) > 0 ? $trailPct / 100 : null;
+        $endKey = $endAt === null ? null : (strlen($endAt) <= 10 ? $endAt.' 23:59:59' : $endAt);
+
+        $stop = $sl !== null && $sl > 0 ? $sl : null;
+        $stopKind = 'sl';
+        if ($f !== null) {
+            $t0 = self::tickFloor($entry * (1 - $f));
+            if ($stop === null || $t0 > $stop) {
+                $stop = $t0;
+                $stopKind = 'trail';
+            }
+        }
+        $peak = $entry;
+        $peakTime = $bars[$fillIdx]['t'];
+        $low = $entry;
+        $path = $stop !== null ? [['t' => $bars[$fillIdx]['t'], 'stop' => $stop]] : [];
+        $exit = null;
+        $last = $bars[$fillIdx];
+        $reachedEnd = false;
+
+        for ($i = $fillIdx + 1, $n = count($bars); $i < $n; $i++) {
+            $b = $bars[$i];
+            if ($endKey !== null && $b['t'] > $endKey) {
+                $reachedEnd = true;
+                break;
+            }
+            $last = $b;
+            if ($stop !== null && $b['open'] <= $stop) {
+                $exit = ['price' => $b['open'], 'time' => $b['t'], 'reason' => $stopKind, 'gap' => true];
+            } elseif ($stop !== null && $b['low'] <= $stop) {
+                $exit = ['price' => $stop, 'time' => $b['t'], 'reason' => $stopKind, 'gap' => false];
+            } elseif ($tp !== null && $tp > 0 && $b['open'] >= $tp) {
+                $exit = ['price' => $b['open'], 'time' => $b['t'], 'reason' => 'tp', 'gap' => true];
+            } elseif ($tp !== null && $tp > 0 && $b['high'] >= $tp) {
+                $exit = ['price' => $tp, 'time' => $b['t'], 'reason' => 'tp', 'gap' => false];
+            }
+            if ($exit) {
+                $low = min($low, $exit['price']);
+                break;
+            }
+            $low = min($low, $b['low']);
+            if ($b['high'] > $peak) {
+                $peak = $b['high'];
+                $peakTime = $b['t'];
+                if ($f !== null) {
+                    $ns = self::tickFloor($peak * (1 - $f));
+                    if ($stop === null || $ns > $stop) {
+                        $stop = $ns;
+                        $stopKind = 'trail';
+                        $path[] = ['t' => $b['t'], 'stop' => $stop];
+                    }
+                }
+            }
+        }
+        if (! $exit && $reachedEnd && $last !== $bars[$fillIdx]) {
+            $exit = ['price' => $last['close'], 'time' => $last['t'], 'reason' => 'end', 'gap' => false];
+        }
+
+        $pctOf = fn (float $p): float => round(($p / $entry - 1) * 100, 2);
+
+        return [
+            'source' => $source,
+            'fill_time' => $bars[$fillIdx]['t'],
+            'entry' => $entry,
+            'peak' => ['price' => $peak, 'time' => $peakTime, 'pct' => $pctOf($peak)],
+            'low' => ['price' => $low, 'pct' => $pctOf($low)],
+            'exit' => $exit ? $exit + ['pct' => $pctOf($exit['price'])] : null,
+            'open' => $exit === null,
+            'stop_now' => $exit ? null : $stop,
+            'last' => ['price' => $last['close'], 'time' => $last['t'], 'pct' => $pctOf($last['close'])],
+            'path' => $path,
+        ];
+    }
+
+    /** @return array{0: list<array{t: string, open: float, high: float, low: float, close: float}>, 1: string} */
+    private function barsFor(string $code, string $entryDate): array
+    {
+        foreach (['5m', '15m'] as $interval) {
+            $bars = $this->intradayFrom($code, $interval, $entryDate);
+            if ($bars !== [] && str_starts_with($bars[0]['t'], $entryDate)) {
+                return [$bars, $interval];
+            }
+        }
+
+        return [$this->dailyFrom($code, $entryDate), '1d'];
     }
 
     /** @param list<array{t: string, open: float, high: float, low: float, close: float}> $bars */

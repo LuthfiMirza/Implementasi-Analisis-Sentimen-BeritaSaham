@@ -39,6 +39,7 @@
        quoteUrl: '{{ url('/api/stocks/' . $ticker . '/quote') }}',
        annotationsUrl: '{{ route('chart-annotations.index') }}',
       trailingUrl: '{{ route('chart-annotations.trailing') }}',
+      positionsUrl: '{{ route('chart-annotations.positions') }}',
        csrf: '{{ csrf_token() }}',
        initialPayload: @js($initialChart)
      })"
@@ -372,19 +373,23 @@
             <div><span class="text-slate-500">Target</span> <span class="text-emerald-300" x-text="'+' + positionStats.tpPct.toFixed(2) + '%'"></span></div>
             <div><span class="text-slate-500">Stop</span> <span class="text-rose-300" x-text="positionStats.slPct.toFixed(2) + '%'"></span></div>
             <div><span class="text-slate-500">R:R</span> <span class="text-slate-100" x-text="positionStats.rr === null ? '-' : positionStats.rr.toFixed(2)"></span></div>
-            <div><span class="text-slate-500">Puncak</span> <span class="text-amber-300" x-text="formatNum(positionStats.peak) + ' (' + (positionStats.mfe >= 0 ? '+' : '') + positionStats.mfe.toFixed(2) + '%)'"></span></div>
+            <div><span class="text-slate-500">Puncak kotak</span> <span class="text-amber-300" x-text="formatNum(positionStats.peak) + ' (' + (positionStats.mfe >= 0 ? '+' : '') + positionStats.mfe.toFixed(2) + '%)'"></span></div>
             <div><span class="text-slate-500">Terendah</span> <span class="text-rose-300" x-text="formatNum(positionStats.low) + ' (' + positionStats.mae.toFixed(2) + '%)'"></span></div>
-            <div><span class="text-slate-500">Trailing dari puncak</span> <span class="text-orange-300" x-text="formatNum(positionStats.trailLevel) + ' (' + (positionStats.trailLevelPct >= 0 ? '+' : '') + positionStats.trailLevelPct.toFixed(2) + '%)'"></span></div>
+            <div><span class="text-slate-500">TS dari puncak kotak</span> <span class="text-orange-300" x-text="formatNum(positionStats.trailLevel) + ' (' + (positionStats.trailLevelPct >= 0 ? '+' : '') + positionStats.trailLevelPct.toFixed(2) + '%)'"></span></div>
             <div><span class="text-slate-500">Terakhir</span> <span :class="positionStats.lastPct >= 0 ? 'text-emerald-300' : 'text-rose-300'" x-text="formatNum(positionStats.last) + ' (' + (positionStats.lastPct >= 0 ? '+' : '') + positionStats.lastPct.toFixed(2) + '%)'"></span></div>
             <div><span class="text-slate-500">Dari puncak</span> <span class="text-slate-200" x-text="positionStats.fromPeakPct.toFixed(2) + '%'"></span></div>
           </div>
         </template>
-        <template x-if="positionStats">
+        <template x-if="positionResults[selectedPosition.id]">
           <p class="mt-1.5 text-slate-300">
-            <span class="text-slate-500">Hasil aturan:</span>
-            <span x-text="positionStats.outcomeText"></span>
-            <span class="text-slate-500" x-text="' • trailing ' + selectedPosition.meta.trail_pct + '% (close di bawah puncak − trailing): ' + positionStats.trailText"></span>
+            <span class="text-slate-500">Hasil (data <span x-text="positionResults[selectedPosition.id].source"></span>, sentuh harga):</span>
+            <span class="font-semibold" :class="positionResultPct(selectedPosition) >= 0 ? 'text-emerald-300' : 'text-rose-300'" x-text="positionResultText(selectedPosition)"></span>
+            <span class="text-slate-500" x-text="' • puncak ' + formatNum(positionResults[selectedPosition.id].peak.price) + ' (+' + positionResults[selectedPosition.id].peak.pct.toFixed(2) + '%, ' + positionResults[selectedPosition.id].peak.time.slice(5, 16) + ')'"></span>
+            <span class="text-slate-500" x-show="!(selectedPosition.meta.trail_pct > 0)"> • trailing mati (isi 0 = tanpa trailing)</span>
           </p>
+        </template>
+        <template x-if="!positionResults[selectedPosition.id] && positionStats">
+          <p class="mt-1.5 text-slate-300"><span class="text-slate-500">Hasil (perkiraan dari candle di layar):</span> <span x-text="positionStats.outcomeText"></span></p>
         </template>
       </div>
     </template>
@@ -558,6 +563,72 @@
       </datalist>
       <p class="text-[11px] text-slate-500 mt-2">Hasil posisi belum dipotong biaya. Tanda disimpan per saham dan muncul di semua trade {{ $ticker }}.
         Klik ikon mata untuk melihat garis & TS satu tanda saja di chart.</p>
+
+      <template x-if="positionJournal.length">
+        <div class="mt-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            <h3 class="text-xs font-semibold text-slate-300">Jurnal kotak Posisi (masuk → keluar)</h3>
+            <p class="text-[11px] text-slate-400" x-show="positionJournalSummary">
+              <span x-text="positionJournalSummary?.n"></span> posisi • rata-rata
+              <span :class="(positionJournalSummary?.avg ?? 0) >= 0 ? 'text-emerald-300' : 'text-rose-300'" x-text="((positionJournalSummary?.avg ?? 0) >= 0 ? '+' : '') + (positionJournalSummary?.avg ?? 0).toFixed(2) + '%'"></span>
+              • untung <span x-text="positionJournalSummary?.win"></span>%
+            </p>
+          </div>
+          <table class="w-full text-xs">
+            <thead>
+              <tr class="text-slate-500 border-b border-slate-800">
+                <th class="text-left py-1 pr-3 font-medium">Masuk</th>
+                <th class="text-left py-1 pr-3 font-medium">Rencana</th>
+                <th class="text-left py-1 pr-3 font-medium">Keluar</th>
+                <th class="text-right py-1 pr-3 font-medium">Hasil</th>
+                <th class="text-left py-1 pr-3 font-medium">Pola / catatan</th>
+                <th class="py-1"></th>
+              </tr>
+            </thead>
+            <tbody>
+              <template x-for="p in positionJournal" :key="p.id">
+                <tr class="border-b border-slate-800/60" :class="selectedPositionId === p.id ? 'bg-emerald-500/10' : ''">
+                  <td class="py-1.5 pr-3 font-mono whitespace-nowrap">
+                    <span class="text-slate-300" x-text="(p.bar_time ? p.bar_time.slice(0, 16) : p.bar_date)"></span>
+                    <span class="text-slate-100" x-text="' @' + formatNum(p.price)"></span>
+                  </td>
+                  <td class="py-1.5 pr-3 font-mono text-slate-400 whitespace-nowrap"
+                      x-text="'T ' + formatNum(p.meta.tp) + ' (+' + ((p.meta.tp / p.price - 1) * 100).toFixed(1) + '%) • S ' + formatNum(p.meta.sl) + ' (' + ((p.meta.sl / p.price - 1) * 100).toFixed(1) + '%)' + (p.meta.trail_pct > 0 ? ' • TS ' + p.meta.trail_pct + '%' : '')"></td>
+                  <td class="py-1.5 pr-3 font-mono">
+                    <template x-if="positionResults[p.id]?.exit">
+                      <span>
+                        <span class="text-slate-300" x-text="positionResults[p.id].exit.time.slice(0, 16) + ' @' + formatNum(positionResults[p.id].exit.price)"></span>
+                        <span class="text-slate-500" x-text="' • ' + positionReasonLabel(p)"></span>
+                      </span>
+                    </template>
+                    <template x-if="positionResults[p.id] && !positionResults[p.id].exit">
+                      <span class="text-sky-300" x-text="'masih jalan' + (positionResults[p.id].stop_now ? ' • stop ' + formatNum(positionResults[p.id].stop_now) : '')"></span>
+                    </template>
+                  </td>
+                  <td class="py-1.5 pr-3 text-right font-mono" :class="(positionResultPct(p) ?? 0) >= 0 ? 'text-emerald-300' : 'text-rose-300'"
+                      x-text="positionResultPct(p) === null ? '-' : ((positionResultPct(p) >= 0 ? '+' : '') + positionResultPct(p).toFixed(2) + '%')"></td>
+                  <td class="py-1.5 pr-3">
+                    <input type="text" maxlength="255" list="patternOptions" :value="p.note || ''" @change="saveNote(p, $event.target.value)" placeholder="pola, mis. jenuh jual"
+                           class="w-full border border-slate-700 hover:border-slate-500 focus:border-cyan-500 rounded px-1.5 py-0.5 text-xs"
+                           style="min-width:170px;background:#0b1120;color:#e2e8f0">
+                  </td>
+                  <td class="py-1.5 text-right whitespace-nowrap">
+                    <button type="button" @click="focusPosition(p)" class="mr-2 text-slate-500 hover:text-emerald-300" title="Tampilkan & pilih kotak ini di chart">
+                      <x-heroicon-o-eye class="w-3.5 h-3.5" />
+                    </button>
+                    <button type="button" @click="deleteAnnotation(p)" class="hover:text-rose-300 inline-flex items-center gap-1"
+                            :class="pendingDeleteId === p.id ? 'text-rose-400' : 'text-slate-500'" title="Hapus kotak (klik 2x)">
+                      <span x-show="pendingDeleteId === p.id" class="text-[11px]">klik lagi</span>
+                      <x-heroicon-o-trash class="w-3.5 h-3.5" />
+                    </button>
+                  </td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+          <p class="text-[11px] text-slate-500 mt-1">Keluar dihitung dari data 5 menit: stop/trailing dicek dulu, baru target (kalau kena di bar yang sama, dianggap stop duluan). Trailing diukur dari harga tertinggi sejak masuk. Belum termasuk biaya.</p>
+        </div>
+      </template>
 
       <template x-if="patternSummary.length">
         <div class="mt-4">
@@ -823,6 +894,8 @@ function tradeDetailChart(cfg) {
     nativeFullscreen: false,
     annotationsUrl: cfg.annotationsUrl,
     trailingUrl: cfg.trailingUrl,
+    positionsUrl: cfg.positionsUrl,
+    positionResults: {},
     magnet: (() => { try { return localStorage.getItem('chart.magnet') !== '0'; } catch (e) { return true; } })(),
     ruler: (() => { try { return localStorage.getItem('chart.ruler') !== '0'; } catch (e) { return true; } })(),
     trailPct: (() => { try { return Number(localStorage.getItem('chart.trailPct')) || 5; } catch (e) { return 5; } })(),
@@ -1301,6 +1374,7 @@ function tradeDetailChart(cfg) {
         this.lastClose = data.last_close;
         this.applyMarkers();
         this.loadTrailing();
+        this.loadPositionResults();
       } catch (e) { /* tidak fatal */ }
     },
 
@@ -1359,6 +1433,7 @@ function tradeDetailChart(cfg) {
         this.annotations = this.annotations.filter((x) => x.id !== a.id);
         if (this.selectedPositionId === a.id) this.selectedPositionId = null;
         if (a.kind === 'buy') delete this.trailing[a.id];
+        if (a.kind === 'position') delete this.positionResults[a.id];
         this.applyMarkers();
       }
     },
@@ -1723,6 +1798,7 @@ function tradeDetailChart(cfg) {
       });
       if (!res.ok) { this.annotationError = 'Gagal menyimpan posisi (' + res.status + ').'; return; }
       const saved = await res.json();
+      setTimeout(() => this.loadPositionResults(), 0);
       this.annotations.push(saved);
       this.selectedPositionId = saved.id;
       this.annotateMode = null;
@@ -1742,6 +1818,8 @@ function tradeDetailChart(cfg) {
         this.drawPositions();
       } else if (!res.ok) {
         this.annotationError = 'Gagal menyimpan posisi (' + res.status + ').';
+      } else {
+        this.loadPositionResults();
       }
     },
 
@@ -1821,6 +1899,55 @@ function tradeDetailChart(cfg) {
       };
     },
 
+    async loadPositionResults() {
+      if (!this.positionsTool.length) { this.positionResults = {}; return; }
+      try {
+        const res = await fetch(`${this.positionsUrl}?code=${encodeURIComponent(this.ticker)}`, { headers: { 'Accept': 'application/json' } });
+        if (!res.ok) return;
+        this.positionResults = (await res.json()).results || {};
+        this.drawPositions();
+      } catch (e) { /* tidak fatal */ }
+    },
+
+    positionResultPct(p) {
+      const r = this.positionResults[p.id];
+      return r ? (r.exit ? r.exit.pct : r.last.pct) : null;
+    },
+
+    positionReasonLabel(p) {
+      const r = this.positionResults[p.id];
+      if (!r || !r.exit) return '';
+      return ({ tp: 'kena target', sl: 'kena stop', trail: 'kena trailing ' + (p.meta.trail_pct || 0) + '% dari puncak', end: 'batas waktu kotak (tutup)' })[r.exit.reason] + (r.exit.gap ? ', buka gap' : '');
+    },
+
+    positionResultText(p) {
+      const r = this.positionResults[p.id];
+      if (!r) return '';
+      const sg = (x) => (x >= 0 ? '+' : '') + x.toFixed(2) + '%';
+      if (r.exit) return `keluar ${this.formatNum(r.exit.price)} (${sg(r.exit.pct)}) ${r.exit.time.slice(5, 16)}, ${this.positionReasonLabel(p)}`;
+      return `masih jalan • ${r.stop_now ? 'stop sekarang ' + this.formatNum(r.stop_now) : 'tanpa stop'} • terakhir ${this.formatNum(r.last.price)} (${sg(r.last.pct)})`;
+    },
+
+    get positionJournal() {
+      return this.positionsTool.slice().sort((x, y) => (this.annoKey(x) < this.annoKey(y) ? -1 : 1));
+    },
+
+    get positionJournalSummary() {
+      const xs = this.positionsTool.map((p) => this.positionResultPct(p)).filter((x) => x !== null);
+      return xs.length ? { n: xs.length, avg: xs.reduce((a, b) => a + b, 0) / xs.length, win: Math.round(100 * xs.filter((x) => x > 0).length / xs.length) } : null;
+    },
+
+    focusPosition(p) {
+      this.selectedPositionId = p.id;
+      const idx = this.positionIndexes(p);
+      if (idx && this.mainChart) {
+        const span = Math.max(10, idx.end - idx.start);
+        Alpine.raw(this.mainChart).timeScale().setVisibleLogicalRange({ from: idx.start - span, to: idx.end + Math.ceil(span / 2) });
+      }
+      document.getElementById('tradeMainChart')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      this.drawPositions();
+    },
+
     get positionStats() { return this.selectedPosition ? this.statsFor(this.selectedPosition) : null; },
 
     drawPositions() {
@@ -1857,7 +1984,35 @@ function tradeDetailChart(cfg) {
         out.push(`<rect x="${x1}" y="${Math.min(yE, yT)}" width="${w}" height="${Math.abs(yT - yE)}" fill="rgba(16,185,129,${sel ? 0.22 : 0.14})" stroke="rgba(16,185,129,0.6)" stroke-width="${sel ? 1.5 : 0.5}" style="pointer-events:auto;cursor:pointer" data-part="body"/>`);
         out.push(`<rect x="${x1}" y="${Math.min(yE, yS)}" width="${w}" height="${Math.abs(yS - yE)}" fill="rgba(244,63,94,${sel ? 0.22 : 0.14})" stroke="rgba(244,63,94,0.6)" stroke-width="${sel ? 1.5 : 0.5}" style="pointer-events:auto;cursor:pointer" data-part="body"/>`);
         out.push(`<line x1="${x1}" x2="${x1 + w}" y1="${yE}" y2="${yE}" stroke="#e2e8f0" stroke-width="1.5"/>`);
-        if (st && st.trailLevel && st.peak > p.price) {
+        const pr = this.positionResults[p.id];
+        if (pr) {
+          // garis stop (trailing) bertangga dari mesin 5 menit + titik keluar
+          const xOf = (t) => {
+            const ct = this.annotationCandleTime({ bar_date: t.slice(0, 10), bar_time: t.length > 10 ? t : null });
+            const k = ct === null ? undefined : this.candleIndex.get(String(ct));
+            return k === undefined ? null : ts.logicalToCoordinate(k);
+          };
+          const xEnd = pr.exit ? xOf(pr.exit.time) : x1 + w;
+          for (let i = 0; i < (pr.path || []).length; i++) {
+            const xa = xOf(pr.path[i].t), xb = i + 1 < pr.path.length ? xOf(pr.path[i + 1].t) : xEnd;
+            const yy = ser.priceToCoordinate(pr.path[i].stop);
+            if (xa === null || xb === null || yy === null) continue;
+            out.push(`<line x1="${xa}" x2="${Math.max(xa, xb)}" y1="${yy}" y2="${yy}" stroke="#fb923c" stroke-width="1.3" stroke-dasharray="4 2"/>`);
+            if (i + 1 < pr.path.length) {
+              const yn = ser.priceToCoordinate(pr.path[i + 1].stop);
+              if (yn !== null && xb !== null) out.push(`<line x1="${xb}" x2="${xb}" y1="${yy}" y2="${yn}" stroke="#fb923c" stroke-width="1.3" stroke-dasharray="4 2"/>`);
+            }
+          }
+          if (pr.exit && xEnd !== null) {
+            const ye = ser.priceToCoordinate(pr.exit.price);
+            if (ye !== null) {
+              const col = pr.exit.pct >= 0 ? '#34d399' : '#fb7185';
+              out.push(`<circle cx="${xEnd}" cy="${ye}" r="5" fill="${col}" stroke="#0b1120" stroke-width="2"/>`);
+              out.push(`<text x="${xEnd + 8}" y="${ye + 4}" fill="${col}" font-size="10.5" font-family="ui-monospace,monospace" style="paint-order:stroke;stroke:#0b1120;stroke-width:3px;pointer-events:none">keluar ${this.formatNum(pr.exit.price)} (${pr.exit.pct >= 0 ? '+' : ''}${pr.exit.pct.toFixed(1)}%)</text>`);
+            }
+          }
+        }
+        if (!pr && st && st.trailLevel && st.peak > p.price) {
           const yTr = ser.priceToCoordinate(st.trailLevel), yPk = ser.priceToCoordinate(st.peak);
           if (yTr !== null) out.push(`<line x1="${x1}" x2="${x1 + w}" y1="${yTr}" y2="${yTr}" stroke="#fb923c" stroke-width="1.2" stroke-dasharray="5 3"/>`);
           if (yPk !== null) out.push(`<line x1="${x1}" x2="${x1 + w}" y1="${yPk}" y2="${yPk}" stroke="#fbbf24" stroke-width="0.8" stroke-dasharray="2 3"/>`);

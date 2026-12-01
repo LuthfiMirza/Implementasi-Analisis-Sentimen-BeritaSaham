@@ -70,6 +70,23 @@ class ChartAnnotationController extends Controller
         ]);
     }
 
+    /** Hasil tiap kotak Posisi user (target / stop / trailing / batas waktu) memakai data 5 menit. */
+    public function positions(Request $request, ChartTrailingStopService $svc): JsonResponse
+    {
+        $code = strtoupper((string) $request->validate(['code' => 'required|string|max:12'])['code']);
+        $rows = ChartAnnotation::where('user_id', auth()->id())->where('stock_code', $code)->where('kind', 'position')->get();
+
+        $results = [];
+        foreach ($rows as $a) {
+            $m = (array) $a->meta;
+            $results[$a->id] = $svc->simulatePosition($code, $a->bar_date->format('Y-m-d'), $a->bar_time?->format('Y-m-d H:i:s'),
+                (float) $a->price, isset($m['tp']) ? (float) $m['tp'] : null, isset($m['sl']) ? (float) $m['sl'] : null,
+                isset($m['trail_pct']) ? (float) $m['trail_pct'] : null, $m['end_time'] ?? ($m['end_date'] ?? null));
+        }
+
+        return response()->json(['code' => $code, 'results' => (object) $results]);
+    }
+
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
