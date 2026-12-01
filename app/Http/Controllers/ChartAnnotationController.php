@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ChartAnnotation;
 use App\Models\Stock;
 use App\Models\StockPrice;
+use App\Services\Trading\ChartTrailingStopService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -27,6 +28,26 @@ class ChartAnnotationController extends Controller
             'last_close' => $this->lastClose($code),
             'annotations' => $rows->map(fn (ChartAnnotation $a) => $this->present($a))->values(),
         ]);
+    }
+
+    /** Jual otomatis: simulasi trailing stop X% dari puncak untuk tiap tanda Beli user di saham ini. */
+    public function trailing(Request $request, ChartTrailingStopService $svc): JsonResponse
+    {
+        $data = $request->validate([
+            'code' => 'required|string|max:12',
+            'pct' => 'required|numeric|min:0.5|max:50',
+            'trigger' => 'nullable|in:low,close',
+        ]);
+        $code = strtoupper($data['code']);
+        $buys = ChartAnnotation::where('user_id', auth()->id())->where('stock_code', $code)->where('kind', 'buy')->get();
+
+        $results = [];
+        foreach ($buys as $a) {
+            $results[$a->id] = $svc->simulate($code, $a->bar_date->format('Y-m-d'), $a->bar_time?->format('Y-m-d H:i:s'),
+                (float) $a->price, (float) $data['pct'], $data['trigger'] ?? 'low');
+        }
+
+        return response()->json(['code' => $code, 'pct' => (float) $data['pct'], 'results' => (object) $results]);
     }
 
     public function store(Request $request): JsonResponse

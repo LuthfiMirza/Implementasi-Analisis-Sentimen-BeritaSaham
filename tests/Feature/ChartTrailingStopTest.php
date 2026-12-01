@@ -1,0 +1,115 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\ChartAnnotation;
+use App\Models\StockPrice;
+use App\Services\Trading\ChartTrailingStopService;
+use Illuminate\Support\Facades\DB;
+use Tests\TestCase;
+
+class ChartTrailingStopTest extends TestCase
+{
+    /** @param list<array{0: string, 1: float, 2: float, 3: float, 4: float}> $bars [time, o, h, l, c] */
+    private function intraday(string $code, array $bars, string $interval = '5m'): void
+    {
+        foreach ($bars as [$t, $o, $h, $l, $c]) {
+            DB::table('intraday_prices')->insert(['stock_code' => $code, 'interval' => $interval, 'bar_time' => $t,
+                'open' => $o, 'high' => $h, 'low' => $l, 'close' => $c, 'volume' => 1000, 'source' => 'test',
+                'created_at' => now(), 'updated_at' => now()]);
+        }
+    }
+
+    public function test_tick_floor_follows_idx_price_bands(): void
+    {
+        $this->assertSame(103.0, ChartTrailingStopService::tickFloor(103.88));
+        $this->assertSame(498.0, ChartTrailingStopService::tickFloor(499.5));
+        $this->assertSame(1995.0, ChartTrailingStopService::tickFloor(1999));
+        $this->assertSame(4990.0, ChartTrailingStopService::tickFloor(4999));
+        $this->assertSame(9975.0, ChartTrailingStopService::tickFloor(9999));
+    }
+
+    public function test_trails_from_peak_and_sells_when_low_touches_stop(): void
+    {
+        $this->intraday('XTST', [
+            ['2026-11-04 09:00:00', 100, 101, 99, 100],   // terisi di 100
+            ['2026-11-04 09:05:00', 100, 106, 100, 105],  // puncak 106 -> stop 2% = floor(103,88) = 103
+            ['2026-11-04 09:10:00', 105, 110, 103, 104],  // low sentuh 103 -> jual 103 (high 110 di bar ini tidak dihitung)
+            ['2026-11-04 09:15:00', 104, 120, 104, 119],
+        ]);
+
+        $r = app(ChartTrailingStopService::class)->simulate('XTST', '2026-11-04', null, 100, 2);
+
+        $this->assertSame('5m', $r['source']);
+        $this->assertSame('2026-11-04 09:00:00', $r['fill_time']);
+        $this->assertEqualsWithDelta(106, $r['peak']['price'], 0.001);
+        $this->assertEqualsWithDelta(103, $r['exit']['price'], 0.001);
+        $this->assertSame('2026-11-04 09:10:00', $r['exit']['time']);
+        $this->assertEqualsWithDelta(3.0, $r['exit']['pct'], 0.001);
+        $this->assertFalse($r['open']);
+        $this->assertSame([98.0, 103.0], array_column($r['path'], 'stop'));
+    }
+
+    public function test_gap_down_sells_at_open_and_entry_time_is_respected(): void
+    {
+        $this->intraday('XTST', [
+            ['2026-11-04 09:00:00', 100, 100, 95, 96],    // sebelum jam tanda: diabaikan walau mencakup harga
+            ['2026-11-04 10:00:00', 96, 100, 96, 100],    // terisi di sini (tanda jam 10:00)
+            ['2026-11-04 10:05:00', 100, 110, 100, 110],  // puncak 110 -> stop 5% = 104
+            ['2026-11-05 09:00:00', 101, 102, 99, 100],   // buka gap di bawah stop -> jual di open 101
+        ]);
+
+        $r = app(ChartTrailingStopService::class)->simulate('XTST', '2026-11-04', '2026-11-04 10:00:00', 100, 5);
+
+        $this->assertSame('2026-11-04 10:00:00', $r['fill_time']);
+        $this->assertEqualsWithDelta(101, $r['exit']['price'], 0.001);
+        $this->assertTrue($r['exit']['gap']);
+    }
+
+    public function test_close_trigger_and_open_position(): void
+    {
+        $this->intraday('XTST', [
+            ['2026-11-04 09:00:00', 100, 100, 100, 100],
+            ['2026-11-04 09:05:00', 100, 110, 100, 109],  // stop 2% = 107
+            ['2026-11-04 09:10:00', 109, 109, 106, 108],  // low di bawah stop, tapi close 108 > 107: tetap pegang
+        ]);
+
+        $r = app(ChartTrailingStopService::class)->simulate('XTST', '2026-11-04', null, 100, 2, 'close');
+
+        $this->assertTrue($r['open']);
+        $this->assertNull($r['exit']);
+        $this->assertEqualsWithDelta(107, $r['stop_now'], 0.001);
+    }
+
+    public function test_falls_back_to_daily_when_no_intraday(): void
+    {
+        $stock = $this->seedStock('XDLY');
+        foreach ([['2026-11-04', 100, 102, 98, 100], ['2026-11-05', 101, 120, 101, 118], ['2026-11-06', 118, 118, 100, 101]] as [$d, $o, $h, $l, $c]) {
+            StockPrice::create(['stock_id' => $stock->id, 'price_date' => $d, 'open' => $o, 'high' => $h, 'low' => $l, 'close' => $c, 'volume' => 1, 'source' => 'test']);
+        }
+
+        $r = app(ChartTrailingStopService::class)->simulate('XDLY', '2026-11-04', null, 100, 5);
+
+        $this->assertSame('1d', $r['source']);
+        $this->assertEqualsWithDelta(120, $r['peak']['price'], 0.001);
+        $this->assertEqualsWithDelta(114, $r['exit']['price'], 0.001);  // floor(120 * 0,95) = 114
+        $this->assertSame('2026-11-06', $r['exit']['time']);
+    }
+
+    public function test_endpoint_returns_result_per_buy_mark_of_own_user(): void
+    {
+        $user = $this->user();
+        $other = $this->user();
+        $this->intraday('XTST', [['2026-11-04 09:00:00', 100, 100, 100, 100], ['2026-11-04 09:05:00', 100, 100, 90, 92]]);
+        $buy = ChartAnnotation::create(['user_id' => $user->id, 'stock_code' => 'XTST', 'kind' => 'buy', 'timeframe' => '1d', 'bar_date' => '2026-11-04', 'price' => 100]);
+        ChartAnnotation::create(['user_id' => $user->id, 'stock_code' => 'XTST', 'kind' => 'sell', 'timeframe' => '1d', 'bar_date' => '2026-11-04', 'price' => 95]);
+        ChartAnnotation::create(['user_id' => $other->id, 'stock_code' => 'XTST', 'kind' => 'buy', 'timeframe' => '1d', 'bar_date' => '2026-11-04', 'price' => 100]);
+
+        $json = $this->actingAs($user)->getJson('/chart-annotations/trailing?code=xtst&pct=2')->assertOk()->json();
+
+        $this->assertSame([(string) $buy->id], array_map('strval', array_keys($json['results'])));
+        $this->assertEqualsWithDelta(98, $json['results'][$buy->id]['exit']['price'], 0.001);
+
+        $this->actingAs($user)->getJson('/chart-annotations/trailing?code=XTST&pct=0')->assertUnprocessable();
+    }
+}

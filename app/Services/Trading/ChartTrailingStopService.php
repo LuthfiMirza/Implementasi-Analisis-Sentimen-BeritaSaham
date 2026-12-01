@@ -1,0 +1,201 @@
+<?php
+
+namespace App\Services\Trading;
+
+use App\Models\Stock;
+use App\Models\StockPrice;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+
+/**
+ * Simulasi trailing stop dari tanda Beli user: lacak puncak tertinggi sejak beli, jual saat harga turun
+ * X% dari puncak. Memakai data 5 menit bila ada (lalu 15 menit, lalu harian).
+ *
+ * Aturan (sengaja konservatif, tanpa mengintip urutan di dalam satu bar):
+ * - Titik isi: bar pertama pada hari beli (mulai jam tanda, kalau ada) yang rentangnya mencakup harga beli.
+ *   Pada data harian, pelacakan mulai hari bursa berikutnya.
+ * - Tiap bar: cek stop dulu dengan puncak SEBELUM bar itu, baru puncak diperbarui dengan high bar itu.
+ * - Pemicu 'low': open <= stop -> jual di open (gap), low <= stop -> jual di level stop.
+ *   Pemicu 'close': close <= stop -> jual di close.
+ * - Level stop dibulatkan ke bawah sesuai fraksi harga BEI.
+ */
+class ChartTrailingStopService
+{
+    /** @var array<string, list<array{t: string, open: float, high: float, low: float, close: float}>> */
+    private array $cache = [];
+
+    public static function tickSize(float $price): int
+    {
+        return match (true) {
+            $price < 200 => 1,
+            $price < 500 => 2,
+            $price < 2000 => 5,
+            $price < 5000 => 10,
+            default => 25,
+        };
+    }
+
+    public static function tickFloor(float $price): float
+    {
+        $tick = self::tickSize($price);
+
+        return floor($price / $tick + 1e-9) * $tick;
+    }
+
+    /**
+     * @return array<string, mixed>|null null bila tidak ada data harga setelah tanggal beli
+     */
+    public function simulate(string $code, string $entryDate, ?string $entryTime, float $entryPrice, float $pct, string $trigger = 'low'): ?array
+    {
+        $code = strtoupper($code);
+        $source = null;
+        $bars = [];
+        foreach (['5m', '15m'] as $interval) {
+            $bars = $this->intradayFrom($code, $interval, $entryDate);
+            if ($bars !== [] && str_starts_with($bars[0]['t'], $entryDate)) {
+                $source = $interval;
+                break;
+            }
+        }
+        if ($source === null) {
+            $bars = $this->dailyFrom($code, $entryDate);
+            $source = '1d';
+        }
+        if ($bars === []) {
+            return null;
+        }
+
+        $fillIdx = $this->fillIndex($bars, $source, $entryDate, $entryTime, $entryPrice);
+        if ($fillIdx === null) {
+            return null;
+        }
+
+        $f = $pct / 100;
+        $peak = $entryPrice;
+        $peakTime = $bars[$fillIdx]['t'];
+        $stop = self::tickFloor($peak * (1 - $f));
+        $path = [['t' => $bars[$fillIdx]['t'], 'stop' => $stop]];
+        $exit = null;
+        $last = $bars[$fillIdx];
+
+        for ($i = $fillIdx + 1, $n = count($bars); $i < $n; $i++) {
+            $b = $bars[$i];
+            $last = $b;
+            if ($trigger === 'close') {
+                if ($b['close'] <= $stop) {
+                    $exit = ['price' => $b['close'], 'time' => $b['t'], 'gap' => false];
+                }
+            } elseif ($b['open'] <= $stop) {
+                $exit = ['price' => $b['open'], 'time' => $b['t'], 'gap' => true];
+            } elseif ($b['low'] <= $stop) {
+                $exit = ['price' => $stop, 'time' => $b['t'], 'gap' => false];
+            }
+            if ($exit) {
+                break;
+            }
+            if ($b['high'] > $peak) {
+                $peak = $b['high'];
+                $peakTime = $b['t'];
+                $newStop = self::tickFloor($peak * (1 - $f));
+                if ($newStop > $stop) {
+                    $stop = $newStop;
+                    $path[] = ['t' => $b['t'], 'stop' => $stop];
+                }
+            }
+        }
+
+        $pctOf = fn (float $p): float => round(($p / $entryPrice - 1) * 100, 2);
+
+        return [
+            'source' => $source,
+            'fill_time' => $bars[$fillIdx]['t'],
+            'entry' => $entryPrice,
+            'pct' => $pct,
+            'trigger' => $trigger,
+            'peak' => ['price' => $peak, 'time' => $peakTime, 'pct' => $pctOf($peak)],
+            'exit' => $exit ? $exit + ['pct' => $pctOf($exit['price'])] : null,
+            'open' => $exit === null,
+            'stop_now' => $exit ? null : $stop,
+            'last' => ['price' => $last['close'], 'time' => $last['t'], 'pct' => $pctOf($last['close'])],
+            'path' => $path,
+        ];
+    }
+
+    /** @param list<array{t: string, open: float, high: float, low: float, close: float}> $bars */
+    private function fillIndex(array $bars, string $source, string $entryDate, ?string $entryTime, float $price): ?int
+    {
+        if ($source === '1d') {
+            // harian: tidak tahu jam beli, anggap terisi di hari itu dan pelacakan mulai besoknya
+            return str_starts_with($bars[0]['t'], $entryDate) ? 0 : null;
+        }
+        $lastOfDay = null;
+        foreach ($bars as $i => $b) {
+            if (! str_starts_with($b['t'], $entryDate)) {
+                break;
+            }
+            $lastOfDay = $i;
+            if ($entryTime !== null && $b['t'] < $entryTime) {
+                continue;
+            }
+            if ($b['low'] <= $price && $price <= $b['high']) {
+                return $i;
+            }
+        }
+
+        // harga tidak tersentuh di data intraday: anggap beli di bar terakhir hari itu (close)
+        return $lastOfDay;
+    }
+
+    /** @return list<array{t: string, open: float, high: float, low: float, close: float}> */
+    private function intradayFrom(string $code, string $interval, string $fromDate): array
+    {
+        $key = "$code|$interval|$fromDate";
+        if (isset($this->cache[$key])) {
+            return $this->cache[$key];
+        }
+        if (! Schema::hasTable('intraday_prices')) {
+            return $this->cache[$key] = [];
+        }
+        $rows = DB::table('intraday_prices')->where('stock_code', $code)->where('interval', $interval)
+            ->where('bar_time', '>=', $fromDate.' 00:00:00')->orderBy('bar_time')->limit(30000)
+            ->get(['bar_time', 'open', 'high', 'low', 'close']);
+
+        $out = [];
+        foreach ($rows as $r) {
+            $c = (float) $r->close;
+            if ($c <= 0) {
+                continue;
+            }
+            $o = (float) ($r->open ?: $c);
+            $out[] = ['t' => (string) $r->bar_time, 'open' => $o,
+                'high' => max((float) $r->high, $o, $c), 'low' => min((float) ($r->low ?: $c), $o, $c), 'close' => $c];
+        }
+
+        return $this->cache[$key] = $out;
+    }
+
+    /** @return list<array{t: string, open: float, high: float, low: float, close: float}> */
+    private function dailyFrom(string $code, string $fromDate): array
+    {
+        $stock = Stock::where('code', $code)->first();
+        if (! $stock) {
+            return [];
+        }
+        $rows = StockPrice::canonicalize(StockPrice::query()->where('stock_id', $stock->id)
+            ->whereDate('price_date', '>=', $fromDate)->whereNotNull('close')->orderBy('price_date')->get());
+
+        $out = [];
+        foreach ($rows as $r) {
+            $c = (float) $r->close;
+            if ($c <= 0) {
+                continue;
+            }
+            $o = (float) ($r->open ?: $c);
+            $out[] = ['t' => Carbon::parse($r->price_date)->format('Y-m-d'), 'open' => $o,
+                'high' => max((float) ($r->high ?: $c), $o, $c), 'low' => min((float) ($r->low ?: $c), $o, $c), 'close' => $c];
+        }
+
+        return $out;
+    }
+}

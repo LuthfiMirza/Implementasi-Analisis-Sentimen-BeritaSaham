@@ -80,6 +80,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/trades/{trade}/close', [TradeController::class, 'close'])->name('trades.close');
     Route::patch('/trades/{trade}/real', [TradeController::class, 'toggleReal'])->whereNumber('trade')->name('trades.toggle-real');
     Route::get('/chart-annotations', [ChartAnnotationController::class, 'index'])->name('chart-annotations.index');
+    Route::get('/chart-annotations/trailing', [ChartAnnotationController::class, 'trailing'])->name('chart-annotations.trailing');
     Route::post('/chart-annotations', [ChartAnnotationController::class, 'store'])->name('chart-annotations.store');
     Route::patch('/chart-annotations/{annotation}', [ChartAnnotationController::class, 'update'])->whereNumber('annotation')->name('chart-annotations.update');
     Route::delete('/chart-annotations/{annotation}', [ChartAnnotationController::class, 'destroy'])->whereNumber('annotation')->name('chart-annotations.destroy');

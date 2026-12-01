@@ -38,6 +38,7 @@
        chartDataUrl: '{{ route('trades.chart-data', $trade) }}',
        quoteUrl: '{{ url('/api/stocks/' . $ticker . '/quote') }}',
        annotationsUrl: '{{ route('chart-annotations.index') }}',
+      trailingUrl: '{{ route('chart-annotations.trailing') }}',
        csrf: '{{ csrf_token() }}',
        initialPayload: @js($initialChart)
      })"
@@ -233,6 +234,31 @@
         </button>
       </div>
 
+      {{-- Alat ukur: magnet, penggaris, jual otomatis trailing --}}
+      <div class="flex flex-wrap items-center gap-1" role="group" aria-label="Alat ukur">
+        <button type="button" @click="toggleTool('magnet')"
+                :class="magnet ? 'bg-violet-500/25 border-violet-400 text-violet-100' : 'border-slate-700 text-slate-400 hover:bg-slate-800'"
+                class="inline-flex items-center gap-1 px-2 py-1 rounded-md border font-semibold transition"
+                title="Magnet: klik menempel ke Open/High/Low/Close candle terdekat">
+          <x-heroicon-o-cursor-arrow-ripple class="w-3.5 h-3.5" /> Magnet
+        </button>
+        <button type="button" @click="toggleTool('ruler')"
+                :class="ruler ? 'bg-violet-500/25 border-violet-400 text-violet-100' : 'border-slate-700 text-slate-400 hover:bg-slate-800'"
+                class="inline-flex items-center gap-1 px-2 py-1 rounded-md border font-semibold transition"
+                title="Penggaris: tampilkan % dari harga beli dan dari puncak saat kursor bergerak">
+          <x-heroicon-o-calculator class="w-3.5 h-3.5" /> Penggaris
+        </button>
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-orange-500/40 text-orange-200" title="Jual otomatis: jual saat harga turun X% dari puncak sejak tanda Beli (data 5 menit)">
+          Jual otomatis: trailing
+          <input type="number" min="0.5" max="50" step="0.5" x-model.number="trailPct" @change="setTrail()"
+                 class="bg-slate-900 border border-slate-700 rounded px-1 py-0 text-xs text-orange-100" style="width:52px">%
+          <select x-model="trailTrigger" @change="setTrail()" class="bg-slate-900 border border-slate-700 rounded px-1 py-0 text-xs text-orange-100">
+            <option value="low">sentuh (low)</option>
+            <option value="close">close bar</option>
+          </select>
+        </span>
+      </div>
+
       <button type="button" @click="toggleFullscreen()"
               class="ml-auto inline-flex items-center gap-1 px-2 py-1 rounded-md border border-slate-700 text-slate-300 hover:text-slate-100 hover:bg-slate-800 transition"
               :title="fullscreen ? 'Keluar layar penuh (Esc)' : 'Layar penuh'">
@@ -245,7 +271,7 @@
     <div x-show="annotateMode" x-cloak class="px-3 sm:px-4 py-1.5 border-b border-slate-800 text-[11px] bg-slate-900/60 text-slate-300 flex flex-wrap items-center gap-2">
       <span x-text="({buy:'Mode BELI aktif', sell:'Mode JUAL aktif', note:'Mode CATATAN aktif', position:'Mode POSISI PEMBELIAN aktif'})[annotateMode]" class="font-semibold"></span>
       <span x-show="annotateMode === 'position'" class="text-emerald-300">Klik candle untuk titik entry. Kotak target (+5%) & stop (-3,5%) dibuat otomatis.</span>
-      <span class="text-slate-400">Klik candle di chart untuk menaruh tanda (harga = titik yang diklik, dibatasi rentang candle itu). Klik tombol yang sama untuk selesai.</span>
+      <span class="text-slate-400" x-text="magnet ? 'Klik candle: harga menempel ke Open/High/Low/Close terdekat (Magnet aktif). Untuk presisi jam, pakai timeframe 5m/15m.' : 'Klik candle: harga = titik yang diklik (dibatasi rentang candle, dibulatkan ke fraksi harga). Penggaris menampilkan angkanya sebelum klik.'"></span>
       <span x-show="annotationError" class="text-rose-300" x-text="annotationError"></span>
     </div>
 
@@ -341,6 +367,12 @@
       <div x-show="chartError" x-cloak class="absolute inset-0 z-10 flex items-center justify-center p-4 text-xs text-rose-300 bg-slate-950/80" x-text="chartError"></div>
       <div id="tradeMainChart" :style="'width:100%;height:' + mainHeight + 'px'"></div>
       <svg x-ref="posOverlay" class="absolute left-0 top-0 pointer-events-none" style="overflow:hidden;z-index:5" width="0" height="0"></svg>
+      <div x-show="rulerTip" x-cloak class="absolute pointer-events-none rounded-md border border-violet-500/50 bg-slate-950/95 px-2 py-1 text-[11px] font-mono leading-tight shadow-lg"
+           :style="rulerTip ? `left:${rulerTip.x}px;top:${rulerTip.y}px;z-index:6` : ''">
+        <template x-for="(ln, i) in (rulerTip ? rulerTip.lines : [])" :key="i">
+          <div :class="ln.cls" x-text="ln.t"></div>
+        </template>
+      </div>
     </div>
 
     {{-- Panel RSI --}}
@@ -372,11 +404,19 @@
         <span x-text="positions.length"></span> posisi •
         rata-rata <span :class="avgPositionPct >= 0 ? 'text-emerald-300' : 'text-rose-300'" x-text="(avgPositionPct >= 0 ? '+' : '') + avgPositionPct.toFixed(2) + '%'"></span>
         • untung <span x-text="positionsWinRate"></span>%
+        <template x-if="trailSummary">
+          <span class="text-orange-200" x-text="' • trailing ' + trailPct + '%: rata-rata ' + (trailSummary.avg >= 0 ? '+' : '') + trailSummary.avg.toFixed(2) + '%, untung ' + trailSummary.win + '%'"></span>
+        </template>
       </p>
     </div>
     <template x-if="annotations.length === 0">
       <p class="text-xs text-slate-500">Belum ada tanda. Pilih <span class="text-cyan-300">Beli</span>, <span class="text-pink-300">Jual</span>, atau <span class="text-amber-300">Catatan</span> di toolbar chart, lalu klik candle.</p>
     </template>
+    <p class="text-[11px] text-slate-500 mb-2" x-show="annotations.some((a) => a.kind === 'buy')">
+      Jual otomatis: dari tiap tanda Beli, puncak tertinggi dilacak di data 5 menit (kalau tidak ada: 15 menit, lalu harian).
+      Jual saat harga <span x-text="trailTrigger === 'low' ? 'menyentuh' : 'close di bawah'"></span> puncak − <span x-text="trailPct"></span>%
+      (dibulatkan ke fraksi harga BEI; buka gap di bawah stop = jual di harga buka). Belum termasuk biaya. Garis oranye bertangga di chart = level stop.
+    </p>
     <div class="overflow-x-auto" x-show="annotations.length">
       <table class="w-full text-xs">
         <thead>
@@ -385,6 +425,7 @@
             <th class="text-left py-1.5 pr-3 font-medium">Jenis</th>
             <th class="text-right py-1.5 pr-3 font-medium">Harga</th>
             <th class="text-left py-1.5 pr-3 font-medium">Posisi (beli → jual berikutnya / harga terakhir)</th>
+            <th class="text-left py-1.5 pr-3 font-medium text-orange-300" x-text="'Jual otomatis trailing ' + trailPct + '%'"></th>
             <th class="text-left py-1.5 pr-3 font-medium">Catatan</th>
             <th class="py-1.5"></th>
           </tr>
@@ -405,6 +446,23 @@
                   <span>
                     <span :class="positionFor(a).pct >= 0 ? 'text-emerald-300' : 'text-rose-300'" x-text="(positionFor(a).pct >= 0 ? '+' : '') + positionFor(a).pct.toFixed(2) + '%'"></span>
                     <span class="text-slate-500" x-text="positionFor(a).open ? ' (berjalan, harga terakhir ' + formatNum(positionFor(a).exit) + ')' : ' (jual ' + formatNum(positionFor(a).exit) + ' • ' + positionFor(a).exitLabel + ')'"></span>
+                  </span>
+                </template>
+              </td>
+              <td class="py-1.5 pr-3 font-mono">
+                <template x-if="a.kind === 'buy' && trailing[a.id]">
+                  <span>
+                    <template x-if="trailing[a.id].exit">
+                      <span>
+                        <span :class="trailing[a.id].exit.pct >= 0 ? 'text-emerald-300' : 'text-rose-300'"
+                              x-text="'jual ' + formatNum(trailing[a.id].exit.price) + ' (' + (trailing[a.id].exit.pct >= 0 ? '+' : '') + trailing[a.id].exit.pct.toFixed(2) + '%)'"></span>
+                        <span class="text-slate-500" x-text="' ' + trailing[a.id].exit.time.slice(5, 16) + (trailing[a.id].exit.gap ? ' (gap)' : '')"></span>
+                      </span>
+                    </template>
+                    <template x-if="!trailing[a.id].exit">
+                      <span class="text-sky-300" x-text="'masih jalan • stop sekarang ' + formatNum(trailing[a.id].stop_now) + ' (' + (trailing[a.id].last.pct >= 0 ? '+' : '') + trailing[a.id].last.pct.toFixed(2) + '% skrg)'"></span>
+                    </template>
+                    <span class="text-slate-500" x-text="' • puncak ' + formatNum(trailing[a.id].peak.price) + ' (+' + trailing[a.id].peak.pct.toFixed(1) + '%) • data ' + trailing[a.id].source"></span>
                   </span>
                 </template>
               </td>
@@ -655,6 +713,14 @@ function tradeDetailChart(cfg) {
     fullscreen: false,
     nativeFullscreen: false,
     annotationsUrl: cfg.annotationsUrl,
+    trailingUrl: cfg.trailingUrl,
+    magnet: (() => { try { return localStorage.getItem('chart.magnet') !== '0'; } catch (e) { return true; } })(),
+    ruler: (() => { try { return localStorage.getItem('chart.ruler') !== '0'; } catch (e) { return true; } })(),
+    trailPct: (() => { try { return Number(localStorage.getItem('chart.trailPct')) || 2; } catch (e) { return 2; } })(),
+    trailTrigger: (() => { try { return localStorage.getItem('chart.trailTrigger') || 'low'; } catch (e) { return 'low'; } })(),
+    trailing: {},
+    trailSeries: [],
+    rulerTip: null,
     csrf: cfg.csrf,
     annotateMode: null,
     annotations: [],
@@ -1070,6 +1136,7 @@ function tradeDetailChart(cfg) {
         charts.forEach((src) => {
           src.subscribeCrosshairMove((param) => {
             if (syncing) return;
+            if (Alpine.raw(src) === Alpine.raw(this.mainChart)) this.updateRuler(param);
             if (!param || param.time === undefined) {
               this.hover = null;
               charts.forEach((dst) => { if (dst !== src && dst.clearCrosshairPosition) dst.clearCrosshairPosition(); });
@@ -1114,6 +1181,7 @@ function tradeDetailChart(cfg) {
         this.annotations = data.annotations || [];
         this.lastClose = data.last_close;
         this.applyMarkers();
+        this.loadTrailing();
       } catch (e) { /* tidak fatal */ }
     },
 
@@ -1127,10 +1195,7 @@ function tradeDetailChart(cfg) {
       const i = this.candleIndex?.get(key);
       if (i === undefined) return;
       const c = this.payload.candles[i];
-      let price = param.point ? this.candleSeries.coordinateToPrice(param.point.y) : c.close;
-      if (price === null || isNaN(price)) price = c.close;
-      price = Math.min(c.high, Math.max(c.low, Number(price)));   // dibatasi rentang candle
-      price = price >= 50 ? Math.round(price) : Math.round(price * 10) / 10;
+      const price = this.snapPrice(c, param.point ? this.candleSeries.coordinateToPrice(param.point.y) : null);
       let note = null;
       if (this.annotateMode === 'note') {
         note = (this.noteDraft || '').trim();
@@ -1153,6 +1218,7 @@ function tradeDetailChart(cfg) {
         this.annotationError = '';
         if (this.annotateMode === 'note') this.noteDraft = '';
         this.applyMarkers();
+        if (this.annotateMode === 'buy') this.loadTrailing();
       } catch (e) {
         this.annotationError = 'Gagal menyimpan tanda.';
       }
@@ -1173,6 +1239,7 @@ function tradeDetailChart(cfg) {
       {
         this.annotations = this.annotations.filter((x) => x.id !== a.id);
         if (this.selectedPositionId === a.id) this.selectedPositionId = null;
+        if (a.kind === 'buy') delete this.trailing[a.id];
         this.applyMarkers();
       }
     },
@@ -1207,9 +1274,15 @@ function tradeDetailChart(cfg) {
         if (a.kind === 'buy') mine.push({ time: t, position: 'belowBar', color: '#22d3ee', shape: 'arrowUp', text: 'B ' + this.formatNum(a.price) });
         else if (a.kind === 'sell') mine.push({ time: t, position: 'aboveBar', color: '#f472b6', shape: 'arrowDown', text: 'S ' + this.formatNum(a.price) });
         else mine.push({ time: t, position: 'aboveBar', color: '#fbbf24', shape: 'square', text: (a.note || 'catatan').slice(0, 18) });
+        const r = a.kind === 'buy' ? this.trailing[a.id] : null;
+        if (r && r.exit) {
+          const et = this.annotationCandleTime({ bar_date: r.exit.time.slice(0, 10), bar_time: r.exit.time.length > 10 ? r.exit.time : null });
+          if (et !== null) mine.push({ time: et, position: 'aboveBar', color: '#fb923c', shape: 'arrowDown', text: 'TS ' + this.formatNum(r.exit.price) + ' (' + (r.exit.pct >= 0 ? '+' : '') + r.exit.pct.toFixed(1) + '%)' });
+        }
       }
       const all = [...(this.baseMarkers || []), ...mine].sort((x, y) => (x.time < y.time ? -1 : x.time > y.time ? 1 : 0));
       this.candleSeries.setMarkers(all);
+      this.drawTrailLines();
       this.drawPositions();
     },
 
@@ -1241,7 +1314,130 @@ function tradeDetailChart(cfg) {
     get positionsTool() { return this.annotations.filter((a) => a.kind === 'position'); },
     get selectedPosition() { return this.positionsTool.find((p) => p.id === this.selectedPositionId) || null; },
 
-    roundPrice(p) { return p >= 50 ? Math.round(p) : Math.round(p * 10) / 10; },
+    // Fraksi harga BEI
+    tickSize(p) { return p < 200 ? 1 : p < 500 ? 2 : p < 2000 ? 5 : p < 5000 ? 10 : 25; },
+    roundPrice(p) { const t = this.tickSize(p); return Math.round(p / t) * t; },
+    tickFloor(p) { const t = this.tickSize(p); return Math.floor(p / t + 1e-9) * t; },
+
+    // Harga dari titik klik: magnet = OHLC terdekat; tanpa magnet = dibatasi rentang candle + fraksi harga
+    snapPrice(c, raw) {
+      const r = Number(raw);
+      if (raw === null || raw === undefined || isNaN(r)) return c.close;
+      if (this.magnet) {
+        return [c.open, c.high, c.low, c.close].reduce((best, v) => (Math.abs(v - r) < Math.abs(best - r) ? v : best), c.close);
+      }
+      return this.roundPrice(Math.min(c.high, Math.max(c.low, r)));
+    },
+
+    toggleTool(name) {
+      this[name] = !this[name];
+      try { localStorage.setItem('chart.' + name, this[name] ? '1' : '0'); } catch (e) {}
+      if (name === 'ruler' && !this.ruler) this.rulerTip = null;
+    },
+
+    setTrail() {
+      const v = Number(this.trailPct);
+      if (!isFinite(v) || v < 0.5 || v > 50) return;
+      try { localStorage.setItem('chart.trailPct', String(v)); localStorage.setItem('chart.trailTrigger', this.trailTrigger); } catch (e) {}
+      this.loadTrailing();
+    },
+
+    async loadTrailing() {
+      if (!this.annotations.some((a) => a.kind === 'buy')) { this.trailing = {}; this.applyMarkers(); return; }
+      try {
+        const q = `code=${encodeURIComponent(this.ticker)}&pct=${encodeURIComponent(this.trailPct)}&trigger=${this.trailTrigger}`;
+        const res = await fetch(`${this.trailingUrl}?${q}`, { headers: { 'Accept': 'application/json' } });
+        if (!res.ok) return;
+        const data = await res.json();
+        this.trailing = data.results || {};
+        this.applyMarkers();
+      } catch (e) { /* tidak fatal */ }
+    },
+
+    get trailSummary() {
+      const rs = this.annotations.filter((a) => a.kind === 'buy' && this.trailing[a.id])
+        .map((a) => { const r = this.trailing[a.id]; return r.exit ? r.exit.pct : r.last.pct; });
+      if (!rs.length) return null;
+      return { avg: rs.reduce((x, y) => x + y, 0) / rs.length, win: Math.round((100 * rs.filter((x) => x > 0).length) / rs.length) };
+    },
+
+    candleKey(c) { const i = this.candleBarInfo(c); return i.time || i.date; },
+
+    // Garis stop trailing bertangga untuk tiap tanda Beli
+    drawTrailLines() {
+      const chart = this.mainChart ? Alpine.raw(this.mainChart) : null;
+      if (this._trailChart && this._trailChart === chart) {
+        for (const sr of this.trailSeries) { try { chart.removeSeries(sr); } catch (e) {} }
+      }
+      this.trailSeries = [];
+      this._trailChart = chart;
+      if (!chart || !this.payload?.candles?.length) return;
+      const candles = this.payload.candles;
+      for (const a of this.annotations) {
+        const r = a.kind === 'buy' ? this.trailing[a.id] : null;
+        if (!r || !r.path?.length) continue;
+        const st = this.annotationCandleTime(a);
+        const si = st === null ? undefined : this.candleIndex.get(String(st));
+        if (si === undefined) continue;
+        let ei = candles.length - 1;
+        if (r.exit) {
+          const et = this.annotationCandleTime({ bar_date: r.exit.time.slice(0, 10), bar_time: r.exit.time.length > 10 ? r.exit.time : null });
+          const k = et === null ? undefined : this.candleIndex.get(String(et));
+          if (k !== undefined) ei = Math.max(si, k);
+        }
+        const data = [];
+        let pi = -1;
+        for (let k = si; k <= ei; k++) {
+          const nextKey = k + 1 < candles.length ? this.candleKey(candles[k + 1]) : '9999';
+          while (pi + 1 < r.path.length && r.path[pi + 1].t < nextKey) pi++;
+          if (pi >= 0) data.push({ time: candles[k].time, value: r.path[pi].stop });
+        }
+        if (!data.length) continue;
+        const sr = chart.addLineSeries({ color: '#fb923c', lineWidth: 1, lineStyle: 2, lineType: 1,
+          priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+        sr.setData(data);
+        this.trailSeries.push(sr);
+      }
+    },
+
+    // Penggaris: harga di kursor, % dari beli, % dari puncak sejak beli, level trailing
+    updateRuler(param) {
+      if (!this.ruler || !param || !param.point || param.time === undefined || !this.candleSeries) { this.rulerTip = null; return; }
+      const candles = this.payload.candles || [];
+      const idx = this.candleIndex?.get(String(param.time));
+      if (idx === undefined) { this.rulerTip = null; return; }
+      const raw = Alpine.raw(this.candleSeries).coordinateToPrice(param.point.y);
+      if (raw === null) { this.rulerTip = null; return; }
+      const price = this.annotateMode ? this.snapPrice(candles[idx], raw) : this.roundPrice(raw);
+      const sign = (x) => (x >= 0 ? '+' : '') + x.toFixed(2) + '%';
+      const lines = [{ t: 'Rp ' + this.formatNum(price) + (this.annotateMode && this.magnet ? '  (magnet)' : ''), cls: 'text-slate-100' }];
+      // acuan: posisi terpilih, atau tanda Beli terakhir sebelum/di candle ini
+      let ref = null;
+      const sp = this.selectedPosition;
+      if (sp) { const pi = this.positionIndexes(sp); if (pi && pi.start <= idx) ref = { price: sp.price, idx: pi.start, label: 'entry' }; }
+      if (!ref) {
+        for (const a of this.annotations) {
+          if (a.kind !== 'buy') continue;
+          const t = this.annotationCandleTime(a);
+          const k = t === null ? undefined : this.candleIndex.get(String(t));
+          if (k !== undefined && k <= idx && (!ref || k >= ref.idx)) ref = { price: a.price, idx: k, label: 'beli' };
+        }
+      }
+      if (ref) {
+        lines.push({ t: sign((price / ref.price - 1) * 100) + ' dari ' + ref.label + ' ' + this.formatNum(ref.price), cls: price >= ref.price ? 'text-emerald-300' : 'text-rose-300' });
+        if (idx > ref.idx) {
+          let peak = ref.price;
+          for (let k = ref.idx + 1; k <= idx; k++) peak = Math.max(peak, candles[k].high);
+          lines.push({ t: sign((price / peak - 1) * 100) + ' dari puncak ' + this.formatNum(peak), cls: 'text-amber-300' });
+          lines.push({ t: 'stop trailing ' + this.trailPct + '%: ' + this.formatNum(this.tickFloor(peak * (1 - this.trailPct / 100))), cls: 'text-orange-300' });
+        }
+      }
+      const el = document.getElementById('tradeMainChart');
+      const w = el ? el.clientWidth : 800;
+      const x = param.point.x + 16 + 210 > w ? param.point.x - 16 - 210 : param.point.x + 16;
+      const y = Math.max(0, param.point.y - 10 - (param.point.y > 300 ? 60 : 0));
+      this.rulerTip = { x: Math.max(0, x), y, lines };
+    },
 
     candleBarInfo(c) {
       const isIntra = typeof c.time === 'number';
@@ -1269,9 +1465,7 @@ function tradeDetailChart(cfg) {
       const i = this.candleIndex?.get(String(param.time));
       if (i === undefined) return;
       const c = this.payload.candles[i];
-      let price = param.point ? this.candleSeries.coordinateToPrice(param.point.y) : c.close;
-      if (price === null || isNaN(price)) price = c.close;
-      price = this.roundPrice(Math.min(c.high, Math.max(c.low, Number(price))));
+      const price = this.snapPrice(c, param.point ? this.candleSeries.coordinateToPrice(param.point.y) : null);
       const start = this.candleBarInfo(c);
       const end = this.endFor(i, 20);
       const body = {
