@@ -36,6 +36,35 @@ class ChartAnnotationTest extends TestCase
         $this->assertSame(1, ChartAnnotation::count());
     }
 
+    public function test_position_stores_and_updates_meta(): void
+    {
+        $user = $this->user();
+        $this->seedStock('BUMI');
+
+        $id = $this->actingAs($user)->postJson('/chart-annotations', [
+            'stock_code' => 'BUMI', 'kind' => 'position', 'timeframe' => '1d', 'bar_date' => '2026-11-04', 'price' => 120,
+            'meta' => ['tp' => 126, 'sl' => 116, 'end_date' => '2026-12-02', 'trail_pct' => 5],
+        ])->assertCreated()->assertJsonPath('meta.tp', 126)->assertJsonPath('meta.trail_pct', 5)->json('id');
+
+        $this->actingAs($user)->patchJson("/chart-annotations/{$id}", [
+            'price' => 121, 'meta' => ['tp' => 135, 'sl' => 117, 'end_date' => '2026-12-10', 'trail_pct' => 3],
+        ])->assertOk()->assertJsonPath('meta.tp', 135)->assertJsonPath('meta.trail_pct', 3);
+
+        $a = ChartAnnotation::findOrFail($id);
+        $this->assertEqualsWithDelta(121.0, $a->price, 0.01);
+        $this->assertSame('2026-12-10', $a->meta['end_date']);
+
+        // trailing di luar 0–50% ditolak
+        $this->actingAs($user)->patchJson("/chart-annotations/{$id}", ['meta' => ['tp' => 135, 'sl' => 117, 'trail_pct' => 80]])
+            ->assertUnprocessable();
+
+        // tanda biasa tidak menyimpan meta
+        $this->actingAs($user)->postJson('/chart-annotations', [
+            'stock_code' => 'BUMI', 'kind' => 'buy', 'timeframe' => '1d', 'bar_date' => '2026-11-04', 'price' => 120,
+            'meta' => ['tp' => 1],
+        ])->assertCreated()->assertJsonPath('meta', null);
+    }
+
     public function test_validation_and_ownership(): void
     {
         $owner = $this->user();

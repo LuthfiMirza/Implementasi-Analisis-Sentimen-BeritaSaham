@@ -224,6 +224,11 @@
         <button type="button" @click="setAnnotateMode('note')"
                 :class="annotateMode === 'note' ? 'bg-amber-500/25 border-amber-400 text-amber-100' : 'border-slate-700 text-amber-300 hover:bg-amber-500/10'"
                 class="px-2 py-1 rounded-md border font-semibold transition">Catatan</button>
+        <button type="button" @click="setAnnotateMode('position')"
+                :class="annotateMode === 'position' ? 'bg-emerald-500/25 border-emerald-400 text-emerald-100' : 'border-slate-700 text-emerald-300 hover:bg-emerald-500/10'"
+                class="inline-flex items-center gap-1 px-2 py-1 rounded-md border font-semibold transition" title="Posisi Pembelian: entry, target, stop, trailing">
+          <x-heroicon-o-arrows-up-down class="w-3.5 h-3.5" /> Posisi
+        </button>
       </div>
 
       <button type="button" @click="toggleFullscreen()"
@@ -236,7 +241,8 @@
     </div>
 
     <div x-show="annotateMode" x-cloak class="px-3 sm:px-4 py-1.5 border-b border-slate-800 text-[11px] bg-slate-900/60 text-slate-300 flex flex-wrap items-center gap-2">
-      <span x-text="annotateMode === 'buy' ? 'Mode BELI aktif' : (annotateMode === 'sell' ? 'Mode JUAL aktif' : 'Mode CATATAN aktif')" class="font-semibold"></span>
+      <span x-text="({buy:'Mode BELI aktif', sell:'Mode JUAL aktif', note:'Mode CATATAN aktif', position:'Mode POSISI PEMBELIAN aktif'})[annotateMode]" class="font-semibold"></span>
+      <span x-show="annotateMode === 'position'" class="text-emerald-300">Klik candle untuk titik entry. Kotak target (+5%) & stop (-3,5%) dibuat otomatis, lalu tarik garisnya atau ubah angkanya.</span>
       <span class="text-slate-400">Klik candle di chart untuk menaruh tanda (harga = titik yang diklik, dibatasi rentang candle itu). Klik tombol yang sama untuk selesai.</span>
       <span x-show="annotationError" class="text-rose-300" x-text="annotationError"></span>
     </div>
@@ -275,6 +281,51 @@
       </div>
     </div>
 
+    {{-- Editor & ukuran Posisi Pembelian terpilih --}}
+    <template x-if="selectedPosition">
+      <div class="px-3 sm:px-4 py-3 border-b border-slate-800 bg-slate-950/40 text-[11px]">
+        <div class="flex flex-wrap items-end gap-3">
+          <div class="font-semibold text-emerald-300 self-center">Posisi Pembelian</div>
+          <label class="flex flex-col gap-0.5"><span class="text-slate-500">Entry (Rp)</span>
+            <input type="number" step="any" class="w-24 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-slate-100"
+                   :value="selectedPosition.price" @change="updatePosition('price', $event.target.value)"></label>
+          <label class="flex flex-col gap-0.5"><span class="text-emerald-400">Target (Rp)</span>
+            <input type="number" step="any" class="w-24 bg-slate-900 border border-emerald-700/60 rounded px-2 py-1 text-slate-100"
+                   :value="selectedPosition.meta.tp" @change="updatePosition('tp', $event.target.value)"></label>
+          <label class="flex flex-col gap-0.5"><span class="text-rose-400">Stop (Rp)</span>
+            <input type="number" step="any" class="w-24 bg-slate-900 border border-rose-700/60 rounded px-2 py-1 text-slate-100"
+                   :value="selectedPosition.meta.sl" @change="updatePosition('sl', $event.target.value)"></label>
+          <label class="flex flex-col gap-0.5"><span class="text-orange-300">Trailing (%)</span>
+            <input type="number" step="0.5" min="0" class="w-20 bg-slate-900 border border-orange-700/60 rounded px-2 py-1 text-slate-100"
+                   :value="selectedPosition.meta.trail_pct" @change="updatePosition('trail_pct', $event.target.value)"></label>
+          <label class="flex flex-col gap-0.5"><span class="text-slate-500">Lama (bar)</span>
+            <input type="number" step="1" min="1" class="w-16 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-slate-100"
+                   :value="positionStats?.bars ?? ''" @change="updatePosition('bars', $event.target.value)"></label>
+          <button type="button" @click="deleteAnnotation(selectedPosition)" class="px-2 py-1 rounded border border-slate-700 text-slate-400 hover:text-rose-300">Hapus</button>
+          <button type="button" @click="selectedPositionId = null; drawPositions()" class="px-2 py-1 rounded border border-slate-700 text-slate-400 hover:text-slate-200">Tutup</button>
+        </div>
+        <template x-if="positionStats">
+          <div class="mt-2 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-x-4 gap-y-1 font-mono tabular-nums">
+            <div><span class="text-slate-500">Target</span> <span class="text-emerald-300" x-text="'+' + positionStats.tpPct.toFixed(2) + '%'"></span></div>
+            <div><span class="text-slate-500">Stop</span> <span class="text-rose-300" x-text="positionStats.slPct.toFixed(2) + '%'"></span></div>
+            <div><span class="text-slate-500">R:R</span> <span class="text-slate-100" x-text="positionStats.rr === null ? '-' : positionStats.rr.toFixed(2)"></span></div>
+            <div><span class="text-slate-500">Puncak</span> <span class="text-amber-300" x-text="formatNum(positionStats.peak) + ' (' + (positionStats.mfe >= 0 ? '+' : '') + positionStats.mfe.toFixed(2) + '%)'"></span></div>
+            <div><span class="text-slate-500">Terendah</span> <span class="text-rose-300" x-text="formatNum(positionStats.low) + ' (' + positionStats.mae.toFixed(2) + '%)'"></span></div>
+            <div><span class="text-slate-500">Trailing dari puncak</span> <span class="text-orange-300" x-text="formatNum(positionStats.trailLevel) + ' (' + (positionStats.trailLevelPct >= 0 ? '+' : '') + positionStats.trailLevelPct.toFixed(2) + '%)'"></span></div>
+            <div><span class="text-slate-500">Terakhir</span> <span :class="positionStats.lastPct >= 0 ? 'text-emerald-300' : 'text-rose-300'" x-text="formatNum(positionStats.last) + ' (' + (positionStats.lastPct >= 0 ? '+' : '') + positionStats.lastPct.toFixed(2) + '%)'"></span></div>
+            <div><span class="text-slate-500">Dari puncak</span> <span class="text-slate-200" x-text="positionStats.fromPeakPct.toFixed(2) + '%'"></span></div>
+          </div>
+        </template>
+        <template x-if="positionStats">
+          <p class="mt-1.5 text-slate-300">
+            <span class="text-slate-500">Hasil aturan:</span>
+            <span x-text="positionStats.outcomeText"></span>
+            <span class="text-slate-500" x-text="' • trailing ' + selectedPosition.meta.trail_pct + '% (close di bawah puncak − trailing): ' + positionStats.trailText"></span>
+          </p>
+        </template>
+      </div>
+    </template>
+
     {{-- Panel harga --}}
     <div class="relative">
       <div x-show="loading" class="absolute inset-0 z-10 flex items-center justify-center bg-slate-950/60 text-xs text-slate-300">
@@ -282,6 +333,7 @@
       </div>
       <div x-show="chartError" x-cloak class="absolute inset-0 z-10 flex items-center justify-center p-4 text-xs text-rose-300 bg-slate-950/80" x-text="chartError"></div>
       <div id="tradeMainChart" :style="'width:100%;height:' + mainHeight + 'px'"></div>
+      <svg x-ref="posOverlay" class="absolute left-0 top-0 pointer-events-none" style="overflow:hidden;z-index:5" width="0" height="0"></svg>
     </div>
 
     {{-- Panel RSI --}}
@@ -331,7 +383,7 @@
           </tr>
         </thead>
         <tbody>
-          <template x-for="a in annotations" :key="a.id">
+          <template x-for="a in annotations.filter((x) => x.kind !== 'position')" :key="a.id">
             <tr class="border-b border-slate-800/60">
               <td class="py-1.5 pr-3 font-mono text-slate-300 whitespace-nowrap" x-text="a.bar_time ? a.bar_time.slice(0,16) : a.bar_date"></td>
               <td class="py-1.5 pr-3">
@@ -600,6 +652,9 @@ function tradeDetailChart(cfg) {
     lastClose: null,
     annotationError: '',
     baseMarkers: [],
+    selectedPositionId: null,
+    posDrag: null,
+    _posRaf: null,
     liveStatusText: 'Menunggu quote...',
     livePrice: null,
     pollTimer: null,
@@ -930,8 +985,11 @@ function tradeDetailChart(cfg) {
         // Mode tandai: klik candle -> simpan tanda beli/jual/catatan
         this.mainChart.subscribeClick((param) => {
           if (!this.annotateMode || !param || param.time === undefined) return;
+          if (this.annotateMode === 'position') { this.addPositionAt(param); return; }
           this.addAnnotationAt(param);
         });
+        // Gambar ulang kotak posisi saat chart digeser/di-zoom
+        this.mainChart.timeScale().subscribeVisibleLogicalRangeChange(() => this.drawPositions());
 
         if (this.indicators.volume) {
           const volSeries = this.mainChart.addHistogramSeries({ priceFormat: { type: 'volume' }, priceScaleId: 'vol', lastValueVisible: false, priceLineVisible: false });
@@ -1024,11 +1082,12 @@ function tradeDetailChart(cfg) {
         this.resizeHandler = () => {
           const w = mainEl.clientWidth || 800;
           charts.forEach((c) => c.applyOptions({ width: w }));
+          this.drawPositions();
           if (this.fullscreen && this.mainChart) this.mainChart.applyOptions({ height: this.mainHeight });
         };
         window.addEventListener('resize', this.resizeHandler);
         // Lebar kontainer bisa berubah setelah render (mis. masuk/keluar layar penuh): sesuaikan sekali lagi
-        setTimeout(() => this.resizeHandler && this.resizeHandler(), 60);
+        setTimeout(() => { this.resizeHandler && this.resizeHandler(); this.drawPositions(); }, 60);
       } catch (err) {
         console.error('Chart render error:', err);
         this.chartError = 'Gagal merender chart: ' + (err?.message || err);
@@ -1092,6 +1151,7 @@ function tradeDetailChart(cfg) {
       const res = await fetch(`${this.annotationsUrl}/${a.id}`, { method: 'DELETE', headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': this.csrf } });
       if (res.ok) {
         this.annotations = this.annotations.filter((x) => x.id !== a.id);
+        if (this.selectedPositionId === a.id) this.selectedPositionId = null;
         this.applyMarkers();
       }
     },
@@ -1122,12 +1182,14 @@ function tradeDetailChart(cfg) {
       for (const a of this.annotations) {
         const t = this.annotationCandleTime(a);
         if (t === null) continue;
+        if (a.kind === 'position') continue;
         if (a.kind === 'buy') mine.push({ time: t, position: 'belowBar', color: '#22d3ee', shape: 'arrowUp', text: 'B ' + this.formatNum(a.price) });
         else if (a.kind === 'sell') mine.push({ time: t, position: 'aboveBar', color: '#f472b6', shape: 'arrowDown', text: 'S ' + this.formatNum(a.price) });
         else mine.push({ time: t, position: 'aboveBar', color: '#fbbf24', shape: 'square', text: (a.note || 'catatan').slice(0, 18) });
       }
       const all = [...(this.baseMarkers || []), ...mine].sort((x, y) => (x.time < y.time ? -1 : x.time > y.time ? 1 : 0));
       this.candleSeries.setMarkers(all);
+      this.drawPositions();
     },
 
     // Posisi: tanda beli -> tanda jual berikutnya (atau harga terakhir bila belum ada)
@@ -1152,6 +1214,240 @@ function tradeDetailChart(cfg) {
     get positionsWinRate() {
       const p = this.positions;
       return p.length ? Math.round((100 * p.filter((x) => x.pct > 0).length) / p.length) : 0;
+    },
+
+    // ── Alat Posisi Pembelian ──────────────────────────────────────────────────
+    get positionsTool() { return this.annotations.filter((a) => a.kind === 'position'); },
+    get selectedPosition() { return this.positionsTool.find((p) => p.id === this.selectedPositionId) || null; },
+
+    roundPrice(p) { return p >= 50 ? Math.round(p) : Math.round(p * 10) / 10; },
+
+    candleBarInfo(c) {
+      const isIntra = typeof c.time === 'number';
+      const d = isIntra ? new Date(c.time * 1000) : null;
+      const pad = (x) => String(x).padStart(2, '0');
+      const date = isIntra ? `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}` : String(c.time);
+      return { date, time: isIntra ? `${date} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:00` : null };
+    },
+
+    // Tanggal akhir = bar ke-n setelah entry (di timeframe saat ini); kalau melewati data, perkirakan hari bursa ke depan
+    endFor(startIdx, nBars) {
+      const candles = this.payload.candles;
+      const j = startIdx + nBars;
+      if (j < candles.length) return this.candleBarInfo(candles[j]);
+      const last = this.candleBarInfo(candles[candles.length - 1]);
+      const extra = j - (candles.length - 1);
+      const perDay = this.isIntraday ? Math.max(1, Math.round(candles.length / Math.max(1, new Set(candles.map((c) => this.dateOf(c.time))).size))) : 1;
+      let days = this.timeframe === '1w' ? extra * 5 : Math.ceil(extra / perDay);
+      const d = new Date(last.date + 'T00:00:00Z');
+      while (days > 0) { d.setUTCDate(d.getUTCDate() + 1); if (d.getUTCDay() !== 0 && d.getUTCDay() !== 6) days--; }
+      return { date: d.toISOString().slice(0, 10), time: null };
+    },
+
+    async addPositionAt(param) {
+      const i = this.candleIndex?.get(String(param.time));
+      if (i === undefined) return;
+      const c = this.payload.candles[i];
+      let price = param.point ? this.candleSeries.coordinateToPrice(param.point.y) : c.close;
+      if (price === null || isNaN(price)) price = c.close;
+      price = this.roundPrice(Math.min(c.high, Math.max(c.low, Number(price))));
+      const start = this.candleBarInfo(c);
+      const end = this.endFor(i, 20);
+      const body = {
+        stock_code: this.ticker, kind: 'position', timeframe: this.timeframe, bar_date: start.date, bar_time: start.time, price,
+        meta: { tp: this.roundPrice(price * 1.05), sl: this.roundPrice(price * 0.965), end_date: end.date, end_time: end.time, trail_pct: 5 },
+      };
+      const res = await fetch(this.annotationsUrl, {
+        method: 'POST', headers: { 'Accept': 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': this.csrf }, body: JSON.stringify(body),
+      });
+      if (!res.ok) { this.annotationError = 'Gagal menyimpan posisi (' + res.status + ').'; return; }
+      const saved = await res.json();
+      this.annotations.push(saved);
+      this.selectedPositionId = saved.id;
+      this.annotateMode = null;
+      this.drawPositions();
+    },
+
+    async savePosition(p) {
+      await fetch(`${this.annotationsUrl}/${p.id}`, {
+        method: 'PATCH', headers: { 'Accept': 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': this.csrf },
+        body: JSON.stringify({ price: p.price, meta: p.meta }),
+      });
+    },
+
+    updatePosition(field, value) {
+      const p = this.selectedPosition;
+      if (!p) return;
+      const v = Number(value);
+      if (!isFinite(v) || v <= 0) return;
+      if (field === 'price') p.price = v;
+      else if (field === 'bars') {
+        const s = this.positionIndexes(p);
+        if (s) { const e = this.endFor(s.start, Math.round(v)); p.meta.end_date = e.date; p.meta.end_time = e.time; }
+      } else p.meta[field] = v;
+      this.drawPositions();
+      this.savePosition(p);
+    },
+
+    // Indeks logis awal & akhir posisi pada timeframe yang sedang tampil
+    positionIndexes(p) {
+      const candles = this.payload.candles || [];
+      if (!candles.length) return null;
+      const st = this.annotationCandleTime(p);
+      if (st === null || st === undefined) return null;
+      const start = this.candleIndex.get(String(st));
+      let end = null;
+      const endKey = p.meta?.end_time || p.meta?.end_date;
+      if (endKey) {
+        for (let k = start; k < candles.length; k++) {
+          const info = this.candleBarInfo(candles[k]);
+          const key = p.meta.end_time && info.time ? info.time : info.date;
+          if (key <= endKey) end = k; else break;
+        }
+        const lastInfo = this.candleBarInfo(candles[candles.length - 1]);
+        if (end === candles.length - 1 && p.meta.end_date > lastInfo.date) {
+          let days = 0; const d = new Date(lastInfo.date + 'T00:00:00Z'); const target = p.meta.end_date;
+          while (d.toISOString().slice(0, 10) < target && days < 400) { d.setUTCDate(d.getUTCDate() + 1); if (d.getUTCDay() !== 0 && d.getUTCDay() !== 6) days++; }
+          const perDay = this.isIntraday ? Math.max(1, Math.round(candles.length / Math.max(1, new Set(candles.map((c) => this.dateOf(c.time))).size))) : 1;
+          end = candles.length - 1 + (this.timeframe === '1w' ? Math.ceil(days / 5) : days * perDay);
+        }
+      }
+      if (end === null || end <= start) end = start + 1;
+      return { start, end };
+    },
+
+    // Ukuran posisi dari candle setelah entry sampai batas waktu
+    statsFor(p) {
+      const idx = this.positionIndexes(p);
+      if (!idx) return null;
+      const candles = this.payload.candles;
+      const e = Number(p.price), tp = Number(p.meta.tp), sl = Number(p.meta.sl), trail = Number(p.meta.trail_pct || 0) / 100;
+      const lastK = Math.min(idx.end, candles.length - 1);
+      let peak = e, peakT = null, low = e, outcome = null, trailExit = null, runPeak = e;
+      for (let k = idx.start + 1; k <= lastK; k++) {
+        const c = candles[k];
+        if (!outcome) {
+          if (c.low <= sl) outcome = { kind: 'SL', price: Math.min(sl, c.open), when: this.formatTime(c.time) };
+          else if (c.high >= tp) outcome = { kind: 'TP', price: Math.max(tp, c.open), when: this.formatTime(c.time) };
+        }
+        if (c.high > peak) { peak = c.high; peakT = c.time; }
+        low = Math.min(low, c.low);
+        runPeak = Math.max(runPeak, c.close);
+        if (!trailExit && trail > 0 && runPeak > e && c.close <= runPeak * (1 - trail)) trailExit = { price: c.close, when: this.formatTime(c.time) };
+      }
+      const last = lastK > idx.start ? candles[lastK].close : e;
+      const pct = (x) => (x / e - 1) * 100;
+      const trailLevel = peak * (1 - trail);
+      const reached = lastK > idx.start;
+      return {
+        bars: idx.end - idx.start,
+        tpPct: pct(tp), slPct: pct(sl), rr: e - sl > 0 ? (tp - e) / (e - sl) : null,
+        peak, peakT, mfe: pct(peak), low, mae: pct(low), last, lastPct: pct(last),
+        fromPeakPct: (last / peak - 1) * 100, trailLevel, trailLevelPct: pct(trailLevel),
+        outcomeText: !reached ? 'belum ada candle setelah entry'
+          : outcome ? `${outcome.kind === 'TP' ? 'Target kena' : 'Stop kena'} duluan di ${this.formatNum(outcome.price)} (${outcome.when}, ${(pct(outcome.price) >= 0 ? '+' : '') + pct(outcome.price).toFixed(2)}%)`
+            : (idx.end > candles.length - 1 ? 'masih berjalan, target & stop belum kena' : `tidak kena target/stop sampai batas waktu, tutup ${this.formatNum(last)} (${(pct(last) >= 0 ? '+' : '') + pct(last).toFixed(2)}%)`),
+        trailText: trailExit ? `keluar ${this.formatNum(trailExit.price)} (${trailExit.when}, ${(pct(trailExit.price) >= 0 ? '+' : '') + pct(trailExit.price).toFixed(2)}%)` : 'belum kena',
+      };
+    },
+
+    get positionStats() { return this.selectedPosition ? this.statsFor(this.selectedPosition) : null; },
+
+    drawPositions() {
+      if (this._posRaf) cancelAnimationFrame(this._posRaf);
+      this._posRaf = requestAnimationFrame(() => this._drawPositions());
+    },
+
+    _drawPositions() {
+      const svg = this.$refs.posOverlay;
+      const el = document.getElementById('tradeMainChart');
+      if (!svg || !el) return;
+      svg.setAttribute('width', el.clientWidth);
+      svg.setAttribute('height', el.clientHeight);
+      if (!this.mainChart || !this.candleSeries) { svg.innerHTML = ''; return; }
+      const ts = Alpine.raw(this.mainChart).timeScale();
+      const ser = Alpine.raw(this.candleSeries);
+      let psW = 0; try { psW = Alpine.raw(this.mainChart).priceScale('right').width() || 0; } catch (e) {}
+      const plotW = Math.max(ts.width() || 0, el.clientWidth - psW);
+      const out = [];
+      for (const p of this.positionsTool) {
+        const idx = this.positionIndexes(p);
+        if (!idx) continue;
+        let x1 = ts.logicalToCoordinate(idx.start), x2 = ts.logicalToCoordinate(idx.end);
+        if (x1 === null || x2 === null) continue;
+        if (x2 < 0 || x1 > plotW) continue;
+        x1 = Math.max(0, x1); x2 = Math.min(plotW, x2);
+        const yE = ser.priceToCoordinate(p.price), yT = ser.priceToCoordinate(p.meta.tp), yS = ser.priceToCoordinate(p.meta.sl);
+        if (yE === null || yT === null || yS === null) continue;
+        const st = this.statsFor(p);
+        const sel = p.id === this.selectedPositionId;
+        const w = Math.max(2, x2 - x1);
+        const pctT = (p.meta.tp / p.price - 1) * 100, pctS = (p.meta.sl / p.price - 1) * 100;
+        out.push(`<g data-pos="${p.id}">`);
+        out.push(`<rect x="${x1}" y="${Math.min(yE, yT)}" width="${w}" height="${Math.abs(yT - yE)}" fill="rgba(16,185,129,${sel ? 0.22 : 0.14})" stroke="rgba(16,185,129,0.6)" stroke-width="${sel ? 1.5 : 0.5}" style="pointer-events:auto;cursor:pointer" data-part="body"/>`);
+        out.push(`<rect x="${x1}" y="${Math.min(yE, yS)}" width="${w}" height="${Math.abs(yS - yE)}" fill="rgba(244,63,94,${sel ? 0.22 : 0.14})" stroke="rgba(244,63,94,0.6)" stroke-width="${sel ? 1.5 : 0.5}" style="pointer-events:auto;cursor:pointer" data-part="body"/>`);
+        out.push(`<line x1="${x1}" x2="${x1 + w}" y1="${yE}" y2="${yE}" stroke="#e2e8f0" stroke-width="1.5"/>`);
+        if (st && st.trailLevel && st.peak > p.price) {
+          const yTr = ser.priceToCoordinate(st.trailLevel), yPk = ser.priceToCoordinate(st.peak);
+          if (yTr !== null) out.push(`<line x1="${x1}" x2="${x1 + w}" y1="${yTr}" y2="${yTr}" stroke="#fb923c" stroke-width="1.2" stroke-dasharray="5 3"/>`);
+          if (yPk !== null) out.push(`<line x1="${x1}" x2="${x1 + w}" y1="${yPk}" y2="${yPk}" stroke="#fbbf24" stroke-width="0.8" stroke-dasharray="2 3"/>`);
+        }
+        const lbl = (y, txt, color) => `<text x="${x1 + 4}" y="${y}" fill="${color}" font-size="10.5" font-family="ui-monospace,monospace" style="paint-order:stroke;stroke:#0b1120;stroke-width:3px">${txt}</text>`;
+        const lblR = (y, txt, color) => `<text x="${x1 + w - 6}" y="${y}" text-anchor="end" fill="${color}" font-size="10.5" font-family="ui-monospace,monospace" style="paint-order:stroke;stroke:#0b1120;stroke-width:3px">${txt}</text>`;
+        out.push(lbl(Math.min(yE, yT) - 4, `Target ${this.formatNum(p.meta.tp)} (+${pctT.toFixed(2)}%)`, '#6ee7b7'));
+        out.push(lbl(Math.max(yE, yS) + 12, `Stop ${this.formatNum(p.meta.sl)} (${pctS.toFixed(2)}%)`, '#fda4af'));
+        if (st) out.push(lblR(yE + 4, `Entry ${this.formatNum(p.price)} • R:R ${st.rr === null ? '-' : st.rr.toFixed(2)}${st.peak > p.price ? ' • puncak +' + st.mfe.toFixed(1) + '%' : ''}`, '#e2e8f0'));
+        if (sel) {
+          // pegangan tarik: garis target, garis stop, tepi kanan
+          out.push(`<rect x="${x1}" y="${yT - 4}" width="${w}" height="8" fill="transparent" style="pointer-events:auto;cursor:ns-resize" data-part="tp"/>`);
+          out.push(`<rect x="${x1}" y="${yS - 4}" width="${w}" height="8" fill="transparent" style="pointer-events:auto;cursor:ns-resize" data-part="sl"/>`);
+          out.push(`<rect x="${x1}" y="${yE - 4}" width="${w}" height="8" fill="transparent" style="pointer-events:auto;cursor:ns-resize" data-part="entry"/>`);
+          out.push(`<rect x="${x1 + w - 4}" y="${Math.min(yT, yS)}" width="8" height="${Math.abs(yS - yT)}" fill="rgba(148,163,184,0.25)" style="pointer-events:auto;cursor:ew-resize" data-part="end"/>`);
+        }
+        out.push('</g>');
+      }
+      svg.innerHTML = out.join('');
+      if (!svg._bound) {
+        svg._bound = true;
+        svg.addEventListener('mousedown', (ev) => this.onPositionMouseDown(ev));
+      }
+    },
+
+    onPositionMouseDown(ev) {
+      const part = ev.target?.getAttribute?.('data-part');
+      const g = ev.target?.closest?.('[data-pos]');
+      if (!part || !g) return;
+      ev.preventDefault(); ev.stopPropagation();
+      const id = Number(g.getAttribute('data-pos'));
+      this.selectedPositionId = id;
+      if (part === 'body') { this.drawPositions(); return; }
+      const chart = Alpine.raw(this.mainChart), ser = Alpine.raw(this.candleSeries);
+      chart.applyOptions({ handleScroll: false, handleScale: false });
+      const el = document.getElementById('tradeMainChart');
+      const p = this.selectedPosition;
+      const move = (e) => {
+        const r = el.getBoundingClientRect();
+        if (part === 'end') {
+          const lg = chart.timeScale().coordinateToLogical(e.clientX - r.left);
+          const s = this.positionIndexes(p);
+          if (lg !== null && s) { const end = this.endFor(s.start, Math.max(1, Math.round(lg) - s.start)); p.meta.end_date = end.date; p.meta.end_time = end.time; }
+        } else {
+          const price = ser.coordinateToPrice(e.clientY - r.top);
+          if (price !== null && price > 0) {
+            const v = this.roundPrice(price);
+            if (part === 'tp' && v > p.price) p.meta.tp = v;
+            if (part === 'sl' && v < p.price) p.meta.sl = v;
+            if (part === 'entry' && v < p.meta.tp && v > p.meta.sl) p.price = v;
+          }
+        }
+        this.drawPositions();
+      };
+      const up = () => {
+        window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', up);
+        chart.applyOptions({ handleScroll: true, handleScale: true });
+        this.savePosition(p);
+      };
+      window.addEventListener('mousemove', move); window.addEventListener('mouseup', up);
     },
 
     valueAt(series, time) {

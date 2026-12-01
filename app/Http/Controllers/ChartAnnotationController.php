@@ -39,7 +39,8 @@ class ChartAnnotationController extends Controller
             'bar_time' => 'nullable|date',
             'price' => 'required|numeric|min:0',
             'note' => 'nullable|string|max:255',
-        ]);
+        ] + $this->metaRules());
+        $data['meta'] = $this->metaFrom($request, $data['kind']);
         $data['stock_code'] = strtoupper($data['stock_code']);
         $data['user_id'] = auth()->id();
 
@@ -49,7 +50,11 @@ class ChartAnnotationController extends Controller
     public function update(Request $request, ChartAnnotation $annotation): JsonResponse
     {
         abort_if($annotation->user_id !== auth()->id(), 403);
-        $annotation->update($request->validate(['note' => 'nullable|string|max:255']));
+        $data = $request->validate(['note' => 'nullable|string|max:255', 'price' => 'sometimes|numeric|min:0'] + $this->metaRules());
+        if ($request->has('meta')) {
+            $data['meta'] = $this->metaFrom($request, $annotation->kind);
+        }
+        $annotation->update($data);
 
         return response()->json($this->present($annotation));
     }
@@ -62,6 +67,35 @@ class ChartAnnotationController extends Controller
         return response()->json(['deleted' => true]);
     }
 
+    /** Aturan meta untuk alat Posisi: target, stop, batas waktu, trailing %. */
+    private function metaRules(): array
+    {
+        return [
+            'meta' => 'nullable|array',
+            'meta.tp' => 'nullable|numeric|min:0',
+            'meta.sl' => 'nullable|numeric|min:0',
+            'meta.end_date' => 'nullable|date',
+            'meta.end_time' => 'nullable|date',
+            'meta.trail_pct' => 'nullable|numeric|min:0|max:50',
+        ];
+    }
+
+    private function metaFrom(Request $request, string $kind): ?array
+    {
+        if ($kind !== 'position') {
+            return null;
+        }
+        $m = (array) $request->input('meta', []);
+
+        return [
+            'tp' => isset($m['tp']) ? (float) $m['tp'] : null,
+            'sl' => isset($m['sl']) ? (float) $m['sl'] : null,
+            'end_date' => $m['end_date'] ?? null,
+            'end_time' => $m['end_time'] ?? null,
+            'trail_pct' => isset($m['trail_pct']) ? (float) $m['trail_pct'] : 5.0,
+        ];
+    }
+
     private function present(ChartAnnotation $a): array
     {
         return [
@@ -72,6 +106,7 @@ class ChartAnnotationController extends Controller
             'bar_time' => $a->bar_time?->format('Y-m-d H:i:s'),
             'price' => (float) $a->price,
             'note' => $a->note,
+            'meta' => $a->meta,
         ];
     }
 
