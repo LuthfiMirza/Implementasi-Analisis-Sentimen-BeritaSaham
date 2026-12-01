@@ -37,6 +37,8 @@
        isOpen: {{ $isOpen ? 'true' : 'false' }},
        chartDataUrl: '{{ route('trades.chart-data', $trade) }}',
        quoteUrl: '{{ url('/api/stocks/' . $ticker . '/quote') }}',
+       annotationsUrl: '{{ route('chart-annotations.index') }}',
+       csrf: '{{ csrf_token() }}',
        initialPayload: @js($initialChart)
      })"
      >
@@ -210,6 +212,20 @@
         </template>
       </div>
 
+      {{-- Tandai manual (beli/jual/catatan) --}}
+      <div class="flex flex-wrap items-center gap-1" role="group" aria-label="Tandai di chart">
+        <span class="text-slate-500 mr-0.5">Tandai:</span>
+        <button type="button" @click="setAnnotateMode('buy')"
+                :class="annotateMode === 'buy' ? 'bg-cyan-500/25 border-cyan-400 text-cyan-100' : 'border-slate-700 text-cyan-300 hover:bg-cyan-500/10'"
+                class="px-2 py-1 rounded-md border font-semibold transition">Beli</button>
+        <button type="button" @click="setAnnotateMode('sell')"
+                :class="annotateMode === 'sell' ? 'bg-pink-500/25 border-pink-400 text-pink-100' : 'border-slate-700 text-pink-300 hover:bg-pink-500/10'"
+                class="px-2 py-1 rounded-md border font-semibold transition">Jual</button>
+        <button type="button" @click="setAnnotateMode('note')"
+                :class="annotateMode === 'note' ? 'bg-amber-500/25 border-amber-400 text-amber-100' : 'border-slate-700 text-amber-300 hover:bg-amber-500/10'"
+                class="px-2 py-1 rounded-md border font-semibold transition">Catatan</button>
+      </div>
+
       <button type="button" @click="toggleFullscreen()"
               class="ml-auto inline-flex items-center gap-1 px-2 py-1 rounded-md border border-slate-700 text-slate-300 hover:text-slate-100 hover:bg-slate-800 transition"
               :title="fullscreen ? 'Keluar layar penuh (Esc)' : 'Layar penuh'">
@@ -217,6 +233,12 @@
         <template x-if="fullscreen"><x-heroicon-o-arrows-pointing-in class="w-3.5 h-3.5" /></template>
         <span class="hidden sm:inline" x-text="fullscreen ? 'Keluar' : 'Layar penuh'"></span>
       </button>
+    </div>
+
+    <div x-show="annotateMode" x-cloak class="px-3 sm:px-4 py-1.5 border-b border-slate-800 text-[11px] bg-slate-900/60 text-slate-300 flex flex-wrap items-center gap-2">
+      <span x-text="annotateMode === 'buy' ? 'Mode BELI aktif' : (annotateMode === 'sell' ? 'Mode JUAL aktif' : 'Mode CATATAN aktif')" class="font-semibold"></span>
+      <span class="text-slate-400">Klik candle di chart untuk menaruh tanda (harga = titik yang diklik, dibatasi rentang candle itu). Klik tombol yang sama untuk selesai.</span>
+      <span x-show="annotationError" class="text-rose-300" x-text="annotationError"></span>
     </div>
 
     {{-- Legenda + info hover (OHLC, perubahan, volume, indikator, berita) --}}
@@ -278,6 +300,66 @@
         <span class="text-slate-500"><span class="text-sky-400">MACD</span> • <span class="text-orange-400">Signal</span> • Histogram</span>
       </div>
       <div id="tradeMacdChart" style="width:100%;height:120px"></div>
+    </div>
+  </div>
+
+  {{-- ── TANDA SAYA (posisi dari tanda beli → jual) ── --}}
+  <div class="glass-card rounded-2xl p-4 border border-slate-800">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <h2 class="text-sm font-bold text-slate-200 flex items-center gap-2">
+        <x-heroicon-o-pencil-square class="w-4 h-4 text-cyan-300" /> Tanda saya di {{ $ticker }}
+      </h2>
+      <p class="text-[11px] text-slate-400" x-show="positions.length">
+        <span x-text="positions.length"></span> posisi •
+        rata-rata <span :class="avgPositionPct >= 0 ? 'text-emerald-300' : 'text-rose-300'" x-text="(avgPositionPct >= 0 ? '+' : '') + avgPositionPct.toFixed(2) + '%'"></span>
+        • untung <span x-text="positionsWinRate"></span>%
+      </p>
+    </div>
+    <template x-if="annotations.length === 0">
+      <p class="text-xs text-slate-500">Belum ada tanda. Pilih <span class="text-cyan-300">Beli</span>, <span class="text-pink-300">Jual</span>, atau <span class="text-amber-300">Catatan</span> di toolbar chart, lalu klik candle.</p>
+    </template>
+    <div class="overflow-x-auto" x-show="annotations.length">
+      <table class="w-full text-xs">
+        <thead>
+          <tr class="text-slate-500 border-b border-slate-800">
+            <th class="text-left py-1.5 pr-3 font-medium">Tanggal</th>
+            <th class="text-left py-1.5 pr-3 font-medium">Jenis</th>
+            <th class="text-right py-1.5 pr-3 font-medium">Harga</th>
+            <th class="text-left py-1.5 pr-3 font-medium">Posisi (beli → jual berikutnya / harga terakhir)</th>
+            <th class="text-left py-1.5 pr-3 font-medium">Catatan</th>
+            <th class="py-1.5"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <template x-for="a in annotations" :key="a.id">
+            <tr class="border-b border-slate-800/60">
+              <td class="py-1.5 pr-3 font-mono text-slate-300 whitespace-nowrap" x-text="a.bar_time ? a.bar_time.slice(0,16) : a.bar_date"></td>
+              <td class="py-1.5 pr-3">
+                <span class="px-1.5 py-0.5 rounded border text-[10px] font-semibold"
+                      :class="a.kind === 'buy' ? 'border-cyan-500/40 text-cyan-300 bg-cyan-500/10' : (a.kind === 'sell' ? 'border-pink-500/40 text-pink-300 bg-pink-500/10' : 'border-amber-500/40 text-amber-300 bg-amber-500/10')"
+                      x-text="a.kind === 'buy' ? 'BELI' : (a.kind === 'sell' ? 'JUAL' : 'CATATAN')"></span>
+                <span class="text-slate-500 ml-1" x-text="a.timeframe"></span>
+              </td>
+              <td class="py-1.5 pr-3 text-right font-mono text-slate-200" x-text="formatNum(a.price)"></td>
+              <td class="py-1.5 pr-3 font-mono">
+                <template x-if="a.kind === 'buy' && positionFor(a)">
+                  <span>
+                    <span :class="positionFor(a).pct >= 0 ? 'text-emerald-300' : 'text-rose-300'" x-text="(positionFor(a).pct >= 0 ? '+' : '') + positionFor(a).pct.toFixed(2) + '%'"></span>
+                    <span class="text-slate-500" x-text="positionFor(a).open ? ' (berjalan, harga terakhir ' + formatNum(positionFor(a).exit) + ')' : ' (jual ' + formatNum(positionFor(a).exit) + ' • ' + positionFor(a).exitLabel + ')'"></span>
+                  </span>
+                </template>
+              </td>
+              <td class="py-1.5 pr-3 text-slate-400" x-text="a.note || ''"></td>
+              <td class="py-1.5 text-right">
+                <button type="button" @click="deleteAnnotation(a)" class="text-slate-500 hover:text-rose-300" title="Hapus tanda">
+                  <x-heroicon-o-trash class="w-3.5 h-3.5" />
+                </button>
+              </td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+      <p class="text-[11px] text-slate-500 mt-2">Hasil posisi belum dipotong biaya. Tanda disimpan per saham dan muncul di semua trade {{ $ticker }}.</p>
     </div>
   </div>
 
@@ -511,6 +593,13 @@ function tradeDetailChart(cfg) {
     indicators: loadIndicators(),
     fullscreen: false,
     nativeFullscreen: false,
+    annotationsUrl: cfg.annotationsUrl,
+    csrf: cfg.csrf,
+    annotateMode: null,
+    annotations: [],
+    lastClose: null,
+    annotationError: '',
+    baseMarkers: [],
     liveStatusText: 'Menunggu quote...',
     livePrice: null,
     pollTimer: null,
@@ -644,6 +733,7 @@ function tradeDetailChart(cfg) {
         this.fullscreen = this.nativeFullscreen;
         this.rerender();
       });
+      this.loadAnnotations();
       this.$nextTick(() => {
         this.renderCharts();
         if (this.isOpen) {
@@ -834,7 +924,14 @@ function tradeDetailChart(cfg) {
           const { news, ...rest } = m;
           return rest;
         });
-        if (markers.length > 0) this.candleSeries.setMarkers(markers);
+        this.baseMarkers = markers;
+        this.applyMarkers();
+
+        // Mode tandai: klik candle -> simpan tanda beli/jual/catatan
+        this.mainChart.subscribeClick((param) => {
+          if (!this.annotateMode || !param || param.time === undefined) return;
+          this.addAnnotationAt(param);
+        });
 
         if (this.indicators.volume) {
           const volSeries = this.mainChart.addHistogramSeries({ priceFormat: { type: 'volume' }, priceScaleId: 'vol', lastValueVisible: false, priceLineVisible: false });
@@ -936,6 +1033,125 @@ function tradeDetailChart(cfg) {
         console.error('Chart render error:', err);
         this.chartError = 'Gagal merender chart: ' + (err?.message || err);
       }
+    },
+
+    // ── Tanda manual (beli/jual/catatan) ──────────────────────────────────────
+    async loadAnnotations() {
+      try {
+        const res = await fetch(`${this.annotationsUrl}?code=${encodeURIComponent(this.ticker)}`, { headers: { 'Accept': 'application/json' } });
+        if (!res.ok) return;
+        const data = await res.json();
+        this.annotations = data.annotations || [];
+        this.lastClose = data.last_close;
+        this.applyMarkers();
+      } catch (e) { /* tidak fatal */ }
+    },
+
+    setAnnotateMode(kind) {
+      this.annotateMode = this.annotateMode === kind ? null : kind;
+      this.annotationError = '';
+    },
+
+    async addAnnotationAt(param) {
+      const key = String(param.time);
+      const i = this.candleIndex?.get(key);
+      if (i === undefined) return;
+      const c = this.payload.candles[i];
+      let price = param.point ? this.candleSeries.coordinateToPrice(param.point.y) : c.close;
+      if (price === null || isNaN(price)) price = c.close;
+      price = Math.min(c.high, Math.max(c.low, Number(price)));   // dibatasi rentang candle
+      price = price >= 50 ? Math.round(price) : Math.round(price * 10) / 10;
+      let note = null;
+      if (this.annotateMode === 'note') {
+        note = window.prompt('Catatan untuk tanda ini:') || null;
+        if (note === null) return;
+      }
+      const isIntra = typeof c.time === 'number';
+      const d = isIntra ? new Date(c.time * 1000) : null;
+      const pad = (x) => String(x).padStart(2, '0');
+      const barDate = isIntra ? `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}` : String(c.time);
+      const barTime = isIntra ? `${barDate} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:00` : null;
+      try {
+        const res = await fetch(this.annotationsUrl, {
+          method: 'POST',
+          headers: { 'Accept': 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': this.csrf },
+          body: JSON.stringify({ stock_code: this.ticker, kind: this.annotateMode, timeframe: this.timeframe, bar_date: barDate, bar_time: barTime, price, note }),
+        });
+        if (!res.ok) { this.annotationError = 'Gagal menyimpan tanda (' + res.status + ').'; return; }
+        this.annotations.push(await res.json());
+        this.annotations.sort((a, b) => (this.annoKey(a) < this.annoKey(b) ? -1 : 1));
+        this.annotationError = '';
+        this.applyMarkers();
+      } catch (e) {
+        this.annotationError = 'Gagal menyimpan tanda.';
+      }
+    },
+
+    async deleteAnnotation(a) {
+      if (!confirm('Hapus tanda ini?')) return;
+      const res = await fetch(`${this.annotationsUrl}/${a.id}`, { method: 'DELETE', headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': this.csrf } });
+      if (res.ok) {
+        this.annotations = this.annotations.filter((x) => x.id !== a.id);
+        this.applyMarkers();
+      }
+    },
+
+    annoKey(a) { return (a.bar_time || (a.bar_date + ' 99:99:99')) + '#' + String(a.id).padStart(9, '0'); },
+
+    // Cari candle di timeframe saat ini untuk sebuah tanda
+    annotationCandleTime(a) {
+      const candles = this.payload.candles || [];
+      if (!candles.length) return null;
+      if (typeof candles[0].time === 'number') {
+        const target = a.bar_time
+          ? Date.UTC(+a.bar_time.slice(0, 4), +a.bar_time.slice(5, 7) - 1, +a.bar_time.slice(8, 10), +a.bar_time.slice(11, 13), +a.bar_time.slice(14, 16)) / 1000
+          : Date.UTC(+a.bar_date.slice(0, 4), +a.bar_date.slice(5, 7) - 1, +a.bar_date.slice(8, 10), 23, 59) / 1000;
+        let best = null;
+        for (const c of candles) { if (c.time <= target && this.dateOf(c.time) === a.bar_date) best = c.time; }
+        if (best === null) { const f = candles.find((c) => this.dateOf(c.time) === a.bar_date); best = f ? f.time : null; }
+        return best;
+      }
+      let best = null;
+      for (const c of candles) { if (String(c.time) <= a.bar_date) best = c.time; }
+      return best;
+    },
+
+    applyMarkers() {
+      if (!this.candleSeries) return;
+      const mine = [];
+      for (const a of this.annotations) {
+        const t = this.annotationCandleTime(a);
+        if (t === null) continue;
+        if (a.kind === 'buy') mine.push({ time: t, position: 'belowBar', color: '#22d3ee', shape: 'arrowUp', text: 'B ' + this.formatNum(a.price) });
+        else if (a.kind === 'sell') mine.push({ time: t, position: 'aboveBar', color: '#f472b6', shape: 'arrowDown', text: 'S ' + this.formatNum(a.price) });
+        else mine.push({ time: t, position: 'aboveBar', color: '#fbbf24', shape: 'square', text: (a.note || 'catatan').slice(0, 18) });
+      }
+      const all = [...(this.baseMarkers || []), ...mine].sort((x, y) => (x.time < y.time ? -1 : x.time > y.time ? 1 : 0));
+      this.candleSeries.setMarkers(all);
+    },
+
+    // Posisi: tanda beli -> tanda jual berikutnya (atau harga terakhir bila belum ada)
+    positionFor(a) {
+      if (a.kind !== 'buy') return null;
+      const k = this.annoKey(a);
+      const sell = this.annotations.find((x) => x.kind === 'sell' && this.annoKey(x) > k);
+      const exit = sell ? sell.price : (this.lastClose ?? null);
+      if (!exit || !a.price) return null;
+      return { exit, open: !sell, pct: (exit / a.price - 1) * 100, exitLabel: sell ? (sell.bar_time ? sell.bar_time.slice(0, 16) : sell.bar_date) : '' };
+    },
+
+    get positions() {
+      return this.annotations.filter((a) => a.kind === 'buy').map((a) => this.positionFor(a)).filter(Boolean);
+    },
+
+    get avgPositionPct() {
+      const p = this.positions;
+      return p.length ? p.reduce((s, x) => s + x.pct, 0) / p.length : 0;
+    },
+
+    get positionsWinRate() {
+      const p = this.positions;
+      return p.length ? Math.round((100 * p.filter((x) => x.pct > 0).length) / p.length) : 0;
     },
 
     valueAt(series, time) {

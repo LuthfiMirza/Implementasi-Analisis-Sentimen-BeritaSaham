@@ -1,0 +1,88 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\ChartAnnotation;
+use App\Models\Stock;
+use App\Models\StockPrice;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+/**
+ * Tanda manual user di chart (beli/jual/catatan). Disimpan per user per saham; tiap tanda beli diberi
+ * hasil "posisi": dari harga tanda beli sampai tanda jual berikutnya, atau sampai harga terakhir.
+ */
+class ChartAnnotationController extends Controller
+{
+    public function index(Request $request): JsonResponse
+    {
+        $code = strtoupper((string) $request->query('code', ''));
+        abort_if($code === '', 422, 'code wajib');
+
+        $rows = ChartAnnotation::where('user_id', auth()->id())->where('stock_code', $code)
+            ->orderBy('bar_date')->orderBy('bar_time')->orderBy('id')->get();
+
+        return response()->json([
+            'code' => $code,
+            'last_close' => $this->lastClose($code),
+            'annotations' => $rows->map(fn (ChartAnnotation $a) => $this->present($a))->values(),
+        ]);
+    }
+
+    public function store(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'stock_code' => 'required|string|max:12',
+            'kind' => 'required|in:'.implode(',', ChartAnnotation::KINDS),
+            'timeframe' => 'required|in:5m,15m,1h,1d,1w',
+            'bar_date' => 'required|date',
+            'bar_time' => 'nullable|date',
+            'price' => 'required|numeric|min:0',
+            'note' => 'nullable|string|max:255',
+        ]);
+        $data['stock_code'] = strtoupper($data['stock_code']);
+        $data['user_id'] = auth()->id();
+
+        return response()->json($this->present(ChartAnnotation::create($data)), 201);
+    }
+
+    public function update(Request $request, ChartAnnotation $annotation): JsonResponse
+    {
+        abort_if($annotation->user_id !== auth()->id(), 403);
+        $annotation->update($request->validate(['note' => 'nullable|string|max:255']));
+
+        return response()->json($this->present($annotation));
+    }
+
+    public function destroy(ChartAnnotation $annotation): JsonResponse
+    {
+        abort_if($annotation->user_id !== auth()->id(), 403);
+        $annotation->delete();
+
+        return response()->json(['deleted' => true]);
+    }
+
+    private function present(ChartAnnotation $a): array
+    {
+        return [
+            'id' => $a->id,
+            'kind' => $a->kind,
+            'timeframe' => $a->timeframe,
+            'bar_date' => $a->bar_date?->format('Y-m-d'),
+            'bar_time' => $a->bar_time?->format('Y-m-d H:i:s'),
+            'price' => (float) $a->price,
+            'note' => $a->note,
+        ];
+    }
+
+    private function lastClose(string $code): ?float
+    {
+        $stock = Stock::where('code', $code)->first();
+        if (! $stock) {
+            return null;
+        }
+        $row = StockPrice::where('stock_id', $stock->id)->whereNotNull('close')->orderByDesc('price_date')->first();
+
+        return $row ? (float) $row->close : null;
+    }
+}

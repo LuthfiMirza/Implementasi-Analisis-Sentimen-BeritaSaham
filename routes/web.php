@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\BacktestController;
 use App\Http\Controllers\BsjpTradeController;
+use App\Http\Controllers\ChartAnnotationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EvaluasiController;
 use App\Http\Controllers\HealthController;
@@ -78,6 +79,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/trades/{trade}/chart-data', [TradeController::class, 'chartData'])->whereNumber('trade')->name('trades.chart-data');
     Route::post('/trades/{trade}/close', [TradeController::class, 'close'])->name('trades.close');
     Route::patch('/trades/{trade}/real', [TradeController::class, 'toggleReal'])->whereNumber('trade')->name('trades.toggle-real');
+    Route::get('/chart-annotations', [ChartAnnotationController::class, 'index'])->name('chart-annotations.index');
+    Route::post('/chart-annotations', [ChartAnnotationController::class, 'store'])->name('chart-annotations.store');
+    Route::patch('/chart-annotations/{annotation}', [ChartAnnotationController::class, 'update'])->whereNumber('annotation')->name('chart-annotations.update');
+    Route::delete('/chart-annotations/{annotation}', [ChartAnnotationController::class, 'destroy'])->whereNumber('annotation')->name('chart-annotations.destroy');
     Route::delete('/trades/{trade}', [TradeController::class, 'destroy'])->name('trades.destroy');
     Route::prefix('trade-journal')->name('trade-journal.')->group(function () {
         Route::get('/', [TradeJournalController::class, 'index'])->name('index');
