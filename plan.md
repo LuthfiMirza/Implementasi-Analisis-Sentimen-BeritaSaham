@@ -378,3 +378,12 @@ Implementasi produksi terbatas ketat pada temuan yang lolos OOS (`TradeQualityGr
 - **BUMI sendiri:** 4 sinyal historis, semuanya rugi (total -28,5%); kenaikan Nov 2026 **tidak tertangkap** (volume saat menembus SMA20 cuma 1,07–1,34×). Pantulan "ramai beli" 20 Okt (volume 4×) adalah jebakan: harga turun lagi -15% ke 115.
 - **Catatan data:** `idx_daily_summaries` BUMI banyak bernilai 0 dengan frequency 0 (Sep–Okt) = hari gagal scrape, bukan aliran asing nol.
 - **Keputusan:** tidak dipakai. Pertanyaan ikut-tren/aliran dana diteruskan ke R5 (aturan terkunci, sedang berjalan).
+
+### Fase R5 — Ikuti Tren (IHSG & Saham) + Aliran Asing — VONIS: FILTER PASAR TERBUKTI, STRATEGI SAHAM TIDAK LAYAK (1 Des 2026)
+
+- **Plan & amandemen:** `docs/research/R5_PLAN_trend_following_aliran_dana.md` (dikunci `2d587a6`). Laporan: `reports/research_r5_trend_following_20261201.md`. Kode `quant/research_r5/`, output `output/research_r5/`.
+- **A — tren pasar IHSG 2001–2026:** MA50>MA200 (dipilih 2001–2012) **lulus gate** di 2013–2020 & 2021–2026: turun terdalam −22/−24% vs beli-diamkan −41/−46%, CAGR ±70% beli-diamkan. Rem, bukan mesin uang.
+- **B — tren saham (akun Rp18 jt, 4 slot, 0,8%):** terpilih E3 (kuat 6 bln) + X2 (trailing 3×ATR). Cek 2013–2020: Rp18→21,4 jt, PF 1,35 (IHSG +38%). Cek 2021–2026: Rp18→20,8 jt, PF 1,45, satu trade +Rp6,3 jt dari total +Rp2,8 jt. H1/H2/H3/H4 gagal di kedua periode, H5 (DD ≤35%) lulus → **TIDAK LAYAK**.
+- **C — aliran asing (94 hari, eksploratif):** asing beli terbanyak sudah naik +2,95% 5 hari sebelumnya (ikut harga); sesudahnya tidak searah. Data **bolong 22 Sep–30 Okt** (bug `yahoo_live_sync`, diperbaiki 25 Nov, belum di-backfill). KSEI di DB = `ksei_sample` (data contoh), wajib `--file`. Broker summary tidak ada. Hipotesis forward dikunci di laporan §4.
+- **Perbaikan bug implementasi** (aturan tidak diubah): gate A salah pembanding, lookahead 1 hari, crash `KeyError`, CAGR, Calmar, harga U-WIDE belum terkoreksi, 26 lonjakan palsu data 58 saham. Rincian di laporan §5.
+- **Keputusan:** challenge tetap ditunda; MA50>MA200 IHSG layak dipakai sebagai rem; E3+X2 boleh jadi paper forward test (pengumpul data, bukan bukti untung).

@@ -1,0 +1,205 @@
+{
+  "filter": "MA50>MA200",
+  "selected_combo": "E3+X2",
+  "results": {
+    "B-DISC": {
+      "final_equity": 60349179.14109601,
+      "return": 2.352732174505334,
+      "cagr": 0.1460751862435643,
+      "max_dd": -0.15756910069234653,
+      "calmar": 0.9270547689979898,
+      "profit_factor": 2.5321817948845955,
+      "trade_count": 65,
+      "avg_trade": 0.08748486215306717,
+      "win_rate": 0.5538461538461539,
+      "after_5_best_pnl": 5336795.918122381,
+      "avg_hold_days": 51.49230769230769,
+      "ihsg_return": 5.12732342530796,
+      "universe_return": 8.902761512138513,
+      "universe_n": 27,
+      "random_avg_trade": 0.039317492316328626,
+      "diff_vs_random": 0.04816736983673854,
+      "diff_ci95_lower": -0.028672760708856743,
+      "verdict": {
+        "H1": true,
+        "H2": false,
+        "H3": false,
+        "H4": true,
+        "H5": true,
+        "verdict": "LEMAH"
+      },
+      "sensitivity": {
+        "slot_tetap_4_5jt": {
+          "return": 1.3769455327391316,
+          "cagr": 0.10249807054731241,
+          "max_dd": -0.1473204734255109,
+          "profit_factor": 2.988188041400391,
+          "trade_count": 65
+        },
+        "tanpa_exit_pasar_padam": {
+          "return": 2.868862480365614,
+          "cagr": 0.16471957056730524,
+          "max_dd": -0.1577029423758214,
+          "profit_factor": 2.6736380917119154,
+          "trade_count": 65
+        },
+        "biaya_0_4": {
+          "return": 2.5725489838165028,
+          "cagr": 0.1543070143104568,
+          "max_dd": -0.1541055558177986,
+          "profit_factor": 2.668297367684015,
+          "trade_count": 65
+        },
+        "biaya_1_2": {
+          "return": 2.1525239932086815,
+          "cagr": 0.1381497994060661,
+          "max_dd": -0.1616074594764365,
+          "profit_factor": 2.4021931539371577,
+          "trade_count": 65
+        },
+        "likuiditas_5M": {
+          "return": 1.8766031773413752,
+          "cagr": 0.12646148073403296,
+          "max_dd": -0.19688417587605955,
+          "profit_factor": 2.1344298947479245,
+          "trade_count": 65
+        },
+        "likuiditas_20M": {
+          "return": 2.9879106921838066,
+          "cagr": 0.16870462187253055,
+          "max_dd": -0.20599586735980602,
+          "profit_factor": 2.5940208282531243,
+          "trade_count": 63
+        }
+      }
+    },
+    "B-VAL1": {
+      "final_equity": 21373130.6513794,
+      "return": 0.18739614729885545,
+      "cagr": 0.02194455033317566,
+      "max_dd": -0.21962629387806964,
+      "calmar": 0.0999176826494129,
+      "profit_factor": 1.3488117393782937,
+      "trade_count": 41,
+      "avg_trade": 0.021435804780569254,
+      "win_rate": 0.34146341463414637,
+      "after_5_best_pnl": -6193713.285607908,
+      "avg_hold_days": 43.146341463414636,
+      "ihsg_return": 0.3756142869452066,
+      "universe_return": 0.9712634743289287,
+      "universe_n": 52,
+      "random_avg_trade": 0.00027699584688689545,
+      "diff_vs_random": 0.02115880893368236,
+      "diff_ci95_lower": -0.03968721065466342,
+      "verdict": {
+        "H1": false,
+        "H2": false,
+        "H3": false,
+        "H4": false,
+        "H5": true,
+        "verdict": "TIDAK LAYAK"
+      },
+      "sensitivity": {
+        "slot_tetap_4_5jt": {
+          "return": 0.22118539452446795,
+          "cagr": 0.02557490138863927,
+          "max_dd": -0.2417806485960975,
+          "profit_factor": 1.4332566795217119,
+          "trade_count": 41
+        },
+        "tanpa_exit_pasar_padam": {
+          "return": 0.16525462337578678,
+          "cagr": 0.019516380154311674,
+          "max_dd": -0.21648269382864926,
+          "profit_factor": 1.2923572209686438,
+          "trade_count": 41
+        },
+        "biaya_0_4": {
+          "return": 0.2406476376447888,
+          "cagr": 0.027626300195762177,
+          "max_dd": -0.20850852298876554,
+          "profit_factor": 1.4591959649104738,
+          "trade_count": 41
+        },
+        "biaya_1_2": {
+          "return": 0.13941815281778935,
+          "cagr": 0.016631508326024447,
+          "max_dd": -0.23255163219409958,
+          "profit_factor": 1.2506843061084238,
+          "trade_count": 41
+        },
+        "likuiditas_5M": {
+          "return": 0.4281715655985514,
+          "cagr": 0.04607063575334336,
+          "max_dd": -0.24981500419061353,
+          "profit_factor": 1.853829179189702,
+          "trade_count": 39
+        },
+        "likuiditas_20M": {
+          "return": 0.12444195027262372,
+          "cagr": 0.01493301298436256,
+          "max_dd": -0.25286709472290014,
+          "profit_factor": 1.263987513741986,
+          "trade_count": 41
+        }
+      }
+    },
+    "B-VAL2": {
+      "final_equity": 20755735.523090612,
+      "return": 0.15309641794947848,
+      "cagr": 0.02864623330483851,
+      "max_dd": -0.24185404584830072,
+      "calmar": 0.11844430058782818,
+      "profit_factor": 1.4487916013124225,
+      "trade_count": 24,
+      "avg_trade": 0.032826030483001624,
+      "win_rate": 0.375,
+      "after_5_best_pnl": -5240351.37472083,
+      "avg_hold_days": 36.416666666666664,
+      "ihsg_return": -0.11252161253988824,
+      "universe_return": 4.21411565557306,
+      "universe_n": 78,
+      "random_avg_trade": 0.024583843302831976,
+      "diff_vs_random": 0.008242187180169648,
+      "diff_ci95_lower": -0.12216484398727256,
+      "verdict": {
+        "H1": false,
+        "H2": false,
+        "H3": false,
+        "H4": false,
+        "H5": true,
+        "verdict": "TIDAK LAYAK"
+      },
+      "sensitivity": {
+        "slot_tetap_4_5jt": {
+          "return": 0.1970393045397998,
+          "cagr": 0.03630234922367048,
+          "max_dd": -0.22737465745482477,
+          "profit_factor": 1.6239834113936256,
+          "trade_count": 24
+        },
+        "tanpa_exit_pasar_padam": {
+          "return": 0.11354624869884256,
+          "cagr": 0.02155276484609714,
+          "max_dd": -0.2423698776552885,
+          "profit_factor": 1.304494802843987,
+          "trade_count": 24
+        },
+        "biaya_0_4": {
+          "return": 0.17654337532565956,
+          "cagr": 0.03275991195653738,
+          "max_dd": -0.23832966979465964,
+          "profit_factor": 1.5306868803337546,
+          "trade_count": 24
+        },
+        "biaya_1_2": {
+          "return": 0.1279903951078314,
+          "cagr": 0.02416644733320572,
+          "max_dd": -0.2461075105768462,
+          "profit_factor": 1.364841689622966,
+          "trade_count": 24
+        }
+      }
+    }
+  }
+}

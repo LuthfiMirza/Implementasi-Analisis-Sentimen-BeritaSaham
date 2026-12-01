@@ -1,0 +1,153 @@
+{
+  "flow_days": 94,
+  "flow_start": "2026-05-29",
+  "flow_end": "2026-11-27",
+  "observasi_likuid": 4315,
+  "saham_likuid": 88,
+  "tanggal_bursa_bolong": [
+    "2026-09-04",
+    "2026-09-15",
+    "2026-09-16",
+    "2026-09-17",
+    "2026-09-22",
+    "2026-09-23",
+    "2026-09-24",
+    "2026-09-25",
+    "2026-09-28",
+    "2026-09-29",
+    "2026-09-30",
+    "2026-10-01",
+    "2026-10-02",
+    "2026-10-05",
+    "2026-10-06",
+    "2026-10-07",
+    "2026-10-08",
+    "2026-10-09",
+    "2026-10-12",
+    "2026-10-13",
+    "2026-10-14",
+    "2026-10-15",
+    "2026-10-19",
+    "2026-10-20",
+    "2026-10-21",
+    "2026-10-22",
+    "2026-10-23",
+    "2026-10-26",
+    "2026-10-27",
+    "2026-10-28",
+    "2026-10-29",
+    "2026-10-30",
+    "2026-11-26"
+  ],
+  "ksei": {
+    "n": "24",
+    "snapshots": "2",
+    "d0": "2026-06-30",
+    "d1": "2026-07-31",
+    "src": "ksei_sample"
+  },
+  "quintiles": [
+    {
+      "flow_q": 1,
+      "observasi": 895,
+      "saham": 56,
+      "median_net5_miliar": -101.001413,
+      "prior5_mean": -0.0082385964,
+      "fwd5_mean": 0.0125941909,
+      "fwd5_median": 0.008037512,
+      "fwd20_mean": 0.0106648355,
+      "fwd20_median": 0.0083291781,
+      "fwd5_win": 0.4882681564,
+      "fwd5_net": 0.0045941909,
+      "fwd20_net": 0.0026648355
+    },
+    {
+      "flow_q": 2,
+      "observasi": 847,
+      "saham": 79,
+      "median_net5_miliar": -23.2976395,
+      "prior5_mean": -0.0069587161,
+      "fwd5_mean": 0.0109635128,
+      "fwd5_median": 0.0053475936,
+      "fwd20_mean": -0.0081308921,
+      "fwd20_median": -0.0196380439,
+      "fwd5_win": 0.46635183,
+      "fwd5_net": 0.0029635128,
+      "fwd20_net": -0.0161308921
+    },
+    {
+      "flow_q": 3,
+      "observasi": 845,
+      "saham": 82,
+      "median_net5_miliar": -2.9648465,
+      "prior5_mean": -0.0041379289,
+      "fwd5_mean": 0.0113877059,
+      "fwd5_median": 0.0025942476,
+      "fwd20_mean": -0.021577091,
+      "fwd20_median": -0.020746888,
+      "fwd5_win": 0.4639053254,
+      "fwd5_net": 0.0033877059,
+      "fwd20_net": -0.029577091
+    },
+    {
+      "flow_q": 4,
+      "observasi": 847,
+      "saham": 81,
+      "median_net5_miliar": 6.1904328,
+      "prior5_mean": 0.0118243788,
+      "fwd5_mean": 0.0183939626,
+      "fwd5_median": 0.0034364261,
+      "fwd20_mean": 0.0019159294,
+      "fwd20_median": -0.0152905326,
+      "fwd5_win": 0.4604486423,
+      "fwd5_net": 0.0103939626,
+      "fwd20_net": -0.0060840706
+    },
+    {
+      "flow_q": 5,
+      "observasi": 881,
+      "saham": 63,
+      "median_net5_miliar": 55.221229,
+      "prior5_mean": 0.029539167,
+      "fwd5_mean": 0.0167236983,
+      "fwd5_median": 0.0079681275,
+      "fwd20_mean": 0.0070679314,
+      "fwd20_median": 0.0064102564,
+      "fwd5_win": 0.4858115778,
+      "fwd5_net": 0.0087236983,
+      "fwd20_net": -0.0009320686
+    }
+  ],
+  "streak": [
+    {
+      "streak_band": "jual (0)",
+      "observasi": 2424,
+      "prior5": 0.0020038073,
+      "fwd5": 0.0121618268,
+      "fwd20": -0.0004476887
+    },
+    {
+      "streak_band": "1-2 hari",
+      "observasi": 1487,
+      "prior5": 0.0065154298,
+      "fwd5": 0.0174373036,
+      "fwd20": -0.0020531408
+    },
+    {
+      "streak_band": "3-4 hari",
+      "observasi": 275,
+      "prior5": 0.0081862593,
+      "fwd5": 0.0117701156,
+      "fwd20": -0.0135528002
+    },
+    {
+      "streak_band": ">=5 hari",
+      "observasi": 129,
+      "prior5": 0.0193063394,
+      "fwd5": 0.0142286891,
+      "fwd20": 0.0012084631
+    }
+  ],
+  "hypothesis_forward_locked": "Mulai 1 Des 2026: di antara saham yang memenuhi sinyal masuk tren Bagian B (dengan filter pasar), trade yang pada hari sinyal punya foreign_net_value kumulatif 5 hari > 0 akan dibandingkan dengan trade yang <= 0. Dinilai setelah minimal 40 trade per kelompok, metrik rata-rata net per trade (biaya 0,8%) dan PF; hipotesis didukung bila kelompok asing-beli unggul >= 1 pp dengan CI95 bawah > 0.",
+  "broker_summary": "Tidak ada data broker-per-saham-per-hari di proyek. Pilihan: ekspor manual dari platform yang syarat layanannya mengizinkan, atau vendor berbayar. Jangan scraping platform yang melarangnya."
+}
