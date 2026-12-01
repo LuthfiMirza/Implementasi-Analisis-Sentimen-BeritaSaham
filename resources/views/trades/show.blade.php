@@ -256,6 +256,17 @@
             <option value="low">sentuh (low)</option>
             <option value="close">close bar</option>
           </select>
+          <label class="inline-flex items-center gap-1 ml-1 cursor-pointer" title="Trailing bertingkat: longgar di awal, dirapatkan setelah untung besar">
+            <input type="checkbox" x-model="trailTiered" @change="setTrail()" class="rounded border-slate-600 bg-slate-900 text-orange-500"> bertingkat
+          </label>
+          <span x-show="trailTiered" class="inline-flex items-center gap-1">
+            → rapat
+            <input type="number" min="0.5" max="50" step="0.5" x-model.number="tightPct" @change="setTrail()"
+                   class="bg-slate-900 border border-slate-700 rounded px-1 py-0 text-xs text-orange-100" style="width:52px">%
+            setelah untung
+            <input type="number" min="0.5" max="500" step="1" x-model.number="tightAfter" @change="setTrail()"
+                   class="bg-slate-900 border border-slate-700 rounded px-1 py-0 text-xs text-orange-100" style="width:52px">%
+          </span>
         </span>
       </div>
 
@@ -405,7 +416,7 @@
         rata-rata <span :class="avgPositionPct >= 0 ? 'text-emerald-300' : 'text-rose-300'" x-text="(avgPositionPct >= 0 ? '+' : '') + avgPositionPct.toFixed(2) + '%'"></span>
         • untung <span x-text="positionsWinRate"></span>%
         <template x-if="trailSummary">
-          <span class="text-orange-200" x-text="' • trailing ' + trailPct + '%: rata-rata ' + (trailSummary.avg >= 0 ? '+' : '') + trailSummary.avg.toFixed(2) + '%, untung ' + trailSummary.win + '%'"></span>
+          <span class="text-orange-200" x-text="' • ' + trailLabel + ': rata-rata ' + (trailSummary.avg >= 0 ? '+' : '') + trailSummary.avg.toFixed(2) + '%, untung ' + trailSummary.win + '%'"></span>
         </template>
       </p>
     </div>
@@ -415,7 +426,8 @@
     <p class="text-[11px] text-slate-500 mb-2" x-show="annotations.some((a) => a.kind === 'buy')">
       Jual otomatis: dari tiap tanda Beli, puncak tertinggi dilacak di data 5 menit (kalau tidak ada: 15 menit, lalu harian).
       Jual saat harga <span x-text="trailTrigger === 'low' ? 'menyentuh' : 'close di bawah'"></span> puncak − <span x-text="trailPct"></span>%
-      (dibulatkan ke fraksi harga BEI; buka gap di bawah stop = jual di harga buka). Belum termasuk biaya. Garis oranye bertangga di chart = level stop.
+      (dibulatkan ke fraksi harga BEI; buka gap di bawah stop = jual di harga buka). Belum termasuk biaya.
+      <span x-show="trailTiered" x-text="'Bertingkat: setelah puncak mencapai +' + tightAfter + '% dari harga beli, jaraknya dirapatkan jadi ' + tightPct + '% (stop tidak pernah turun).'"></span> Garis oranye bertangga di chart = level stop.
     </p>
     <div class="overflow-x-auto" x-show="annotations.length">
       <table class="w-full text-xs">
@@ -425,7 +437,7 @@
             <th class="text-left py-1.5 pr-3 font-medium">Jenis</th>
             <th class="text-right py-1.5 pr-3 font-medium">Harga</th>
             <th class="text-left py-1.5 pr-3 font-medium">Posisi (beli → jual berikutnya / harga terakhir)</th>
-            <th class="text-left py-1.5 pr-3 font-medium text-orange-300" x-text="'Jual otomatis trailing ' + trailPct + '%'"></th>
+            <th class="text-left py-1.5 pr-3 font-medium text-orange-300" x-text="'Jual otomatis ' + trailLabel"></th>
             <th class="text-left py-1.5 pr-3 font-medium">Catatan</th>
             <th class="py-1.5"></th>
           </tr>
@@ -462,6 +474,7 @@
                     <template x-if="!trailing[a.id].exit">
                       <span class="text-sky-300" x-text="'masih jalan • stop sekarang ' + formatNum(trailing[a.id].stop_now) + ' (' + (trailing[a.id].last.pct >= 0 ? '+' : '') + trailing[a.id].last.pct.toFixed(2) + '% skrg)'"></span>
                     </template>
+                    <span x-show="trailing[a.id].tiered && trailing[a.id].tiered.since" class="text-orange-300" x-text="' • rapat sejak ' + (trailing[a.id].tiered?.since || '').slice(5, 16)"></span>
                     <span class="text-slate-500" x-text="' • puncak ' + formatNum(trailing[a.id].peak.price) + ' (+' + trailing[a.id].peak.pct.toFixed(1) + '%) • data ' + trailing[a.id].source"></span>
                   </span>
                 </template>
@@ -718,6 +731,9 @@ function tradeDetailChart(cfg) {
     ruler: (() => { try { return localStorage.getItem('chart.ruler') !== '0'; } catch (e) { return true; } })(),
     trailPct: (() => { try { return Number(localStorage.getItem('chart.trailPct')) || 2; } catch (e) { return 2; } })(),
     trailTrigger: (() => { try { return localStorage.getItem('chart.trailTrigger') || 'low'; } catch (e) { return 'low'; } })(),
+    trailTiered: (() => { try { return localStorage.getItem('chart.trailTiered') === '1'; } catch (e) { return false; } })(),
+    tightAfter: (() => { try { return Number(localStorage.getItem('chart.tightAfter')) || 10; } catch (e) { return 10; } })(),
+    tightPct: (() => { try { return Number(localStorage.getItem('chart.tightPct')) || 2.5; } catch (e) { return 2.5; } })(),
     trailing: {},
     trailSeries: [],
     rulerTip: null,
@@ -1338,20 +1354,35 @@ function tradeDetailChart(cfg) {
     setTrail() {
       const v = Number(this.trailPct);
       if (!isFinite(v) || v < 0.5 || v > 50) return;
-      try { localStorage.setItem('chart.trailPct', String(v)); localStorage.setItem('chart.trailTrigger', this.trailTrigger); } catch (e) {}
+      if (this.trailTiered && (!(this.tightPct >= 0.5 && this.tightPct <= 50) || !(this.tightAfter >= 0.5 && this.tightAfter <= 500))) return;
+      try {
+        localStorage.setItem('chart.trailPct', String(v)); localStorage.setItem('chart.trailTrigger', this.trailTrigger);
+        localStorage.setItem('chart.trailTiered', this.trailTiered ? '1' : '0');
+        localStorage.setItem('chart.tightAfter', String(this.tightAfter)); localStorage.setItem('chart.tightPct', String(this.tightPct));
+      } catch (e) {}
       this.loadTrailing();
     },
 
     async loadTrailing() {
       if (!this.annotations.some((a) => a.kind === 'buy')) { this.trailing = {}; this.applyMarkers(); return; }
       try {
-        const q = `code=${encodeURIComponent(this.ticker)}&pct=${encodeURIComponent(this.trailPct)}&trigger=${this.trailTrigger}`;
+        let q = `code=${encodeURIComponent(this.ticker)}&pct=${encodeURIComponent(this.trailPct)}&trigger=${this.trailTrigger}`;
+        if (this.trailTiered) q += `&tight_after=${encodeURIComponent(this.tightAfter)}&tight_pct=${encodeURIComponent(this.tightPct)}`;
         const res = await fetch(`${this.trailingUrl}?${q}`, { headers: { 'Accept': 'application/json' } });
         if (!res.ok) return;
         const data = await res.json();
         this.trailing = data.results || {};
         this.applyMarkers();
       } catch (e) { /* tidak fatal */ }
+    },
+
+    get trailLabel() {
+      return 'trailing ' + this.trailPct + '%' + (this.trailTiered ? ` → ${this.tightPct}% setelah +${this.tightAfter}%` : '');
+    },
+
+    // Jarak trailing yang berlaku untuk puncak tertentu (bertingkat bila aktif)
+    trailDistFor(entry, peak) {
+      return (this.trailTiered && peak >= entry * (1 + this.tightAfter / 100) ? this.tightPct : this.trailPct) / 100;
     },
 
     get trailSummary() {
@@ -1429,7 +1460,8 @@ function tradeDetailChart(cfg) {
           let peak = ref.price;
           for (let k = ref.idx + 1; k <= idx; k++) peak = Math.max(peak, candles[k].high);
           lines.push({ t: sign((price / peak - 1) * 100) + ' dari puncak ' + this.formatNum(peak), cls: 'text-amber-300' });
-          lines.push({ t: 'stop trailing ' + this.trailPct + '%: ' + this.formatNum(this.tickFloor(peak * (1 - this.trailPct / 100))), cls: 'text-orange-300' });
+          const dist = this.trailDistFor(ref.price, peak);
+          lines.push({ t: 'stop trailing ' + +(dist * 100).toFixed(2) + '%: ' + this.formatNum(this.tickFloor(peak * (1 - dist))), cls: 'text-orange-300' });
         }
       }
       const el = document.getElementById('tradeMainChart');

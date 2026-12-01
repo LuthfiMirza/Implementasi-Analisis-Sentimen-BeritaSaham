@@ -81,6 +81,28 @@ class ChartTrailingStopTest extends TestCase
         $this->assertEqualsWithDelta(107, $r['stop_now'], 0.001);
     }
 
+    public function test_tiered_trailing_tightens_after_profit_threshold(): void
+    {
+        $this->intraday('XTST', [
+            ['2026-11-04 09:00:00', 100, 100, 100, 100],
+            ['2026-11-04 09:05:00', 100, 105, 100, 104],  // puncak 105 < +10%: tetap 5% -> stop 99
+            ['2026-11-04 09:10:00', 104, 112, 104, 111],  // puncak 112 >= +10%: rapat 2% -> stop floor(109,76) = 109
+            ['2026-11-04 09:15:00', 111, 111, 109, 110],  // low sentuh 109 -> jual
+        ]);
+        $svc = app(ChartTrailingStopService::class);
+
+        $plain = $svc->simulate('XTST', '2026-11-04', null, 100, 5);
+        $this->assertTrue($plain['open']);                 // 5% biasa: stop 106, belum kena
+        $this->assertEqualsWithDelta(106, $plain['stop_now'], 0.001);
+        $this->assertNull($plain['tiered']);
+
+        $tiered = $svc->simulate('XTST', '2026-11-04', null, 100, 5, 'low', 10, 2);
+        $this->assertEqualsWithDelta(109, $tiered['exit']['price'], 0.001);
+        $this->assertSame('2026-11-04 09:15:00', $tiered['exit']['time']);
+        $this->assertSame('2026-11-04 09:10:00', $tiered['tiered']['since']);
+        $this->assertSame([95.0, 99.0, 109.0], array_column($tiered['path'], 'stop'));
+    }
+
     public function test_falls_back_to_daily_when_no_intraday(): void
     {
         $stock = $this->seedStock('XDLY');
@@ -111,5 +133,7 @@ class ChartTrailingStopTest extends TestCase
         $this->assertEqualsWithDelta(98, $json['results'][$buy->id]['exit']['price'], 0.001);
 
         $this->actingAs($user)->getJson('/chart-annotations/trailing?code=XTST&pct=0')->assertUnprocessable();
+        $t = $this->actingAs($user)->getJson('/chart-annotations/trailing?code=XTST&pct=5&tight_after=10&tight_pct=2')->assertOk()->json();
+        $this->assertEquals(['after' => 10, 'pct' => 2, 'since' => null], $t['results'][$buy->id]['tiered']);
     }
 }

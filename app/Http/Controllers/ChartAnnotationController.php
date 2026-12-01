@@ -37,14 +37,18 @@ class ChartAnnotationController extends Controller
             'code' => 'required|string|max:12',
             'pct' => 'required|numeric|min:0.5|max:50',
             'trigger' => 'nullable|in:low,close',
+            'tight_after' => 'nullable|numeric|min:0.5|max:500',
+            'tight_pct' => 'nullable|numeric|min:0.5|max:50',
         ]);
+        $tightAfter = isset($data['tight_after'], $data['tight_pct']) ? (float) $data['tight_after'] : null;
+        $tightPct = isset($data['tight_after'], $data['tight_pct']) ? (float) $data['tight_pct'] : null;
         $code = strtoupper($data['code']);
         $buys = ChartAnnotation::where('user_id', auth()->id())->where('stock_code', $code)->where('kind', 'buy')->get();
 
         $results = [];
         foreach ($buys as $a) {
             $results[$a->id] = $svc->simulate($code, $a->bar_date->format('Y-m-d'), $a->bar_time?->format('Y-m-d H:i:s'),
-                (float) $a->price, (float) $data['pct'], $data['trigger'] ?? 'low');
+                (float) $a->price, (float) $data['pct'], $data['trigger'] ?? 'low', $tightAfter, $tightPct);
         }
 
         return response()->json(['code' => $code, 'pct' => (float) $data['pct'], 'results' => (object) $results]);

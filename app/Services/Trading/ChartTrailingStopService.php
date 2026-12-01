@@ -19,6 +19,8 @@ use Illuminate\Support\Facades\Schema;
  * - Pemicu 'low': open <= stop -> jual di open (gap), low <= stop -> jual di level stop.
  *   Pemicu 'close': close <= stop -> jual di close.
  * - Level stop dibulatkan ke bawah sesuai fraksi harga BEI.
+ * - Bertingkat (opsional): setelah puncak >= entry + tightAfter%, jarak trailing dirapatkan ke tightPct.
+ *   Stop tidak pernah turun.
  */
 class ChartTrailingStopService
 {
@@ -46,8 +48,10 @@ class ChartTrailingStopService
     /**
      * @return array<string, mixed>|null null bila tidak ada data harga setelah tanggal beli
      */
-    public function simulate(string $code, string $entryDate, ?string $entryTime, float $entryPrice, float $pct, string $trigger = 'low'): ?array
+    public function simulate(string $code, string $entryDate, ?string $entryTime, float $entryPrice, float $pct, string $trigger = 'low',
+        ?float $tightAfter = null, ?float $tightPct = null): ?array
     {
+        $tiered = $tightAfter !== null && $tightPct !== null && $tightPct > 0;
         $code = strtoupper($code);
         $source = null;
         $bars = [];
@@ -77,6 +81,7 @@ class ChartTrailingStopService
         $stop = self::tickFloor($peak * (1 - $f));
         $path = [['t' => $bars[$fillIdx]['t'], 'stop' => $stop]];
         $exit = null;
+        $tightAt = null;
         $last = $bars[$fillIdx];
 
         for ($i = $fillIdx + 1, $n = count($bars); $i < $n; $i++) {
@@ -97,7 +102,12 @@ class ChartTrailingStopService
             if ($b['high'] > $peak) {
                 $peak = $b['high'];
                 $peakTime = $b['t'];
-                $newStop = self::tickFloor($peak * (1 - $f));
+                $dist = $f;
+                if ($tiered && $peak >= $entryPrice * (1 + $tightAfter / 100)) {
+                    $dist = $tightPct / 100;
+                    $tightAt ??= $b['t'];
+                }
+                $newStop = self::tickFloor($peak * (1 - $dist));
                 if ($newStop > $stop) {
                     $stop = $newStop;
                     $path[] = ['t' => $b['t'], 'stop' => $stop];
@@ -113,6 +123,7 @@ class ChartTrailingStopService
             'entry' => $entryPrice,
             'pct' => $pct,
             'trigger' => $trigger,
+            'tiered' => $tiered ? ['after' => $tightAfter, 'pct' => $tightPct, 'since' => $tightAt] : null,
             'peak' => ['price' => $peak, 'time' => $peakTime, 'pct' => $pctOf($peak)],
             'exit' => $exit ? $exit + ['pct' => $pctOf($exit['price'])] : null,
             'open' => $exit === null,
