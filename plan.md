@@ -416,3 +416,9 @@ Implementasi produksi terbatas ketat pada temuan yang lolos OOS (`TradeQualityGr
 - Asal: 7 tanggal beli BUMI yang ditandai user (4–30 Nov). Tanggal tak ditandai di periode sama ternyata sama untungnya (+18,4% vs +17,2%) → untung dari rally, bukan tanda. Dua pola diuji 2021–2026 saham likuid (tahan 20 hari, biaya 0,8%): A +1,2/+7,1/−3,5%, B +1,5/+6,1/−6,8% per periode; keduanya konsisten lebih baik dari beli acak (+2–5 pp) tapi absolut ikut arah pasar.
 - Protokol terkunci `docs/research/FORWARD_PATTERNS_PROTOCOL.md` (`f6d09f4`). Jalan bersama `research:forward-basket` (17:15 WIB) → `quant/forward_basket/run_patterns.py`, log `storage/app/forward_patterns/log.jsonl`, /trades label `pola_jenuh_jual`/`pola_hijau_kuat` (paper).
 - Sinyal pertama (1 Des): 7 pola B — ADRO, BREN, BRMS, BULL, INCO, MBMA, RAJA; masuk paper di close 2 Des, keluar hari bursa ke-20. Filter tren IHSG saat ini OFF (dicatat, tidak menyaring).
+
+### Fase PC1 — Antrean Beli di Support Setelah Jatuh Tajam — VONIS: TIDAK TERBUKTI (2 Des 2026)
+
+- Asal: tanda manual BUMI/DEWA/ENRG/BRPT, setelah crash 16 Okt membeli di low memberi +7% net, sebelum itu ≈ 0%. Protokol terkunci `docs/research/POST_CRASH_SUPPORT_PROTOCOL.md`, skrip `quant/research_pc1_postcrash_support.py`, dijalankan sekali di 103 saham likuid 2021–2026 (4 saham asal ide dikeluarkan).
+- Hasil: 72 trade, net −1,05%/trade (CI −2,39…+0,32), 37,5% menang; kontrol (support di saham turun pelan) −0,98%. Selisih −0,07 poin, tidak ada tahun positif → semua kriteria inti gagal. Aturan "stabil" hampir tidak menangkap episode Okt 2026 (tertembus lagi 19 Okt).
+- Jangan diubah-ubah di data yang sama. Jalur tersisa: uji maju diskresioner (tanda Beli saat kejadian + aturan jual terkunci).
