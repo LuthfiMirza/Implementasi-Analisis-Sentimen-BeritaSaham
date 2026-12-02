@@ -100,7 +100,7 @@ def expected_data_date(now: pd.Timestamp | None = None) -> pd.Timestamp | None:
 def check_data_final(px: pd.DataFrame, ihsg: pd.DataFrame, now: pd.Timestamp | None = None) -> str | None:
     """Pesan masalah bila data hari ini belum final, None bila aman. Hanya diterapkan setelah 16:30 WIB hari kerja.
 
-    Mencegah run jam 17:15 (2 Des 2026) yang diam-diam memakai data hari sebelumnya karena bar final Yahoo belum ada.
+    Pengaman: mencegah run setelah 16:30 yang diam-diam memakai data hari sebelumnya bila bar final Yahoo belum ada (belum terbukti terjadi; penyebab 2 Des ternyata Mac tidur).
     Memeriksa harga saham (termasuk cakupan, bukan satu saham saja) DAN IHSG, karena tanggal simulasi = min(keduanya).
     """
     exp = expected_data_date(now)

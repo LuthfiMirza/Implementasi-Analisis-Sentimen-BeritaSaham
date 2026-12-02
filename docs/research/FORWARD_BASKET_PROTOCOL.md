@@ -35,8 +35,8 @@ biaya 0,4% per sisi.
 
 - Dijalankan otomatis setiap hari bursa pukul 18:30 WIB (setelah `stocks:fetch-history` 15:10) oleh
   `php artisan research:forward-basket`.
-  (Catatan 2026-12-02: jadwal digeser dari 17:15 ke 18:30 karena pada 17:15 bar harian final Yahoo belum tersedia
-  dan run 2 Des memakai data 1 Des. Run 2 Des dijalankan ulang manual dengan data final. HANYA jadwal yang berubah;
+  (Catatan 2026-12-02: jadwal digeser dari 17:15 ke 18:30. Koreksi 2026-12-03: job 17:15 pada 2 Des tidak berjalan sama sekali karena Mac
+  tidur 14:31–18:23 (bukan karena bar Yahoo belum final); entri 2 Des dicatat manual pukul 19:37 dengan data final. HANYA jadwal yang berubah;
   aturan, parameter, dan data uji tidak berubah.)
 - **Pengecekan bar final (2026-12-02):** setelah 16:30 WIB hari kerja, skrip menolak jalan (kode keluar 3) bila bar hari ini
   belum ada di IHSG atau di harga saham, atau cakupan saham kurang dari 80% dari hari sebelumnya. Command menyegarkan harga
