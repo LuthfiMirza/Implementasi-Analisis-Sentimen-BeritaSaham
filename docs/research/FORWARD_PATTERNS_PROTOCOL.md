@@ -35,7 +35,7 @@ dipilih setelah kejadian, jadi hasil historis bisa terlalu optimis. Forward test
 
 ## Pencatatan
 
-- Otomatis lewat `research:forward-basket` (17:15 WIB hari bursa), skrip
+- Otomatis lewat `research:forward-basket` (18:30 WIB hari bursa; digeser dari 17:15 pada 2026-12-02 karena data final belum tersedia, aturan tidak berubah), skrip
   `quant/forward_basket/run_patterns.py`.
 - Log append-only `storage/app/forward_patterns/log.jsonl` (satu baris per trade per perubahan status)
   + ringkasan `output/forward_patterns/latest.json`. **Log = sumber evaluasi.**

@@ -238,14 +238,15 @@ Schedule::command('stocks:archive-intraday --days=5 --interval=5m')
     ->withoutOverlapping()
     ->appendOutputTo(storage_path('logs/scheduler.log'));
 
-// POST-MARKET: 17.15 WIB
+// POST-MARKET: 18.30 WIB (digeser dari 17.15 pada 2 Des 2026: pada 17.15 bar harian final Yahoo belum tersedia,
+// job jalan di data hari sebelumnya. Hanya jadwal yang berubah, aturan protokol tidak.)
 // Paper forward test keranjang momentum R6 & R6+A (protokol terkunci docs/research/FORWARD_BASKET_PROTOCOL.md,
 // mulai 1 Des 2026, evaluasi 12 bulan). PAPER: tidak menyentuh trades/order/Telegram. Command menyegarkan
 // harga harian final dulu (snapshot 15:10 masih harga tengah sesi), lalu menambah baris ke
 // storage/app/forward_basket/log.jsonl (append-only).
 Schedule::command('research:forward-basket')
     ->weekdays()
-    ->dailyAt('17:15')
+    ->dailyAt('18:30')
     ->timezone('Asia/Jakarta')
     ->withoutOverlapping()
     ->appendOutputTo(storage_path('logs/scheduler.log'));

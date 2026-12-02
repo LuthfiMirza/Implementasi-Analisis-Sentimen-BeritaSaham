@@ -33,8 +33,11 @@ biaya 0,4% per sisi.
 
 ## Pencatatan
 
-- Dijalankan otomatis setiap hari bursa pukul 17:15 WIB (setelah `stocks:fetch-history` 15:10) oleh
+- Dijalankan otomatis setiap hari bursa pukul 18:30 WIB (setelah `stocks:fetch-history` 15:10) oleh
   `php artisan research:forward-basket`.
+  (Catatan 2026-12-02: jadwal digeser dari 17:15 ke 18:30 karena pada 17:15 bar harian final Yahoo belum tersedia
+  dan run 2 Des memakai data 1 Des. Run 2 Des dijalankan ulang manual dengan data final. HANYA jadwal yang berubah;
+  aturan, parameter, dan data uji tidak berubah.)
 - Setiap run **menambah** satu baris per portofolio per tanggal ke
   `storage/app/forward_basket/log.jsonl` (append-only; tanggal yang sudah tercatat tidak ditimpa).
   Isinya: tanggal data terakhir, status filter IHSG, eksposur, isi portofolio (saham, bobot, nilai),
