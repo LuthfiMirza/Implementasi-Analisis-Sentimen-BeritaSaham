@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\ChartAnnotation;
 use App\Models\Stock;
 use App\Models\StockPrice;
+use App\Services\Trading\PatternRadarService;
 use App\Services\Trading\PatternScreenerService;
 use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
@@ -81,5 +82,69 @@ class PatternLabTest extends TestCase
         $this->assertNull($json['trade']['entry_date']);
         $this->assertGreaterThan(60, count($json['candles']));
         $this->assertEmpty(array_filter($json['markers'], fn ($m) => str_starts_with((string) $m['text'], 'BUY')));
+    }
+
+    /** Datar 100 (volume 1 miliar) lalu hari ke-(n-$ago) turun 10% bervolume 4×, lalu bertahan di atas low hari itu. */
+    private function seedCrashStock(string $code, int $ago): Stock
+    {
+        $stock = $this->seedStock($code);
+        $days = [];
+        $d = now('Asia/Jakarta')->startOfDay();
+        while (count($days) < 100) {
+            if (! $d->isWeekend()) {
+                array_unshift($days, $d->toDateString());
+            }
+            $d->subDay();
+        }
+        $n = count($days);
+        foreach ($days as $i => $date) {
+            $c = 100.0;
+            $v = 1_000_000_000.0;
+            $low = 98.0;
+            if ($i === $n - 1 - $ago) {
+                $c = 90.0;
+                $v = 4_000_000_000.0;
+                $low = 88.0;
+            } elseif ($i > $n - 1 - $ago) {
+                $c = 91.0;
+                $low = 89.0;
+            }
+            StockPrice::create(['stock_id' => $stock->id, 'price_date' => $date, 'open' => $c, 'high' => $c * 1.02,
+                'low' => $low, 'close' => $c, 'volume' => $v, 'source' => 'test']);
+        }
+
+        return $stock;
+    }
+
+    public function test_radar_lists_recent_crash_and_holding_base(): void
+    {
+        $this->seedCrashStock('NEWC', 1);    // jatuh kemarin
+        $this->seedCrashStock('BASE', 10);   // dasar bertahan 10 hari
+        $this->seedSwingStock('QUIT');       // tidak ada jatuh tajam
+
+        $r = app(PatternRadarService::class)->compute();
+        $baru = collect($r['baru'])->keyBy('kode');
+        $dasar = collect($r['dasar'])->keyBy('kode');
+
+        $this->assertTrue($baru->has('NEWC'));
+        $this->assertSame(1, $baru['NEWC']['hari_lalu']);
+        $this->assertEqualsWithDelta(-10.0, $baru['NEWC']['turun'], 0.1);
+        $this->assertEqualsWithDelta(4.0, $baru['NEWC']['vol_x'], 0.1);
+        $this->assertSame(88.0, $baru['NEWC']['support']);
+        $this->assertFalse($baru['NEWC']['masih_turun']);
+        $this->assertSame(88.0, $baru['NEWC']['antrean']);   // floor_tick(88 * 1,01) = 88 (tick 1)
+        $this->assertTrue($dasar->has('BASE'));
+        $this->assertNull($baru->get('BASE'));
+        $this->assertFalse($baru->has('QUIT') || $dasar->has('QUIT'));
+    }
+
+    public function test_index_shows_radar_with_honest_warning(): void
+    {
+        $user = $this->user();
+        $this->seedCrashStock('NEWC', 1);
+        $this->seedSwingStock('SWNG');
+
+        $this->actingAs($user)->get('/pola')->assertOk()->assertSee('Radar hari ini')->assertSee('NEWC')
+            ->assertSee('bukan sinyal beli', false)->assertSee('gagal')->assertSee('Posisi harga terakhir');
     }
 }

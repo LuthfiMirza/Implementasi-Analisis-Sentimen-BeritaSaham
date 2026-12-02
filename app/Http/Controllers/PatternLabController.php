@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ChartAnnotation;
 use App\Models\Stock;
 use App\Services\Trading\ChartTrailingStopService;
+use App\Services\Trading\PatternRadarService;
 use App\Services\Trading\PatternScreenerService;
 use App\Services\Trading\TradeChartService;
 use Illuminate\Http\JsonResponse;
@@ -22,6 +23,7 @@ class PatternLabController extends Controller
         private readonly PatternScreenerService $screener,
         private readonly TradeChartService $charts,
         private readonly ChartTrailingStopService $trailing,
+        private readonly PatternRadarService $radar,
     ) {}
 
     public function index(): View
@@ -32,6 +34,8 @@ class PatternLabController extends Controller
             ->groupBy('stock_code')->map(fn ($g) => $g->pluck('n', 'kind')->all())->all();
 
         return view('pola.index', [
+            'radar' => $this->radar->radar(),
+            'posisi' => $this->radar->posisi(array_column(array_filter($rows, fn ($r) => $r['lolos']), 'kode')),
             'rows' => $rows,
             'marks' => $marks,
             'journal' => $this->journal(),

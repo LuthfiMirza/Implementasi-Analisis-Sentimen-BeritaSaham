@@ -20,6 +20,93 @@
     </form>
   </div>
 
+  {{-- ── RADAR HARI INI ── --}}
+  @php
+    $polaWarna = ['pantul-support' => 'text-emerald-300', 'higher-low' => 'text-emerald-300', 'tembus-atas' => 'text-cyan-300',
+      'pantul-jatuh-tajam' => 'text-cyan-300', 'retest-setelah-tembus' => 'text-sky-300', 'jebol-support' => 'text-rose-300', 'lainnya' => 'text-slate-500'];
+    $fmtPct = fn ($x) => ($x >= 0 ? '+' : '−').number_format(abs($x), 1, ',', '.').'%';
+  @endphp
+  <div class="glass-card rounded-2xl p-4 border border-slate-800">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+      <h2 class="text-sm font-bold text-slate-200 flex items-center gap-2"><x-heroicon-o-signal class="w-4 h-4 text-cyan-300" /> Radar hari ini</h2>
+      <span class="text-[11px] text-slate-500">data sampai {{ $radar['tanggal'] ?? '-' }}</span>
+    </div>
+    <div class="mb-3 rounded-xl border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-[11px] text-amber-200 flex gap-2">
+      <x-heroicon-o-exclamation-triangle class="w-4 h-4 shrink-0" />
+      <span>Radar ini <b>daftar kandidat untuk kamu nilai sendiri</b>, bukan sinyal beli. Aturan mekanis "beli di support setelah jatuh tajam"
+        sudah diuji 2 Des 2026 di 103 saham dan <b>gagal</b> (net −1,05%/trade, sama dengan saham turun pelan). Gunakan untuk memilih chart yang dibuka,
+        lalu pasang tanda Beli hanya kalau kamu melihat setup-nya langsung (uji maju).</span>
+    </div>
+
+    <h3 class="text-xs font-semibold text-slate-300 mb-1">Jatuh tajam bervolume (turun ≥{{ number_format(abs(\App\Services\Trading\PatternRadarService::CRASH_PCT), 0) }}% sehari, volume ≥{{ number_format(\App\Services\Trading\PatternRadarService::VOL_MULT, 0) }}× rata-rata) dalam {{ \App\Services\Trading\PatternRadarService::BASE_DAYS }} hari bursa terakhir</h3>
+    @if(count($radar['baru']) + count($radar['dasar']) === 0)
+      <p class="text-[11px] text-slate-500 mb-3">Tidak ada saham likuid (≥ Rp20 miliar/hari) yang jatuh tajam bervolume dalam periode itu, jadi belum ada kandidat di blok ini. Itu normal; kejadian ini jarang (mis. 16 Okt 2026).</p>
+    @else
+      <div class="overflow-x-auto mb-3">
+        <table class="w-full text-xs">
+          <thead><tr class="text-slate-500 border-b border-slate-800">
+            <th class="text-left py-1 pr-3 font-medium">Saham</th><th class="text-left py-1 pr-3 font-medium">Status</th>
+            <th class="text-right py-1 pr-3 font-medium">Harga</th><th class="text-left py-1 pr-3 font-medium">Jatuh</th>
+            <th class="text-right py-1 pr-3 font-medium">Volume</th><th class="text-right py-1 pr-3 font-medium">Support</th>
+            <th class="text-right py-1 pr-3 font-medium">Jarak</th><th class="text-right py-1 pr-3 font-medium">Antrean</th>
+            <th class="text-right py-1 pr-3 font-medium">Batal di</th><th class="text-right py-1 font-medium">Tandaku</th>
+          </tr></thead>
+          <tbody>
+            @foreach(array_merge($radar['baru'], $radar['dasar']) as $r)
+              <tr class="border-b border-slate-800/60 hover:bg-slate-800/30">
+                <td class="py-1.5 pr-3"><a href="{{ route('pola.show', $r['kode']) }}" class="font-semibold text-cyan-300 hover:underline">{{ $r['kode'] }}</a></td>
+                <td class="py-1.5 pr-3 whitespace-nowrap">
+                  @if($r['hari_lalu'] <= \App\Services\Trading\PatternRadarService::NEW_DAYS)
+                    <span class="{{ $r['masih_turun'] ? 'text-rose-300' : 'text-amber-200' }}">{{ $r['hari_lalu'] === 0 ? 'jatuh hari ini' : 'baru jatuh' }} • {{ $r['masih_turun'] ? 'masih membuat low baru' : 'low belum tertembus' }}</span>
+                  @else
+                    <span class="text-emerald-300">dasar bertahan {{ $r['hari_lalu'] }} hari</span>
+                  @endif
+                  @if($r['putus'])<span class="text-rose-400"> • support putus</span>@endif
+                </td>
+                <td class="py-1.5 pr-3 text-right font-mono">{{ number_format($r['harga'], 0, ',', '.') }}</td>
+                <td class="py-1.5 pr-3 whitespace-nowrap">{{ substr($r['tgl_jatuh'], 5) }} <span class="text-rose-300 font-mono">{{ $fmtPct($r['turun']) }}</span></td>
+                <td class="py-1.5 pr-3 text-right font-mono">{{ number_format($r['vol_x'], 1, ',', '.') }}×</td>
+                <td class="py-1.5 pr-3 text-right font-mono">{{ number_format($r['support'], 0, ',', '.') }}</td>
+                <td class="py-1.5 pr-3 text-right font-mono">{{ $fmtPct($r['jarak']) }}</td>
+                <td class="py-1.5 pr-3 text-right font-mono text-slate-300">{{ number_format($r['antrean'], 0, ',', '.') }}</td>
+                <td class="py-1.5 pr-3 text-right font-mono text-slate-500">{{ number_format($r['batal_di'], 0, ',', '.') }}</td>
+                <td class="py-1.5 text-right font-mono text-slate-400">{{ ($marks[$r['kode']]['buy'] ?? 0) }}B</td>
+              </tr>
+            @endforeach
+          </tbody>
+        </table>
+      </div>
+      <p class="text-[11px] text-slate-500 mb-3">Support = low terendah sejak hari jatuh. Antrean = support × 1,01 (dibulatkan tick); Batal di = support − 2,5%. Keduanya hanya titik acuan rencanamu, bukan perintah.</p>
+    @endif
+
+    <h3 class="text-xs font-semibold text-slate-300 mb-1">Posisi harga terakhir saham swing ({{ count($posisi) }} saham yang lolos daftar di bawah)</h3>
+    <p class="text-[11px] text-slate-500 mb-2">Label pola = aturan yang sama dengan jurnal, dihitung seandainya kamu menandai Beli di harga penutupan terakhir. Urut dari yang paling dekat low 10 hari. Ingat: tanda lama yang labelnya sama pun tidak unggul dari beli acak.</p>
+    <div class="overflow-x-auto">
+      <table class="w-full text-xs">
+        <thead><tr class="text-slate-500 border-b border-slate-800">
+          <th class="text-left py-1 pr-3 font-medium">Saham</th><th class="text-right py-1 pr-3 font-medium">Harga</th>
+          <th class="text-right py-1 pr-3 font-medium">Hari ini</th><th class="text-left py-1 pr-3 font-medium">Pola sekarang</th>
+          <th class="text-right py-1 pr-3 font-medium">Dari low 10h</th><th class="text-right py-1 pr-3 font-medium">Dari high 5h</th>
+          <th class="text-right py-1 pr-3 font-medium">Dari MA20</th><th class="text-right py-1 font-medium">Tandaku</th>
+        </tr></thead>
+        <tbody>
+          @foreach($posisi as $r)
+            <tr class="border-b border-slate-800/60 hover:bg-slate-800/30" title="{{ $r['alasan'] }}">
+              <td class="py-1.5 pr-3"><a href="{{ route('pola.show', $r['kode']) }}" class="font-semibold text-cyan-300 hover:underline">{{ $r['kode'] }}</a></td>
+              <td class="py-1.5 pr-3 text-right font-mono">{{ number_format($r['harga'], 0, ',', '.') }}</td>
+              <td class="py-1.5 pr-3 text-right font-mono {{ $r['hari_ini'] >= 0 ? 'text-emerald-300' : 'text-rose-300' }}">{{ $fmtPct($r['hari_ini']) }}</td>
+              <td class="py-1.5 pr-3 {{ $polaWarna[$r['pola']] ?? 'text-slate-400' }}">{{ $r['pola'] }}</td>
+              <td class="py-1.5 pr-3 text-right font-mono">{{ $fmtPct($r['vs_low10']) }}</td>
+              <td class="py-1.5 pr-3 text-right font-mono">{{ $fmtPct($r['vs_high5']) }}</td>
+              <td class="py-1.5 pr-3 text-right font-mono">{{ $fmtPct($r['vs_ma20']) }}</td>
+              <td class="py-1.5 text-right font-mono text-slate-400">{{ ($marks[$r['kode']]['buy'] ?? 0) }}B</td>
+            </tr>
+          @endforeach
+        </tbody>
+      </table>
+    </div>
+  </div>
+
   {{-- ── DAFTAR SAHAM ── --}}
   <div class="glass-card rounded-2xl p-4 border border-slate-800">
     <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
