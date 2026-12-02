@@ -252,6 +252,19 @@ Schedule::command('research:forward-basket')
     ->withoutOverlapping()
     ->appendOutputTo(storage_path('logs/scheduler.log'));
 
+// POST-MARKET: 16.40 & 18.45 WIB
+// Tanda Beli uji maju (chart_annotations, protokol docs/research/MANUAL_MARKS_TS_PROTOCOL.md) dicerminkan ke /trades
+// sebagai PAPER (is_real=false, label tanda_manual_maju). Trade dibuat setelah harga tanda terbukti terisi di data
+// intraday dan ditutup oleh trailing stop terkunci. 16.40 = setelah arsip 5 menit (16.25); 18.45 = sapuan cadangan.
+foreach (['16:40', '18:45'] as $syncAt) {
+    Schedule::command('trades:sync-forward-marks')
+        ->weekdays()
+        ->dailyAt($syncAt)
+        ->timezone('Asia/Jakarta')
+        ->withoutOverlapping()
+        ->appendOutputTo(storage_path('logs/scheduler.log'));
+}
+
 // JAM BURSA: tiap 15 menit, 09.00-16.00 WIB
 // Alert-only (BUKAN eksekusi order) untuk posisi BUMI/DEWA yang sedang open, terdaftar di
 // quant/drawdown_bounce_tracker/open_positions.json (dikelola via /open dan /close di Telegram).

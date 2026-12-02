@@ -433,3 +433,6 @@ Implementasi produksi terbatas ketat pada temuan yang lolos OOS (`TradeQualityGr
 
 ### Fase DD2 — 6 aturan jual pada semua trade (2 Des 2026) — DESKRIPTIF
 `docs/research/EXIT_VARIANTS_COMPARISON.md`, skrip `quant/research_exit_variants.py`. Trailing 5%→2/2,5/3% hampir identik (+0,05…+0,13%, CI memuat nol); T3 langsung −0,06%; TP3+stop 5% −1,10% (bermakna rugi); TP3 tanpa stop +0,59% dengan ekor −15,7% (5% terburuk), −54,7% (terburuk) dan rugi di entri acak. Di entri acak 2021–2025 semua aturan rugi 0,4–0,8%: aturan jual tidak menciptakan keunggulan. Aturan terkunci TIDAK diubah. Jebakan data: `entry_price` trades = harga mentah vs bar disesuaikan aksi korporasi (ENRG dkk) → harus diskalakan; posisi belum selesai jangan dibuang (bias sensor).
+
+### Fase DE2 — Tanda manual uji maju dicerminkan ke /trades (2 Des 2026)
+`ForwardMarkTradeSyncService` + perintah `trades:sync-forward-marks` (16:40 & 18:45 hari bursa) + pengait di `ChartAnnotationController` (pasang/geser/hapus). Label `tanda_manual_maju`, `is_real=false`, dibuat setelah ada data intraday hari itu, ditutup oleh aturan terkunci (tidak diubah). `isForward()` dipindah ke model `ChartAnnotation` (satu sumber aturan untuk jurnal /pola dan sinkron). Tes: `ForwardMarkTradeSyncTest` (7), suite 674 lolos. Per 2 Des belum ada tanda maju.

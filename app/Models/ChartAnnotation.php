@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Services\Trading\ChartTrailingStopService;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 class ChartAnnotation extends Model
 {
@@ -16,4 +18,18 @@ class ChartAnnotation extends Model
         'price' => 'float',
         'meta' => 'array',
     ];
+
+    /** Uji maju: Beli setelah tanggal kunci, dipasang maks 3 hari setelah candle-nya (sama dengan aturan di chart). */
+    public function isForward(): bool
+    {
+        if ($this->kind !== 'buy' || ! $this->bar_date || ! $this->created_at) {
+            return false;
+        }
+        $d = $this->bar_date->format('Y-m-d');
+        if ($d <= ChartTrailingStopService::LOCK_DATE) {
+            return false;
+        }
+
+        return $this->created_at->timezone('Asia/Jakarta')->format('Y-m-d') < Carbon::parse($d)->addDays(4)->format('Y-m-d');
+    }
 }

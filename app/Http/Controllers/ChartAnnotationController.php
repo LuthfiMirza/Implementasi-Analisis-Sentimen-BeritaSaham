@@ -6,6 +6,7 @@ use App\Models\ChartAnnotation;
 use App\Models\Stock;
 use App\Models\StockPrice;
 use App\Services\Trading\ChartTrailingStopService;
+use App\Services\Trading\ForwardMarkTradeSyncService;
 use App\Services\Trading\PatternClassifierService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -110,7 +111,10 @@ class ChartAnnotationController extends Controller
             }
         }
 
-        return response()->json($this->present(ChartAnnotation::create($data)), 201);
+        $annotation = ChartAnnotation::create($data);
+        $this->mirror($annotation);
+
+        return response()->json($this->present($annotation), 201);
     }
 
     public function update(Request $request, ChartAnnotation $annotation): JsonResponse
@@ -135,6 +139,7 @@ class ChartAnnotationController extends Controller
             }
         }
         $annotation->update($data);
+        $this->mirror($annotation);
 
         return response()->json($this->present($annotation));
     }
@@ -142,9 +147,29 @@ class ChartAnnotationController extends Controller
     public function destroy(ChartAnnotation $annotation): JsonResponse
     {
         abort_if($annotation->user_id !== auth()->id(), 403);
+        if ($annotation->kind === 'buy') {
+            try {
+                app(ForwardMarkTradeSyncService::class)->removeFor($annotation->id);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
         $annotation->delete();
 
         return response()->json(['deleted' => true]);
+    }
+
+    /** Cerminkan tanda Beli uji maju ke /trades (paper). Gagal sinkron tidak boleh merusak pemasangan tanda. */
+    private function mirror(ChartAnnotation $annotation): void
+    {
+        if ($annotation->kind !== 'buy') {
+            return;
+        }
+        try {
+            app(ForwardMarkTradeSyncService::class)->syncMark($annotation);
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 
     /** @return array<string, mixed>|null */

@@ -31,3 +31,17 @@ TIDAK dipilih supaya tidak mencocok-cocokkan.
 Setelah **20–30 tanda uji maju**. Yang dilihat: rata-rata per trade setelah biaya, % untung, rugi terbesar,
 dan apakah hasilnya datang dari banyak trade atau cuma 1–2 trade besar. Sebelum itu, angka berapa pun
 dianggap belum berarti.
+
+## Pemantauan di /trades (ditambahkan 2 Des 2026; aturan di atas TIDAK berubah)
+
+Tanda Beli uji maju dicerminkan ke tabel `trades` sebagai **PAPER**: `strategy_label = tanda_manual_maju`, `is_real = false`,
+catatan memuat `[tanda#ID]`. Badge di /trades: "TANDA MANUAL MAJU (PAPER)". Sumber kebenaran evaluasi tetap tanda itu sendiri dan jurnal /pola.
+
+- **Kapan dicerminkan:** saat tanda dipasang / digeser / dihapus di chart, dan sapuan terjadwal `trades:sync-forward-marks`
+  (hari bursa 16:40 setelah arsip 5 menit, cadangan 18:45).
+- **Syarat tanda sama persis** dengan uji maju di atas (`ChartAnnotation::isForward()`). Trade dibuat setelah ada data intraday hari itu;
+  aturan "terisi" sama dengan jurnal (bar pertama yang memuat harga tanda, atau bar terakhir hari itu bila tak tersentuh).
+- **Ditutup otomatis** oleh trailing terkunci pada harga & jam keluar simulasi (`result = trailing_stop`). Trade yang sudah closed tidak pernah diubah.
+  Trade open ikut bergeser bila tandanya digeser, dan dihapus bila tandanya dihapus.
+- P&L di /trades belum termasuk biaya (sama dengan jurnal). Ukuran paper tetap 100 lembar. Tidak menyentuh trade riil, order, atau Telegram.
+- Tidak masuk kartu ringkasan resmi (itu hanya `gabungan`); terlihat di cakupan "semua".

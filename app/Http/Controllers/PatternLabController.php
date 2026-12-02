@@ -10,7 +10,6 @@ use App\Services\Trading\PatternScreenerService;
 use App\Services\Trading\TradeChartService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
 /**
@@ -87,7 +86,7 @@ class PatternLabController extends Controller
                 $buys[] = [
                     'id' => $a->id, 'kode' => $a->stock_code, 'waktu' => $time ? substr($time, 0, 16) : $date, 'harga' => (float) $a->price,
                     'pola' => trim((string) $a->note), 'hasil' => $r ? ($r['exit']['pct'] ?? $r['last']['pct']) : null,
-                    'keluar' => $r['exit'] ?? null, 'stop_now' => $r['stop_now'] ?? null, 'uji_maju' => $this->isForward($a),
+                    'keluar' => $r['exit'] ?? null, 'stop_now' => $r['stop_now'] ?? null, 'uji_maju' => $a->isForward(),
                 ];
             } else {
                 $m = (array) $a->meta;
@@ -129,16 +128,5 @@ class PatternLabController extends Controller
                 'win' => $fwd ? (int) round(100 * count(array_filter($fwd, fn ($b) => $b['hasil'] > 0)) / count($fwd)) : 0,
             ],
         ];
-    }
-
-    /** Sama dengan aturan di chart: Beli setelah tanggal kunci, dipasang maks 3 hari setelah candle-nya. */
-    private function isForward(ChartAnnotation $a): bool
-    {
-        $d = $a->bar_date->format('Y-m-d');
-        if ($d <= ChartTrailingStopService::LOCK_DATE || ! $a->created_at) {
-            return false;
-        }
-
-        return $a->created_at->timezone('Asia/Jakarta')->format('Y-m-d') < Carbon::parse($d)->addDays(4)->format('Y-m-d');
     }
 }
