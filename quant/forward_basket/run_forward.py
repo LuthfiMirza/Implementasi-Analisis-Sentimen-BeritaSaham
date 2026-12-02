@@ -84,6 +84,52 @@ def load_ihsg_fresh() -> pd.DataFrame:
     return df
 
 
+NOT_FINAL_EXIT = 3          # kode keluar: bar harian hari ini belum final (command PHP akan mencoba lagi)
+FINAL_AFTER_MIN = 16 * 60 + 30   # 16:30 WIB: setelah ini bar hari ini WAJIB sudah ada & final
+MIN_COVERAGE = 0.8          # minimal 80% saham yang punya bar di hari sebelumnya harus sudah punya bar hari ini
+
+
+def expected_data_date(now: pd.Timestamp | None = None) -> pd.Timestamp | None:
+    """Tanggal bar yang WAJIB sudah final saat ini: hari ini bila hari kerja & sudah lewat 16:30 WIB, selain itu None."""
+    now = now if now is not None else pd.Timestamp.now(tz="Asia/Jakarta")
+    if now.weekday() < 5 and now.hour * 60 + now.minute >= FINAL_AFTER_MIN:
+        return now.normalize().tz_localize(None)
+    return None
+
+
+def check_data_final(px: pd.DataFrame, ihsg: pd.DataFrame, now: pd.Timestamp | None = None) -> str | None:
+    """Pesan masalah bila data hari ini belum final, None bila aman. Hanya diterapkan setelah 16:30 WIB hari kerja.
+
+    Mencegah run jam 17:15 (2 Des 2026) yang diam-diam memakai data hari sebelumnya karena bar final Yahoo belum ada.
+    Memeriksa harga saham (termasuk cakupan, bukan satu saham saja) DAN IHSG, karena tanggal simulasi = min(keduanya).
+    """
+    exp = expected_data_date(now)
+    if exp is None:
+        return None
+    problems = []
+    if ihsg["date"].max() < exp:
+        problems.append(f"IHSG terakhir {ihsg['date'].max().date()}")
+    last_px = px["date"].max()
+    if last_px < exp:
+        problems.append(f"harga saham terakhir {last_px.date()}")
+    else:
+        prev = px.loc[px["date"] < exp, "date"].max()
+        n_prev = px.loc[px["date"] == prev, "ticker"].nunique()
+        n_today = px.loc[px["date"] == exp, "ticker"].nunique()
+        if n_prev and n_today < MIN_COVERAGE * n_prev:
+            problems.append(f"cakupan saham baru {n_today}/{n_prev} (minimal {MIN_COVERAGE:.0%})")
+    if not problems:
+        return None
+    return f"Data {exp.date()} belum final: " + "; ".join(problems)
+
+
+def ensure_data_final(px: pd.DataFrame, ihsg: pd.DataFrame, allow_stale: bool = False) -> None:
+    msg = None if allow_stale else check_data_final(px, ihsg)
+    if msg:
+        print(msg, file=sys.stderr)
+        raise SystemExit(NOT_FINAL_EXIT)
+
+
 def describe_pending(pending, holding: bool) -> dict | None:
     if pending is None:
         return {"aksi": "tidak ada perubahan"}
@@ -112,12 +158,14 @@ def already_logged() -> set:
     return out
 
 
-def main(dry_run: bool = False) -> dict:
+def main(dry_run: bool = False, allow_stale: bool = False) -> dict:
     px = load_prices_fresh()
+    ihsg = load_ihsg_fresh()
+    ensure_data_final(px, ihsg, allow_stale)
     frames = {t: indicators(g[["date", "open", "high", "low", "close", "volume"]].dropna(subset=["close"]))
               for t, g in px.groupby("ticker") if len(g) >= 60}
     P = BR.panels(frames)
-    mkt = add_market_indicators(load_ihsg_fresh()).set_index("date")
+    mkt = add_market_indicators(ihsg).set_index("date")
     last_common = min(P["close"].index.max(), mkt.index.max())
     # Guard: sebelum 16:30 WIB harga hari ini belum final (snapshot 15:10 = harga tengah sesi).
     now_wib = pd.Timestamp.now(tz="Asia/Jakarta")
@@ -164,8 +212,9 @@ def main(dry_run: bool = False) -> dict:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--allow-stale", action="store_true", help="lewati pengecekan bar final (hanya untuk run manual)")
     args = ap.parse_args()
-    r = main(dry_run=args.dry_run)
+    r = main(dry_run=args.dry_run, allow_stale=args.allow_stale)
     print(f"Data s/d {r['data_date']} | IHSG {r['ihsg_close']:.0f} ({r['ihsg_return_since_start']*100:+.2f}% sejak 30 Nov)")
     for name, p in r["portfolios"].items():
         print(f"[{name}] ekuitas Rp{p['equity']:,.0f} ({p['return_since_start']*100:+.2f}%) | filter tren {'ON' if p['trend_ihsg_ma50_gt_ma200'] else 'OFF'}"

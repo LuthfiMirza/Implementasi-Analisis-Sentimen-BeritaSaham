@@ -6,6 +6,7 @@ use App\Services\Trading\ForwardBasketTradeSyncService;
 use App\Services\Trading\ForwardPatternTradeSyncService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Contracts\Process\ProcessResult;
 use Illuminate\Support\Facades\Process;
 
 /**
@@ -16,12 +17,23 @@ use Illuminate\Support\Facades\Process;
  * Dijalankan setelah bursa tutup. Snapshot harga 15:10 masih harga tengah sesi, jadi command ini
  * menyegarkan harga harian dulu (stocks:fetch-history --days=1, upsert idempoten) sebelum
  * menjalankan simulasi Python.
+ *
+ * Pengecekan bar final: setelah 16:30 WIB hari kerja, skrip Python menolak jalan (kode keluar 3) bila bar hari ini
+ * belum ada di harga saham/IHSG atau cakupannya kurang dari 80%. Command lalu menyegarkan harga lagi dan mencoba
+ * ulang; bila tetap belum final, command GAGAL tanpa menulis log (tidak ada entri dari data basi). Pada hari libur
+ * bursa (hari kerja tanpa bar) hasilnya sama, dan itu wajar.
  */
 class RunForwardBasketCommand extends Command
 {
     protected $signature = 'research:forward-basket
         {--skip-refresh : Jangan segarkan harga harian sebelum simulasi}
-        {--dry-run : Hitung & tampilkan saja, jangan tulis log/latest.json}';
+        {--dry-run : Hitung & tampilkan saja, jangan tulis log/latest.json}
+        {--allow-stale : Lewati pengecekan bar final (hanya untuk run manual)}
+        {--attempts=4 : Maksimal percobaan bila bar hari ini belum final}
+        {--retry-wait=600 : Detik jeda antar percobaan}';
+
+    /** Kode keluar skrip Python: bar harian hari ini belum final (lihat NOT_FINAL_EXIT di run_forward.py). */
+    private const NOT_FINAL = 3;
 
     protected $description = 'Paper forward test keranjang momentum R6 & R6+A (tulis log harian append-only)';
 
@@ -44,7 +56,10 @@ class RunForwardBasketCommand extends Command
             $args[] = '--dry-run';
         }
 
-        $result = Process::timeout(600)->path(base_path())->run($args);
+        $result = $this->runWithFinalCheck($args);
+        if ($result === null) {
+            return self::FAILURE;
+        }
 
         foreach (explode("\n", trim($result->output())) as $line) {
             if ($line !== '') {
@@ -77,7 +92,10 @@ class RunForwardBasketCommand extends Command
         if ($this->option('dry-run')) {
             $patternArgs[] = '--dry-run';
         }
-        $pr = Process::timeout(600)->path(base_path())->run($patternArgs);
+        $pr = $this->runWithFinalCheck($patternArgs);
+        if ($pr === null) {
+            return self::FAILURE;
+        }
         foreach (explode("\n", trim($pr->output())) as $line) {
             if ($line !== '') {
                 $this->line($line);
@@ -101,5 +119,42 @@ class RunForwardBasketCommand extends Command
         }
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Jalankan skrip Python; bila keluar dengan kode 3 (bar hari ini belum final), segarkan harga lalu coba lagi.
+     * Mengembalikan null bila data tetap belum final setelah semua percobaan (tidak ada yang ditulis).
+     *
+     * @param  list<string>  $args
+     */
+    private function runWithFinalCheck(array $args): ?ProcessResult
+    {
+        if ($this->option('allow-stale')) {
+            $args[] = '--allow-stale';
+        }
+        $attempts = max(1, (int) $this->option('attempts'));
+        $wait = max(0, (int) $this->option('retry-wait'));
+
+        for ($i = 1; $i <= $attempts; $i++) {
+            $result = Process::timeout(600)->path(base_path())->run($args);
+            if ($result->exitCode() !== self::NOT_FINAL) {
+                return $result;
+            }
+            $reason = trim($result->errorOutput());
+            if ($i < $attempts) {
+                $this->warn("Percobaan {$i}/{$attempts}: {$reason}. Coba lagi dalam {$wait} detik.");
+                if ($wait > 0) {
+                    sleep($wait);
+                }
+                if (! $this->option('skip-refresh') && ! app()->environment('testing')) {
+                    Artisan::call('stocks:fetch-history', ['--days' => 1]);
+                }
+            } else {
+                $this->error("Data belum final setelah {$attempts} percobaan: {$reason}. Tidak ada log yang ditulis "
+                    .'(bisa juga hari libur bursa). Jalankan ulang nanti, atau pakai --allow-stale hanya bila sengaja.');
+            }
+        }
+
+        return null;
     }
 }

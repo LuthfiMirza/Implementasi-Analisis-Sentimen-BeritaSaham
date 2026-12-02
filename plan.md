@@ -407,7 +407,7 @@ Implementasi produksi terbatas ketat pada temuan yang lolos OOS (`TradeQualityGr
 ### Paper Forward Test Keranjang Momentum (FWD-R6 & FWD-R6A) — DIMULAI 1 Des 2026
 
 - Protokol terkunci `docs/research/FORWARD_BASKET_PROTOCOL.md` (`5d9af7a`): dua portofolio paper Rp18 jt (R6 persis, dan R6 + rem cepat A), keputusan pertama close 30 Nov 2026, evaluasi 12 bulan (E1 > IHSG, E2 DD ≤ 35%, E3 return > 0).
-- Otomatis tiap hari bursa 18:30 WIB (digeser dari 17:15 pada 2 Des 2026, data final Yahoo belum ada di 17:15; hanya jadwal yang berubah): `php artisan research:forward-basket` (segarkan harga final → `quant/forward_basket/run_forward.py`) → `storage/app/forward_basket/log.jsonl` (append-only, kini ikut di-commit) + `output/forward_basket/latest.json`. PAPER saja: tidak menyentuh `trades`, order, atau Telegram.
+- Otomatis tiap hari bursa 18:30 WIB (digeser dari 17:15 pada 2 Des 2026, data final Yahoo belum ada di 17:15; hanya jadwal yang berubah; plus pengecekan bar final + retry 4x/10 menit, gagal tanpa log bila data hari itu belum final): `php artisan research:forward-basket` (segarkan harga final → `quant/forward_basket/run_forward.py`) → `storage/app/forward_basket/log.jsonl` (append-only, kini ikut di-commit) + `output/forward_basket/latest.json`. PAPER saja: tidak menyentuh `trades`, order, atau Telegram.
 - Status awal (data 30 Nov): filter tren IHSG MATI (MA50 < MA200 sejak crash Okt) → kedua portofolio 100% kas. Masuk pertama terjadi di akhir bulan pertama saat filter hidup.
 - Catatan teknis: snapshot harga 15:10 masih harga tengah sesi; skrip membuang data hari ini kalau dijalankan sebelum 16:30 WIB.
 

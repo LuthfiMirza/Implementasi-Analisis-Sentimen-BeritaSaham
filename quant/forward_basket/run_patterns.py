@@ -21,7 +21,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from run_forward import load_ihsg_fresh, load_prices_fresh  # noqa: E402
+from run_forward import ensure_data_final, load_ihsg_fresh, load_prices_fresh  # noqa: E402
 
 START_SIGNAL = pd.Timestamp("2026-12-01")
 LIQ_MIN = 30e9
@@ -89,9 +89,10 @@ def build_trades(px: pd.DataFrame, trend: pd.Series, last_date: pd.Timestamp) ->
     return sorted(trades, key=lambda x: (x["signal_date"], x["pattern"], x["ticker"]))
 
 
-def main(dry_run: bool = False) -> dict:
+def main(dry_run: bool = False, allow_stale: bool = False) -> dict:
     px = load_prices_fresh()
     ihsg = load_ihsg_fresh()
+    ensure_data_final(px, ihsg, allow_stale)
     last = min(px["date"].max(), ihsg["date"].max())
     now_wib = pd.Timestamp.now(tz="Asia/Jakarta")
     if last.normalize() == now_wib.normalize().tz_localize(None) and now_wib.hour * 60 + now_wib.minute < 16 * 60 + 30:
@@ -126,7 +127,9 @@ def main(dry_run: bool = False) -> dict:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
-    r = main(ap.parse_args().dry_run)
+    ap.add_argument("--allow-stale", action="store_true", help="lewati pengecekan bar final (hanya untuk run manual)")
+    a = ap.parse_args()
+    r = main(a.dry_run, a.allow_stale)
     print(f"[POLA] data s/d {r['data_date']} | filter tren IHSG {'ON' if r['ihsg_trend_on'] else 'OFF'} | {len(r['trades'])} trade")
     for t in r["trades"]:
         extra = (f"net {t['net_pct']:+.2f}%" if t["status"] == "closed"

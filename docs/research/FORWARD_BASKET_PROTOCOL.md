@@ -38,6 +38,11 @@ biaya 0,4% per sisi.
   (Catatan 2026-12-02: jadwal digeser dari 17:15 ke 18:30 karena pada 17:15 bar harian final Yahoo belum tersedia
   dan run 2 Des memakai data 1 Des. Run 2 Des dijalankan ulang manual dengan data final. HANYA jadwal yang berubah;
   aturan, parameter, dan data uji tidak berubah.)
+- **Pengecekan bar final (2026-12-02):** setelah 16:30 WIB hari kerja, skrip menolak jalan (kode keluar 3) bila bar hari ini
+  belum ada di IHSG atau di harga saham, atau cakupan saham kurang dari 80% dari hari sebelumnya. Command menyegarkan harga
+  dan mencoba ulang (4 kali, jeda 10 menit); bila tetap belum final, command gagal TANPA menulis log. Hari libur bursa
+  (hari kerja tanpa bar) berakhir sama dan itu wajar. Run manual yang sengaja memakai data lama: `--allow-stale`.
+  Ini hanya mencegah entri dari data basi, tidak mengubah aturan uji.
 - Setiap run **menambah** satu baris per portofolio per tanggal ke
   `storage/app/forward_basket/log.jsonl` (append-only; tanggal yang sudah tercatat tidak ditimpa).
   Isinya: tanggal data terakhir, status filter IHSG, eksposur, isi portofolio (saham, bobot, nilai),

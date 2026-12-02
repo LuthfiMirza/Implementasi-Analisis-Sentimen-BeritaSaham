@@ -248,6 +248,7 @@ Schedule::command('research:forward-basket')
     ->weekdays()
     ->dailyAt('18:30')
     ->timezone('Asia/Jakarta')
+    ->runInBackground()     // command bisa menunggu bar final sampai ~30 menit (retry), jangan blokir scheduler
     ->withoutOverlapping()
     ->appendOutputTo(storage_path('logs/scheduler.log'));
 
