@@ -422,3 +422,11 @@ Implementasi produksi terbatas ketat pada temuan yang lolos OOS (`TradeQualityGr
 - Asal: tanda manual BUMI/DEWA/ENRG/BRPT, setelah crash 16 Okt membeli di low memberi +7% net, sebelum itu ≈ 0%. Protokol terkunci `docs/research/POST_CRASH_SUPPORT_PROTOCOL.md`, skrip `quant/research_pc1_postcrash_support.py`, dijalankan sekali di 103 saham likuid 2021–2026 (4 saham asal ide dikeluarkan).
 - Hasil: 72 trade, net −1,05%/trade (CI −2,39…+0,32), 37,5% menang; kontrol (support di saham turun pelan) −0,98%. Selisih −0,07 poin, tidak ada tahun positif → semua kriteria inti gagal. Aturan "stabil" hampir tidak menangkap episode Okt 2026 (tertembus lagi 19 Okt).
 - Jangan diubah-ubah di data yang sama. Jalur tersisa: uji maju diskresioner (tanda Beli saat kejadian + aturan jual terkunci).
+
+
+### Fase DD1 — Bedah 641 trade + uji pantulan setelah jatuh dalam (2 Des 2026) — VONIS: TIDAK TERBUKTI
+- Dari 641 trade tertutup hanya 6 yang `is_real=1`; 635 simulasi/backtest/paper. Entry cocok dengan rentang harga pasar dan `pnl_percent` = gross − 0,8% biaya (bukan data rekayasa), TAPI angka untung lama menggelembung oleh cara keluar: 292 trade gabungan `manual_close` ditahan median 1 hari dengan harga keluar di persentil ~74 rentang harian.
+- Ukuran seragam (masuk open besok, keluar close hari ke-3, net 0,8%): 635 simulasi +0,60% rata-rata, menang 49,8% (lama: +3,57%, 65%). Gabungan +0,45% (lama +3,13%, jujur mesin exit −0,74%).
+- 10 trade terbaik = 96% total untung; tanpa itu ≈ +0,03%. 84% trade sempat naik ≥2% dalam 5 hari, tapi median penurunan terdalam −6,1% (ATR ~7–8%/hari): "profit turun" = volatilitas dua arah + keluar, bukan sinyal salah.
+- Di 23 fitur, hanya `dd20` yang lolos BH (q 0,012) + konsisten dua paruh; tekanan jual-beli (rasio volume, up/down volume, posisi close, aliran asing), hari, dan rezim IHSG tidak membedakan.
+- DD1 (`docs/research/DEEP_DRAWDOWN_BOUNCE_PROTOCOL.md`, terkunci sebelum jalan, 2021–Nov 2025 di luar 5 saham asal ide): +1,18% (CI −0,70…+3,12), hanya 2 tahun positif → GAGAL. Periode penemuan di semua saham: −0,20%. Jangan setel ulang ambang di data yang sama.
