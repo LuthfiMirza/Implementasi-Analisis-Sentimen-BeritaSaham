@@ -449,4 +449,9 @@ Log launchd/cron + `pmset -g log`: Mac (laptop, baterai) tidur 14:31→18:23 pad
 
 ### Fase DH — Hasil FNB1 net buy asing: GAGAL (3 Des 2026)
 - Desil teratas FNB5, tahan 10 hari, net: −1,91% vs universe −3,24% (excess +1,33 pp, t kohort 0,72). Gagal F1 (rugi) dan F5 (asing jual −1,10% malah lebih baik). Excess hilang di likuiditas ≥ Rp30 M. Sinyal tidak dipakai; tidak ada tuning lanjutan.
-- Temuan data: `trade:sync-bsjp-live` (14:55 & 15:30) menulis baris `yahoo_live_sync` ke `idx_daily_summaries` yang menimpa data resmi IDX untuk 130 saham (16/25/27 Nov, 30 Nov). Empat tanggal sudah diambil ulang dari IDX. **Penyebabnya belum diperbaiki.**
+- Temuan data: `trade:sync-bsjp-live` (14:55 & 15:30) menulis baris `yahoo_live_sync` ke `idx_daily_summaries` yang menimpa data resmi IDX untuk 130 saham (16/25/27 Nov, 30 Nov). Empat tanggal sudah diambil ulang dari IDX. Penyebab diperbaiki di hari yang sama (Fase DI2).
+
+### Fase DI2 — `trade:sync-bsjp-live` tidak lagi menimpa data resmi IDX (3 Des 2026)
+- Penyebab: command menyinkronkan 2 bar Yahoo terakhir (kemarin & hari ini) dengan `updateOrInsert`, sehingga baris resmi kemarin untuk 130 saham tertimpa (volume/value/previous diganti, source jadi `yahoo_live_sync`). Juga bisa dipicu dari web (TradeController, SignalRadarService).
+- Perbaikan: tanggal yang sudah punya data resmi (source != yahoo_live_sync) tidak disentuh; hanya tanggal tanpa data resmi yang diisi/diperbarui. Volume Yahoo = volume IDX (median rasio 1,0; 128 saham, 1 Des), jadi rasio volume BSJP hari ini vs kemarin resmi tetap sebanding.
+- Verifikasi: 3 tes baru, suite 682 lulus; dijalankan di DB asli: 0 baris ditulis, 130 dilewati, isi tabel tidak berubah; tidak ada lagi baris yahoo_live_sync maupun hari < 900 saham.
