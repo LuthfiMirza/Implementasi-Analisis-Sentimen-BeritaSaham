@@ -78,12 +78,10 @@
         {{-- Live Market Regime Alert Hero Card --}}
         @php
             $severity = $latestRegime['severity'] ?? 'rose';
-            $isAmber = $severity === 'amber';
-            $borderClass = $isAmber ? 'border-amber-500/40' : 'border-rose-500/40';
-            $bgGradClass = $isAmber ? 'from-amber-950/40 via-slate-900/90 to-slate-950' : 'from-rose-950/40 via-slate-900/90 to-slate-950';
-            $blurBgClass = $isAmber ? 'bg-amber-500/10' : 'bg-rose-500/10';
-            $badgeClass = $isAmber ? 'bg-amber-500/30 text-amber-300 border-amber-500/50' : 'bg-rose-500/30 text-rose-300 border-rose-500/50';
-            $dotClass = $isAmber ? 'bg-amber-400' : 'bg-rose-400';
+            $tone = ['rose' => ['border-rose-500/40', 'from-rose-950/40 via-slate-900/90 to-slate-950', 'bg-rose-500/10', 'bg-rose-500/30 text-rose-300 border-rose-500/50', 'bg-rose-400'],
+                'amber' => ['border-amber-500/40', 'from-amber-950/40 via-slate-900/90 to-slate-950', 'bg-amber-500/10', 'bg-amber-500/30 text-amber-300 border-amber-500/50', 'bg-amber-400'],
+                'emerald' => ['border-emerald-500/40', 'from-emerald-950/40 via-slate-900/90 to-slate-950', 'bg-emerald-500/10', 'bg-emerald-500/30 text-emerald-300 border-emerald-500/50', 'bg-emerald-400']][$severity] ?? null;
+            [$borderClass, $bgGradClass, $blurBgClass, $badgeClass, $dotClass] = $tone ?? ['border-amber-500/40', 'from-amber-950/40 via-slate-900/90 to-slate-950', 'bg-amber-500/10', 'bg-amber-500/30 text-amber-300 border-amber-500/50', 'bg-amber-400'];
             $isPositiveChange = str_starts_with($latestRegime['ihsg_change'] ?? '', '+');
         @endphp
 
@@ -97,37 +95,37 @@
                             <span class="w-2 h-2 rounded-full {{ $dotClass }}"></span>
                             STATUS: {{ $latestRegime['status'] }}
                         </span>
-                        <span class="text-xs text-slate-400 font-mono">Diperbarui: {{ $latestRegime['last_updated'] }}</span>
+                        <span class="text-xs text-slate-400 font-mono">Data: {{ $latestRegime['last_updated'] }}</span>
                     </div>
                     <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight">
-                        {{ $latestRegime['headline'] ?? 'Fase Kapitulasi Sistemik: Penembusan Level 5.000 & Regulasi ARB 7%' }}
+                        {{ $latestRegime['headline'] }}
                     </h2>
                     <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                        {{ $latestRegime['description'] ?? 'Katalis ancaman evaluasi MSCI dan pelemahan Rupiah memicu tekanan jual masif. Sesuai aturan protokol GEMINI.md, seluruh strategi pantulan dilarang dientri hingga terpenuhinya 3 syarat konfirmasi rebound.' }}
+                        {{ $latestRegime['description'] }}
                     </p>
                 </div>
 
                 {{-- Key Indicator Grid --}}
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 w-full lg:w-auto">
                     <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-center">
-                        <div class="text-[10px] text-slate-400 font-mono uppercase">IHSG Sesi 1</div>
+                        <div class="text-[10px] text-slate-400 font-mono uppercase">IHSG (penutupan)</div>
                         <div class="text-sm font-bold text-white mt-0.5">{{ $latestRegime['ihsg_close'] }}</div>
                         <div class="text-[11px] font-semibold {{ $isPositiveChange ? 'text-emerald-400' : 'text-rose-400' }}">{{ $latestRegime['ihsg_change'] }}</div>
                     </div>
                     <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-center">
                         <div class="text-[10px] text-slate-400 font-mono uppercase">RSI (14)</div>
                         <div class="text-sm font-bold text-amber-300 mt-0.5">{{ $latestRegime['rsi_14'] }}</div>
-                        <div class="text-[10px] text-slate-400">Exit Oversold</div>
+                        <div class="text-[10px] text-slate-400">momentum 14 hari</div>
                     </div>
                     <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-center">
                         <div class="text-[10px] text-slate-400 font-mono uppercase">Deviasi MA20</div>
                         <div class="text-sm font-bold text-amber-400 mt-0.5">{{ $latestRegime['ma20_dev'] }}</div>
-                        <div class="text-[10px] text-slate-400">Penyempitan Deviasi</div>
+                        <div class="text-[10px] text-slate-400">MA50 {{ $latestRegime['ma50_dev'] }}</div>
                     </div>
                     <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-center">
-                        <div class="text-[10px] text-slate-400 font-mono uppercase">Jendela Entri</div>
-                        <div class="text-xs font-bold text-cyan-300 mt-0.5">Sesi 2 Hari Ini</div>
-                        <div class="text-[10px] text-slate-400">14:45 - 15:45 WIB</div>
+                        <div class="text-[10px] text-slate-400 font-mono uppercase">Filter tren</div>
+                        <div class="text-xs font-bold text-cyan-300 mt-0.5">{{ $latestRegime['filter_tren'] }}</div>
+                        <div class="text-[10px] text-slate-400">{{ $latestRegime['market_breadth'] }}</div>
                     </div>
                 </div>
             </div>

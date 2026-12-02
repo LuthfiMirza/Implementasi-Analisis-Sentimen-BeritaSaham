@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Services\MarketData\MarketStatusService;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 
@@ -14,20 +14,22 @@ class MarketIntelligenceController extends Controller
     public function index()
     {
         $reports = $this->getAvailableReports();
-        
-        $latestRegime = [
-            'status' => 'REBOUND TERKONFIRMASI (TIER 2)',
-            'severity' => 'emerald',
-            'headline' => 'Rebound Terkonfirmasi Penuh: Support 5.000 Teruji 2 Hari Berturut-turut & Alokasi Tier 2',
-            'description' => 'IHSG berkonsolidasi sehat di 5.273,87 dengan 0 saham ARB 2 hari beruntun dan kurs Rupiah menguat ke Rp17.943/USD. Seluruh 3 Kunci Rebound GEMINI.md resmi terpenuhi penuh. Portofolio siap berekspansi ke alokasi Tier 2 (25-30% kas) dengan metode Pyramiding pada saham breakout resistance.',
-            'ihsg_close' => '5.273,87',
-            'ihsg_change' => '-0,10%',
-            'rsi_14' => '29,86',
-            'ma20_dev' => '-10,55%',
-            'market_breadth' => '50,0% Gainers LQ45/IDX30 (0 Saham ARB Hari ke-2)',
-            'key_catalyst' => 'MSCI & BEI Reformasi HSC, Rupiah < Rp18.000, 3 Kunci Rebound Valid',
-            'rebound_window' => 'Alokasi Tier 2 Aktif (25% - 30% Kas)',
-            'last_updated' => '21 Oktober 2026 (Penutupan Bursa)',
+
+        $ms = app(MarketStatusService::class)->status();
+        $b = $ms['breadth'] ?? null;
+        $pct = fn ($x) => ($x >= 0 ? '+' : '-').number_format(abs($x), 2, ',', '.').'%';
+        $latestRegime = ! ($ms['available'] ?? false) ? [
+            'status' => $ms['status'], 'severity' => 'amber', 'headline' => $ms['headline'], 'description' => $ms['description'],
+            'ihsg_close' => '-', 'ihsg_change' => '-', 'rsi_14' => '-', 'ma20_dev' => '-', 'ma50_dev' => '-', 'filter_tren' => '-',
+            'market_breadth' => '-', 'last_updated' => '-',
+        ] : [
+            'status' => $ms['status'], 'severity' => $ms['severity'], 'headline' => $ms['headline'], 'description' => $ms['description'],
+            'ihsg_close' => number_format($ms['close'], 2, ',', '.'), 'ihsg_change' => $pct($ms['change_pct']),
+            'rsi_14' => $ms['rsi14'] !== null ? number_format($ms['rsi14'], 1, ',', '.') : '-',
+            'ma20_dev' => $pct($ms['vs_ma20']), 'ma50_dev' => $pct($ms['vs_ma50']),
+            'filter_tren' => $ms['trend_on'] ? 'HIDUP (MA50 > MA200)' : 'MATI (MA50 < MA200)',
+            'market_breadth' => $b ? number_format((float) $b['gainers_pct'], 1, ',', '.').'% saham naik, '.$b['near_arb_count'].' mendekati ARB' : '-',
+            'last_updated' => $ms['tanggal'].' ('.$ms['sumber'].')',
         ];
 
         return view('market-intelligence.index', [
@@ -43,7 +45,7 @@ class MarketIntelligenceController extends Controller
     {
         $filePath = base_path("reports/{$slug}.md");
 
-        if (!File::exists($filePath)) {
+        if (! File::exists($filePath)) {
             abort(404, 'Laporan riset pasar tidak ditemukan.');
         }
 
@@ -81,7 +83,7 @@ class MarketIntelligenceController extends Controller
             $filename = basename($file);
             $slug = pathinfo($filename, PATHINFO_FILENAME);
             $content = File::get($file);
-            
+
             $metadata = $this->parseReportMetadata($filename, $content);
             if ($metadata['is_public']) {
                 $reports[] = $metadata;
@@ -117,7 +119,7 @@ class MarketIntelligenceController extends Controller
 
         // Extract Executive Summary / lead paragraph
         preg_match('/## 1\.\s*Eksekutif Ringkasan\s*\n\s*([^\n#]+)/m', $content, $summaryMatch);
-        if (!isset($summaryMatch[1])) {
+        if (! isset($summaryMatch[1])) {
             preg_match('/\n\n([A-Z][^\n#]{60,250}\.)/m', $content, $summaryMatch);
         }
         $summary = isset($summaryMatch[1]) ? Str::limit(trim($summaryMatch[1]), 180) : 'Kajian analisis komprehensif rezim pasar saham Indonesia, metrik teknikal, dan evaluasi risiko kuantitatif.';
@@ -150,10 +152,10 @@ class MarketIntelligenceController extends Controller
 
         // Sort key based on filename date pattern
         preg_match('/\d{8}/', $slug, $numMatch);
-        $sortKey = (isset($numMatch[0]) ? $numMatch[0] : '20261001') . ($slug === 'market_regime_research_20261020' ? '9' : '1');
+        $sortKey = (isset($numMatch[0]) ? $numMatch[0] : '20261001').($slug === 'market_regime_research_20261020' ? '9' : '1');
 
         // Hide internal test candidate file from public research list
-        $isPublic = !str_contains($slug, 'official_test');
+        $isPublic = ! str_contains($slug, 'official_test');
 
         return [
             'slug' => $slug,
@@ -167,7 +169,7 @@ class MarketIntelligenceController extends Controller
             'is_featured' => $isFeatured,
             'sort_key' => $sortKey,
             'is_public' => $isPublic,
-            'file_size' => round(strlen($content) / 1024, 1) . ' KB',
+            'file_size' => round(strlen($content) / 1024, 1).' KB',
         ];
     }
 

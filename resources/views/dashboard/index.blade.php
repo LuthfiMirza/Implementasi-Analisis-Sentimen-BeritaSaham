@@ -38,39 +38,41 @@
             </div>
         @endif
 
-        {{-- Market Regime & Intelligence Alert Banner --}}
-        <div class="glass-card rounded-2xl p-4 sm:p-5 border border-emerald-500/40 bg-gradient-to-r from-emerald-950/40 via-slate-900/90 to-slate-950 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xl">
+        {{-- Status pasar: dihitung otomatis dari penutupan IHSG (MarketStatusService), bukan teks tetap --}}
+        @php
+            $ms = $marketStatus ?? ['available' => false, 'severity' => 'amber', 'status' => 'DATA BELUM ADA', 'headline' => '', 'description' => ''];
+            $msTone = ['rose' => ['border-rose-500/40', 'bg-rose-500/15 text-rose-300 border-rose-500/40', 'text-rose-300'],
+                'amber' => ['border-amber-500/40', 'bg-amber-500/15 text-amber-300 border-amber-500/40', 'text-amber-300'],
+                'emerald' => ['border-emerald-500/40', 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40', 'text-emerald-300']][$ms['severity'] ?? 'amber'];
+            $msPct = fn ($x) => ($x >= 0 ? '+' : '−').number_format(abs($x), 2, ',', '.').'%';
+        @endphp
+        <div class="glass-card rounded-2xl p-4 sm:p-5 border {{ $msTone[0] }} bg-slate-900/80 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xl">
             <div class="flex items-start sm:items-center gap-3.5">
-                <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0 mt-0.5 sm:mt-0">
-                    <svg class="w-6 h-6 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                    </svg>
+                <div class="w-11 h-11 rounded-xl border {{ $msTone[1] }} flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
+                    <x-heroicon-o-chart-bar class="w-6 h-6" />
                 </div>
                 <div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase bg-emerald-500/25 text-emerald-300 border border-emerald-500/40">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
-                            STATUS: REBOUND TERKONFIRMASI (TIER 2)
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase border {{ $msTone[1] }}">
+                            STATUS: {{ $ms['status'] }}
                         </span>
-                        <span class="text-[11px] text-slate-400 font-mono">IHSG: 5.273,87 (-0,10%) • RSI(14): 29,86 • Support 5.000 Teruji 2 Hari • 0 ARB</span>
+                        @if($ms['available'] ?? false)
+                            <span class="text-[11px] text-slate-400 font-mono">
+                                IHSG {{ number_format($ms['close'], 2, ',', '.') }} ({{ $msPct($ms['change_pct']) }}) • MA20 {{ $msPct($ms['vs_ma20']) }} • MA50 {{ $msPct($ms['vs_ma50']) }} • RSI(14) {{ $ms['rsi14'] !== null ? number_format($ms['rsi14'], 1, ',', '.') : '-' }}
+                                @if(!empty($ms['breadth']['gainers_pct'])) • {{ number_format($ms['breadth']['gainers_pct'], 1, ',', '.') }}% saham naik @endif
+                                @if(isset($ms['breadth']['near_arb_count'])) • {{ $ms['breadth']['near_arb_count'] }} mendekati ARB @endif
+                            </span>
+                            <span class="text-[10px] text-slate-500">data {{ $ms['tanggal'] }} • {{ $ms['sumber'] }}</span>
+                        @endif
                     </div>
-                    <h3 class="text-sm sm:text-base font-bold text-white mt-1">
-                        Rebound Pasar Terkonfirmasi Penuh: 3 Kunci GEMINI.md Valid & Alokasi Tier 2
-                    </h3>
-                    <p class="text-xs text-slate-300 mt-0.5 max-w-2xl leading-relaxed">
-                        Support 5.000 terbukti bertahan 2 hari berturut-turut tanpa new low (Low 5.224). Kurs Rupiah menguat ke <strong>Rp17.943/USD</strong>. Alokasi kas portofolio dinaikkan ke <strong>Tier 2 (25-30% kas)</strong> dengan metode Pyramiding pada saham breakout resistance.
-                    </p>
+                    <h3 class="text-sm sm:text-base font-bold text-white mt-1">{{ $ms['headline'] }}</h3>
+                    <p class="text-xs text-slate-400 mt-0.5 max-w-2xl leading-relaxed">{{ $ms['description'] }}</p>
                 </div>
             </div>
             <div class="flex flex-wrap items-center gap-2 shrink-0">
-                <a href="{{ route('market-intelligence.show', 'market_regime_research_20261021') }}"
-                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition shadow-md shadow-emerald-500/20">
-                    <span>Baca Riset & Eksekusi Tier 2</span>
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                </a>
                 <a href="{{ route('market-intelligence.index') }}"
                    class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs border border-slate-700 transition">
-                    <span>Semua Riset</span>
+                    <span>Riset Pasar</span>
                 </a>
             </div>
         </div>
