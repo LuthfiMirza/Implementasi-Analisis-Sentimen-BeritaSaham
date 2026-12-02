@@ -265,6 +265,20 @@ foreach (['16:40', '18:45'] as $syncAt) {
         ->appendOutputTo(storage_path('logs/scheduler.log'));
 }
 
+// PENGEJAR JOB PASCA-PASAR: tiap menit 15.30-23.59 WIB hari bursa (3 Des 2026)
+// Mac tidur 14:31-18:23 pada 2 Des dan dailyAt tidak mengejar menit yang terlewat. Command ini mengecek DATA hari ini
+// (harga harian, bar intraday 15m/5m penutupan, log forward basket) dan menjalankan ulang job yang hasilnya belum ada
+// setelah jatuh tempo (maks 3x/hari, jeda 30 menit). Alert Telegram/BSJP sengaja tidak dikejar (basi bila telat).
+// Tiap menit (bukan tiap 10 menit) supaya jendela DarkWake singkat (~45 dtk) tetap bisa menangkapnya; cek-nya murah.
+Schedule::command('scheduler:catch-up')
+    ->weekdays()
+    ->everyMinute()
+    ->between('15:30', '23:59')
+    ->timezone('Asia/Jakarta')
+    ->runInBackground()
+    ->withoutOverlapping(120)
+    ->appendOutputTo(storage_path('logs/scheduler.log'));
+
 // JAM BURSA: tiap 15 menit, 09.00-16.00 WIB
 // Alert-only (BUKAN eksekusi order) untuk posisi BUMI/DEWA yang sedang open, terdaftar di
 // quant/drawdown_bounce_tracker/open_positions.json (dikelola via /open dan /close di Telegram).
