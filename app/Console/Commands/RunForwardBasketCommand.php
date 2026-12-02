@@ -5,8 +5,8 @@ namespace App\Console\Commands;
 use App\Services\Trading\ForwardBasketTradeSyncService;
 use App\Services\Trading\ForwardPatternTradeSyncService;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Contracts\Process\ProcessResult;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Process;
 
 /**
