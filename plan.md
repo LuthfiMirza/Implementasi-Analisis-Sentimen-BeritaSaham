@@ -446,3 +446,7 @@ Log launchd/cron + `pmset -g log`: Mac (laptop, baterai) tidur 14:31→18:23 pad
 
 ### Fase DG — Protokol uji net buy asing (FNB1) dikunci (3 Des 2026)
 - `docs/research/FOREIGN_NET_BUY_PROTOCOL.md`: desil teratas FNB5 (net asing 5 hari / nilai transaksi), entry close t+1, tahan 10 hari, biaya 0,8%, universe value 20h >= Rp10 M; kriteria F1-F6 vs Universe EW & beli acak (seed 20261203). Dikunci sebelum melihat return; hanya cakupan data yang dilihat (130 hari, 965 saham). Lolos = lanjut paper forward >= 6 bulan, bukan bukti.
+
+### Fase DH — Hasil FNB1 net buy asing: GAGAL (3 Des 2026)
+- Desil teratas FNB5, tahan 10 hari, net: −1,91% vs universe −3,24% (excess +1,33 pp, t kohort 0,72). Gagal F1 (rugi) dan F5 (asing jual −1,10% malah lebih baik). Excess hilang di likuiditas ≥ Rp30 M. Sinyal tidak dipakai; tidak ada tuning lanjutan.
+- Temuan data: `trade:sync-bsjp-live` (14:55 & 15:30) menulis baris `yahoo_live_sync` ke `idx_daily_summaries` yang menimpa data resmi IDX untuk 130 saham (16/25/27 Nov, 30 Nov). Empat tanggal sudah diambil ulang dari IDX. **Penyebabnya belum diperbaiki.**

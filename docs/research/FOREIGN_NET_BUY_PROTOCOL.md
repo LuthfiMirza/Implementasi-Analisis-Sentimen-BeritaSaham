@@ -87,4 +87,45 @@ bagian lain.
 
 ## HASIL
 
-_(belum dijalankan)_
+Dijalankan 3 Des 2026 (`quant/research_fnb1_foreign_net_buy.py`, keluaran `output/research/fnb1/result.json`).
+**GAGAL (F1 dan F5) → sinyal tidak dipakai.** Aturan tidak diubah.
+
+99 hari sinyal (30 Jun – 17 Nov 2026), 1.358 trade, universe rata-rata 133 saham, 3 pilihan tak bisa dibeli di t+1.
+
+| Ukuran (net, tahan 10 hari) | Nilai |
+|---|---:|
+| Asing beli (desil atas) rata-rata / median | −1,91% / −1,61% |
+| Win rate | 41,8% |
+| Universe EW | −3,24% |
+| Excess vs universe | +1,33 pp |
+| Asing jual (desil bawah) | **−1,10%** |
+| Beli acak: rata-rata / persentil 95 | −3,24% / −2,73% |
+| Tanpa 3 trade terbaik | −2,04% |
+| Excess per sub-periode | −0,23 / +1,18 / +2,95 pp |
+| t-stat excess, 10 kohort non-tumpang tindih | 0,72 (tidak signifikan) |
+
+| Kriteria | Hasil |
+|---|---|
+| F1 net > 0 | ❌ |
+| F2 > universe | ✅ |
+| F3 > p95 acak | ✅ (lihat catatan) |
+| F4 ≥ 2 dari 3 sub-periode | ✅ |
+| F5 > asing jual | ❌ |
+| F6 tanpa 3 terbaik tetap > universe | ✅ |
+
+Sensitivitas (tidak ada yang lolos): excess hold 5 / 20 hari +0,67 / +3,10 pp; jendela 1 / 10 hari +1,43 / +1,20 pp;
+kuintil +1,19 pp; likuiditas ≥ Rp30 M **+0,07 pp (persentil acak 58 — keunggulan hilang)**. Di semua varian kecuali
+kuintil dan jendela 1 hari (setara), asing jual tetap lebih baik daripada asing beli.
+
+Catatan tafsir:
+- **Arah arus asing tidak membantu**: yang paling banyak dijual asing justru turun lebih sedikit daripada yang paling
+  banyak dibeli. Kedua ekstrem mengalahkan universe, jadi "keunggulan" kemungkinan berasal dari jenis saham yang aktif
+  ditransaksikan asing (cenderung besar/likuid) di pasar yang sedang turun, bukan dari arah belinya. Dugaan ini belum diuji.
+- F3 terlalu optimis sebagai bukti: pilihan harian saling tumpang tindih dan sering saham yang sama, sedangkan acak
+  diundi ulang tiap hari. t-stat per kohort (0,72) lebih jujur.
+- Semua kelompok rugi: periode uji didominasi pasar turun.
+
+**Perbaikan data (dilaporkan terbuka)**: run pertama menemukan 30 Nov hanya berisi 130 saham dari
+`yahoo_live_sync`, dan 16/25/27 Nov punya 130 baris yang ditimpa `trade:sync-bsjp-live`. Keempat tanggal diambil
+ulang dari IDX (`idx:fetch-daily-summary --date=... --force`), lalu uji dijalankan ulang dengan aturan sama.
+Sebelum perbaikan: asing beli −1,93%, universe −3,25%, asing jual −1,11%; kriteria identik. Keputusan tidak berubah.

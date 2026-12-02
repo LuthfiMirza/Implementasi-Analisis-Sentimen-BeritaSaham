@@ -1,0 +1,376 @@
+{
+  "data": {
+    "hari": 130,
+    "saham": 965,
+    "baris_per_hari_min": 944,
+    "baris_per_hari_max": 965,
+    "return_harian_di_atas_36pct": 2,
+    "return_harian_di_bawah_minus36pct": 0
+  },
+  "utama": {
+    "hari_sinyal": 99,
+    "dari": "2026-06-30",
+    "sampai": "2026-11-17",
+    "trade": 1358,
+    "universe_rata_saham": 132.7979797979798,
+    "tak_bisa_dibeli_t1": 3,
+    "top_mean": -0.019107823360860046,
+    "top_median": -0.016097298714922707,
+    "top_win": 0.4182621502209131,
+    "universe_ew": -0.03241551583541773,
+    "universe_ew_per_hari": -0.027805536512250678,
+    "top_mean_per_hari": -0.015426150454345948,
+    "excess": 0.01330769247455768,
+    "bottom_mean": -0.011043999782431924,
+    "acak_mean": -0.03239069874750707,
+    "acak_p95": -0.027324229031950663,
+    "persentil_vs_acak": 100.0,
+    "top_mean_tanpa_3_terbaik": -0.02040642422177511,
+    "subperiode": [
+      {
+        "dari": "2026-06-30",
+        "sampai": "2026-08-13",
+        "excess": -0.002316324302904626,
+        "top": 0.029135743840531456
+      },
+      {
+        "dari": "2026-08-14",
+        "sampai": "2026-10-01",
+        "excess": 0.011782311079535354,
+        "top": -0.031446634254576514
+      },
+      {
+        "dari": "2026-10-02",
+        "sampai": "2026-11-17",
+        "excess": 0.029532584836831677,
+        "top": -0.04887326453110504
+      }
+    ],
+    "kohort_non_overlap": 10,
+    "kohort_excess_mean": 0.00788336487021124,
+    "kohort_tstat": 0.7245645694832288,
+    "checks": {
+      "F1_net_positif": false,
+      "F2_di_atas_universe": true,
+      "F3_di_atas_p95_acak": true,
+      "F4_2_dari_3_subperiode": true,
+      "F5_di_atas_asing_jual": false,
+      "F6_tanpa_3_terbaik": true
+    },
+    "lolos": false
+  },
+  "sensitivitas": {
+    "hold_5": {
+      "hari_sinyal": 104,
+      "dari": "2026-06-30",
+      "sampai": "2026-11-24",
+      "trade": 1413,
+      "universe_rata_saham": 131.47115384615384,
+      "tak_bisa_dibeli_t1": 3,
+      "top_mean": -0.011622465006084328,
+      "top_median": -0.008000000000000444,
+      "top_win": 0.416135881104034,
+      "universe_ew": -0.01827427702186998,
+      "universe_ew_per_hari": -0.015894785492580422,
+      "top_mean_per_hari": -0.009428262468354444,
+      "excess": 0.006651812015785652,
+      "bottom_mean": -0.009090970039840305,
+      "acak_mean": -0.018267590359644415,
+      "acak_p95": -0.014718433019794617,
+      "persentil_vs_acak": 100.0,
+      "top_mean_tanpa_3_terbaik": -0.012594657908223504,
+      "subperiode": [
+        {
+          "dari": "2026-06-30",
+          "sampai": "2026-08-18",
+          "excess": -0.0011975397198786958,
+          "top": 0.009832415085833067
+        },
+        {
+          "dari": "2026-08-19",
+          "sampai": "2026-10-07",
+          "excess": 0.002778064053450595,
+          "top": -0.02227115325762171
+        },
+        {
+          "dari": "2026-10-08",
+          "sampai": "2026-11-24",
+          "excess": 0.019444225290831188,
+          "top": -0.01938933861322085
+        }
+      ],
+      "kohort_non_overlap": 11,
+      "kohort_excess_mean": 0.010257354462202101,
+      "kohort_tstat": 1.0871097094179254,
+      "checks": {
+        "F1_net_positif": false,
+        "F2_di_atas_universe": true,
+        "F3_di_atas_p95_acak": true,
+        "F4_2_dari_3_subperiode": true,
+        "F5_di_atas_asing_jual": false,
+        "F6_tanpa_3_terbaik": true
+      },
+      "lolos": false
+    },
+    "hold_20": {
+      "hari_sinyal": 89,
+      "dari": "2026-06-30",
+      "sampai": "2026-11-03",
+      "trade": 1237,
+      "universe_rata_saham": 134.52808988764045,
+      "tak_bisa_dibeli_t1": 2,
+      "top_mean": -0.037388633636642334,
+      "top_median": -0.03906796116504873,
+      "top_win": 0.3742926434923201,
+      "universe_ew": -0.06835836334083638,
+      "universe_ew_per_hari": -0.057597025247296624,
+      "top_mean_per_hari": -0.030082375030976088,
+      "excess": 0.030969729704194045,
+      "bottom_mean": -0.03306897520828403,
+      "acak_mean": -0.06833604096711172,
+      "acak_p95": -0.06086986361083254,
+      "persentil_vs_acak": 100.0,
+      "top_mean_tanpa_3_terbaik": -0.040063984157070805,
+      "subperiode": [
+        {
+          "dari": "2026-06-30",
+          "sampai": "2026-08-10",
+          "excess": -0.012845792071880776,
+          "top": 0.04961261251291081
+        },
+        {
+          "dari": "2026-08-11",
+          "sampai": "2026-09-23",
+          "excess": 0.03831231821766008,
+          "top": -0.06157322637601275
+        },
+        {
+          "dari": "2026-09-24",
+          "sampai": "2026-11-03",
+          "excess": 0.06131549425532371,
+          "top": -0.0866265269159642
+        }
+      ],
+      "kohort_non_overlap": 9,
+      "kohort_excess_mean": 0.022405166741087883,
+      "kohort_tstat": 1.1157197837407746,
+      "checks": {
+        "F1_net_positif": false,
+        "F2_di_atas_universe": true,
+        "F3_di_atas_p95_acak": true,
+        "F4_2_dari_3_subperiode": true,
+        "F5_di_atas_asing_jual": false,
+        "F6_tanpa_3_terbaik": true
+      },
+      "lolos": false
+    },
+    "window_1": {
+      "hari_sinyal": 99,
+      "dari": "2026-06-30",
+      "sampai": "2026-11-17",
+      "trade": 1358,
+      "universe_rata_saham": 132.7979797979798,
+      "tak_bisa_dibeli_t1": 3,
+      "top_mean": -0.018095736096615064,
+      "top_median": -0.017433962264150997,
+      "top_win": 0.41458026509572904,
+      "universe_ew": -0.03241551583541773,
+      "universe_ew_per_hari": -0.027805536512250678,
+      "top_mean_per_hari": -0.014216330049537209,
+      "excess": 0.014319779738802663,
+      "bottom_mean": -0.01828455665502885,
+      "acak_mean": -0.03239069874750707,
+      "acak_p95": -0.027324229031950663,
+      "persentil_vs_acak": 100.0,
+      "top_mean_tanpa_3_terbaik": -0.019459931702988296,
+      "subperiode": [
+        {
+          "dari": "2026-06-30",
+          "sampai": "2026-08-13",
+          "excess": 0.0007938889964083245,
+          "top": 0.032245957139844406
+        },
+        {
+          "dari": "2026-08-14",
+          "sampai": "2026-10-01",
+          "excess": 0.010679402214796777,
+          "top": -0.03254954311931509
+        },
+        {
+          "dari": "2026-10-02",
+          "sampai": "2026-11-17",
+          "excess": 0.03113263384643016,
+          "top": -0.047273215521506554
+        }
+      ],
+      "kohort_non_overlap": 10,
+      "kohort_excess_mean": 0.015478991045648278,
+      "kohort_tstat": 1.282069142098125,
+      "checks": {
+        "F1_net_positif": false,
+        "F2_di_atas_universe": true,
+        "F3_di_atas_p95_acak": true,
+        "F4_2_dari_3_subperiode": true,
+        "F5_di_atas_asing_jual": true,
+        "F6_tanpa_3_terbaik": true
+      },
+      "lolos": false
+    },
+    "window_10": {
+      "hari_sinyal": 99,
+      "dari": "2026-06-30",
+      "sampai": "2026-11-17",
+      "trade": 1358,
+      "universe_rata_saham": 132.7979797979798,
+      "tak_bisa_dibeli_t1": 2,
+      "top_mean": -0.020374747396328146,
+      "top_median": -0.01657854732393465,
+      "top_win": 0.4175257731958763,
+      "universe_ew": -0.03241551583541773,
+      "universe_ew_per_hari": -0.027805536512250678,
+      "top_mean_per_hari": -0.01722994858928967,
+      "excess": 0.012040768439089581,
+      "bottom_mean": -0.008144995161736774,
+      "acak_mean": -0.03239069874750707,
+      "acak_p95": -0.027324229031950663,
+      "persentil_vs_acak": 100.0,
+      "top_mean_tanpa_3_terbaik": -0.021328690957304573,
+      "subperiode": [
+        {
+          "dari": "2026-06-30",
+          "sampai": "2026-08-13",
+          "excess": -0.009685226079204395,
+          "top": 0.021766842064231687
+        },
+        {
+          "dari": "2026-08-14",
+          "sampai": "2026-10-01",
+          "excess": 0.017492020623780205,
+          "top": -0.025736924710331666
+        },
+        {
+          "dari": "2026-10-02",
+          "sampai": "2026-11-17",
+          "excess": 0.025571040595775488,
+          "top": -0.05283480877216122
+        }
+      ],
+      "kohort_non_overlap": 10,
+      "kohort_excess_mean": 0.007891655976849965,
+      "kohort_tstat": 0.9025120324127341,
+      "checks": {
+        "F1_net_positif": false,
+        "F2_di_atas_universe": true,
+        "F3_di_atas_p95_acak": true,
+        "F4_2_dari_3_subperiode": true,
+        "F5_di_atas_asing_jual": false,
+        "F6_tanpa_3_terbaik": true
+      },
+      "lolos": false
+    },
+    "kuintil": {
+      "hari_sinyal": 99,
+      "dari": "2026-06-30",
+      "sampai": "2026-11-17",
+      "trade": 2661,
+      "universe_rata_saham": 132.7979797979798,
+      "tak_bisa_dibeli_t1": 9,
+      "top_mean": -0.020658310167017753,
+      "top_median": -0.01606451612903225,
+      "top_win": 0.422021796317174,
+      "universe_ew": -0.032569046957347504,
+      "universe_ew_per_hari": -0.027805536512250678,
+      "top_mean_per_hari": -0.01715242455575721,
+      "excess": 0.011910736790329751,
+      "bottom_mean": -0.02203746024204441,
+      "acak_mean": -0.03269010124787474,
+      "acak_p95": -0.029428713535803015,
+      "persentil_vs_acak": 100.0,
+      "top_mean_tanpa_3_terbaik": -0.02141818362366932,
+      "subperiode": [
+        {
+          "dari": "2026-06-30",
+          "sampai": "2026-08-13",
+          "excess": -0.0011490816318685299,
+          "top": 0.030439174399672336
+        },
+        {
+          "dari": "2026-08-14",
+          "sampai": "2026-10-01",
+          "excess": 0.02087345490757688,
+          "top": -0.02244515937493989
+        },
+        {
+          "dari": "2026-10-02",
+          "sampai": "2026-11-17",
+          "excess": 0.013199650405164954,
+          "top": -0.06522664181901353
+        }
+      ],
+      "kohort_non_overlap": 10,
+      "kohort_excess_mean": 0.009540075779015698,
+      "kohort_tstat": 2.1361111544198077,
+      "checks": {
+        "F1_net_positif": false,
+        "F2_di_atas_universe": true,
+        "F3_di_atas_p95_acak": true,
+        "F4_2_dari_3_subperiode": true,
+        "F5_di_atas_asing_jual": true,
+        "F6_tanpa_3_terbaik": true
+      },
+      "lolos": false
+    },
+    "likuiditas_30M": {
+      "hari_sinyal": 99,
+      "dari": "2026-06-30",
+      "sampai": "2026-11-17",
+      "trade": 716,
+      "universe_rata_saham": 67.55555555555556,
+      "tak_bisa_dibeli_t1": 0,
+      "top_mean": -0.03149756501105155,
+      "top_median": -0.021093605348876936,
+      "top_win": 0.39664804469273746,
+      "universe_ew": -0.03219439320169505,
+      "universe_ew_per_hari": -0.02809018936346779,
+      "top_mean_per_hari": -0.028600231950949653,
+      "excess": 0.0006968281906435045,
+      "bottom_mean": -0.0058707183128093735,
+      "acak_mean": -0.03216308555524816,
+      "acak_p95": -0.02560571430461113,
+      "persentil_vs_acak": 57.8,
+      "top_mean_tanpa_3_terbaik": -0.033593596078021724,
+      "subperiode": [
+        {
+          "dari": "2026-06-30",
+          "sampai": "2026-08-13",
+          "excess": -0.005067233619543069,
+          "top": 0.03349917340761823
+        },
+        {
+          "dari": "2026-08-14",
+          "sampai": "2026-10-01",
+          "excess": 0.00030628608181859743,
+          "top": -0.04617719269094238
+        },
+        {
+          "dari": "2026-10-02",
+          "sampai": "2026-11-17",
+          "excess": 0.006320927813333258,
+          "top": -0.0729903834483656
+        }
+      ],
+      "kohort_non_overlap": 10,
+      "kohort_excess_mean": 0.007118996344392159,
+      "kohort_tstat": 0.8617543056074413,
+      "checks": {
+        "F1_net_positif": false,
+        "F2_di_atas_universe": true,
+        "F3_di_atas_p95_acak": false,
+        "F4_2_dari_3_subperiode": true,
+        "F5_di_atas_asing_jual": false,
+        "F6_tanpa_3_terbaik": false
+      },
+      "lolos": false
+    }
+  }
+}
