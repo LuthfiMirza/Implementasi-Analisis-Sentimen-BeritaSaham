@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class MarketIntelligenceTest extends TestCase
@@ -22,7 +21,9 @@ class MarketIntelligenceTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('Market Intelligence', false);
-        $response->assertSee('REBOUND TERKONFIRMASI', false);
+        $response->assertSee('STATUS:', false);
+        $response->assertSee('Filter tren', false);
+        $response->assertDontSee('REBOUND TERKONFIRMASI (TIER 2)', false);
         $response->assertSee('market_regime_research_20261021', false);
     }
 
