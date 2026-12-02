@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-01T11:31:57.371199+00:00",
-  "data_date": "2026-12-01",
-  "ihsg_close": 5476.17919921875,
-  "ihsg_return_since_start": 0.015179424884498971,
+  "generated_at": "2026-12-02T12:37:50.962813+00:00",
+  "data_date": "2026-12-02",
+  "ihsg_close": 5434.58203125,
+  "ihsg_return_since_start": 0.007468101438150798,
   "portfolios": {
     "FWD-R6": {
       "portfolio": "FWD-R6",
-      "data_date": "2026-12-01",
+      "data_date": "2026-12-02",
       "equity": 18000000.0,
       "return_since_start": 0.0,
       "max_drawdown": 0.0,
@@ -24,7 +24,7 @@
     },
     "FWD-R6A": {
       "portfolio": "FWD-R6A",
-      "data_date": "2026-12-01",
+      "data_date": "2026-12-02",
       "equity": 18000000.0,
       "return_since_start": 0.0,
       "max_drawdown": 0.0,
