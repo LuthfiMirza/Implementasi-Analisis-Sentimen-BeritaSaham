@@ -553,3 +553,20 @@ Disetujui user ("Ya, uji harian"). Ditulis dan di-commit sebelum satu pun hasil 
 - **Hanya keterangan:** masa tahan 5 dan 20 hari, hasil bertahap, dan rincian per pemicu (tanpa syarat tambahan).
 - **Keterbatasan:** daftar saham adalah yang dipantau SEKARANG (bias bertahan hidup, angka mutlak terlalu bagus; selisih vs acak lebih adil); periode ini sudah dipakai riset lain (R1–R7).
 
+### Hasil PA6 harian (dijalankan 3 Des, sinyal 30 Sep 2021 – 25 Nov 2026, 111 saham layak) — TIDAK LULUS
+
+`python3 quant/research_pa6/export_daily.py` lalu `php artisan patterns:evaluate-daily` → `output/research/pa6/result_daily.json`.
+
+| Tahap (tahan 10 hari) | n | Bersih | Acak bersih | Naik | Selisih per sinyal | t bulanan | Paruh 1 / 2 |
+|---|---|---|---|---|---|---|---|
+| Pemicu saja | 1.971 | +0,07% | +0,22% | 43,7% | −0,15 | −0,24 | +0,04 / −0,30 |
+| + volume 1,5× | 715 | −0,05% | −0,06% | 41,7% | +0,01 | −1,03 | −0,03 / +0,04 |
+| + di atas MA20 | 689 | +0,13% | −0,00% | 42,1% | +0,14 | −0,50 | +0,01 / +0,22 |
+| **Lengkap (+ IHSG naik)** | **472** | **+0,62%** | **+0,34%** | **42,2%** | **+0,28** | **−0,87** | +0,50 / +0,13 |
+
+Syarat: n ≥ 100 ya; untung setelah biaya ya (+0,62%); kalahkan acak t ≥ 2 TIDAK (t −0,87); positif dua paruh ya.
+Selisih per sinyal positif tetapi t bulanan negatif: hanya 30 dari 60 bulan yang mengalahkan acak, dan bila tiap bulan berbobot sama selisihnya −0,59%. Keunggulan datang dari bulan-bulan yang sinyalnya banyak, bukan konsisten. Masa tahan 5 dan 20 hari juga t < 1.
+(Kolom `selisih_bulan_biasa_pct` dan `bulan_unggul` ditambahkan setelah run pertama untuk menjelaskan ini; seluruh angka lain identik.)
+Per pemicu (hanya keterangan, tidak boleh dipakai memilih): tembus resisten −0,63; double bottom +0,91 (t 0,51); segitiga naik −0,26; bendera naik +2,81 (n 121, t 1,42).
+Kesimpulan: tidak diuji maju, tidak dijadikan sinyal, aturan tidak disetel ulang pada data ini.
+

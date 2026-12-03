@@ -203,7 +203,7 @@ class EvaluateChartComboCommand extends EvaluateChartPatternsCommand
         return $now !== null && $now > $previousClose[$date];
     }
 
-    private function volumeSurge(array $bars, int $i): bool
+    protected function volumeSurge(array $bars, int $i): bool
     {
         if ($i < self::BARS) {
             return false;
@@ -213,7 +213,7 @@ class EvaluateChartComboCommand extends EvaluateChartPatternsCommand
         return $average > 0 && $bars[$i]['volume'] >= self::VOLUME_RATIO * $average;
     }
 
-    private function aboveAverage(array $bars, int $i): bool
+    protected function aboveAverage(array $bars, int $i): bool
     {
         return $i >= self::BARS - 1
             && $bars[$i]['close'] > array_sum(array_column(array_slice($bars, $i - self::BARS + 1, self::BARS), 'close')) / self::BARS;

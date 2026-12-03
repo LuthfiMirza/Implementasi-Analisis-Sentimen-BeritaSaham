@@ -1,0 +1,261 @@
+{
+    "aturan": "PA6",
+    "interval": "1d",
+    "dijalankan": "2026-12-03 14:48:30",
+    "aturan_dikunci": "2026-12-03",
+    "periode": [
+        "2021-09-30",
+        "2026-11-25"
+    ],
+    "saham": 111,
+    "biaya_pct": 0.4,
+    "tahan_utama": 10,
+    "batas_paruh": "2024-04-30",
+    "tahap": {
+        "pemicu": {
+            "nama": "Pemicu saja",
+            "h5": {
+                "n": 1979,
+                "saham": 96,
+                "bulan": 63,
+                "bersih_pct": -0.12,
+                "acak_bersih_pct": -0.124,
+                "naik_pct": 44,
+                "selisih_vs_acak_pct": 0.003,
+                "t_per_bulan": 0.77,
+                "selisih_bulan_biasa_pct": 0.149,
+                "bulan_unggul": 30,
+                "selisih_paruh_1_pct": 0.085,
+                "selisih_paruh_2_pct": -0.058
+            },
+            "h10": {
+                "n": 1971,
+                "saham": 96,
+                "bulan": 63,
+                "bersih_pct": 0.067,
+                "acak_bersih_pct": 0.219,
+                "naik_pct": 43.7,
+                "selisih_vs_acak_pct": -0.153,
+                "t_per_bulan": -0.24,
+                "selisih_bulan_biasa_pct": -0.07,
+                "bulan_unggul": 26,
+                "selisih_paruh_1_pct": 0.041,
+                "selisih_paruh_2_pct": -0.299
+            },
+            "h20": {
+                "n": 1949,
+                "saham": 95,
+                "bulan": 63,
+                "bersih_pct": 0.475,
+                "acak_bersih_pct": 0.569,
+                "naik_pct": 43.6,
+                "selisih_vs_acak_pct": -0.094,
+                "t_per_bulan": -0.4,
+                "selisih_bulan_biasa_pct": -0.171,
+                "bulan_unggul": 29,
+                "selisih_paruh_1_pct": -0.408,
+                "selisih_paruh_2_pct": 0.149
+            }
+        },
+        "volume": {
+            "nama": "+ volume 1,5x",
+            "h5": {
+                "n": 717,
+                "saham": 83,
+                "bulan": 63,
+                "bersih_pct": 0.048,
+                "acak_bersih_pct": -0.269,
+                "naik_pct": 42.5,
+                "selisih_vs_acak_pct": 0.317,
+                "t_per_bulan": 0.55,
+                "selisih_bulan_biasa_pct": 0.172,
+                "bulan_unggul": 32,
+                "selisih_paruh_1_pct": 0.177,
+                "selisih_paruh_2_pct": 0.411
+            },
+            "h10": {
+                "n": 715,
+                "saham": 83,
+                "bulan": 63,
+                "bersih_pct": -0.048,
+                "acak_bersih_pct": -0.061,
+                "naik_pct": 41.7,
+                "selisih_vs_acak_pct": 0.013,
+                "t_per_bulan": -1.03,
+                "selisih_bulan_biasa_pct": -0.585,
+                "bulan_unggul": 32,
+                "selisih_paruh_1_pct": -0.025,
+                "selisih_paruh_2_pct": 0.039
+            },
+            "h20": {
+                "n": 714,
+                "saham": 83,
+                "bulan": 62,
+                "bersih_pct": 0.335,
+                "acak_bersih_pct": 0.516,
+                "naik_pct": 41.7,
+                "selisih_vs_acak_pct": -0.181,
+                "t_per_bulan": -1.11,
+                "selisih_bulan_biasa_pct": -0.9,
+                "bulan_unggul": 28,
+                "selisih_paruh_1_pct": -0.919,
+                "selisih_paruh_2_pct": 0.314
+            }
+        },
+        "ma20": {
+            "nama": "+ volume + di atas MA20",
+            "h5": {
+                "n": 691,
+                "saham": 82,
+                "bulan": 63,
+                "bersih_pct": 0.086,
+                "acak_bersih_pct": -0.241,
+                "naik_pct": 42.3,
+                "selisih_vs_acak_pct": 0.327,
+                "t_per_bulan": 0.27,
+                "selisih_bulan_biasa_pct": 0.095,
+                "bulan_unggul": 32,
+                "selisih_paruh_1_pct": 0.241,
+                "selisih_paruh_2_pct": 0.385
+            },
+            "h10": {
+                "n": 689,
+                "saham": 82,
+                "bulan": 63,
+                "bersih_pct": 0.133,
+                "acak_bersih_pct": -0.004,
+                "naik_pct": 42.1,
+                "selisih_vs_acak_pct": 0.137,
+                "t_per_bulan": -0.5,
+                "selisih_bulan_biasa_pct": -0.301,
+                "bulan_unggul": 32,
+                "selisih_paruh_1_pct": 0.01,
+                "selisih_paruh_2_pct": 0.224
+            },
+            "h20": {
+                "n": 688,
+                "saham": 82,
+                "bulan": 62,
+                "bersih_pct": 0.547,
+                "acak_bersih_pct": 0.537,
+                "naik_pct": 42,
+                "selisih_vs_acak_pct": 0.01,
+                "t_per_bulan": -0.77,
+                "selisih_bulan_biasa_pct": -0.667,
+                "bulan_unggul": 31,
+                "selisih_paruh_1_pct": -0.853,
+                "selisih_paruh_2_pct": 0.598
+            }
+        },
+        "kf1": {
+            "nama": "Lengkap (KF1): + IHSG naik",
+            "h5": {
+                "n": 473,
+                "saham": 78,
+                "bulan": 60,
+                "bersih_pct": 0.521,
+                "acak_bersih_pct": 0.115,
+                "naik_pct": 43.8,
+                "selisih_vs_acak_pct": 0.406,
+                "t_per_bulan": -0.23,
+                "selisih_bulan_biasa_pct": -0.091,
+                "bulan_unggul": 26,
+                "selisih_paruh_1_pct": 0.272,
+                "selisih_paruh_2_pct": 0.497
+            },
+            "h10": {
+                "n": 472,
+                "saham": 78,
+                "bulan": 60,
+                "bersih_pct": 0.618,
+                "acak_bersih_pct": 0.336,
+                "naik_pct": 42.2,
+                "selisih_vs_acak_pct": 0.281,
+                "t_per_bulan": -0.87,
+                "selisih_bulan_biasa_pct": -0.588,
+                "bulan_unggul": 30,
+                "selisih_paruh_1_pct": 0.499,
+                "selisih_paruh_2_pct": 0.133
+            },
+            "h20": {
+                "n": 471,
+                "saham": 78,
+                "bulan": 59,
+                "bersih_pct": 0.985,
+                "acak_bersih_pct": 0.742,
+                "naik_pct": 42.7,
+                "selisih_vs_acak_pct": 0.243,
+                "t_per_bulan": -0.93,
+                "selisih_bulan_biasa_pct": -1.002,
+                "bulan_unggul": 24,
+                "selisih_paruh_1_pct": -0.065,
+                "selisih_paruh_2_pct": 0.453
+            }
+        }
+    },
+    "per_pemicu": {
+        "break_up": {
+            "n": 961,
+            "saham": 77,
+            "bulan": 62,
+            "bersih_pct": -0.43,
+            "acak_bersih_pct": 0.205,
+            "naik_pct": 42,
+            "selisih_vs_acak_pct": -0.634,
+            "t_per_bulan": -0.81,
+            "selisih_bulan_biasa_pct": -0.319,
+            "bulan_unggul": 28,
+            "selisih_paruh_1_pct": -0.744,
+            "selisih_paruh_2_pct": -0.548
+        },
+        "double_bottom": {
+            "n": 296,
+            "saham": 76,
+            "bulan": 61,
+            "bersih_pct": 0.744,
+            "acak_bersih_pct": -0.161,
+            "naik_pct": 44.9,
+            "selisih_vs_acak_pct": 0.905,
+            "t_per_bulan": 0.51,
+            "selisih_bulan_biasa_pct": 0.393,
+            "bulan_unggul": 32,
+            "selisih_paruh_1_pct": 1.552,
+            "selisih_paruh_2_pct": 0.377
+        },
+        "triangle_up": {
+            "n": 742,
+            "saham": 88,
+            "bulan": 63,
+            "bersih_pct": 0.423,
+            "acak_bersih_pct": 0.684,
+            "naik_pct": 46,
+            "selisih_vs_acak_pct": -0.26,
+            "t_per_bulan": -0.46,
+            "selisih_bulan_biasa_pct": -0.219,
+            "bulan_unggul": 29,
+            "selisih_paruh_1_pct": 0.241,
+            "selisih_paruh_2_pct": -0.669
+        },
+        "bull_flag": {
+            "n": 121,
+            "saham": 61,
+            "bulan": 44,
+            "bersih_pct": 0.967,
+            "acak_bersih_pct": -1.846,
+            "naik_pct": 46.3,
+            "selisih_vs_acak_pct": 2.812,
+            "t_per_bulan": 1.42,
+            "selisih_bulan_biasa_pct": 1.971,
+            "bulan_unggul": 26,
+            "selisih_paruh_1_pct": 2.795,
+            "selisih_paruh_2_pct": 2.819
+        }
+    },
+    "syarat": {
+        "n_minimal_100": true,
+        "untung_setelah_biaya": true,
+        "kalahkan_acak_t_2": false,
+        "positif_dua_paruh": true
+    },
+    "lulus": false
+}
