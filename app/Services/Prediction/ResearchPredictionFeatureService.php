@@ -34,6 +34,27 @@ class ResearchPredictionFeatureService
         'weighted_sentiment_5d_x_regime',
     ];
 
+    /** Fitur teknikal yang wajib ada sebelum model boleh dipanggil (sama dengan yang diwajibkan saat latih). */
+    public const TECHNICAL_COLUMNS = [
+        'return_1d',
+        'return_3d',
+        'return_5d',
+        'return_20d',
+        'atr_ratio',
+        'atr14_pct',
+        'volume_ratio_5d',
+        'volume_ratio_20d',
+        'price_vs_ema20_pct',
+        'price_vs_ema50',
+        'rsi_slope_5d',
+        'return_5d_cross_section_rank',
+        'volume_spike_flag',
+        'market_regime_bullish',
+        'regime_duration',
+    ];
+
+    public const INCOMPLETE_MESSAGE = 'Tidak diprediksi: data harga untuk model belum tersedia atau sudah usang untuk saham/tanggal ini.';
+
     /** Hasil mahal yang dipakai bersama semua instance dalam satu proses, kunci "nama:sumber". */
     private static array $shared = [];
 
@@ -48,9 +69,44 @@ class ResearchPredictionFeatureService
     public function __construct(
         protected ?string $stockDataDir = null,
         protected ?string $ihsgCsvPath = null,
+        protected int $maxStaleDays = 0,
     ) {
         $this->stockDataDir ??= base_path('data/stocks');
         $this->ihsgCsvPath ??= base_path('data/IHSG.csv');
+    }
+
+    /**
+     * Instance untuk melayani prediksi: memakai salinan harga yang disegarkan harian bila ada, dan boleh memakai
+     * baris terakhir sebelum tanggal acuan selama umurnya masih dalam batas (hari ini yang belum tutup, akhir pekan).
+     * Ekspor data latih TIDAK memakai ini: ia tetap membaca data/stocks dan menuntut tanggal yang persis.
+     */
+    public static function forServing(): self
+    {
+        if (! app()->bound('config')) {
+            return new self;
+        }
+        $maxStaleDays = (int) config('prediction.serving_max_stale_days', 5);
+        $dir = rtrim((string) config('prediction.serving_data_dir'), DIRECTORY_SEPARATOR);
+        if ($dir !== '' && is_file($dir.DIRECTORY_SEPARATOR.'IHSG.csv')) {
+            return new self($dir.DIRECTORY_SEPARATOR.'stocks', $dir.DIRECTORY_SEPARATOR.'IHSG.csv', $maxStaleDays);
+        }
+
+        return new self(maxStaleDays: $maxStaleDays);
+    }
+
+    /** Fitur dari builder ini yang tidak lengkap tidak boleh dikirim ke model: model akan tetap menjawab. */
+    public static function isIncomplete(array $features): bool
+    {
+        if (! isset($features['prediction_feature_version'])) {
+            return false;
+        }
+        foreach (self::TECHNICAL_COLUMNS as $column) {
+            if (($features[$column] ?? null) === null) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function buildForDate(
@@ -60,10 +116,10 @@ class ResearchPredictionFeatureService
         int $sentimentLookbackDays = 5,
     ): array {
         $referencePoint = $this->resolveReferenceDate($referenceDate);
-        $stockSeries = $this->seriesForStock($stock);
-        $row = $stockSeries->get($referencePoint->toDateString());
+        [$featureDate, $row] = $this->onOrShortlyBefore($this->seriesForStock($stock), $referencePoint);
+        $featurePoint = $featureDate === null ? $referencePoint : Carbon::parse($featureDate);
 
-        $regimeState = $this->ihsgRegimeStateMap()->get($referencePoint->toDateString());
+        [, $regimeState] = $this->onOrShortlyBefore($this->ihsgRegimeStateMap(), $featurePoint);
         $regimeBullish = $regimeState['bullish'] ?? null;
         $regimeSign = $regimeBullish === null ? 0 : ($regimeBullish ? 1 : -1);
         $sentimentStats = $this->sentimentWindowStats($stock, $articles, $referencePoint, $sentimentLookbackDays);
@@ -83,7 +139,7 @@ class ResearchPredictionFeatureService
             'price_vs_ema20_pct' => $row['price_vs_ema20_pct'] ?? null,
             'price_vs_ema50' => $row['price_vs_ema50'] ?? null,
             'rsi_slope_5d' => $row['rsi_slope_5d'] ?? null,
-            'return_5d_cross_section_rank' => $this->return5dCrossSectionRank($stock->code, $referencePoint->toDateString()),
+            'return_5d_cross_section_rank' => $this->return5dCrossSectionRank($stock->code, $featurePoint->toDateString()),
             'volume_spike_flag' => $row['volume_spike_flag'] ?? null,
             'market_regime_bullish' => $regimeBullish === null ? null : (int) $regimeBullish,
             'regime_duration' => $regimeState['duration'] ?? null,
@@ -97,7 +153,26 @@ class ResearchPredictionFeatureService
             'weighted_sentiment_5d_x_regime' => $regimeSign === 0 ? 0.0 : round($sentimentStats['weighted_sentiment_5d'] * $regimeSign, 6),
             'adjusted_price_basis' => 'back_adjusted_ohlc_via_adj_close_factor',
             'reference_date' => $referencePoint->toDateString(),
+            'prediction_feature_date' => $featureDate,
         ];
+    }
+
+    /**
+     * Baris pada tanggal itu, atau (hanya saat melayani) yang terdekat SEBELUMNYA dalam batas umur.
+     *
+     * @return array{0: ?string, 1: ?array} [tanggal baris, baris]
+     */
+    private function onOrShortlyBefore(Collection $byDate, CarbonInterface $point): array
+    {
+        for ($back = 0; $back <= $this->maxStaleDays; $back++) {
+            $date = Carbon::parse($point->toDateString())->subDays($back)->toDateString();
+            $found = $byDate->get($date);
+            if ($found !== null) {
+                return [$date, $found];
+            }
+        }
+
+        return [null, null];
     }
 
     public function seriesForStock(Stock $stock): Collection

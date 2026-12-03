@@ -12,6 +12,7 @@ from quant.rebuild_yfinance_ohlcv import (
     _parse_series_args,
     _parse_universe_file,
     normalize_yfinance_frame,
+    prepare_serving_frame,
     rebuild_series,
     validate_daily_frame,
     write_metadata,
@@ -117,6 +118,31 @@ class RebuildYfinanceOhlcvTestCase(unittest.TestCase):
             self.assertEqual(CSV_COLUMNS, list(rebuilt.columns))
             self.assertTrue((rebuilt["source"] == DEFAULT_SOURCE).all())
             self.assertTrue(metadata_path.exists())
+
+    def test_serving_clean_up_drops_unfinished_day_blank_rows_and_old_history_before_a_long_gap(self) -> None:
+        old = normalize_yfinance_frame(_clean_daily_frame("2024-01-02", periods=5))
+        recent = normalize_yfinance_frame(_clean_daily_frame("2025-01-02", periods=6))
+        frame = pd.concat([old, recent], ignore_index=True)
+        frame.loc[7, "close"] = float("nan")
+
+        cleaned = prepare_serving_frame(
+            frame, drop_incomplete_rows=True, trim_to_last_gap=True, before=recent.iloc[-1]["date"]
+        )
+
+        self.assertEqual("2025-01-02", cleaned.iloc[0]["date"])
+        self.assertEqual(4, len(cleaned))
+        self.assertEqual([], validate_daily_frame(cleaned))
+
+    def test_one_failing_symbol_does_not_abort_the_others(self) -> None:
+        def fetcher(symbol: str, period: str) -> pd.DataFrame:
+            if symbol == "AAAA.JK":
+                raise ConnectionError("offline")
+            return _clean_daily_frame("2025-01-02", periods=10)
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            records = rebuild_series(series=[("AAAA", "AAAA.JK"), ("BBCA", "BBCA.JK")], output_dir=Path(tmpdir), fetcher=fetcher)
+
+        self.assertEqual(["invalid", "rebuilt"], [record.status for record in records])
 
 
 if __name__ == "__main__":

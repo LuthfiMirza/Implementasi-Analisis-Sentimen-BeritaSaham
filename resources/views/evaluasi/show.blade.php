@@ -27,15 +27,20 @@
             </x-panel>
             <x-panel class="p-4">
                 @php
-                    $pred = $result['prediction'] ?? 'flat';
-                    $predLabel = $pred === 'up' ? '▲ UP' : ($pred === 'down' ? '▼ DOWN' : '→ FLAT');
+                    $pred = $result['prediction'] ?? null;
+                    $predLabel = match ($pred) { 'up' => '▲ UP', 'down' => '▼ DOWN', 'flat' => '→ FLAT', default => 'Tanpa data' };
+                    $dataDate = $result['prediction_features']['prediction_feature_date'] ?? null;
                     $predClass = $pred === 'up' ? 'text-green-400' : ($pred === 'down' ? 'text-rose-400' : 'text-slate-300');
                     $conf = round(($result['prediction_confidence'] ?? 0) * 100, 1);
                 @endphp
                 <div class="text-xs text-slate-400 uppercase">Prediksi</div>
                 <div class="text-2xl font-semibold {{ $predClass }}">{{ $predLabel }}</div>
-                <div class="text-sm text-slate-300 mt-1">Confidence: {{ $conf }}%</div>
-                <div class="text-[11px] text-slate-500">Metode: {{ $result['prediction_method'] ?? 'scoring' }}</div>
+                @if($pred)
+                    <div class="text-sm text-slate-300 mt-1">Confidence: {{ $conf }}%</div>
+                    <div class="text-[11px] text-slate-500">Metode: {{ $result['prediction_method'] ?? 'scoring' }}@if($dataDate) • data harga {{ \Illuminate\Support\Carbon::parse($dataDate)->format('d M Y') }}@endif</div>
+                @else
+                    <div class="text-[11px] text-amber-300/90 mt-1">{{ $result['prediction_basis'] ?? 'Prediksi tidak tersedia.' }}</div>
+                @endif
             </x-panel>
             <x-panel class="p-4">
                 @php

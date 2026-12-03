@@ -161,7 +161,10 @@ class EvaluationReportService
         if (($macroSignal['active'] ?? false) && ($macroSignal['enabled'] ?? false)) {
             $parts[] = (string) ($macroSignal['narrative'] ?? 'Macro regulatory context aktif.');
         }
-        $parts[] = "Decision support: {$decision['status']} ({$decision['confidence']}), Prediksi: {$prediction['predicted_direction']} ({$prediction['confidence']}).";
+        $forecast = filled($prediction['predicted_direction'] ?? null)
+            ? "{$prediction['predicted_direction']} ({$prediction['confidence']})"
+            : 'tidak tersedia';
+        $parts[] = "Decision support: {$decision['status']} ({$decision['confidence']}), Prediksi: {$forecast}.";
 
         return implode(' ', $parts);
     }

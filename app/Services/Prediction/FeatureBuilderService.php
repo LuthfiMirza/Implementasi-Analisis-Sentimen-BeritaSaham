@@ -12,7 +12,7 @@ class FeatureBuilderService
     public function __construct(
         protected ?ResearchPredictionFeatureService $researchPredictionFeatureService = null,
     ) {
-        $this->researchPredictionFeatureService ??= new ResearchPredictionFeatureService();
+        $this->researchPredictionFeatureService ??= ResearchPredictionFeatureService::forServing();
     }
 
     public function build(

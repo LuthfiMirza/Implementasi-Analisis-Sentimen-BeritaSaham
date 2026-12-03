@@ -104,7 +104,7 @@ class BacktestService
                 default => 'flat',
             };
 
-            $prediction = $result['prediction'] ?? 'flat';
+            $prediction = ($result['prediction_method'] ?? null) === 'unavailable' ? null : ($result['prediction'] ?? 'flat');
             $confidence = $result['prediction_confidence'] ?? 0;
             $finalScore = $result['final_score'] ?? 0;
             $modelSource = 'dss_legacy';
@@ -131,6 +131,10 @@ class BacktestService
                         'model_source' => 'dewa_regime',
                     ];
                 }
+            }
+            // jendela tanpa data harga untuk model tidak dihitung sebagai tebakan apa pun
+            if ($prediction === null) {
+                continue;
             }
             $sentimentAvg = $result['sentiment_average'] ?? 0;
             $macroSignal = is_array($result['macro_regulatory_signal'] ?? null)

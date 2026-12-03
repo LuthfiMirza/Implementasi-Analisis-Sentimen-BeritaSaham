@@ -19,6 +19,12 @@ class BaselinePredictionService
         $engine = $this->cfg('prediction.engine', env('PREDICTION_ENGINE', 'baseline'));
 
         if ($engine === 'python') {
+            // Model tetap menjawab walau fiturnya kosong (semua saham jadi sama). Jangan tanya, dan jangan
+            // diganti heuristik diam-diam.
+            if (ResearchPredictionFeatureService::isIncomplete($features)) {
+                return $this->unavailable();
+            }
+
             $pythonResult = $this->predictViaPython($features);
             if ($pythonResult) {
                 return $pythonResult;
@@ -31,6 +37,20 @@ class BaselinePredictionService
 
         // default / engine lain fallback baseline
         return $this->baselineHeuristic($features);
+    }
+
+    /** @return array<string, mixed> */
+    protected function unavailable(): array
+    {
+        return [
+            'predicted_direction' => null,
+            'confidence' => null,
+            'method' => 'unavailable',
+            'prediction_basis' => ResearchPredictionFeatureService::INCOMPLETE_MESSAGE,
+            'scenario_bullish' => null,
+            'scenario_neutral' => null,
+            'scenario_bearish' => null,
+        ];
     }
 
     /**

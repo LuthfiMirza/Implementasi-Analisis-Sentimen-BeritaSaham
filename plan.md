@@ -626,3 +626,38 @@ Bukan akibat percepatan (jalur lama menghasilkan sama). `data/stocks/*.csv` bera
 - **Aturan inti diuji** (`quant/research_il/orb_repo_idx.py`): ORB 15 menit, close di atas range, stop tengah range, target 1R/2R, flat 15:45; bar 5m IDX 9 Sep–2 Des 2026, 119 saham, 1.903 trade.
 - **Hasil:** tanpa biaya sudah negatif (1R `-0,16%`/trade, PF 0,85; 2R `-0,07%`, PF 0,94); biaya 0,8% → 1R `-0,96%` (PF 0,38), 2R `-0,87%` (PF 0,48); per tanggal t=`-9,6`/`-8,1`. **Tidak diadopsi sebagai sinyal.**
 - **Yang layak ditiru (bukan sinyal):** rencana stop/target ditulis sebelum masuk, ukuran posisi dari rugi maksimum, cek batas risiko, laporan peluang jujur sebelum entry — wajib ditambah biaya 0,8% dan lot 100.
+
+## Fase DSS1 (3 Des 2026) — Semua saham diprediksi UP: diperbaiki
+
+**Gejala:** 132 saham diprediksi UP dengan confidence 0,34.
+
+**Penyebab:** fitur dibaca dari `data/stocks/*.csv` (data latih). Berkas 10 saham resmi + BUMI/DEWA berhenti 28 Agu,
+41 saham berhenti 22 Apr, 77 saham tidak punya CSV, `data/IHSG.csv` berhenti 21 Jul. Tanggal acuan tidak ada di CSV,
+semua fitur null, dan model tetap menjawab (jawaban yang sama untuk semua).
+
+**Perbaikan:**
+- Salinan harga khusus serving di `storage/app/serving_prices` (130 dari 132 saham + IHSG; BMRT dan ELITT kosong di
+  Yahoo), diisi `prediction:refresh-serving-prices` (±25 detik), dijadwalkan per jam dengan `--if-stale` supaya tetap
+  terambil bila laptop mati pada 16:30. Bar hari berjalan sebelum 16:30 dibuang. Data latih tidak disentuh.
+- Saat serving boleh memakai baris terakhir sebelum tanggal acuan, maksimal 5 hari kalender. Ekspor data latih tetap
+  menuntut tanggal persis.
+- Fitur teknikal tidak lengkap = model tidak dipanggil, status "Data Tidak Cukup" (tidak diganti heuristik).
+  Backtest melewati jendela tanpa data, tidak lagi menghitungnya sebagai tebakan.
+
+**Hasil (3 Des 17:34):** UP 51, FLAT 8, DOWN 71, tanpa data 2; confidence 0,35–0,63 (median 0,41).
+
+**Cek model sesudah masa latih** (V6A, 10 saham resmi, 22 Jul–26 Nov 2026, n=900 baris saling tumpang tindih,
+peringkat lintas saham dihitung di antara 10 saham seperti saat latih, label ±1,5% / 5 hari): akurasi 40,4%,
+macro-F1 0,40; selalu menebak kelas terbanyak 33,8%. Saat menebak UP, benar naik 40,4% (porsi dasar 33,8%).
+Sejalan dengan walk-forward (40,2%): sedikit di atas acak, sekitar 6 dari 10 tebakan tetap salah. Bukan sinyal beli.
+
+**Perbandingan dengan CSV lama** (14 dan 21 Jul, 12 saham): fitur jendela pendek sama; selisih kecil pada
+return_20d/EMA karena CSV lama memuat baris hari libur bervolume 0 (14, 15, 27, 28 Mei) yang kini tidak ada di Yahoo.
+
+**Belum diperbaiki:**
+- Penyegaran mingguan data LATIH terakhir jalan 30 Agu (Minggu 01:00, kemungkinan laptop mati), dan `data/IHSG.csv`
+  ditolak validasi (`missing_price_values`). Retrain tidak menyerap harga baru. Tidak diubah tanpa persetujuan.
+- Peringkat lintas saham saat serving dihitung atas semua saham, saat latih hanya 10 saham resmi (sudah berbeda
+  sejak sebelumnya).
+- Model dilatih pada 10 saham resmi; untuk saham lain akurasinya belum diukur.
+- Backtest BUMI/DEWA masih mengirim `market_regime_bullish`/`regime_duration` kosong ke model khusus.

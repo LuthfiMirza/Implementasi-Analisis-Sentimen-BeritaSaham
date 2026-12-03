@@ -17,7 +17,7 @@
                             {{ $decision['status'] }} • {{ $decision['confidence'] }}
                         </span>
                         <span class="text-[12px] px-3 py-1 rounded-full border border-slate-700 bg-slate-900/60">
-                            Prediksi: {{ strtoupper($prediction['predicted_direction']) }} ({{ $prediction['confidence'] }})
+                            Prediksi: {{ filled($prediction['predicted_direction']) ? strtoupper($prediction['predicted_direction']).' ('.$prediction['confidence'].')' : 'tidak tersedia' }}
                         </span>
                     </div>
                     @php $quote = $liveQuote ?? null; @endphp
@@ -863,7 +863,12 @@
                                     </span>
                                 </div>
 
-                                @if($sentimentUnavailable)
+                                @if($cardSource === 'data_unavailable')
+                                    <div class="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4">
+                                        <div class="text-amber-200 font-semibold">Tidak ada prediksi</div>
+                                        <p class="text-sm text-amber-100/80 mt-1">{{ $item['message'] }}</p>
+                                    </div>
+                                @elseif($sentimentUnavailable)
                                     <div class="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4">
                                         <div class="text-amber-200 font-semibold">Data sentimen belum memadai</div>
                                         <p class="text-sm text-amber-100/80 mt-1">

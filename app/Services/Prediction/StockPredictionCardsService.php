@@ -52,6 +52,13 @@ class StockPredictionCardsService
      */
     protected function predictVariant(array $features, string $variant): array
     {
+        if (ResearchPredictionFeatureService::isIncomplete($features)) {
+            return $this->normalizePrediction([
+                'basis' => ResearchPredictionFeatureService::INCOMPLETE_MESSAGE,
+                'message' => ResearchPredictionFeatureService::INCOMPLETE_MESSAGE,
+            ], $variant, 'data_unavailable');
+        }
+
         $pythonPrediction = $this->predictViaPython($features, $variant);
         if ($pythonPrediction !== null) {
             return $pythonPrediction;

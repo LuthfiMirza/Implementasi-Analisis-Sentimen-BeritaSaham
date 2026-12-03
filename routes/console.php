@@ -396,6 +396,15 @@ Schedule::command('prediction:refresh-price-history')
     ->runInBackground()
     ->appendOutputTo(storage_path('logs/refresh-price-history.log'));
 
+// HARGA UNTUK PREDIKSI (bukan data latih): disegarkan sekali per hari bursa tutup. Dicek tiap jam supaya tetap
+// terambil walau laptop mati/tidur pada 16:30; `--if-stale` membuat pengambilan hanya terjadi sekali.
+Schedule::command('prediction:refresh-serving-prices --if-stale')
+    ->hourly()
+    ->timezone('Asia/Jakarta')
+    ->withoutOverlapping(60)
+    ->runInBackground()
+    ->appendOutputTo(storage_path('logs/refresh-serving-prices.log'));
+
 // WEEKLY ML RETRAIN: model khusus saham volatil BUMI/DEWA.
 // Aman/idempotent: command skip otomatis jika belum ada data baru sejak training terakhir.
 Schedule::command('prediction:retrain-volatile')

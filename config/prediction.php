@@ -10,4 +10,11 @@ return [
             : null
     ),
     'timeout' => env('PYTHON_PREDICTION_TIMEOUT', 6),
+    // Salinan harga untuk menghitung fitur saat melayani prediksi (diisi `prediction:refresh-serving-prices`).
+    // Data latih tetap data/stocks/*.csv. Tes tidak boleh memakai salinan asli.
+    'serving_data_dir' => env('PREDICTION_SERVING_DATA_DIR', env('APP_ENV') === 'testing'
+        ? storage_path('framework/testing/serving_prices')
+        : storage_path('app/serving_prices')),
+    // Batas umur (hari kalender) baris harga terakhir terhadap tanggal acuan; lebih tua = tidak diprediksi.
+    'serving_max_stale_days' => (int) env('PREDICTION_SERVING_MAX_STALE_DAYS', 5),
 ];

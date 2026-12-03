@@ -26,6 +26,7 @@
                 $signal = match($decision['status']) {
                     'Bullish Support', 'BUY', 'Buy' => ['label' => 'BUY', 'class' => 'watchlist-status watchlist-status-buy'],
                     'Warning', 'SELL', 'Sell' => ['label' => 'SELL', 'class' => 'watchlist-status watchlist-status-sell'],
+                    'Data Tidak Cukup' => ['label' => 'N/A', 'class' => 'watchlist-status watchlist-status-hold'],
                     default => ['label' => 'HOLD', 'class' => 'watchlist-status watchlist-status-hold'],
                 };
             @endphp

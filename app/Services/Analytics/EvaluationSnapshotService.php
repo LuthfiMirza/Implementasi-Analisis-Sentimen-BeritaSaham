@@ -69,6 +69,7 @@ class EvaluationSnapshotService
                 'score' => round($result['final_score'] ?? 0, 2),
                 'status' => $result['status'] ?? 'N/A',
                 'prediction' => $result['prediction'] ?? 'N/A',
+                'data_date' => $result['prediction_features']['prediction_feature_date'] ?? null,
                 'confidence' => $result['prediction_confidence'] ?? 0,
                 'sentiment_avg' => $result['prediction_features']['sentiment_average'] ?? 0,
                 'news_count' => $articles->count(),
@@ -94,13 +95,15 @@ class EvaluationSnapshotService
         }
 
         // Summary stats
+        $predicted = array_values(array_filter($results, fn ($r) => in_array($r['prediction'], ['up', 'flat', 'down'], true)));
         $summary = [
             'total_stocks' => count($results),
             'pred_up' => count(array_filter($results, fn ($r) => $r['prediction'] === 'up')),
             'pred_flat' => count(array_filter($results, fn ($r) => $r['prediction'] === 'flat')),
             'pred_down' => count(array_filter($results, fn ($r) => $r['prediction'] === 'down')),
             'avg_score' => count($results) ? round(array_sum(array_column($results, 'score')) / count($results), 2) : 0,
-            'avg_confidence' => count($results) ? round(array_sum(array_column($results, 'confidence')) / count($results), 2) : 0,
+            'pred_na' => count($results) - count($predicted),
+            'avg_confidence' => count($predicted) ? round(array_sum(array_column($predicted, 'confidence')) / count($predicted), 2) : 0,
             'avg_news' => count($results) ? round(array_sum(array_column($results, 'news_count')) / count($results), 1) : 0,
             'high_coverage' => count(array_filter($results, fn ($r) => $r['news_count'] >= 10)),
             'low_coverage' => count(array_filter($results, fn ($r) => $r['news_count'] < 5)),

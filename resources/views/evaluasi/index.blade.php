@@ -67,6 +67,9 @@
                         </div>
                         <span class="text-rose-400 font-bold text-sm w-4">{{ $summary['pred_down'] ?? 0 }}</span>
                     </div>
+                    @if(($summary['pred_na'] ?? 0) > 0)
+                        <div class="text-[11px] text-amber-300/90 pt-1">{{ $summary['pred_na'] }} saham tidak diprediksi: data harganya belum ada atau usang.</div>
+                    @endif
                 </div>
             </x-panel>
 
@@ -164,15 +167,24 @@
                                         <span class="flex items-center gap-1 text-green-400 font-medium">▲ UP</span>
                                     @elseif($r['prediction'] === 'down')
                                         <span class="flex items-center gap-1 text-rose-400 font-medium">▼ DOWN</span>
-                                    @else
+                                    @elseif($r['prediction'] === 'flat')
                                         <span class="flex items-center gap-1 text-slate-400">→ FLAT</span>
+                                    @else
+                                        <span class="text-slate-500">Tanpa data</span>
+                                    @endif
+                                    @if($r['data_date'] ?? null)
+                                        <div class="text-[10px] text-slate-500 whitespace-nowrap">data {{ \Illuminate\Support\Carbon::parse($r['data_date'])->format('d M Y') }}</div>
                                     @endif
                                 </td>
                                 <td class="px-4 py-3">
-                                    <div class="w-24 bg-slate-800 rounded-full h-2">
-                                        <div class="h-2 rounded-full bg-sky-500" style="width: {{ ($r['confidence'] ?? 0) * 100 }}%"></div>
-                                    </div>
-                                    <span class="text-xs text-slate-300">{{ round(($r['confidence'] ?? 0)*100,1) }}%</span>
+                                    @if(in_array($r['prediction'], ['up', 'flat', 'down'], true))
+                                        <div class="w-24 bg-slate-800 rounded-full h-2">
+                                            <div class="h-2 rounded-full bg-sky-500" style="width: {{ ($r['confidence'] ?? 0) * 100 }}%"></div>
+                                        </div>
+                                        <span class="text-xs text-slate-300">{{ round(($r['confidence'] ?? 0)*100,1) }}%</span>
+                                    @else
+                                        <span class="text-xs text-slate-500">–</span>
+                                    @endif
                                 </td>
                                 <td class="px-4 py-3">
                                     <span class="text-sm {{ $r['sentiment_avg'] > 0 ? 'text-green-400' : ($r['sentiment_avg'] < 0 ? 'text-rose-400' : 'text-slate-300') }}">
@@ -236,10 +248,14 @@
                             <div class="text-xs text-slate-500">{{ $r['sector'] }}</div>
                         </div>
                         <div class="text-sm text-slate-300">
-                            Prediksi: <span class="font-semibold {{ $r['prediction']==='up' ? 'text-green-400' : ($r['prediction']==='down' ? 'text-rose-400' : 'text-slate-300') }}">
-                                {{ strtoupper($r['prediction'] ?? 'N/A') }}
-                            </span>
-                            ({{ round(($r['confidence'] ?? 0)*100,1) }}%)
+                            @if(in_array($r['prediction'], ['up', 'flat', 'down'], true))
+                                Prediksi: <span class="font-semibold {{ $r['prediction']==='up' ? 'text-green-400' : ($r['prediction']==='down' ? 'text-rose-400' : 'text-slate-300') }}">
+                                    {{ strtoupper($r['prediction']) }}
+                                </span>
+                                ({{ round(($r['confidence'] ?? 0)*100,1) }}%)
+                            @else
+                                Prediksi: <span class="text-slate-500">tidak tersedia</span>
+                            @endif
                         </div>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">

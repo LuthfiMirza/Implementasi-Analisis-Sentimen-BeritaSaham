@@ -226,19 +226,56 @@ def validate_daily_frame(frame: pd.DataFrame) -> list[str]:
     return issues
 
 
+def prepare_serving_frame(
+    frame: pd.DataFrame,
+    *,
+    drop_incomplete_rows: bool = False,
+    trim_to_last_gap: bool = False,
+    before: str | None = None,
+) -> pd.DataFrame:
+    """Optional clean-up for the serving copy of the price files (never used for training data).
+
+    ``before`` drops rows on or after that date (an unfinished trading day), ``drop_incomplete_rows``
+    drops rows with a missing price, and ``trim_to_last_gap`` keeps only the contiguous history after
+    the last gap longer than MAX_ALLOWED_GAP_DAYS (long suspensions).
+    """
+    working = frame
+    if before:
+        working = working[working["date"] < before]
+    if drop_incomplete_rows:
+        working = working.dropna(subset=["open", "high", "low", "close", "adj_close"])
+    if trim_to_last_gap and len(working) > 1:
+        gaps = pd.to_datetime(working["date"], errors="coerce").diff().dt.days.fillna(1)
+        wide = [position for position, days in enumerate(gaps.tolist()) if days > MAX_ALLOWED_GAP_DAYS]
+        if wide:
+            working = working.iloc[wide[-1] :]
+    return working.reset_index(drop=True)
+
+
 def rebuild_series(
     series: Iterable[tuple[str, str]],
     output_dir: Path,
     *,
     period: str = "max",
     fetcher: Callable[[str, str], pd.DataFrame] = fetch_history_from_yfinance,
+    prepare: Callable[[pd.DataFrame], pd.DataFrame] | None = None,
 ) -> list[RebuildRecord]:
     output_dir.mkdir(parents=True, exist_ok=True)
     records: list[RebuildRecord] = []
 
     for name, symbol in series:
-        raw = fetcher(symbol, period)
+        try:
+            raw = fetcher(symbol, period)
+        except RebuildCliError:
+            raise
+        except Exception as exc:  # one unreachable symbol must not abort the rest
+            records.append(
+                RebuildRecord(name, symbol, str(output_dir / f"{name}.csv"), "invalid", 0, None, None, [f"fetch_failed: {type(exc).__name__}"])
+            )
+            continue
         normalized = normalize_yfinance_frame(raw)
+        if prepare is not None:
+            normalized = prepare(normalized)
         issues = validate_daily_frame(normalized)
         target_path = output_dir / f"{name}.csv"
 
@@ -259,7 +296,10 @@ def rebuild_series(
 
         normalized = normalized.copy()
         normalized["source"] = DEFAULT_SOURCE
-        normalized.to_csv(target_path, index=False)
+        # write-then-rename so a reader never sees a half written file
+        partial_path = target_path.with_suffix(".csv.part")
+        normalized.to_csv(partial_path, index=False)
+        partial_path.replace(target_path)
         records.append(
             RebuildRecord(
                 name=name,
@@ -348,6 +388,9 @@ def build_argument_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--output-dir", default="data/stocks", help="Directory for rebuilt CSV files.")
     parser.add_argument("--period", default="max", help="yfinance period argument. Default: max")
+    parser.add_argument("--before", default=None, help="Drop rows dated on or after YYYY-MM-DD (unfinished trading day).")
+    parser.add_argument("--drop-incomplete-rows", action="store_true", help="Drop rows with a missing price (serving copy only).")
+    parser.add_argument("--trim-to-last-gap", action="store_true", help="Keep only history after the last long gap (serving copy only).")
     return parser
 
 
@@ -364,7 +407,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         if not series:
             raise RebuildCliError("No series requested. Pass --series NAME=SYMBOL or --universe-file PATH.")
         output_dir = Path(args.output_dir)
-        records = rebuild_series(series=series, output_dir=output_dir, period=str(args.period))
+        prepare = None
+        if args.before or args.drop_incomplete_rows or args.trim_to_last_gap:
+            def prepare(frame: pd.DataFrame) -> pd.DataFrame:
+                return prepare_serving_frame(
+                    frame,
+                    drop_incomplete_rows=args.drop_incomplete_rows,
+                    trim_to_last_gap=args.trim_to_last_gap,
+                    before=args.before,
+                )
+
+        records = rebuild_series(series=series, output_dir=output_dir, period=str(args.period), prepare=prepare)
         write_metadata(records, output_dir)
         write_summary(records, output_dir)
     except RebuildCliError as exc:

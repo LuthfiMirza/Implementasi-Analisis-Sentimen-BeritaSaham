@@ -131,7 +131,8 @@ class DecisionSupportService
             macd: $macd,
             obv: $obv,
             stochastic: $stochastic,
-            prediction: $predictionResult['predicted_direction'] ?? 'flat'
+            prediction: $predictionResult['predicted_direction']
+                ?? (($predictionResult['method'] ?? null) === 'unavailable' ? 'n/a' : 'flat')
         );
 
         return [
@@ -1219,6 +1220,10 @@ class DecisionSupportService
      */
     protected function statusAndConfidence(?array $predictionResult, array $analytics, Collection $prices): array
     {
+        if (($predictionResult['method'] ?? null) === 'unavailable') {
+            return ['Data Tidak Cukup', 'Rendah'];
+        }
+
         $direction = strtolower((string) ($predictionResult['predicted_direction'] ?? 'flat'));
         $status = match ($direction) {
             'up' => 'Bullish Support',

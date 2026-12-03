@@ -2,6 +2,10 @@
 
 namespace App\Providers;
 
+use App\Services\PaperTrading\PaperTradingLogService;
+use App\Services\Prediction\FeatureBuilderService;
+use App\Services\Prediction\ResearchPredictionFeatureService;
+use App\Services\Prediction\ResearchRankingService;
 use App\Services\System\SchedulerProbe;
 use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Support\Facades\Event;
@@ -14,7 +18,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Layanan yang menampilkan prediksi memakai salinan harga segar; ekspor data latih tetap memakai data/stocks.
+        $this->app->when([FeatureBuilderService::class, ResearchRankingService::class, PaperTradingLogService::class])
+            ->needs(ResearchPredictionFeatureService::class)
+            ->give(fn () => ResearchPredictionFeatureService::forServing());
     }
 
     /**
