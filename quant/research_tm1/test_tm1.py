@@ -1,0 +1,138 @@
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent / "research_r1"))
+
+import engine as E  # noqa: E402
+import signals as S  # noqa: E402
+from exits import hold_exit, trail_exit  # noqa: E402
+from rules import simulate_exit  # noqa: E402
+
+
+def frame(close, volume=1e6, opens=None, highs=None, lows=None):
+    c = np.array(close, dtype=float)
+    o = c if opens is None else np.array(opens, dtype=float)
+    return pd.DataFrame({
+        "date": pd.bdate_range("2022-01-03", periods=len(c)).strftime("%Y-%m-%d"),
+        "open": o, "high": c if highs is None else highs, "low": c if lows is None else lows,
+        "close": c, "volume": np.full(len(c), volume, dtype=float),
+    })
+
+
+def random_walk(n=400, seed=1, vol=0.03):
+    rng = np.random.default_rng(seed)
+    c = 1000 * np.cumprod(1 + rng.normal(0, vol, n))
+    o = np.r_[c[0], c[:-1]] * (1 + rng.normal(0, 0.01, n))
+    h = np.maximum(o, c) * (1 + rng.random(n) * 0.02)
+    lo = np.minimum(o, c) * (1 - rng.random(n) * 0.02)
+    return frame(c, opens=o, highs=h, lows=lo, volume=1e9)
+
+
+def test_rsi_dan_ma20():
+    g = S.indicators(frame(range(100, 140)))
+    assert g.rsi.iloc[-1] == pytest.approx(100.0)
+    assert g.ma20.iloc[-1] == pytest.approx(np.mean(range(120, 140)))
+    turun = S.indicators(frame(range(200, 160, -1)))
+    assert turun.rsi.iloc[-1] == pytest.approx(0.0)
+
+
+def test_likuiditas_hanya_pakai_hari_sebelumnya():
+    df = frame([100] * 40)
+    df.loc[30, "volume"] = 1e15
+    g = S.indicators(df)
+    assert g.liq.iloc[30] == pytest.approx(100 * 1e6)
+    assert g.liq.iloc[31] > 1e12
+
+
+def test_sinyal_positif_dan_negatif():
+    flat = [100.0] * 30
+    g = S.indicators(frame(flat + [94.0]))
+    assert bool(S.s1(g).iloc[-1]) and not bool(S.s1(g).iloc[-2])
+    assert not bool(S.s1(S.indicators(frame(flat + [96.0]))).iloc[-1])
+    assert bool(S.s8(S.indicators(frame(flat + [101.0]))).iloc[-1])
+    assert not bool(S.s8(S.indicators(frame(flat + [100.0]))).iloc[-1])
+    assert bool(S.s3(S.indicators(frame(flat + [105.0]))).iloc[-1])
+    assert not bool(S.s3(S.indicators(frame(flat + [105.0, 106.0]))).iloc[-1])  # cross pertama saja
+    bounce = S.indicators(frame(flat + [95, 90, 85, 80, 76, 72, 70, 72]))
+    assert bool(S.s12(bounce).iloc[-1]) and bool(S.s11(bounce).iloc[-2])
+    assert bool(S.s10(S.indicators(frame(flat + [95.0, 103.0]))).iloc[-1])
+    flag = [100.0] * 20 + list(np.linspace(100, 125, 11)) + [125, 124, 125, 126, 125]
+    assert bool(S.s9(S.indicators(frame(flag))).iloc[-1])
+    b = frame(flat + [106.0])
+    b.loc[len(b) - 1, "volume"] = 2e6
+    assert bool(S.s6(S.indicators(b)).iloc[-1])
+    assert bool(S.s5(S.indicators(frame(flat + [70.0, 60.0, 55.0]))).iloc[-1])
+
+
+def test_s9_indeks_sama_dengan_skill():
+    g = S.indicators(random_walk(300, 7, 0.05))
+    c = g.close.tolist()
+    for t in range(30, len(g)):
+        seg = c[: t + 1]
+        want = (seg[-6] / seg[-16] - 1 > 0.10) and ((max(seg[-5:]) - min(seg[-5:])) / seg[-1] < 0.05)
+        assert bool(S.s9(g).iloc[t]) == want
+        want8 = seg[-1] > max(seg[-21:-1])
+        assert bool(S.s8(g).iloc[t]) == want8
+
+
+@pytest.mark.parametrize("seed", [1, 2, 3])
+def test_trailing_identik_dengan_r1(seed):
+    g = random_walk(300, seed)
+    op, hi, lo, cl = (g[k].to_numpy() for k in ["open", "high", "low", "close"])
+    for e in range(0, 295):
+        for mode, hold in [("E-main", 10), ("E-notime", None)]:
+            ref = simulate_exit(g, e, mode=mode, sl_rule="D-close", target_hold_days=10)
+            mine = trail_exit(op, hi, lo, cl, e, 0.035, 0.02, hold)
+            if ref.result == "end_of_data":
+                assert mine is None
+            else:
+                assert mine[0] == ref.exit_idx and mine[2] == ref.result
+                assert mine[1] == pytest.approx(ref.exit_price)
+
+
+def test_trailing_tidak_aktif_sebelum_2pct_dan_s4_melebar():
+    cl = np.array([100, 101.5, 99, 99, 99.0])
+    assert trail_exit(cl, cl, cl, cl, 0, 0.035, 0.02, None) is None
+    # puncak +4%: pullback 2% biasa kena di 101,92; S4 (2,5%) baru di 101,40
+    hi = np.array([100, 104, 103, 103.0]); lo = np.array([100, 103, 101.6, 101.6]); cl = np.array([100, 103.5, 102, 102.0])
+    assert trail_exit(cl, hi, lo, cl, 0, 0.03, 0.02, None)[2] == "trailing_stop"
+    assert trail_exit(cl, hi, lo, cl, 0, 0.03, 0.02, None, 0.025) is None
+
+
+def test_entry_t1_biaya_sekali_dan_satu_posisi():
+    g = S.indicators(frame(range(100, 160)))
+    mask = np.zeros(len(g), bool); mask[[30, 31, 32, 45]] = True
+    tr, unfinished = E.ticker_trades("X", g, mask, ("hold", 10))
+    assert [t["signal_idx"] for t in tr] == [30, 45]
+    assert tr[0]["entry"] == g.close[31] and tr[0]["exit"] == g.close[41]
+    assert tr[0]["net"] == pytest.approx(g.close[41] / g.close[31] - 1 - 0.008)
+    cd, _ = E.ticker_trades("X", g, mask, ("hold", 10), cooldown=5)
+    assert [t["signal_idx"] for t in cd] == [30, 45]
+    mask[[36]] = True
+    cd, _ = E.ticker_trades("X", g, mask, ("hold", 10), cooldown=5)
+    assert [t["signal_idx"] for t in cd] == [30, 36, 45]  # cooldown boleh tumpang tindih
+
+
+def test_belum_selesai_dikeluarkan():
+    assert hold_exit(np.arange(10.0), 5, 10) is None
+    g = S.indicators(frame(range(100, 140)))
+    mask = np.zeros(len(g), bool); mask[35] = True
+    tr, unfinished = E.ticker_trades("X", g, mask, ("hold", 10))
+    assert tr == [] and unfinished == 1
+
+
+def test_seed_sama_hasil_sama_dan_gerbang():
+    frames = {"X": S.indicators(random_walk(400, 5))}
+    tr, _ = E.strategy_trades("S8", frames)
+    a = E.random_benchmark(tr, frames, ("hold", 10), True)
+    b = E.random_benchmark(tr, frames, ("hold", 10), True)
+    assert np.array_equal(a, b)
+    m = E.metrics(tr, a, n_boot=200)
+    assert set(E.gates(m)) == {"L1", "L2", "L3", "L4", "L5", "L6", "vonis"}
+    assert E.gates({"n": 0})["vonis"] == "TIDAK LAYAK"
