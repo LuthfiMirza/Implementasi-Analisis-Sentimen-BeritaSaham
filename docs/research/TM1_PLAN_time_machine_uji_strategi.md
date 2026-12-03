@@ -425,3 +425,29 @@ Ditulis setelah **membaca kode**, sebelum satu pun uji TM1 dijalankan. Kalau ber
 ### A1.8 Tambahan riwayat
 - Lab strategi keluar Pola B (`reports/research_exit_polaB_20261201.md`, kode `a6ea61c`): 16 cara keluar,
   terpilih tahan 40 hari, tetapi Des 2025–Okt 2026 −15,3%. TM1 tidak membuka ulang pilihan cara keluar.
+
+---
+
+## Amandemen terkunci TM1-A2 (3 Des 2026 — sebelum T4 dijalankan)
+
+Ditulis setelah T3, **sebelum** satu pun simulasi T4 dijalankan. T4 tidak punya syarat lulus; vonis T3
+tidak berubah.
+
+**Masalah di §7 T4:** kalau tiap trade memakai persentase ekuitas, mengacak urutan **tidak mengubah
+modal akhir** (perkalian bisa ditukar; beda hanya karena pembulatan lot). Persentil akhir dari acak
+urutan saja tidak ada artinya.
+
+**Aturan yang berlaku:**
+1. **Versi A (acak urutan, semua trade historis):** sesuai rencana asli. Dipakai untuk turun terdalam,
+   rugi beruntun, dan peluang pernah < 50% modal. Modal akhir dilaporkan mediannya saja.
+2. **Versi B (ambil acak dengan pengembalian, 100 trade):** ukuran utama yang dibaca. Modal akhir
+   median/P5/P95, peluang berakhir rugi, turun terdalam, rugi beruntun, peluang < 50%. 100 trade dipilih
+   agar semua strategi dibandingkan pada panjang yang sama.
+3. Keduanya 10.000×, seed `20261201`, akun Rp18 jt, 25% ekuitas per trade, lot 100, net sudah termasuk
+   biaya 0,8%. Lot yang tidak terbeli (ekuitas terlalu kecil) = trade dilewati.
+4. Trade dianggap **berurutan satu per satu** (tumpang tindih tidak dimodelkan). Harga lot memakai
+   harga terkoreksi.
+5. Universe: U-LUAS (utama); S1–S4 juga U-ASAL (info).
+6. **S7:** return bulanan dari kurva ekuitas T3, bootstrap blok 3 bulan berurutan (melingkar). Bulan
+   sebelum investasi pertama (pemanasan MA200) dibuang. Horizon A = seluruh jumlah bulan, B = 12 bulan.
+   Turun terdalam dihitung di titik akhir bulan, jadi **lebih dangkal** daripada harian.
