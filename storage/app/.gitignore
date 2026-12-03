@@ -6,3 +6,5 @@
 !forward_basket/log.jsonl
 !forward_patterns/
 !forward_patterns/log.jsonl
+!forward_patterns_stop/
+!forward_patterns_stop/log.jsonl

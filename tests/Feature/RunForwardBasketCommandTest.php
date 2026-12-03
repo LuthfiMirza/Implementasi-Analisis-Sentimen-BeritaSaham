@@ -75,6 +75,21 @@ class RunForwardBasketCommandTest extends TestCase
         Process::assertRan(fn ($p) => str_contains(implode(' ', (array) $p->command), 'run_patterns.py') && in_array('--allow-stale', (array) $p->command, true));
     }
 
+    public function test_runs_pattern_b_stop_script_after_patterns(): void
+    {
+        Process::fake([
+            '*run_patterns_stop.py*' => Process::result(output: '[POLA B-S8] data s/d 2026-12-07'),
+            '*' => Process::result(output: 'ok'),
+        ]);
+
+        $this->artisan('research:forward-basket', ['--dry-run' => true, '--skip-refresh' => true])
+            ->expectsOutputToContain('[POLA B-S8]')
+            ->assertSuccessful();
+
+        Process::assertRan(fn ($p) => str_contains(implode(' ', (array) $p->command), 'run_patterns_stop.py')
+            && in_array('--dry-run', (array) $p->command, true));
+    }
+
     public function test_other_failures_are_not_retried(): void
     {
         Process::fake(['*' => Process::result(output: '', errorOutput: 'boom', exitCode: 1)]);

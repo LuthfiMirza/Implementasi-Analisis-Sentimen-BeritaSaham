@@ -1,0 +1,12 @@
+{
+  "generated_at": "2026-12-03T14:41:28.726883+00:00",
+  "data_date": "2026-12-03",
+  "start_signal": "2026-12-04",
+  "summary": {
+    "pairs": 0,
+    "target_pairs": 40,
+    "avg_stop_pct": null,
+    "avg_no_stop_pct": null
+  },
+  "trades": []
+}

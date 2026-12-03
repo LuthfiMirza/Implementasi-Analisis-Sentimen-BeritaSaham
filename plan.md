@@ -713,3 +713,16 @@ masih versi 21 Juli; pada data baru, algoritma BUMI tidak lebih baik dari acak, 
 Utang: evaluasi ulang untuk gradient boosting DEWA belum ada, jadi model itu tidak akan pernah diganti sampai dibuat.
 Server prediksi (port 8001) dulu memuat model hanya saat start; kini memuat ulang sendiri bila berkas model berubah.
 Cadangan sebelum perubahan: `storage/app/backup_data_latih_20261203/` (tidak ikut git).
+
+### Uji maju B-S8: Pola B dengan stop 8% — DIPASANG (3 Des 2026)
+
+- Disetujui user. Protokol dikunci sebelum sinyal pertama: `docs/research/FORWARD_PATTERN_B_STOP_PROTOCOL.md`.
+- Aturan: sinyal Pola B (sama dengan uji Pola B), mulai hari sinyal 4 Des; beli close besok; jual bila close <= 92%
+  harga beli, atau close hari ke-20; biaya 0,8%. Tanpa trailing stop.
+- Uji Pola B yang berjalan sudah tanpa trailing stop dan tanpa stop; satu-satunya hal baru di B-S8 adalah stop 8%.
+- Data lama (reproduksi dengan skrip baru): stop 8% n=1394, +1,64%/trade, PF 1,26; tanpa stop n=1382, +0,81%, PF 1,10.
+  **Terbaik dari 224 variasi** (rata-rata semua variasi Pola B +0,01%), jadi belum bukti.
+- Jalan di `research:forward-basket` (18:30 WIB), `quant/forward_basket/run_patterns_stop.py`, log
+  `storage/app/forward_patterns_stop/log.jsonl`; tidak masuk /trades, tanpa order/Telegram.
+- Evaluasi: 40 pasangan trade selesai (stop vs tanpa stop) atau 3 Des 2027; syarat P1-P4 di protokol.
+- Test: 7 pytest baru; `php artisan test` 745 lulus. Aturan uji maju lain tidak diubah.

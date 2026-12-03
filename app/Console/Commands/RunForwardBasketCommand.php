@@ -118,6 +118,27 @@ class RunForwardBasketCommand extends Command
             }
         }
 
+        // Paper forward test Pola B dengan stop 8% (docs/research/FORWARD_PATTERN_B_STOP_PROTOCOL.md).
+        // Hanya log sendiri; tidak dicerminkan ke /trades.
+        $stopArgs = [$python, base_path('quant/forward_basket/run_patterns_stop.py')];
+        if ($this->option('dry-run')) {
+            $stopArgs[] = '--dry-run';
+        }
+        $sr = $this->runWithFinalCheck($stopArgs);
+        if ($sr === null) {
+            return self::FAILURE;
+        }
+        foreach (explode("\n", trim($sr->output())) as $line) {
+            if ($line !== '') {
+                $this->line($line);
+            }
+        }
+        if (! $sr->successful()) {
+            $this->error('Forward pola B-S8 gagal: '.trim($sr->errorOutput()));
+
+            return self::FAILURE;
+        }
+
         return self::SUCCESS;
     }
 
