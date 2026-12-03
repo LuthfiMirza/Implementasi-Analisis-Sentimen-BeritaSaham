@@ -661,3 +661,13 @@ return_20d/EMA karena CSV lama memuat baris hari libur bervolume 0 (14, 15, 27, 
   sejak sebelumnya).
 - Model dilatih pada 10 saham resmi; untuk saham lain akurasinya belum diukur.
 - Backtest BUMI/DEWA masih mengirim `market_regime_bullish`/`regime_duration` kosong ke model khusus.
+
+---
+
+### Fase TM1 — Time Machine: uji 12 strategi + profil risiko + uji kejujuran — PLAN DITULIS, BELUM DIJALANKAN (3 Des 2026)
+
+- **Plan:** `docs/research/TM1_PLAN_time_machine_uji_strategi.md` (sumber kebenaran; perubahan hanya lewat amandemen bertanggal).
+- **Asal:** user tertarik "Time Machine" di repo `jakeschincariol/day-trader-skill` (IL3) dan ingin strategi tahan beberapa hari.
+- **Isi:** 7 strategi kita (GABUNGAN, Momentum, Bottom Rebound, TINS BTT, Pola A, Pola B, Keranjang R6) + 5 setup harian skill (breakout 20 hari, bull flag, reclaim MA20, oversold, oversold bounce); 130 saham likuid ≥Rp30 M, P1 2021–2023 (bukti utama) & P2 2024–2026, biaya 0,8%, syarat L1–L6 (CI99 vs acak, per tanggal, tanpa 5 terbaik).
+- **Tahap:** T0 kunci aturan → T1 mesin + test → T2 reproduksi R1-B/R4/Pola/R6 (gerbang) → T3 tabel 12 strategi → T4 profil risiko (acak urutan trade) → T5 simulasi jalur harga satu rencana → T6 uji kejujuran peluang (gerbang produk) → T7 laporan → T8 halaman "Rencana Trade" (hanya setelah disetujui).
+- **Tidak diubah:** vonis lama S1/S2/S7 dan uji maju Pola A/B, FWD-R6, tanda manual.
