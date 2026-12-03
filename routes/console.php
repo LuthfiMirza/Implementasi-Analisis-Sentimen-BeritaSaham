@@ -303,6 +303,17 @@ Schedule::command('research:check-trailing-stop-alert')
     ->withoutOverlapping()
     ->appendOutputTo(storage_path('logs/scheduler.log'));
 
+// Tanda Beli uji maju punya aturan jual sendiri (trailing 5% lalu 2,5% setelah +10%, terkunci 1 Des 2026), jadi
+// dikecualikan dari alert 2%/3,5% di atas. Sampai 16:30 karena harga Yahoo tertunda sekitar 10 menit. Pola uji
+// maju (tahan 20 hari) sengaja tidak punya alert jual.
+Schedule::command('trades:alert-forward-marks')
+    ->weekdays()
+    ->everyFifteenMinutes()
+    ->between('09:00', '16:30')
+    ->timezone('Asia/Jakarta')
+    ->withoutOverlapping()
+    ->appendOutputTo(storage_path('logs/scheduler.log'));
+
 // Polling perintah Telegram (/open, /close, /status) supaya user bisa kelola posisi yang dipantau
 // trailing-stop langsung dari HP kapan saja -- dicek tiap 1 menit, 08.00-20.00
 // WIB (jam wajar orang aktif trading/ngecek HP), bukan cuma jam bursa (posisi bisa ditutup di luar

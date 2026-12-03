@@ -214,4 +214,28 @@ class CheckTrailingStopAlertCommandTest extends TestCase
             ->expectsOutputToContain('Gagal cek trailing stop')
             ->assertExitCode(1);
     }
+
+    public function test_sync_alert_close_from_unknown_strategy_never_closes_a_gabungan_trade(): void
+    {
+        $gabungan = Trade::factory()->create([
+            'ticker' => 'RAJA',
+            'strategy_label' => 'gabungan',
+            'entry_price' => 488,
+            'stop_loss' => 470,
+            'lot_size' => 1000,
+            'entry_date' => '2026-12-02 09:00:00',
+            'status' => 'open',
+            'is_real' => false,
+        ]);
+
+        Process::fake([
+            '*' => Process::result(output: "SYNC_ALERT_CLOSE|RAJA|498.00|2026-12-03 10:15|trailing_stop|POLA_HIJAU_KUAT|2026-12-02\n"),
+        ]);
+
+        $this->artisan('research:check-trailing-stop-alert')
+            ->expectsOutputToContain('strategi tidak dikenal')
+            ->assertExitCode(0);
+
+        $this->assertSame('open', $gabungan->fresh()->status);
+    }
 }

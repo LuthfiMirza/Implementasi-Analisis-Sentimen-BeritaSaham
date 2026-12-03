@@ -53,6 +53,12 @@ return [
         'user_agent' => env('GNEWS_USER_AGENT', 'SentimenaNews/1.0'),
     ],
 
+    // alert otomatis dari PHP (penerima sama dengan alert Python di quant/drawdown_bounce_tracker)
+    'telegram' => [
+        'bot_token' => env('TELEGRAM_BOT_TOKEN'),
+        'chat_ids' => [env('TELEGRAM_CHAT_ID'), env('TELEGRAM_CHAT_ID_2')],
+    ],
+
     'finnhub' => [
         'api_key' => env('FINNHUB_API_KEY'),
         'news_base_url' => env('FINNHUB_BASE_URL', 'https://finnhub.io/api/v1/company-news'),

@@ -84,11 +84,14 @@ class CheckTrailingStopAlertCommand extends Command
                     'MOMENTUM' => 'momentum',
                     'BOTTOM_REBOUND' => 'bottom_rebound',
                     'BOTTOM_TO_TOP' => 'bottom_to_top',
-                    default => 'gabungan',
+                    'GABUNGAN' => 'gabungan',
+                    // strategi lain (pola uji maju, tanda manual, dll) punya aturan jual sendiri: jangan
+                    // pernah dialihkan menutup posisi 'gabungan' pada ticker/tanggal yang sama.
+                    default => null,
                 } : null;
 
                 if (! $entryDate || ! $strategyLabel) {
-                    $this->warn("Auto-Close dilewati untuk {$ticker}: entry_date atau strategy tidak lengkap.");
+                    $this->warn("Auto-Close dilewati untuk {$ticker}: entry_date tidak lengkap atau strategi tidak dikenal ({$strategy}).");
 
                     continue;
                 }

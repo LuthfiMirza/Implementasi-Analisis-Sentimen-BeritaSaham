@@ -68,6 +68,8 @@ from check_trailing_stop import (  # noqa: E402
     TARGET_HOLD_DAYS,
     WARN_HOLD_DAYS,
     compute_snapshot,
+    fetch_15m_since,
+    own_exit_rule,
 )
 
 POSITIONS_PATH = Path(__file__).parent / "open_positions.json"
@@ -389,6 +391,23 @@ def format_status(positions: list[dict]) -> str:
         ticker = p["ticker"]
         entry_price = float(p["entry_price"])
         label = f"{ticker} [{p.get('strategy', 'GABUNGAN')}]" if ticker_counts[ticker] > 1 else ticker
+
+        # Strategi dengan aturan jual sendiri: jangan tampilkan level stop 2% yang tidak berlaku.
+        rule = own_exit_rule(p.get("strategy", "GABUNGAN"))
+        if rule is not None:
+            df = fetch_15m_since(ticker, p["entry_date"])
+            if df is None:
+                lines.append(f"- <b>{label}</b>: entry Rp{entry_price:.0f} ({p['entry_date']})\n   {rule}\n")
+            else:
+                current = float(df["Close"].iloc[-1])
+                pct = (current - entry_price) / entry_price
+                dot = "\U0001F7E2" if pct >= 0 else "\U0001F534"
+                lines.append(
+                    f"{dot} <b>{label}</b>: Rp{current:.0f} ({pct:+.1%}) dari entry Rp{entry_price:.0f}\n"
+                    f"   {rule}\n"
+                )
+            continue
+
         snap = compute_snapshot(ticker, p["entry_date"], entry_price)
 
         if snap is None:

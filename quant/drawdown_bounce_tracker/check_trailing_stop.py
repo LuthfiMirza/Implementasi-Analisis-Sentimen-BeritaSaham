@@ -159,12 +159,28 @@ def _send_alert(message: str, dry_run: bool) -> None:
     send_telegram_alert(message)
 
 
+def own_exit_rule(strategy: str) -> str | None:
+    """Strategi yang punya aturan jual sendiri: aturan trailing 2% / SL 3,5% di file ini TIDAK
+    berlaku, jadi tidak ada alert dan tidak ada SYNC_ALERT_CLOSE dari sini."""
+    name = (strategy or "").strip().upper()
+    if name.startswith("POLA_"):
+        return "uji maju pola (paper): tahan 20 hari bursa, tanpa stop loss/target"
+    if name == "TANDA_MANUAL_MAJU":
+        return "tanda manual uji maju: trailing 5%, jadi 2,5% setelah +10% (alert terpisah)"
+    return None
+
+
 def check_position(position: dict, dry_run: bool = False) -> None:
     ticker = position["ticker"]
     entry_date = position["entry_date"]
     entry_price = float(position["entry_price"])
     strategy = position.get("strategy", "GABUNGAN")
     label = f"{ticker} [{strategy}]"
+
+    rule = own_exit_rule(strategy)
+    if rule is not None:
+        print(f"{label}: entry {entry_price:.0f} ({entry_date}) | {rule} -- aturan 2%/3,5% dilewati.")
+        return
 
     snap = compute_snapshot(ticker, entry_date, entry_price, strategy=strategy)
     if snap is None:

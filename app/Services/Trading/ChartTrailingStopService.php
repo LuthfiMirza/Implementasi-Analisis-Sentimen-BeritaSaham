@@ -38,6 +38,24 @@ class ChartTrailingStopService
     /** @var array<string, list<array{t: string, open: float, high: float, low: float, close: float}>> */
     private array $cache = [];
 
+    /** @var array<string, array<string, array<string, array{open: float, high: float, low: float, close: float}>>> [kode][interval][waktu bar] */
+    private array $liveBars = [];
+
+    /**
+     * Salinan yang ikut memakai bar berjalan (belum diarsipkan), mis. dari YahooLiveBarsService. Hanya untuk
+     * PERINGATAN intraday: jurnal /pola dan trade paper tetap dihitung dari arsip.
+     *
+     * @param  array<string, array<string, array{open: float, high: float, low: float, close: float}>>  $barsByInterval  ['5m' => ['Y-m-d H:i:s' => bar]]
+     */
+    public function withLiveBars(string $code, array $barsByInterval): static
+    {
+        $copy = clone $this;
+        $copy->cache = [];
+        $copy->liveBars = [strtoupper($code) => $barsByInterval];
+
+        return $copy;
+    }
+
     public static function tickSize(float $price): int
     {
         return match (true) {
@@ -285,12 +303,11 @@ class ChartTrailingStopService
         if (isset($this->cache[$key])) {
             return $this->cache[$key];
         }
-        if (! Schema::hasTable('intraday_prices')) {
-            return $this->cache[$key] = [];
-        }
-        $rows = DB::table('intraday_prices')->where('stock_code', $code)->where('interval', $interval)
-            ->where('bar_time', '>=', $fromDate.' 00:00:00')->orderBy('bar_time')->limit(30000)
-            ->get(['bar_time', 'open', 'high', 'low', 'close']);
+        $rows = Schema::hasTable('intraday_prices')
+            ? DB::table('intraday_prices')->where('stock_code', $code)->where('interval', $interval)
+                ->where('bar_time', '>=', $fromDate.' 00:00:00')->orderBy('bar_time')->limit(30000)
+                ->get(['bar_time', 'open', 'high', 'low', 'close'])
+            : [];
 
         $out = [];
         foreach ($rows as $r) {
@@ -303,7 +320,39 @@ class ChartTrailingStopService
                 'high' => max((float) $r->high, $o, $c), 'low' => min((float) ($r->low ?: $c), $o, $c), 'close' => $c];
         }
 
-        return $this->cache[$key] = $out;
+        return $this->cache[$key] = $this->mergeLive($out, $code, $interval, $fromDate);
+    }
+
+    /**
+     * Gabungkan bar berjalan ke bar arsip. Bar yang ada di keduanya (arsip diambil saat bar belum final):
+     * rentangnya digabung dan close memakai yang terbaru.
+     *
+     * @param  list<array{t: string, open: float, high: float, low: float, close: float}>  $archive
+     * @return list<array{t: string, open: float, high: float, low: float, close: float}>
+     */
+    private function mergeLive(array $archive, string $code, string $interval, string $fromDate): array
+    {
+        $live = $this->liveBars[$code][$interval] ?? [];
+        if ($live === []) {
+            return $archive;
+        }
+        $byTime = array_column($archive, null, 't');
+        foreach ($live as $t => $b) {
+            $c = (float) $b['close'];
+            if ($t < $fromDate.' 00:00:00' || $c <= 0) {
+                continue;
+            }
+            $o = (float) ($b['open'] ?: $c);
+            $high = max((float) $b['high'], $o, $c);
+            $low = min((float) ($b['low'] ?: $c), $o, $c);
+            $old = $byTime[$t] ?? null;
+            $byTime[$t] = $old === null
+                ? ['t' => $t, 'open' => $o, 'high' => $high, 'low' => $low, 'close' => $c]
+                : ['t' => $t, 'open' => $old['open'], 'high' => max($old['high'], $high), 'low' => min($old['low'], $low), 'close' => $c];
+        }
+        ksort($byTime);
+
+        return array_values($byTime);
     }
 
     /** @return list<array{t: string, open: float, high: float, low: float, close: float}> */

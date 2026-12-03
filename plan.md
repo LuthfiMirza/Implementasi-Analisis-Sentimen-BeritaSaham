@@ -461,3 +461,9 @@ Log launchd/cron + `pmset -g log`: Mac (laptop, baterai) tidur 14:31→18:23 pad
 - Mode live (tombol "Live", default nyala; trade open & Lab Pola): server menggabungkan bar Yahoo terbaru (`YahooLiveBarsService`, cache 20 dtk) ke payload; chart diperbarui di tempat tiap 30 dtk pada jam bursa tanpa mengubah zoom. Harga Yahoo IDX tertunda ±10 menit.
 - Hanya tampilan: tidak ditulis ke intraday_prices/stock_prices, sehingga jurnal tanda, trailing terkunci, dan forward test tetap memakai data arsip.
 - Verifikasi: 4 tes baru, suite 686 lulus, dicek di browser saat bursa buka (1D/15m/5m).
+
+### Fase DK2 — Alert Telegram mengikuti aturan tiap trade (3 Des 2026)
+- Bug: tracker 15 menit (`check_trailing_stop.py`) menerapkan trailing 2%/SL 3,5% ke SEMUA posisi open, termasuk 7 trade pola uji maju (aturan: tahan 20 hari, tanpa SL/target) dan tanda manual DEWA (aturan terkunci 5% -> 2,5% setelah +10%). Menurut scheduler.log, BULL dan RAJA (pola) sudah mendapat alert trailing 3 Des pagi yang mengklaim "otomatis ditutup"; trade di jurnal tetap open (label tidak cocok), tetapi auto-close memetakan strategi tak dikenal ke 'gabungan' sehingga bisa menutup posisi lain di ticker/tanggal sama.
+- Perbaikan: `own_exit_rule()` melewati POLA_* dan TANDA_MANUAL_MAJU (tanpa alert/flag/SYNC_ALERT_CLOSE); /status menampilkan aturannya, bukan level stop 2%; strategi tak dikenal tidak lagi dialihkan ke 'gabungan'.
+- Baru: `trades:alert-forward-marks` (tiap 15 menit 09:00-16:30) memakai `ChartTrailingStopService` + bar Yahoo berjalan (tertunda ~10 menit); maksimal 2 pesan per tanda (dirapatkan, titik jual); tidak menutup trade (penutupan tetap dari arsip). Pola sengaja tanpa alert jual.
+- Verifikasi: suite 694 lulus, 16 tes Python lulus, dry-run di data asli (DEWA 268: puncak 278, level jual 264). Belum terbukti: pengiriman Telegram nyata dari command baru (belum ada kondisi pemicu).
