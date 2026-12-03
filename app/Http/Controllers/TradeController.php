@@ -10,6 +10,7 @@ use App\Models\Trade;
 use App\Services\MarketData\LiveMarketDataService;
 use App\Services\Trading\ForwardMarkLevelService;
 use App\Services\Trading\ForwardMarkTradeSyncService;
+use App\Services\Trading\ForwardStopTestService;
 use App\Services\Trading\SignalRadarService;
 use App\Services\Trading\TradeChartService;
 use App\Services\Trading\TradeQualityGraderService;
@@ -98,7 +99,9 @@ class TradeController extends Controller
         $markLevels = $open->where('strategy_label', ForwardMarkTradeSyncService::LABEL)
             ->mapWithKeys(fn (Trade $t) => [$t->id => app(ForwardMarkLevelService::class)->forTrade($t)]);
 
-        return view('trades.index', compact('trades', 'open', 'stocks', 'live', 'preview', 'realSummary', 'sizing', 'exposure', 'stockSectors', 'markLevels'));
+        $stopTest = app(ForwardStopTestService::class)->view();
+
+        return view('trades.index', compact('trades', 'open', 'stocks', 'live', 'preview', 'realSummary', 'sizing', 'exposure', 'stockSectors', 'markLevels', 'stopTest'));
     }
 
     // Ambang persentase exposure/konsentrasi -- dipakai server-side (kartu ringkasan) DAN

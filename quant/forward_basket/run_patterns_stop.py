@@ -48,7 +48,8 @@ def apply_stop(base: dict, g: pd.DataFrame) -> dict:
             tr.update(status="closed", exit_date=str(g.at[d, "date"].date()), exit_price=close, exit_reason=reason,
                       net_pct=round((close / entry - 1 - FEE) * 100, 3))
             return tr
-    tr["mark_pct"] = round((float(g["close"].iat[-1]) / entry - 1) * 100, 3)
+    tr["mark_price"] = float(g["close"].iat[-1])
+    tr["mark_pct"] = round((tr["mark_price"] / entry - 1) * 100, 3)
     tr["days_held"] = len(g) - 1 - e
     return tr
 

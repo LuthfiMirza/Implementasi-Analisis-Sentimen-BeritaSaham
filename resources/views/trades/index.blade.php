@@ -225,6 +225,9 @@
   </div>
   @endif
 
+  {{-- ── UJI MAJU B-S8 (paper) ── --}}
+  @include('trades.partials.forward-stop-test')
+
   {{-- ── OPEN POSITIONS ── --}}
   @if($open->count() > 0)
   <div>
