@@ -334,6 +334,8 @@ Ditulis jadi plan terpisah `TM2_PLAN_halaman_rencana_trade.md`, isi minimal:
 |---|---|---|---|
 | 2026-12-03 | Plan ditulis | `85109c8` | Belum ada uji dijalankan |
 | 2026-12-03 | T0 kunci aturan | commit `tm1(T0)` | Amandemen TM1-A1: data beku 2 Des; aturan 12 strategi dari kode; koreksi metode exit §5; gerbang T2 diperbaiki. Belum ada uji |
+| 2026-12-03 | T1 data + mesin + test | commit `tm1(T1)` | Snapshot beku 124.390 baris, 130 saham, 2021-09-02→2026-12-02, SHA-256 `9105fb8b7a8c7d486c24ee9684756c9f404fbf129be169985e0961e3f9aedabb`. `quant/research_tm1/` (data, signals, exits, engine = metrik+acak+syarat L1–L6); 11 test lolos, exit tetap-pullback identik dengan `simulate_exit` |
+| 2026-12-03 | T2 gerbang reproduksi | commit `tm1(T2)` | **LULUS semua**: S1 611 trade / −0,440% / 1.419 sinyal; S2 404 / +0,79% / 1.017; S5 459 dan S6 1.382 sinyal tertutup identik; S7 Rp39.384.927. Info harian vs 15m (26 Agu–2 Des): U-LUAS memenuhi ambang A2; U-ASAL S2, S3, S4 tidak (n hanya 8–16). Angka: `output/research_tm1/t2_calibration.json` |
 
 ---
 

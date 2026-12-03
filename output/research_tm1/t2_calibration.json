@@ -1,0 +1,174 @@
+{
+  "snapshot_sha256": "9105fb8b7a8c7d486c24ee9684756c9f404fbf129be169985e0961e3f9aedabb",
+  "gerbang": [
+    {
+      "uji": "S1 trade portofolio R1-B",
+      "hasil": 611.0,
+      "acuan": 611,
+      "toleransi": "2.0%",
+      "lulus": true
+    },
+    {
+      "uji": "S1 rata-rata net %",
+      "hasil": -0.44,
+      "acuan": -0.44,
+      "toleransi": 0.05,
+      "lulus": true
+    },
+    {
+      "uji": "S1 sinyal mentah mesin TM1",
+      "hasil": 1419.0,
+      "acuan": 1419,
+      "toleransi": "1.0%",
+      "lulus": true
+    },
+    {
+      "uji": "S2 trade portofolio R4",
+      "hasil": 404.0,
+      "acuan": 404,
+      "toleransi": "2.0%",
+      "lulus": true
+    },
+    {
+      "uji": "S2 rata-rata net %",
+      "hasil": 0.79,
+      "acuan": 0.79,
+      "toleransi": 0.05,
+      "lulus": true
+    },
+    {
+      "uji": "S2 sinyal mentah R4",
+      "hasil": 1017.0,
+      "acuan": 1017,
+      "toleransi": "1.0%",
+      "lulus": true
+    },
+    {
+      "uji": "S5 daftar sinyal vs run_patterns",
+      "hasil": 459,
+      "acuan": 459,
+      "toleransi": "identik",
+      "lulus": true
+    },
+    {
+      "uji": "S6 daftar sinyal vs run_patterns",
+      "hasil": 1382,
+      "acuan": 1382,
+      "toleransi": "identik",
+      "lulus": true
+    },
+    {
+      "uji": "S7 modal akhir Rp",
+      "hasil": 39384926.8533,
+      "acuan": 39384927,
+      "toleransi": "0.5%",
+      "lulus": true
+    }
+  ],
+  "lulus_semua": true,
+  "info": {
+    "s1_sinyal_hanya_tm1": 0,
+    "s1_sinyal_hanya_r1b": 0,
+    "s1_pf": 0.74,
+    "s2_sinyal_hanya_tm1": 0,
+    "s2_sinyal_hanya_r4": 0,
+    "s2_pf": 1.36,
+    "S5": {
+      "hanya_tm1": 0,
+      "hanya_acuan": 0,
+      "belum_selesai": [
+        26,
+        26
+      ]
+    },
+    "S6": {
+      "hanya_tm1": 0,
+      "hanya_acuan": 0,
+      "belum_selesai": [
+        40,
+        40
+      ]
+    },
+    "s7": {
+      "final": 39384926.85332131,
+      "return": 1.1880514918511835,
+      "cagr": 0.16794635342512887,
+      "max_dd": -0.5375621859877903,
+      "calmar": 0.3124221863123078
+    }
+  },
+  "harian_vs_15m": {
+    "S1_asal": {
+      "n": 167,
+      "dilewati": 3,
+      "korelasi": 0.603,
+      "rata_harian": -0.783,
+      "rata_15m": -0.877,
+      "selisih": 0.093,
+      "arah_sama": 0.713
+    },
+    "S1_luas": {
+      "n": 828,
+      "dilewati": 12,
+      "korelasi": 0.665,
+      "rata_harian": -1.279,
+      "rata_15m": -1.281,
+      "selisih": 0.002,
+      "arah_sama": 0.734
+    },
+    "S2_asal": {
+      "n": 10,
+      "dilewati": 0,
+      "korelasi": 0.568,
+      "rata_harian": 0.645,
+      "rata_15m": 1.67,
+      "selisih": -1.025,
+      "arah_sama": 0.6
+    },
+    "S2_luas": {
+      "n": 239,
+      "dilewati": 6,
+      "korelasi": 0.755,
+      "rata_harian": -0.464,
+      "rata_15m": -0.124,
+      "selisih": -0.341,
+      "arah_sama": 0.762
+    },
+    "S3_asal": {
+      "n": 16,
+      "dilewati": 0,
+      "korelasi": 0.489,
+      "rata_harian": 0.216,
+      "rata_15m": -0.878,
+      "selisih": 1.094,
+      "arah_sama": 0.562
+    },
+    "S3_luas": {
+      "n": 319,
+      "dilewati": 7,
+      "korelasi": 0.764,
+      "rata_harian": -0.389,
+      "rata_15m": -0.596,
+      "selisih": 0.207,
+      "arah_sama": 0.796
+    },
+    "S4_asal": {
+      "n": 8,
+      "dilewati": 0,
+      "korelasi": 0.834,
+      "rata_harian": -2.277,
+      "rata_15m": -0.458,
+      "selisih": -1.819,
+      "arah_sama": 0.875
+    },
+    "S4_luas": {
+      "n": 451,
+      "dilewati": 6,
+      "korelasi": 0.706,
+      "rata_harian": -1.31,
+      "rata_15m": -1.04,
+      "selisih": -0.269,
+      "arah_sama": 0.743
+    }
+  }
+}
