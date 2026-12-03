@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Services\Trading\ChartPatternDetector;
+use App\Services\Trading\ChartPatternGuide;
 use App\Services\Trading\ChartShapeDetector;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -110,6 +112,33 @@ class ChartShapeDetectorTest extends TestCase
         }
     }
 
+    public function test_forming_shape_says_what_it_waits_for_and_when_it_is_void(): void
+    {
+        $bars = $this->bars(array_slice($this->doubleTop(), 0, -2));
+        $top = $this->find($this->detector()->detect($bars, '15m', Carbon::parse('2026-12-05 08:00:00', 'Asia/Jakarta')), 'double_top')[0];
+
+        $this->assertSame('DUA PUNCAK ?', $top['short']);
+        $this->assertSame([['dir' => 'below', 'price' => 319.0]], $top['triggers']);
+        $this->assertSame('jadi bila candle ditutup di bawah 319', $top['note']);
+        $this->assertStringStartsWith('Batal bila candle ditutup di atas ', $top['cancel']);
+
+        $mirror = $this->bars(array_map(fn ($c) => 640 - $c, array_slice($this->doubleTop(), 0, -2)));
+        $bottom = $this->find($this->detector()->detect($mirror, '15m', Carbon::parse('2026-12-05 08:00:00', 'Asia/Jakarta')), 'double_bottom')[0];
+
+        $this->assertSame([['dir' => 'above', 'price' => 321.0]], $bottom['triggers']);
+        $this->assertStringStartsWith('Batal bila candle ditutup di bawah ', $bottom['cancel']);
+    }
+
+    public function test_every_label_has_a_plain_explanation(): void
+    {
+        $guide = ChartPatternGuide::all()['entries'];
+
+        foreach (array_keys(ChartPatternDetector::PATTERNS + ChartShapeDetector::NAMES) as $code) {
+            $this->assertNotEmpty($guide[$code]['meaning'] ?? '', $code);
+            $this->assertSame($code === 'triangle', $guide[$code]['test'] === null, $code);
+        }
+    }
+
     public function test_chart_data_carries_shapes(): void
     {
         Carbon::setTestNow(Carbon::parse('2026-12-02 08:00:00', 'Asia/Jakarta'));
@@ -123,9 +152,10 @@ class ChartShapeDetectorTest extends TestCase
         $json = $this->actingAsUser()->getJson(route('pola.chart-data', 'XTST').'?tf=15m')->assertOk()->json();
         $top = $this->find($json['shapes'], 'double_top');
 
-        $this->assertSame('DOUBLE TOP', $top[0]['short']);
+        $this->assertSame('DUA PUNCAK', $top[0]['short']);
         $this->assertCount(2, $top[0]['lines']);
-        $this->actingAsUser()->get(route('pola.show', 'XTST'))->assertOk()->assertSee('toggleShapes()', false);
+        $this->actingAsUser()->get(route('pola.show', 'XTST'))->assertOk()->assertSee('toggleShapes()', false)
+            ->assertSee('Hitung sebelum beli')->assertSee('BELUM JADI')->assertSee('patternGuide', false);
         Carbon::setTestNow();
     }
 }

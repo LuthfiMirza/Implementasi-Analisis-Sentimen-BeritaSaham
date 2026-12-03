@@ -33,13 +33,13 @@ class ChartShapeDetector
 
     /** kode => [label di chart, nama, arah menurut buku] */
     public const NAMES = [
-        'double_top' => ['DOUBLE TOP', 'Double top', 'down'],
-        'double_bottom' => ['DOUBLE BOTTOM', 'Double bottom', 'up'],
+        'double_top' => ['DUA PUNCAK', 'Dua puncak (double top)', 'down'],
+        'double_bottom' => ['DUA LEMBAH', 'Dua lembah (double bottom)', 'up'],
         'triangle_up' => ['SEGITIGA ↑', 'Segitiga tembus naik', 'up'],
         'triangle_down' => ['SEGITIGA ↓', 'Segitiga tembus turun', 'down'],
         'triangle' => ['SEGITIGA', 'Segitiga', 'neutral'],
-        'bull_flag' => ['BENDERA ↑', 'Bull flag', 'up'],
-        'bear_flag' => ['BENDERA ↓', 'Bear flag', 'down'],
+        'bull_flag' => ['BENDERA ↑', 'Bendera naik (bull flag)', 'up'],
+        'bear_flag' => ['BENDERA ↓', 'Bendera turun (bear flag)', 'down'],
     ];
 
     public function __construct(private readonly ChartPatternDetector $base) {}
@@ -67,6 +67,7 @@ class ChartShapeDetector
                 'code' => $s['code'], 'short' => $short.($s['status'] === 'sah' ? '' : ' ?'),
                 'name' => $name.($s['kind'] ? ' ('.$s['kind'].')' : ''), 'side' => $side, 'status' => $s['status'],
                 'at' => $at($s['known']), 'time' => $bars[$s['known']]['time'], 'note' => $s['note'],
+                'triggers' => $s['triggers'], 'cancel' => $s['cancel'],
                 'lines' => array_map(fn (array $line) => array_map(
                     fn (array $p) => ['time' => $bars[$p[0]]['time'], 'value' => round($p[1], 2)], $line), $s['lines']),
             ];
@@ -163,9 +164,15 @@ class ChartShapeDetector
                 if ($breakAt !== null) {
                     $zigzag[] = [$breakAt, $bars[$breakAt]['close']];
                 }
-                $found[$breakAt === null ? 'open' : $known] = $this->shape($code, $first['i'], $known, $breakAt !== null, $neck, $sign,
+                $trigger = $this->trigger($sign > 0 ? 'below' : 'above', $sign * $neck);
+                $shape = $this->shape($code, $first['i'], $known, $breakAt !== null, $neck, $sign,
                     [$zigzag, [[$first['i'], $neck], [$known, $neck]]],
-                    $breakAt !== null ? 'garis leher '.$this->num($neck).' ditembus' : 'sah bila tutup '.($sign > 0 ? 'di bawah ' : 'di atas ').$this->num($neck));
+                    $breakAt !== null ? 'candle ditutup menembus batas '.$this->num($neck) : $this->waitText([$trigger]));
+                if ($breakAt === null) {
+                    $cancel = $this->trigger($sign > 0 ? 'above' : 'below', $sign * ($top + $tolerance));
+                    $shape = ['triggers' => [$trigger], 'cancel' => 'Batal bila candle ditutup '.$this->side($cancel).'.'] + $shape;
+                }
+                $found[$breakAt === null ? 'open' : $known] = $shape;
                 break; // cukup pasangan terdekat
             }
         }
@@ -239,10 +246,10 @@ class ChartShapeDetector
             $level = $breakAt === null ? null : ($up ? $upper($breakAt) : $lower($breakAt));
             $shape = $this->shape($code, $start, $at, $breakAt !== null, $level, 1,
                 [[[$h[0]['i'], $upper($h[0]['i'])], [$at, $upper($at)]], [[$l[0]['i'], $lower($l[0]['i'])], [$at, $lower($at)]]],
-                $breakAt !== null ? 'garis '.$this->num($level).' ditembus' : 'naik bila tutup di atas '.$this->num($upper($at)).', turun bila di bawah '.$this->num($lower($at)),
+                $breakAt !== null ? 'candle ditutup menembus batas '.$this->num($level) : $this->waitText([$this->trigger('above', $upper($at)), $this->trigger('below', $lower($at))]),
                 $kind);
             if ($breakAt === null) {
-                $forming = $shape;
+                $forming = ['triggers' => [$this->trigger('above', $upper($at)), $this->trigger('below', $lower($at))]] + $shape;
             } else {
                 $found[$code.$breakAt] ??= $shape;
             }
@@ -303,14 +310,16 @@ class ChartShapeDetector
             }
             $at = $breakAt ?? $n - 1;
             $line = $upper + $slope * $at;
+            $trigger = $this->trigger($sign > 0 ? 'above' : 'below', $sign * $line);
             $shape = $this->shape($code, $base, $at, $breakAt !== null, $line, $sign, [
                 [[$base, $bars[$base]['low']], [$t, $top]],
                 [[$t + 1, $upper + $slope * ($t + 1)], [$at, $line]],
                 [[$t + 1, $lower + $slope * ($t + 1)], [$at, $lower + $slope * $at]],
-            ], $breakAt !== null ? 'garis bendera '.$this->num($line).' ditembus' : 'sah bila tutup '.($sign > 0 ? 'di atas ' : 'di bawah ').$this->num($line));
+            ], $breakAt !== null ? 'candle ditutup menembus batas bendera '.$this->num($line) : $this->waitText([$trigger]));
 
             if ($breakAt === null) {
-                $forming = $shape;
+                $cancel = $this->trigger($sign > 0 ? 'below' : 'above', $sign * $floor);
+                $forming = ['triggers' => [$trigger], 'cancel' => 'Batal bila harga sempat '.$this->side($cancel).' (koreksi lebih dari separuh tiang).'] + $shape;
             } elseif (! isset($found[$breakAt]) || $top > $found[$breakAt]['pole']) {
                 $found[$breakAt] = $shape + ['pole' => $top];
             }
@@ -364,9 +373,31 @@ class ChartShapeDetector
     {
         return [
             'code' => $code, 'kind' => $kind, 'start' => $start, 'known' => $known, 'status' => $confirmed ? 'sah' : 'terbentuk',
-            'level' => $level === null ? null : $sign * $level, 'note' => $note,
+            'level' => $level === null ? null : $sign * $level, 'note' => $note, 'triggers' => [], 'cancel' => null,
             'lines' => array_map(fn (array $line) => array_map(fn (array $p) => [$p[0], $sign * $p[1]], $line), $lines),
         ];
+    }
+
+    /**
+     * Batas yang ditunggu, harga asli (sudah dibalik untuk pola cermin).
+     *
+     * @return array{dir: 'above'|'below', price: float}
+     */
+    private function trigger(string $dir, float $price): array
+    {
+        return ['dir' => $dir, 'price' => round($price, 2)];
+    }
+
+    /** "di atas X" dibulatkan ke bawah dan "di bawah X" ke atas, supaya angka di layar tidak lebih ketat dari aturan. */
+    private function side(array $trigger): string
+    {
+        return $trigger['dir'] === 'above' ? 'di atas '.$this->num(floor($trigger['price'])) : 'di bawah '.$this->num(ceil($trigger['price']));
+    }
+
+    /** @param list<array{dir: string, price: float}> $triggers */
+    private function waitText(array $triggers): string
+    {
+        return 'jadi bila candle ditutup '.implode(' atau ', array_map(fn (array $t) => $this->side($t), $triggers));
     }
 
     private function num(float $price): string

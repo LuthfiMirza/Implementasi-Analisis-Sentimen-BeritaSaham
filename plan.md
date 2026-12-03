@@ -498,3 +498,15 @@ Log launchd/cron + `pmset -g log`: Mac (laptop, baterai) tidur 14:31→18:23 pad
 - Penyebab utama berantakan: `public/build` masih hasil build 30 Nov, sehingga class Tailwind yang ditambahkan sesudahnya (jarak antar tombol, warna tombol aktif, dll.) tidak ada. Diperbaiki dengan `npm run build`. `public/build` tidak ikut git: setelah menarik perubahan view, jalankan `npm run build`.
 - Toolbar disusun ulang: baris waktu + Live/layar penuh; baris Indikator (menu), Pola, Bentuk, Tandai (+magnet & penggaris sebagai ikon), dan Jual otomatis (pengaturan di dalam menu). Panel Pola & Bentuk jadi daftar berkolom. Fungsi tidak diubah.
 - Verifikasi: 714 tes lulus; dicek di browser lebar 1100 dan 375.
+
+## Fase PA4 — Panel Pola dan Bentuk dalam bahasa awam (3 Des 2026)
+
+Diminta user: panel terasa samar dan bias. Perubahan tampilan saja, aturan detektor TIDAK berubah (tetap dikunci 3 Des).
+
+- Nama awam (Dua puncak, Dua lembah, Bendera naik/turun, "Hijau menelan merah", dst.); badge "TERBENTUK" diganti **BELUM JADI** (kata lama terbaca seolah sudah jadi), "SAH" jadi **SUDAH JADI**.
+- Bentuk yang sedang ditunggu tampil sebagai kartu: arti, syarat jadi, syarat batal, jarak harga ke batas, kata buku, dan hasil uji kita (angka hanya ditampilkan di grafik 15 menit; grafik lain ditulis "belum diuji").
+- Bentuk yang sudah jadi dilipat ke "Riwayat"; di chart hanya digambar yang belum jadi + satu riwayat yang diklik.
+- "Hitung sebelum beli": ruang ke resisten, rugi bila level jual awal (dari pengaturan Jual otomatis) tersentuh, biaya ±0,4%. Hitungan saja, tidak ada saran beli/jual.
+- Penjelasan dan angka uji disalin ke `app/Services/Trading/ChartPatternGuide.php` (dicocokkan dengan result_15m.json: 13 kode, 0 beda).
+- Belum dikerjakan: uji gabungan sinyal (usulan KF1: tembus/bentuk naik + volume ≥1,5× + di atas MA20 + IHSG di atas penutupan kemarin; lulus bila untung setelah biaya, t ≥ 2 vs acak, n ≥ 100, lalu uji maju). Menunggu persetujuan user.
+

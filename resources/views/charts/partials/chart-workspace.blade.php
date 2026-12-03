@@ -89,7 +89,7 @@
           <button type="button" @click="toggleShapes()" :aria-pressed="showShapes ? 'true' : 'false'"
                   :class="showShapes ? 'bg-fuchsia-500/20 border-fuchsia-400/70 text-fuchsia-100' : 'border-slate-700 text-slate-300 hover:bg-slate-800'"
                   class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border font-medium transition"
-                  title="Gambar double top/bottom, segitiga, dan bendera otomatis. Hanya keterangan, bukan sinyal.">
+                  title="Gambar dua puncak, dua lembah, segitiga, dan bendera otomatis, plus hitungan sebelum beli. Hanya keterangan, bukan sinyal.">
             <x-heroicon-o-presentation-chart-line class="w-3.5 h-3.5" /> Bentuk
           </button>
         </div>
@@ -202,56 +202,129 @@
       <span x-show="annotationError" class="text-rose-300" x-text="annotationError"></span>
     </div>
 
-    {{-- Pola otomatis --}}
-    <div x-show="showPatterns" x-cloak class="px-3 sm:px-4 py-3 border-b border-slate-800 bg-slate-950/40 text-[11px] text-slate-300 space-y-2">
+    {{-- Pola otomatis: candle dan garis support/resisten, dalam bahasa awam --}}
+    <div x-show="showPatterns" x-cloak class="px-3 sm:px-4 py-3 border-b border-slate-800 bg-slate-950/40 text-xs text-slate-300 space-y-3">
       <div class="flex flex-wrap items-center gap-2">
-        <span class="font-semibold text-amber-200 mr-1">Pola</span>
-        <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border border-amber-500/30 bg-amber-500/5">
-          <span class="text-slate-400">Resisten</span>
-          <span class="font-mono font-semibold text-amber-300" x-text="payload.patterns?.resistance ? formatNum(payload.patterns.resistance.price) : '-'"></span>
-          <span class="text-slate-500" x-show="payload.patterns?.resistance" x-text="payload.patterns?.resistance ? payload.patterns.resistance.touches + '× disentuh, ' + payload.patterns.resistance.closes_beyond + '× tutup di atasnya' : ''"></span>
-        </span>
-        <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border border-sky-500/30 bg-sky-500/5">
-          <span class="text-slate-400">Support</span>
-          <span class="font-mono font-semibold text-sky-300" x-text="payload.patterns?.support ? formatNum(payload.patterns.support.price) : '-'"></span>
-          <span class="text-slate-500" x-show="payload.patterns?.support" x-text="payload.patterns?.support ? payload.patterns.support.touches + '× disentuh, ' + payload.patterns.support.closes_beyond + '× tutup di bawahnya' : ''"></span>
-        </span>
-        <span class="ml-auto text-slate-500" x-show="payload.patterns?.last_closed" x-text="'candle selesai ' + patternWhen(payload.patterns?.last_closed)"></span>
+        <span class="font-semibold text-amber-200 mr-1">Pola candle</span>
+        <span class="ml-auto text-[11px] text-slate-500" x-show="payload.patterns?.last_closed" x-text="'candle selesai ' + patternWhen(payload.patterns?.last_closed)"></span>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-1">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <div class="rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2">
+          <div class="text-[11px] text-slate-400">Atap terdekat (resisten): harga yang menahan kenaikan</div>
+          <div class="flex flex-wrap items-baseline gap-2">
+            <span class="text-lg font-mono font-semibold text-amber-300" x-text="payload.patterns?.resistance ? formatNum(payload.patterns.resistance.price) : '-'"></span>
+            <span class="text-[11px] text-slate-500" x-show="payload.patterns?.resistance" x-text="payload.patterns?.resistance ? payload.patterns.resistance.touches + ' kali disentuh' : 'belum terbaca'"></span>
+          </div>
+        </div>
+        <div class="rounded-lg border border-sky-500/30 bg-sky-500/5 px-3 py-2">
+          <div class="text-[11px] text-slate-400">Lantai terdekat (support): harga yang menopang penurunan</div>
+          <div class="flex flex-wrap items-baseline gap-2">
+            <span class="text-lg font-mono font-semibold text-sky-300" x-text="payload.patterns?.support ? formatNum(payload.patterns.support.price) : '-'"></span>
+            <span class="text-[11px] text-slate-500" x-show="payload.patterns?.support" x-text="payload.patterns?.support ? payload.patterns.support.touches + ' kali disentuh' : 'belum terbaca'"></span>
+          </div>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-2">
         <template x-for="e in recentPatterns" :key="e.at + e.code">
-          <div class="flex items-center gap-2">
-            <span class="font-mono text-slate-500 whitespace-nowrap" x-text="patternWhen(e.at)"></span>
-            <span class="font-semibold" :style="'min-width:52px;color:' + patternColor(e.side)" x-text="e.short"></span>
-            <span class="truncate" x-text="e.name + (e.level ? ' ' + formatNum(e.level) : '')"></span>
-            <span class="ml-auto font-mono text-slate-400" x-text="formatNum(e.close)"></span>
+          <div class="rounded-lg border border-slate-800 px-3 py-2 space-y-0.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-semibold text-[11px]" :style="'color:' + patternColor(e.side)" x-text="e.short"></span>
+              <span class="font-semibold text-slate-100" x-text="e.name + (e.level ? ' ' + formatNum(e.level) : '')"></span>
+              <span class="ml-auto font-mono text-[11px] text-slate-500 whitespace-nowrap" x-text="patternWhen(e.at) + ' di ' + formatNum(e.close)"></span>
+            </div>
+            <p class="text-slate-300" x-text="guideOf(e.code)?.meaning"></p>
+            <p class="text-[11px] text-slate-500" x-text="'Kata buku: ' + (guideOf(e.code)?.book || '-') + '. ' + testLine(e.code)"></p>
           </div>
         </template>
       </div>
       <p x-show="!recentPatterns.length" class="text-slate-500">Tidak ada pola pada candle yang terbaca.</p>
-      <p class="text-slate-500">Keterangan saja, bukan sinyal beli atau jual.</p>
+      <p class="text-[11px] text-slate-500">Keterangan saja, bukan sinyal beli atau jual.</p>
     </div>
 
-    {{-- Bentuk besar --}}
-    <div x-show="showShapes" x-cloak class="px-3 sm:px-4 py-3 border-b border-slate-800 bg-slate-950/40 text-[11px] text-slate-300 space-y-2">
+    {{-- Bentuk besar: yang ditunggu di atas, riwayat dilipat, lalu hitungan sebelum beli --}}
+    <div x-show="showShapes" x-cloak class="px-3 sm:px-4 py-3 border-b border-slate-800 bg-slate-950/40 text-xs text-slate-300 space-y-3">
       <div class="flex flex-wrap items-center gap-2">
         <span class="font-semibold text-fuchsia-200 mr-1">Bentuk</span>
-        <span class="text-slate-500">garis penuh = sudah sah, garis putus = belum</span>
+        <span class="text-[11px] text-slate-500">garis putus dan tanda ? = belum jadi, garis penuh = sudah jadi</span>
       </div>
-      <div class="space-y-1">
-        <template x-for="s in listedShapes" :key="s.id">
-          <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-            <span class="px-1.5 py-0.5 rounded border text-[10px] font-semibold text-center" style="min-width:76px"
-                  :class="s.status === 'sah' ? 'border-slate-600 text-slate-200' : 'border-violet-400/60 text-violet-200 bg-violet-500/10'"
-                  x-text="s.status === 'sah' ? 'SAH' : 'TERBENTUK'"></span>
-            <span class="font-semibold" :style="'color:' + shapeColor(s)" x-text="s.name"></span>
-            <span class="text-slate-400" x-text="s.note"></span>
-            <span class="ml-auto font-mono text-slate-500" x-text="patternWhen(s.at)"></span>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-2">
+        <template x-for="s in formingShapes" :key="s.id">
+          <div class="rounded-xl border border-violet-400/40 bg-violet-500/5 p-3 space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-sm font-semibold text-violet-100" x-text="s.name"></span>
+              <span class="ml-auto px-2 py-0.5 rounded border border-amber-400/60 bg-amber-500/10 text-amber-200 text-[10px] font-semibold">BELUM JADI</span>
+            </div>
+            <p class="text-slate-300" x-text="guideOf(s.code)?.meaning"></p>
+            <p class="font-semibold text-slate-100" x-text="shapeWait(s)"></p>
+            <p x-show="s.cancel" class="text-slate-400" x-text="s.cancel"></p>
+            <p class="text-slate-400" x-text="shapeDistance(s)"></p>
+            <p class="text-[11px] text-slate-500" x-text="'Kata buku: ' + (guideOf(s.code)?.book || '-') + '. ' + testLine(s.code)"></p>
           </div>
         </template>
       </div>
-      <p x-show="!listedShapes.length" class="text-slate-500">Belum ada bentuk yang memenuhi aturan pada candle yang terbaca.</p>
-      <p class="text-slate-500">Keterangan saja, bukan sinyal beli atau jual. Yang belum sah masih bisa batal.</p>
+      <p x-show="!formingShapes.length" class="text-slate-400">Tidak ada bentuk yang sedang ditunggu di grafik ini.</p>
+
+      <div x-show="confirmedShapes.length" class="space-y-1">
+        <button type="button" @click="toggleShapeHistory()" :aria-expanded="showShapeHistory ? 'true' : 'false'"
+                class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border border-slate-700 text-slate-300 hover:bg-slate-800 transition">
+          <span class="inline-flex transition-transform" :class="showShapeHistory ? 'rotate-180' : ''"><x-heroicon-o-chevron-down class="w-3 h-3" /></span>
+          <span x-text="'Riwayat yang sudah jadi (' + confirmedShapes.length + ')'"></span>
+        </button>
+        <div x-show="showShapeHistory" x-cloak class="space-y-1">
+          <p class="text-[11px] text-slate-500">Klik satu baris untuk menggambarnya di chart. Klik lagi untuk menyembunyikan.</p>
+          <template x-for="s in confirmedShapes" :key="s.id">
+            <button type="button" @click="selectShape(s)" :aria-pressed="selectedShapeId === s.id ? 'true' : 'false'"
+                    :class="selectedShapeId === s.id ? 'border-slate-500 bg-slate-800/80' : 'border-slate-800 hover:bg-slate-800/50'"
+                    class="w-full flex flex-wrap items-center gap-x-2 gap-y-1 text-left px-3 py-2 rounded-lg border transition">
+              <span class="px-1.5 py-0.5 rounded border border-slate-600 text-slate-200 text-[10px] font-semibold">SUDAH JADI</span>
+              <span class="font-semibold" :style="'color:' + shapeColor(s)" x-text="s.name"></span>
+              <span class="text-slate-400" x-text="s.note"></span>
+              <span class="ml-auto font-mono text-[11px] text-slate-500" x-text="patternWhen(s.at)"></span>
+              <span x-show="selectedShapeId === s.id" class="w-full text-slate-300" x-text="guideOf(s.code)?.meaning + ' Kata buku: ' + guideOf(s.code)?.book + '.'"></span>
+              <span x-show="selectedShapeId === s.id" class="w-full text-[11px] text-slate-500" x-text="testLine(s.code)"></span>
+            </button>
+          </template>
+        </div>
+      </div>
+
+      <div class="rounded-xl border border-slate-700 p-3 space-y-2">
+        <div class="flex flex-wrap items-end gap-3">
+          <span class="text-sm font-semibold text-slate-100 self-center">Hitung sebelum beli</span>
+          <label class="flex flex-col gap-0.5"><span class="text-[11px] text-slate-400">Kalau beli di (Rp)</span>
+            <input type="number" min="1" step="1" x-model="calcPrice" :placeholder="lastClose ?? ''"
+                   class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-100" style="width:110px"></label>
+          <label class="flex flex-col gap-0.5"><span class="text-[11px] text-slate-400">Jumlah lot</span>
+            <input type="number" min="1" step="1" x-model.number="calcLots"
+                   class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-100" style="width:80px"></label>
+          <button type="button" x-show="calcPrice !== ''" @click="calcPrice = ''" class="h-8 px-2.5 rounded-lg border border-slate-700 text-slate-400 hover:text-slate-100">Pakai harga terakhir</button>
+        </div>
+        <template x-if="buyCalc">
+          <div class="space-y-2">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div class="rounded-lg bg-slate-900/80 px-3 py-2">
+                <div class="text-[11px] text-slate-400" x-text="'Ruang ke resisten' + (buyCalc.resistance ? ' ' + formatNum(buyCalc.resistance) : '')"></div>
+                <div class="text-lg font-semibold text-emerald-300" x-text="buyCalc.room ? '+' + buyCalc.room.pct.toFixed(1) + '%' : '-'"></div>
+                <div class="text-[11px] text-slate-500" x-text="buyCalc.room ? rupiah(buyCalc.room.rp) : 'tidak terbaca'"></div>
+              </div>
+              <div class="rounded-lg bg-slate-900/80 px-3 py-2">
+                <div class="text-[11px] text-slate-400" x-text="'Rugi bila kena level jual' + (buyCalc.stop ? ' ' + formatNum(buyCalc.stop) : '')"></div>
+                <div class="text-lg font-semibold text-rose-300" x-text="buyCalc.risk ? buyCalc.risk.pct.toFixed(1) + '%' : '-'"></div>
+                <div class="text-[11px] text-slate-500" x-text="buyCalc.risk ? rupiah(buyCalc.risk.rp) : 'belum ada level jual awal'"></div>
+              </div>
+              <div class="rounded-lg bg-slate-900/80 px-3 py-2">
+                <div class="text-[11px] text-slate-400">Biaya beli dan jual</div>
+                <div class="text-lg font-semibold text-slate-200">sekitar 0.4%</div>
+                <div class="text-[11px] text-slate-500" x-text="rupiah(buyCalc.cost)"></div>
+              </div>
+            </div>
+            <p class="text-slate-200" x-show="buyCalc.compare" x-text="buyCalc.compare"></p>
+            <p class="text-[11px] text-slate-500" x-show="buyCalc.stop" x-text="'Level jual dihitung ' + buyCalc.stopPct + '% di bawah harga beli (dari pengaturan Jual otomatis), belum termasuk biaya. Kalau harga loncat (gap), rugi bisa lebih besar.'"></p>
+          </div>
+        </template>
+        <p class="text-[11px] text-slate-400">Jawab juga sebelum beli: apa alasannya dalam satu kalimat, apakah sahamnya ramai, dan IHSG sedang naik atau turun.</p>
+      </div>
+      <p class="text-[11px] text-slate-500">Keterangan dan hitungan saja, bukan sinyal atau saran beli. Yang belum jadi masih bisa batal.</p>
     </div>
 
     {{-- Legenda + info hover (OHLC, perubahan, volume, indikator, berita) --}}

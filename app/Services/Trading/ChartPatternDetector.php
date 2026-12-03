@@ -31,13 +31,13 @@ class ChartPatternDetector
 
     /** kode => [label pendek, nama, arah menurut buku] */
     public const PATTERNS = [
-        'bull_engulfing' => ['BE+', 'Bullish engulfing', 'up'],
-        'bear_engulfing' => ['BE−', 'Bearish engulfing', 'down'],
-        'hammer' => ['H', 'Hammer', 'up'],
-        'shooting_star' => ['SS', 'Shooting star', 'down'],
-        'doji' => ['D', 'Doji', 'neutral'],
-        'break_up' => ['TEMBUS', 'Tembus resisten', 'up'],
-        'break_down' => ['JEBOL', 'Jebol support', 'down'],
+        'bull_engulfing' => ['BE+', 'Hijau menelan merah (bullish engulfing)', 'up'],
+        'bear_engulfing' => ['BE−', 'Merah menelan hijau (bearish engulfing)', 'down'],
+        'hammer' => ['H', 'Palu, ekor bawah (hammer)', 'up'],
+        'shooting_star' => ['SS', 'Ekor atas (shooting star)', 'down'],
+        'doji' => ['D', 'Ragu-ragu (doji)', 'neutral'],
+        'break_up' => ['TEMBUS', 'Tembus atap (resisten)', 'up'],
+        'break_down' => ['JEBOL', 'Jebol lantai (support)', 'down'],
     ];
 
     /**

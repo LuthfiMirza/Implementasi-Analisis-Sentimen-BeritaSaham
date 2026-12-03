@@ -40,6 +40,11 @@ function tradeDetailChart(cfg) {
     activeRange: cfg.stockMode ? '3M' : 'trade',
     showPatterns: (() => { try { return localStorage.getItem('chart.patterns') === '1'; } catch (e) { return false; } })(),
     showShapes: (() => { try { return localStorage.getItem('chart.shapes') === '1'; } catch (e) { return false; } })(),
+    patternGuide: @js(\App\Services\Trading\ChartPatternGuide::all()),
+    showShapeHistory: false,
+    selectedShapeId: null,
+    calcPrice: '',
+    calcLots: 10,
     indicators: loadIndicators(),
     fullscreen: false,
     nativeFullscreen: false,
@@ -413,7 +418,7 @@ function tradeDetailChart(cfg) {
         const from = idxOf(entryDate, last);
         const to = exitDate ? idxOf(exitDate, last) : last;
         const pad = this.isIntraday ? 40 : (this.timeframe === '1w' ? 12 : 45);
-        ts.setVisibleLogicalRange({ from: Math.max(0, from - pad), to: Math.min(last + 3, to + Math.ceil(pad / 2)) });
+        ts.setVisibleLogicalRange({ from: Math.max(0, from - pad), to: Math.min(last + Math.max(3, this.labelRoom), to + Math.ceil(pad / 2)) });
         return;
       }
 
@@ -426,7 +431,19 @@ function tradeDetailChart(cfg) {
       if (key === '1D') {
         from = candles.findIndex((c) => this.dateOf(c.time) === lastDate);
       }
-      ts.setVisibleLogicalRange({ from: Math.max(0, from), to: last + 2 });
+      ts.setVisibleLogicalRange({ from: Math.max(0, from), to: last + this.labelRoom });
+    },
+
+    // Ruang kosong di kanan chart supaya label bentuk yang belum jadi (di candle terakhir) tidak terpotong
+    get labelRoom() {
+      return this.showShapes && this.formingShapes.length ? 9 : 2;
+    },
+
+    makeLabelRoom() {
+      const ts = this.mainChart?.timeScale();
+      const range = ts?.getVisibleLogicalRange();
+      const last = (this.payload.candles || []).length - 1;
+      if (range && range.to >= last && range.to < last + this.labelRoom) ts.setVisibleLogicalRange({ from: range.from, to: last + this.labelRoom });
     },
 
     dateOf(t) {
@@ -1482,6 +1499,7 @@ function tradeDetailChart(cfg) {
       this.showShapes = !this.showShapes;
       try { localStorage.setItem('chart.shapes', this.showShapes ? '1' : '0'); } catch (e) { /* opsional */ }
       this.applyMarkers();
+      this.makeLabelRoom();
     },
 
     shapeColor(s) {
@@ -1489,9 +1507,94 @@ function tradeDetailChart(cfg) {
       return s.side === 'up' ? '#2dd4bf' : '#f472b6';
     },
 
+    // Yang digambar: bentuk yang masih ditunggu + satu riwayat yang diklik. Riwayat lain tidak menumpuk di chart.
+    get visibleShapes() {
+      return (this.payload.shapes || []).filter((s) => s.status !== 'sah' || s.id === this.selectedShapeId);
+    },
+
+    get formingShapes() {
+      return (this.payload.shapes || []).filter((s) => s.status !== 'sah').reverse();
+    },
+
+    get confirmedShapes() {
+      return (this.payload.shapes || []).filter((s) => s.status === 'sah').reverse();
+    },
+
+    toggleShapeHistory() {
+      this.showShapeHistory = !this.showShapeHistory;
+      if (!this.showShapeHistory && this.selectedShapeId) { this.selectedShapeId = null; this.applyMarkers(); }
+    },
+
+    selectShape(s) {
+      this.selectedShapeId = this.selectedShapeId === s.id ? null : s.id;
+      this.applyMarkers();
+    },
+
+    guideOf(code) {
+      return this.patternGuide.entries[code] || null;
+    },
+
+    get timeframeWords() {
+      return ({ '5m': '5 menit', '15m': '15 menit', '1h': '1 jam', '1d': 'harian', '1w': 'mingguan' })[this.timeframe] || this.timeframe;
+    },
+
+    // Hasil uji hanya diukur pada grafik 15 menit; di grafik lain angkanya tidak dipakai
+    testLine(code) {
+      const g = this.guideOf(code);
+      if (this.timeframe !== this.patternGuide.timeframe) return 'Grafik ' + this.timeframeWords + ' belum diuji.';
+      if (!g || !g.test) return 'Belum ada angka uji untuk bentuk yang belum tembus.';
+      const pct = (v) => (v >= 0 ? '+' : '') + v.toFixed(2) + '%';
+      return `Uji kita (${g.test.n} kali): dibeli setelah muncul, harga naik sampai sore ${g.test.up} dari 100. Rata-rata ${pct(g.test.net)} setelah biaya, beli acak ${pct(g.test.random)}.`;
+    },
+
+    shapeWait(s) {
+      const text = String(s.note || '');
+      return text.charAt(0).toUpperCase() + text.slice(1) + ' (candle ' + this.timeframeWords + ').';
+    },
+
+    // Seberapa jauh harga terakhir dari batas yang ditunggu
+    shapeDistance(s) {
+      const price = Number(this.lastClose);
+      if (!(price > 0) || !(s.triggers || []).length) return '';
+      const parts = s.triggers.map((t) => {
+        const gap = t.dir === 'below' ? price - t.price : t.price - price;
+        const word = t.dir === 'below' ? 'di bawah' : 'di atas';
+        if (gap === 0) return `tepat di batas ${this.formatNum(t.price)}, belum melewatinya`;
+        if (gap < 0) return `sudah ${word} batas, tunggu candle selesai`;
+        return `masih ${this.formatNum(Math.round(gap))} poin (${(100 * gap / price).toFixed(1)}%) dari batas ${t.dir === 'below' ? 'bawah' : 'atas'}`;
+      });
+      return 'Harga terakhir ' + this.formatNum(price) + ': ' + parts.join('; ') + '.';
+    },
+
+    // Hitungan untuk pembelian BARU: ruang ke resisten vs rugi bila level jual awal tersentuh. Bukan saran.
+    get buyCalc() {
+      const price = Number(this.calcPrice === '' ? this.lastClose : this.calcPrice);
+      const shares = Math.max(1, Math.floor(Number(this.calcLots) || 0)) * 100;
+      if (!(price > 0)) return null;
+      const stopPct = this.trailActivate ? Number(this.preSl) : Number(this.trailPct);
+      const stop = stopPct > 0 ? this.tickFloor(price * (1 - stopPct / 100)) : null;
+      const level = Number(this.payload.patterns?.resistance?.price || 0);
+      const resistance = level > price ? level : null;
+      const room = resistance === null ? null : { pct: 100 * (resistance / price - 1), rp: (resistance - price) * shares };
+      const risk = stop === null ? null : { pct: 100 * (stop / price - 1), rp: (price - stop) * shares };
+      let compare = '';
+      if (room && risk && room.rp > 0) {
+        const ratio = risk.rp / room.rp;
+        compare = ratio > 1.05 ? `Risikonya ${ratio.toFixed(1)} kali lebih besar daripada ruang ke resisten.`
+          : (ratio < 0.95 ? `Ruang ke resisten ${(1 / ratio).toFixed(1)} kali lebih besar daripada risikonya.` : 'Risiko dan ruang ke resisten kira-kira sama besar.');
+      } else if (!room) {
+        compare = 'Tidak ada resisten terbaca di atas harga ini, jadi ruang naiknya tidak bisa diukur dari chart.';
+      }
+      return { price, stop, stopPct, resistance, room, risk, compare, cost: 0.004 * price * shares };
+    },
+
+    rupiah(v) {
+      return 'Rp' + this.formatNum(Math.round(v));
+    },
+
     shapeMarkers() {
       if (!this.showShapes) return [];
-      return (this.payload.shapes || []).map((s) => ({
+      return this.visibleShapes.map((s) => ({
         time: s.time,
         position: s.side === 'up' ? 'belowBar' : 'aboveBar',
         color: this.shapeColor(s),
@@ -1508,7 +1611,7 @@ function tradeDetailChart(cfg) {
       shapeSeries = [];
       shapeChart = chart;
       if (!chart || !this.showShapes) return;
-      for (const s of (this.payload.shapes || [])) {
+      for (const s of this.visibleShapes) {
         for (const points of s.lines) {
           // library menolak dua titik di waktu yang sama
           const data = points.filter((p, i) => i === 0 || p.time !== points[i - 1].time);
@@ -1523,10 +1626,6 @@ function tradeDetailChart(cfg) {
           shapeSeries.push(series);
         }
       }
-    },
-
-    get listedShapes() {
-      return [...(this.payload.shapes || [])].reverse();
     },
 
     // 6 kejadian terbaru untuk daftar di bawah legenda
