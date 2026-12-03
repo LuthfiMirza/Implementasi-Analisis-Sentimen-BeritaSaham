@@ -455,3 +455,9 @@ Log launchd/cron + `pmset -g log`: Mac (laptop, baterai) tidur 14:31→18:23 pad
 - Penyebab: command menyinkronkan 2 bar Yahoo terakhir (kemarin & hari ini) dengan `updateOrInsert`, sehingga baris resmi kemarin untuk 130 saham tertimpa (volume/value/previous diganti, source jadi `yahoo_live_sync`). Juga bisa dipicu dari web (TradeController, SignalRadarService).
 - Perbaikan: tanggal yang sudah punya data resmi (source != yahoo_live_sync) tidak disentuh; hanya tanggal tanpa data resmi yang diisi/diperbarui. Volume Yahoo = volume IDX (median rasio 1,0; 128 saham, 1 Des), jadi rasio volume BSJP hari ini vs kemarin resmi tetap sebanding.
 - Verifikasi: 3 tes baru, suite 682 lulus; dijalankan di DB asli: 0 baris ditulis, 130 dilewati, isi tabel tidak berubah; tidak ada lagi baris yahoo_live_sync maupun hari < 900 saham.
+
+### Fase DJ — Mode live chart (3 Des 2026)
+- Bug: chart hanya memakai arsip intraday (12:10/16:15/16:25), jadi candle hari berjalan tidak ada; polling quote 15 detik menempelkan harga hari ini ke candle terakhir arsip -> candle palsu (RAJA: candle 2 Des 16:00 tampak 488->505).
+- Mode live (tombol "Live", default nyala; trade open & Lab Pola): server menggabungkan bar Yahoo terbaru (`YahooLiveBarsService`, cache 20 dtk) ke payload; chart diperbarui di tempat tiap 30 dtk pada jam bursa tanpa mengubah zoom. Harga Yahoo IDX tertunda ±10 menit.
+- Hanya tampilan: tidak ditulis ke intraday_prices/stock_prices, sehingga jurnal tanda, trailing terkunci, dan forward test tetap memakai data arsip.
+- Verifikasi: 4 tes baru, suite 686 lulus, dicek di browser saat bursa buka (1D/15m/5m).

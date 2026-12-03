@@ -6,6 +6,7 @@ use App\Models\Stock;
 use App\Models\StockPrice;
 use App\Models\Trade;
 use App\Services\MarketData\IdxForeignFlowService;
+use App\Services\MarketData\YahooLiveBarsService;
 use App\Services\News\NewsEventClassifierService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -23,6 +24,12 @@ class TradeChartService
     private const STOCK_INTRADAY_DAYS = ['5m' => 45, '15m' => 120];
 
     private bool $stockMode = false;
+
+    /** Mode live: gabungkan bar Yahoo terbaru ke bar arsip (hanya tampilan, tidak disimpan). */
+    private bool $liveMode = false;
+
+    /** @var ?array{ok: bool, market_time: ?string, price: ?float} */
+    private ?array $liveMeta = null;
 
     private NewsEventClassifierService $newsClassifier;
 
@@ -42,8 +49,11 @@ class TradeChartService
      *
      * @return array<string, mixed>
      */
-    public function buildChartPayload(Trade $trade, string $timeframe = '1d'): array
+    public function buildChartPayload(Trade $trade, string $timeframe = '1d', bool $live = false): array
     {
+        // trade yang sudah ditutup tidak perlu data live
+        $this->liveMode = $live && $trade->status !== 'closed';
+        $this->liveMeta = null;
         $tf = in_array($timeframe, self::TIMEFRAMES, true) ? $timeframe : '1d';
         $stock = $trade->stock ?? Stock::where('code', strtoupper((string) $trade->ticker))->first();
         $ticker = strtoupper((string) ($stock?->code ?? $trade->ticker));
@@ -125,6 +135,7 @@ class TradeChartService
             'news_summary' => $newsSummary,
             'foreign_flow' => $this->foreignFlowService->summarize($ticker, 5),
             'last_bar' => $lastBar,
+            'live' => $this->liveMeta,
         ];
     }
 
@@ -134,7 +145,7 @@ class TradeChartService
      *
      * @return array<string, mixed>
      */
-    public function buildStockPayload(Stock $stock, string $timeframe = '1d'): array
+    public function buildStockPayload(Stock $stock, string $timeframe = '1d', bool $live = false): array
     {
         $t = new Trade;
         $t->ticker = $stock->code;
@@ -144,7 +155,7 @@ class TradeChartService
 
         $this->stockMode = true;
         try {
-            $p = $this->buildChartPayload($t, $timeframe);
+            $p = $this->buildChartPayload($t, $timeframe, $live);
         } finally {
             $this->stockMode = false;
         }
@@ -261,6 +272,18 @@ class TradeChartService
             ];
         }
 
+        if ($this->liveMode) {
+            $today = now('Asia/Jakarta')->toDateString();
+            foreach ($this->liveBars((string) $stock->code, '1d') as $date => $b) {
+                // riwayat tetap dari database; Yahoo hanya mengisi hari ini dan hari yang belum tersimpan
+                if ($date >= $today || ! isset($byDate[$date])) {
+                    if ($date >= $startDate) {
+                        $byDate[$date] = ['time' => $date, 'raw_date' => $date] + $b;
+                    }
+                }
+            }
+        }
+
         ksort($byDate);
 
         return array_values($byDate);
@@ -291,6 +314,15 @@ class TradeChartService
         }
 
         $rows = $query->limit(4000)->get();
+        if ($this->liveMode) {
+            $byTime = $rows->keyBy(fn ($r) => (string) $r->bar_time);
+            foreach ($this->liveBars($ticker, $interval) as $time => $b) {
+                if ($time >= $startAt) {
+                    $byTime[$time] = (object) (['bar_time' => $time] + $b);   // bar Yahoo terbaru menang atas arsip
+                }
+            }
+            $rows = $byTime->sortKeys()->values();
+        }
         $bars = [];
         $seen = [];
 
@@ -323,6 +355,15 @@ class TradeChartService
         }
 
         return $bars;
+    }
+
+    /** @return array<string, array{open: float, high: float, low: float, close: float, volume: float}> */
+    private function liveBars(string $ticker, string $interval): array
+    {
+        $r = app(YahooLiveBarsService::class)->fetch(strtoupper($ticker), $interval);
+        $this->liveMeta = ['ok' => $r['ok'], 'market_time' => $r['market_time'], 'price' => $r['price']];
+
+        return $r['bars'];
     }
 
     private function hasIntradayData(string $ticker, Trade $trade, string $interval = '15m'): bool

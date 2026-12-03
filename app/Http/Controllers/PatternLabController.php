@@ -66,7 +66,7 @@ class PatternLabController extends Controller
     {
         $stock = Stock::where('code', strtoupper($code))->firstOrFail();
 
-        return response()->json($this->charts->buildStockPayload($stock, (string) $request->query('tf', '1d')));
+        return response()->json($this->charts->buildStockPayload($stock, (string) $request->query('tf', '1d'), $request->boolean('live')));
     }
 
     /** @return array<string, mixed> */

@@ -13,6 +13,10 @@ function tradeDetailChart(cfg) {
     }
   };
 
+  // Referensi series & garis harga disimpan di luar objek Alpine (tidak perlu reaktif)
+  let feeds = [];
+  let priceLines = [];
+
   return {
     tradeId: cfg.tradeId ?? null,
     ticker: cfg.ticker,
@@ -69,6 +73,9 @@ function tradeDetailChart(cfg) {
     liveStatusText: 'Menunggu quote...',
     livePrice: null,
     pollTimer: null,
+    liveOn: (() => { try { return localStorage.getItem('chart.live') !== '0'; } catch (e) { return true; } })(),
+    liveInfo: '',
+    liveBusy: false,
     resizeHandler: null,
     keyHandler: null,
 
@@ -96,7 +103,6 @@ function tradeDetailChart(cfg) {
     candleSeries: null,
     rsiSeries: null,
     macdLineSeries: null,
-    trailingLineRef: null,
     candleIndex: null,
     newsByTime: null,
 
@@ -202,10 +208,114 @@ function tradeDetailChart(cfg) {
       this.loadAnnotations();
       this.$nextTick(() => {
         this.renderCharts();
-        if (this.isOpen) {
-          this.fetchLiveQuote();
-          this.pollTimer = setInterval(() => this.fetchLiveQuote(), 15000);
-        }
+        if (!this.liveAllowed) return;
+        this.pollLive(true);
+        this.pollTimer = setInterval(() => this.pollLive(false), 30000);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) this.pollLive(false); });
+      });
+    },
+
+    // ── Mode live ─────────────────────────────────────────────────────────────
+    // Candle terbaru diambil server dari Yahoo (tertunda ±10 menit) dan digabung ke chart tiap 30 detik.
+    get liveAllowed() {
+      return this.isOpen || this.stockMode;
+    },
+
+    // Jam bursa IDX (WIB) + jeda untuk data yang tertunda
+    inMarketWindow() {
+      const wib = new Date(Date.now() + 7 * 3600 * 1000);
+      const day = wib.getUTCDay();
+      const min = wib.getUTCHours() * 60 + wib.getUTCMinutes();
+      return day >= 1 && day <= 5 && min >= 8 * 60 + 55 && min <= 16 * 60 + 30;
+    },
+
+    pollLive(first) {
+      if (!first && (document.hidden || !this.inMarketWindow())) return;
+      if (this.liveOn) this.refreshLive();
+      else if (this.isOpen) this.fetchLiveQuote();
+    },
+
+    toggleLive() {
+      this.liveOn = !this.liveOn;
+      try { localStorage.setItem('chart.live', this.liveOn ? '1' : '0'); } catch (e) { /* opsional */ }
+      if (this.liveOn) { this.refreshLive(); return; }
+      this.liveInfo = '';
+      this.liveStatusText = 'LIVE MATI';
+    },
+
+    chartUrl(tf) {
+      return `${this.chartDataUrl}?tf=${tf}` + (this.liveAllowed && this.liveOn ? '&live=1' : '');
+    },
+
+    async refreshLive() {
+      if (this.liveBusy || this.loading || this.posDrag) return;
+      this.liveBusy = true;
+      const tf = this.timeframe;
+      try {
+        const res = await fetch(this.chartUrl(tf), { headers: { 'Accept': 'application/json' } });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (tf !== this.timeframe || !this.liveOn || data.timeframe !== tf) return;
+        this.applyLiveData(data);
+        this.describeLive(data.live);
+      } catch (e) {
+        this.liveInfo = 'gagal ambil data live';
+        this.liveStatusText = 'OFFLINE';
+      } finally {
+        this.liveBusy = false;
+      }
+    },
+
+    // Perbarui series di tempat (tanpa menggambar ulang chart) agar zoom, geser, dan kursor tidak hilang
+    applyLiveData(data) {
+      if (!this.mainChart || !this.candleSeries) return;
+      const ts = this.mainChart.timeScale();
+      const range = ts.getVisibleLogicalRange();
+      const oldLen = (this.payload.candles || []).length;
+
+      this.payload = data;
+      this.levels = data.levels;
+      const candles = data.candles || [];
+      this.candleIndex = new Map(candles.map((c, i) => [String(c.time), i]));
+      feeds.forEach(([series, get]) => series.setData(get()));
+      priceLines.forEach((line) => this.candleSeries.removePriceLine(line));
+      priceLines = [];
+      this.drawStrategyPriceLines();
+      const last = candles[candles.length - 1];
+      if (last) this.lastClose = last.close;
+      this.setBaseMarkers();
+      this.applyMarkers();
+
+      const added = candles.length - oldLen;
+      if (range) {
+        // kalau sedang melihat candle terakhir, ikut bergeser mengikuti candle baru
+        const follow = added > 0 && range.to >= oldLen - 1;
+        ts.setVisibleLogicalRange(follow ? { from: range.from + added, to: range.to + added } : range);
+      }
+    },
+
+    describeLive(live) {
+      if (!live || !live.ok || !live.market_time) {
+        this.liveInfo = 'data live tidak tersedia';
+        this.liveStatusText = 'SNAPSHOT';
+        return;
+      }
+      if (live.price > 0) this.livePrice = live.price;
+      const at = live.market_time;                     // 'YYYY-MM-DD HH:mm:ss' WIB
+      const delay = Math.round((Date.now() - Date.parse(at.replace(' ', 'T') + '+07:00')) / 60000);
+      const label = at.slice(8, 10) + '/' + at.slice(5, 7) + ' ' + at.slice(11, 16) + ' WIB';
+      const open = this.inMarketWindow() && delay < 180;
+      this.liveInfo = open ? `harga per ${label} (tertunda ${Math.max(0, delay)} mnt)` : `data terakhir ${label}`;
+      this.liveStatusText = open ? 'LIVE (tertunda)' : 'BURSA TUTUP';
+    },
+
+    setBaseMarkers() {
+      // Penanda: buang field tambahan (news) sebelum diberikan ke library
+      this.newsByTime = new Map();
+      this.baseMarkers = (this.payload.markers || []).map((m) => {
+        if (m.news) this.newsByTime.set(String(m.time), m.news);
+        const { news, ...rest } = m;
+        return rest;
       });
     },
 
@@ -213,7 +323,7 @@ function tradeDetailChart(cfg) {
       if (this.loading || !this.isAvailable(tf) || tf === this.timeframe) return;
       this.loading = true;
       try {
-        const res = await fetch(`${this.chartDataUrl}?tf=${tf}`, { headers: { 'Accept': 'application/json' } });
+        const res = await fetch(this.chartUrl(tf), { headers: { 'Accept': 'application/json' } });
         if (!res.ok) return;
         const data = await res.json();
         this.payload = data;
@@ -327,7 +437,8 @@ function tradeDetailChart(cfg) {
       this.candleSeries = null;
       this.rsiSeries = null;
       this.macdLineSeries = null;
-      this.trailingLineRef = null;
+      feeds = [];
+      priceLines = [];
     },
 
     // Isi series indikator dengan titik kosong (whitespace) untuk setiap waktu candle, supaya indeks
@@ -383,15 +494,10 @@ function tradeDetailChart(cfg) {
           scaleMargins: { top: 0.06, bottom: this.indicators.volume ? 0.24 : 0.06 },
         });
         this.candleSeries.setData(candles);
+        feeds = [[this.candleSeries, () => this.payload.candles || []]];
+        priceLines = [];
 
-        // Penanda: buang field tambahan (news) sebelum diberikan ke library
-        this.newsByTime = new Map();
-        const markers = (this.payload.markers || []).map((m) => {
-          if (m.news) this.newsByTime.set(String(m.time), m.news);
-          const { news, ...rest } = m;
-          return rest;
-        });
-        this.baseMarkers = markers;
+        this.setBaseMarkers();
         this.applyMarkers();
 
         // Mode tandai: klik candle -> simpan tanda beli/jual/catatan
@@ -407,20 +513,23 @@ function tradeDetailChart(cfg) {
           const volSeries = this.mainChart.addHistogramSeries({ priceFormat: { type: 'volume' }, priceScaleId: 'vol', lastValueVisible: false, priceLineVisible: false });
           volSeries.priceScale().applyOptions({ scaleMargins: { top: 0.80, bottom: 0 }, visible: false });
           volSeries.setData(this.payload.volume || []);
+          feeds.push([volSeries, () => this.payload.volume || []]);
         }
 
-        const addLine = (data, opts) => {
+        const addLine = (key, opts) => {
+          const data = this.payload[key];
           if (!Array.isArray(data) || data.length === 0) return null;
           const s = this.mainChart.addLineSeries({ priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, ...opts });
           s.setData(data);
+          feeds.push([s, () => this.payload[key] || []]);
           return s;
         };
-        if (this.indicators.ma20) addLine(this.payload.ma20, { color: '#f59e0b', lineWidth: 1.5 });
-        if (this.indicators.ma50) addLine(this.payload.ma50, { color: '#a3e635', lineWidth: 1.5 });
-        if (this.indicators.ma200) addLine(this.payload.ma200, { color: '#e879f9', lineWidth: 1.5 });
+        if (this.indicators.ma20) addLine('ma20', { color: '#f59e0b', lineWidth: 1.5 });
+        if (this.indicators.ma50) addLine('ma50', { color: '#a3e635', lineWidth: 1.5 });
+        if (this.indicators.ma200) addLine('ma200', { color: '#e879f9', lineWidth: 1.5 });
         if (this.indicators.bb) {
-          addLine(this.payload.bb_upper, { color: 'rgba(56, 189, 248, 0.55)', lineWidth: 1, lineStyle: LC.LineStyle.Dotted });
-          addLine(this.payload.bb_lower, { color: 'rgba(56, 189, 248, 0.55)', lineWidth: 1, lineStyle: LC.LineStyle.Dotted });
+          addLine('bb_upper', { color: 'rgba(56, 189, 248, 0.55)', lineWidth: 1, lineStyle: LC.LineStyle.Dotted });
+          addLine('bb_lower', { color: 'rgba(56, 189, 248, 0.55)', lineWidth: 1, lineStyle: LC.LineStyle.Dotted });
         }
 
         this.drawStrategyPriceLines();
@@ -435,6 +544,7 @@ function tradeDetailChart(cfg) {
           });
           this.rsiSeries.priceScale().applyOptions({ scaleMargins: { top: 0.08, bottom: 0.08 } });
           this.rsiSeries.setData(this.padToCandles(this.payload.rsi14));
+          feeds.push([this.rsiSeries, () => this.padToCandles(this.payload.rsi14)]);
           this.rsiSeries.createPriceLine({ price: 60, color: 'rgba(16, 185, 129, 0.5)', lineWidth: 1, lineStyle: LC.LineStyle.Dashed, axisLabelVisible: true, title: '' });
           this.rsiSeries.createPriceLine({ price: 30, color: 'rgba(244, 63, 94, 0.55)', lineWidth: 1, lineStyle: LC.LineStyle.Dashed, axisLabelVisible: true, title: '' });
           charts.push(this.rsiChart);
@@ -449,6 +559,11 @@ function tradeDetailChart(cfg) {
           this.macdLineSeries.setData(this.padToCandles(this.payload.macd?.macd));
           const sig = this.macdChart.addLineSeries({ color: '#fb923c', lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false });
           sig.setData(this.padToCandles(this.payload.macd?.signal));
+          feeds.push(
+            [hist, () => this.padToCandles(this.payload.macd?.histogram)],
+            [this.macdLineSeries, () => this.padToCandles(this.payload.macd?.macd)],
+            [sig, () => this.padToCandles(this.payload.macd?.signal)],
+          );
           charts.push(this.macdChart);
         }
 
@@ -1313,9 +1428,10 @@ function tradeDetailChart(cfg) {
     drawStrategyPriceLines() {
       if (!this.candleSeries || !this.levels) return;
       const lv = this.levels;
+      const line = (opts) => priceLines.push(this.candleSeries.createPriceLine(opts));
 
       if (lv.entry > 0) {
-        this.candleSeries.createPriceLine({
+        line({
           price: Number(lv.entry),
           color: '#38bdf8',
           lineWidth: 2,
@@ -1325,7 +1441,7 @@ function tradeDetailChart(cfg) {
         });
       }
       if (lv.stop_loss > 0) {
-        this.candleSeries.createPriceLine({
+        line({
           price: Number(lv.stop_loss),
           color: '#f43f5e',
           lineWidth: 2,
@@ -1335,7 +1451,7 @@ function tradeDetailChart(cfg) {
         });
       }
       if (lv.target_1 > 0) {
-        this.candleSeries.createPriceLine({
+        line({
           price: Number(lv.target_1),
           color: '#10b981',
           lineWidth: 1.5,
@@ -1345,7 +1461,7 @@ function tradeDetailChart(cfg) {
         });
       }
       if (lv.target_2 && lv.target_2 > 0) {
-        this.candleSeries.createPriceLine({
+        line({
           price: Number(lv.target_2),
           color: '#34d399',
           lineWidth: 1,
@@ -1355,7 +1471,7 @@ function tradeDetailChart(cfg) {
         });
       }
       if (lv.trailing_active && lv.trailing_stop > 0) {
-        this.trailingLineRef = this.candleSeries.createPriceLine({
+        line({
           price: Number(lv.trailing_stop),
           color: '#fb923c',
           lineWidth: 2,
@@ -1366,6 +1482,8 @@ function tradeDetailChart(cfg) {
       }
     },
 
+    // Hanya dipakai saat mode live dimatikan: perbarui angka harga di header, TIDAK mengubah candle
+    // (dulu harga hari ini ditempelkan ke candle terakhir arsip sehingga muncul candle palsu).
     async fetchLiveQuote() {
       try {
         const res = await fetch(this.quoteUrl, { headers: { 'Accept': 'application/json' } });
@@ -1373,42 +1491,8 @@ function tradeDetailChart(cfg) {
         const q = await res.json();
         const last = Number(q.last ?? q.price ?? 0);
         if (last <= 0) return;
-
         this.livePrice = last;
-        this.liveStatusText = q.is_live ? 'LIVE 15s' : 'SNAPSHOT';
-
-        // Update latest candle live
-        if (this.candleSeries && this.payload.candles && this.payload.candles.length > 0) {
-          const lastCandle = { ...this.payload.candles[this.payload.candles.length - 1] };
-          lastCandle.close = last;
-          if (last > lastCandle.high) lastCandle.high = last;
-          if (last < lastCandle.low) lastCandle.low = last;
-          this.candleSeries.update(lastCandle);
-        }
-
-        // Dynamic Peak & Trailing Stop update when live price breaks new high
-        if (last > Number(this.levels.peak_price || 0)) {
-          this.levels.peak_price = last;
-          const entry = Number(this.levels.entry || 0);
-          const mfe = entry > 0 ? ((last - entry) / entry) * 100 : 0;
-          this.levels.mfe_pct = Number(mfe.toFixed(2));
-          if (last > entry && mfe >= Number(this.levels.trailing_activation_pct || 0)) {
-            const newTs = Number((last * (1 - Number(this.levels.trailing_pullback_pct) / 100)).toFixed(2));
-            this.levels.trailing_active = true;
-            this.levels.trailing_stop = newTs;
-            if (this.trailingLineRef) {
-              this.candleSeries.removePriceLine(this.trailingLineRef);
-            }
-            this.trailingLineRef = this.candleSeries.createPriceLine({
-              price: newTs,
-              color: '#fb923c',
-              lineWidth: 2,
-              lineStyle: LightweightCharts.LineStyle.LargeDashed,
-              axisLabelVisible: true,
-              title: `TRAIL ${this.levels.trailing_pullback_pct}%`,
-            });
-          }
-        }
+        this.liveStatusText = 'LIVE MATI';
       } catch (e) {
         this.liveStatusText = 'OFFLINE';
       }

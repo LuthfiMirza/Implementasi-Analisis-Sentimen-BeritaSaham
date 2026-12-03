@@ -1804,7 +1804,7 @@ class TradeController extends Controller
         $trade->load('stock');
         $tf = (string) $request->query('tf', '1d');
 
-        return response()->json($chartService->buildChartPayload($trade, $tf));
+        return response()->json($chartService->buildChartPayload($trade, $tf, $request->boolean('live')));
     }
 
     public function destroy(Trade $trade)

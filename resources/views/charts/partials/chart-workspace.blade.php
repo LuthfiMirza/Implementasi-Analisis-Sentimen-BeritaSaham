@@ -125,8 +125,20 @@
         </button>
       </div>
 
+      <div x-show="liveAllowed" class="ml-auto inline-flex items-center gap-2">
+        <span class="text-[11px] text-slate-400 tabular-nums" x-show="liveOn && liveInfo" x-text="liveInfo"></span>
+        <button type="button" @click="toggleLive()" :aria-pressed="liveOn ? 'true' : 'false'"
+                :class="liveOn ? 'border-emerald-500/50 text-emerald-200 bg-emerald-500/10' : 'border-slate-700 text-slate-400 hover:text-slate-200'"
+                class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md border font-semibold transition"
+                title="Candle terbaru dari Yahoo tiap 30 detik pada jam bursa. Harga tertunda sekitar 10 menit.">
+          <span class="w-1.5 h-1.5 rounded-full" :class="liveOn ? 'bg-emerald-400 animate-pulse' : 'bg-slate-600'"></span>
+          Live
+        </button>
+      </div>
+
       <button type="button" @click="toggleFullscreen()"
-              class="ml-auto inline-flex items-center gap-1 px-2 py-1 rounded-md border border-slate-700 text-slate-300 hover:text-slate-100 hover:bg-slate-800 transition"
+              :class="liveAllowed ? '' : 'ml-auto'"
+              class="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-slate-700 text-slate-300 hover:text-slate-100 hover:bg-slate-800 transition"
               :title="fullscreen ? 'Keluar layar penuh (Esc)' : 'Layar penuh'">
         <template x-if="!fullscreen"><x-heroicon-o-arrows-pointing-out class="w-3.5 h-3.5" /></template>
         <template x-if="fullscreen"><x-heroicon-o-arrows-pointing-in class="w-3.5 h-3.5" /></template>
