@@ -10,6 +10,9 @@ use App\Services\MarketData\LiveMarketDataService;
 use App\Services\MarketData\MarketBreadthAndMacroService;
 use App\Services\News\NewsEventClassifierService;
 use Carbon\Carbon;
+use Illuminate\Http\Client\Pool;
+use Illuminate\Http\Client\Response;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -94,6 +97,8 @@ class SignalRadarService
     /**
      * @return array{gabungan: array, momentum: array, bottom_rebound: array, self_radar: array, generated_at: string}
      */
+    private const HISTORY_QUERY = ['range' => '2y', 'interval' => '1d'];
+
     public function build(): array
     {
         $allTickers = collect(self::GABUNGAN_TICKERS)
@@ -109,6 +114,7 @@ class SignalRadarService
         $selfRadar = [];
 
         $stocks = Stock::whereIn('code', $allTickers)->get()->keyBy('code');
+        $this->warmCaches($allTickers, $stocks);
 
         foreach ($allTickers as $ticker) {
             $stock = $stocks->get($ticker);
@@ -808,7 +814,7 @@ class SignalRadarService
             // /trades/live dan /trades/radar dibuka bersamaan, keduanya berbagi 1 quote yg sama
             // (bukan 2 request terpisah ke provider utk ticker yg sama).
             $quote = Cache::remember(
-                "trade-live-quote:{$stock->code}",
+                $this->quoteKey($stock),
                 $ttl,
                 fn () => $this->liveMarketData->quote($stock)
             );
@@ -837,42 +843,13 @@ class SignalRadarService
     private function historicalSeries(string $ticker, ?Stock $stock): array
     {
         $today = now()->timezone('Asia/Jakarta')->format('Y-m-d');
-        $cacheStore = app()->environment('testing') ? 'array' : 'file';
-        $series = Cache::store($cacheStore)->remember("trades:radar-series:{$ticker}:v1", now()->addMinutes(15), function () use ($ticker, $today) {
+        $series = Cache::store($this->seriesCacheStore())->remember($this->seriesKey($ticker), now()->addMinutes(15), function () use ($ticker, $today) {
             try {
                 $resp = Http::withHeaders(['User-Agent' => 'Mozilla/5.0'])
                     ->timeout(15)
-                    ->get("https://query2.finance.yahoo.com/v8/finance/chart/{$ticker}.JK", [
-                        'range' => '2y',
-                        'interval' => '1d',
-                    ]);
+                    ->get($this->historyUrl($ticker), self::HISTORY_QUERY);
 
-                if (! $resp->ok()) {
-                    return [];
-                }
-
-                $result = $resp->json('chart.result.0');
-                if (! $result) {
-                    return [];
-                }
-
-                $timestamps = $result['timestamp'] ?? [];
-                $closes = $result['indicators']['quote'][0]['close'] ?? [];
-
-                $series = [];
-                foreach ($timestamps as $i => $ts) {
-                    $close = $closes[$i] ?? null;
-                    if ($close === null) {
-                        continue;
-                    }
-                    $date = Carbon::createFromTimestamp($ts)->timezone('Asia/Jakarta')->format('Y-m-d');
-                    if ($date === $today) {
-                        continue; // exclude hari ini -- lihat docblock method
-                    }
-                    $series[] = (float) $close;
-                }
-
-                return $series;
+                return $resp->ok() ? $this->closesBefore($resp, $today) : [];
             } catch (Throwable $e) {
                 return [];
             }
@@ -883,6 +860,85 @@ class SignalRadarService
         }
 
         return $this->databaseHistoricalSeries($stock, $today);
+    }
+
+    private function seriesCacheStore(): string
+    {
+        return app()->environment('testing') ? 'array' : 'file';
+    }
+
+    private function seriesKey(string $ticker): string
+    {
+        return "trades:radar-series:{$ticker}:v1";
+    }
+
+    private function historyUrl(string $ticker): string
+    {
+        return "https://query2.finance.yahoo.com/v8/finance/chart/{$ticker}.JK";
+    }
+
+    /** @return list<float> closes urut tanggal, TANPA hari $today */
+    private function closesBefore(Response $resp, string $today): array
+    {
+        $result = $resp->json('chart.result.0');
+        if (! $result) {
+            return [];
+        }
+
+        $closes = $result['indicators']['quote'][0]['close'] ?? [];
+        $series = [];
+        foreach ($result['timestamp'] ?? [] as $i => $ts) {
+            $close = $closes[$i] ?? null;
+            if ($close === null) {
+                continue;
+            }
+            if (Carbon::createFromTimestamp($ts)->timezone('Asia/Jakarta')->format('Y-m-d') === $today) {
+                continue; // exclude hari ini -- lihat docblock historicalSeries
+            }
+            $series[] = (float) $close;
+        }
+
+        return $series;
+    }
+
+    /**
+     * Ambil dari Yahoo secara berbarengan semua yang belum ada di cache. Satu per satu butuh belasan detik.
+     * Yang gagal tidak disimpan: historicalSeries()/livePrice() mencobanya lagi seperti biasa.
+     */
+    private function warmCaches(Collection $tickers, Collection $stocks): void
+    {
+        $today = now()->timezone('Asia/Jakarta')->format('Y-m-d');
+        $store = Cache::store($this->seriesCacheStore());
+        $missing = $tickers->reject(fn (string $ticker) => $store->has($this->seriesKey($ticker)));
+
+        foreach ($missing->chunk(8) as $chunk) {
+            $responses = Http::pool(fn (Pool $pool) => $chunk->map(fn (string $ticker) => $pool->as($ticker)
+                ->withHeaders(['User-Agent' => 'Mozilla/5.0'])->timeout(15)
+                ->get($this->historyUrl($ticker), self::HISTORY_QUERY))->values()->all());
+
+            $answered = false;
+            foreach ($chunk as $ticker) {
+                $response = $responses[$ticker] ?? null;
+                if (! $response instanceof Response) {
+                    continue;
+                }
+                $answered = true;
+                if ($response->ok()) {
+                    $store->put($this->seriesKey($ticker), $this->closesBefore($response, $today), now()->addMinutes(15));
+                }
+            }
+            if (! $answered) {
+                break;
+            }
+        }
+
+        $this->liveMarketData->warmQuotes($stocks->values(), fn (Stock $stock) => $this->quoteKey($stock),
+            (int) config('market.refresh_seconds', 60));
+    }
+
+    private function quoteKey(Stock $stock): string
+    {
+        return "trade-live-quote:{$stock->code}"; // SAMA dengan TradeController::livePnlFor()
     }
 
     /** @return list<float> */

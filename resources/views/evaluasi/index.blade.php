@@ -5,7 +5,10 @@
                 <p class="text-xs uppercase text-slate-400">Analisis Decision Support System</p>
                 <h1 class="text-2xl font-bold text-slate-100">Evaluasi Model & Laporan Prediksi</h1>
                 <p class="text-sm text-slate-400">Tanggal: {{ now()->format('d M Y') }}</p>
-                <p class="text-xs text-slate-500 mt-1">Diperbarui: {{ now()->format('d M Y H:i') }} WIB</p>
+                <p class="text-xs text-slate-500 mt-1">Dihitung: {{ $computedAt->format('d M Y H:i') }} WIB (diperbarui otomatis tiap 30 menit, 06.00–22.00)</p>
+                @if ($computedAt->lt(now()->subHours(12)))
+                    <p class="text-xs text-amber-400">Hasil ini sudah lebih dari 12 jam. Jalankan <code>php artisan evaluasi:refresh</code> atau periksa jadwal.</p>
+                @endif
                 <div class="flex items-center gap-3">
                     <a href="{{ route('evaluasi.sentimen') }}" class="text-xs text-sky-400 hover:underline">Audit Sentimen →</a>
                     <a href="{{ route('backtest.all') }}" class="text-xs text-amber-400 hover:underline">Backtest DSS →</a>

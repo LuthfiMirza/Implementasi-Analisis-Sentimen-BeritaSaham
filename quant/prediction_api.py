@@ -39,6 +39,16 @@ class RankingRequest(BaseModel):
     stocks: list[RankingStockRequest] = Field(default_factory=list, min_length=2)
 
 
+def load_model(path: Path):
+    # Prediksi di sini selalu satu baris: kolam thread (n_jobs=-1) justru sekitar dua kali lebih lambat.
+    # Hasilnya sama (beda probabilitas < 1e-15).
+    model = joblib.load(path)
+    for estimator in [step for _, step in getattr(model, "steps", [])] + [model]:
+        if getattr(estimator, "n_jobs", None) not in (None, 1):
+            estimator.n_jobs = 1
+    return model
+
+
 class PredictionModelStore:
     def __init__(self, model_dirs: list[Path]) -> None:
         self.model_dirs = model_dirs
@@ -60,7 +70,7 @@ class PredictionModelStore:
                 continue
 
             try:
-                model = joblib.load(model_path)
+                model = load_model(model_path)
                 with metadata_path.open("r", encoding="utf-8") as handle:
                     metadata = json.load(handle)
             except Exception:
@@ -147,7 +157,7 @@ def load_named_store(store: PredictionModelStore) -> None:
     if not model_path.is_file() or not metadata_path.is_file():
         return
     try:
-        store.model = joblib.load(model_path)
+        store.model = load_model(model_path)
         with metadata_path.open("r", encoding="utf-8") as handle:
             store.metadata = json.load(handle)
     except Exception:

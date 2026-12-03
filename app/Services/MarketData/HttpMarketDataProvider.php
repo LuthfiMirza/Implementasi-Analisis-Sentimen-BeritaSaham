@@ -3,11 +3,54 @@
 namespace App\Services\MarketData;
 
 use App\Models\Stock;
+use Illuminate\Http\Client\Pool;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 class HttpMarketDataProvider implements MarketDataProviderInterface
 {
+    /**
+     * Quote banyak saham sekaligus (permintaan berbarengan, 8 per kelompok). Hanya yang berhasil dikembalikan;
+     * sisanya biar ditangani quote() satu per satu seperti biasa.
+     *
+     * @param  iterable<Stock>  $stocks
+     * @return array<string, array<string, mixed>> kunci = kode saham
+     */
+    public function quotes(iterable $stocks): array
+    {
+        $baseUrl = config('market.base_url');
+        if (! $baseUrl) {
+            return [];
+        }
+
+        $out = [];
+        foreach (collect($stocks)->keyBy('code')->chunk(8) as $chunk) {
+            $responses = Http::pool(fn (Pool $pool) => $chunk->map(fn (Stock $stock) => $pool->as($stock->code)
+                ->withHeaders(['User-Agent' => config('market.user_agent', 'Mozilla/5.0'), 'Accept' => 'application/json'])
+                ->timeout(config('market.timeout', 8))
+                ->get(rtrim($baseUrl, '/').'/'.$stock->code.'.JK', ['interval' => '1d', 'range' => '1d']))->values()->all());
+
+            $answered = false;
+            foreach ($chunk as $code => $stock) {
+                $response = $responses[$code] ?? null;
+                if (! $response instanceof Response) {
+                    continue;
+                }
+                $answered = true;
+                $quote = $response->successful() && is_array($response->json()) ? $this->mapPayload($stock, $response->json()) : null;
+                if ($quote) {
+                    $out[$code] = $quote;
+                }
+            }
+            if (! $answered) {
+                break; // penyedia tidak bisa dihubungi: jangan menunggu kelompok berikutnya
+            }
+        }
+
+        return $out;
+    }
+
     public function quote(Stock $stock): ?array
     {
         $baseUrl = config('market.base_url');
@@ -30,6 +73,7 @@ class HttpMarketDataProvider implements MarketDataProviderInterface
 
             if (! $resp->successful()) {
                 Log::warning('MarketData HTTP failed', ['status' => $resp->status(), 'body' => $resp->body()]);
+
                 return null;
             }
 
@@ -41,6 +85,7 @@ class HttpMarketDataProvider implements MarketDataProviderInterface
             return $this->mapPayload($stock, $data);
         } catch (\Throwable $e) {
             Log::warning('MarketData HTTP exception', ['error' => $e->getMessage()]);
+
             return null;
         }
     }

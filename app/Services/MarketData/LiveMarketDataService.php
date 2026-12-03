@@ -4,6 +4,7 @@ namespace App\Services\MarketData;
 
 use App\Models\Stock;
 use App\Services\Stocks\PriceSeriesService;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 
 class LiveMarketDataService
@@ -20,7 +21,7 @@ class LiveMarketDataService
     {
         $dataSource = config('market.data_source', 'live');
         if ($dataSource === 'dummy') {
-            return (new DemoMarketDataProvider())->quote($stock);
+            return (new DemoMarketDataProvider)->quote($stock);
         }
 
         $quote = $dataSource === 'snapshot' ? null : $this->provider?->quote($stock);
@@ -35,14 +36,32 @@ class LiveMarketDataService
         return null;
     }
 
+    /**
+     * Isi cache quote untuk banyak saham sekaligus sebelum dipakai satu per satu. Yang gagal tidak di-cache.
+     *
+     * @param  iterable<Stock>  $stocks
+     * @param  callable(Stock): string  $cacheKey
+     */
+    public function warmQuotes(iterable $stocks, callable $cacheKey, int $ttl): void
+    {
+        if (config('market.data_source', 'live') !== 'live' || ! $this->provider instanceof HttpMarketDataProvider) {
+            return;
+        }
+
+        $missing = collect($stocks)->reject(fn (Stock $stock) => Cache::has($cacheKey($stock)))->keyBy('code');
+        foreach ($this->provider->quotes($missing) as $code => $quote) {
+            Cache::put($cacheKey($missing[$code]), $quote, $ttl);
+        }
+    }
+
     protected function resolveProvider(): MarketDataProviderInterface
     {
         $provider = config('market.provider', 'demo');
         if ($provider === 'demo') {
-            return new DemoMarketDataProvider();
+            return new DemoMarketDataProvider;
         }
 
-        return new HttpMarketDataProvider();
+        return new HttpMarketDataProvider;
     }
 
     protected function snapshotQuote(Stock $stock): ?array
@@ -53,6 +72,7 @@ class LiveMarketDataService
 
         if (! $snap) {
             Log::info('Snapshot quote not available', ['stock' => $stock->code]);
+
             return null;
         }
 

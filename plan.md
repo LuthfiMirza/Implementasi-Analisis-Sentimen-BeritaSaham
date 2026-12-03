@@ -593,3 +593,27 @@ Keluhan user: chart tidak mulus. Diukur dulu di `/pola/DEWA` (45 tanda Beli), la
 **Belum diukur:** kemulusan geser/zoom (tab pratinjau tersembunyi, animasi tidak jalan).
 
 **Laman lain yang berat (sekali ukur lewat CLI, belum diubah):** `/evaluasi` 457 detik (2.656 query, HTML 1 MB); `/trades/radar` 18 lalu 7 detik (±350 query); `/analytics` 11 lalu 7 detik; `/backtest` 42 detik pertama kali lalu 0,1 detik.
+
+## Fase OPT2 — Laman Evaluasi, Signal Radar, Analytics (3 Des 2026)
+
+Disetujui user ("Ya, percepat").
+
+**Penyebab**
+- `ResearchPredictionFeatureService` dibuat baru untuk tiap saham: peringkat lintas saham membaca semua 58 CSV (±3,4 dtk) dan IHSG, diulang untuk 132 saham.
+- `PriceSeriesService` memuat seluruh riwayat harga walau yang dipakai 1–60 hari.
+- API prediksi memakai RandomForest `n_jobs=-1` untuk satu baris (kolam thread membuatnya ±2× lebih lambat).
+- Signal Radar meminta Yahoo satu per satu (±79 permintaan saat cache habis).
+
+**Perbaikan:** data mahal dipakai bersama dan disimpan (dihitung ulang bila CSV berubah); query harga dibatasi tanggal; `n_jobs=1` saat serving; Yahoo diminta berbarengan (8 per kelompok); `/evaluasi` membaca hasil `evaluasi:refresh` (jadwal tiap 30 menit, 06.00–22.00, berkas `storage/app/evaluasi_snapshot.json`).
+
+| Diukur | Sebelum | Sesudah |
+|---|---|---|
+| `/evaluasi` | 457 dtk | 0,13 dtk (hitung di belakang ±38 dtk) |
+| `/trades/radar` saat cache habis | 14,7–18 dtk | ±3,7 dtk (hangat ±1,1 dtk) |
+| `/analytics` | 7–11 dtk | 1,5 dtk |
+| `/backtest` pertama kali | 42 dtk | 9 dtk |
+
+**Cek kesamaan:** 924 seri harga (semua saham) identik; 396 baris fitur riset identik; 12 saham dibandingkan penuh dengan jalur lama identik; label API prediksi identik (beda probabilitas < 1e-15). 725 tes lulus.
+
+### TEMUAN (belum diperbaiki): semua 132 saham diprediksi "UP" dengan keyakinan 0,34
+Bukan akibat percepatan (jalur lama menghasilkan sama). `data/stocks/*.csv` berakhir 28 Agu 2026 dan `data/IHSG.csv` 21 Jul 2026, sedangkan harga di database sampai 3 Des 2026. `buildForDate()` mencari baris CSV tepat pada tanggal acuan, tidak ketemu, sehingga SEMUA fitur teknikal dan rezim bernilai null dan model mengeluarkan jawaban yang sama untuk tiap saham. Status "Bullish Support" di laman Evaluasi/DSS saat ini tidak berarti apa-apa.

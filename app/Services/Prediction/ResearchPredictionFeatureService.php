@@ -6,6 +6,7 @@ use App\Models\Stock;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 
 class ResearchPredictionFeatureService
 {
@@ -32,6 +33,9 @@ class ResearchPredictionFeatureService
         'sentiment_average_5d_x_regime',
         'weighted_sentiment_5d_x_regime',
     ];
+
+    /** Hasil mahal yang dipakai bersama semua instance dalam satu proses, kunci "nama:sumber". */
+    private static array $shared = [];
 
     protected array $stockSeriesCache = [];
 
@@ -253,7 +257,9 @@ class ResearchPredictionFeatureService
     protected function return5dCrossSectionRank(string $stockCode, string $date): ?float
     {
         if ($this->crossSectionRankCache === null) {
-            $this->crossSectionRankCache = $this->buildReturn5dCrossSectionRanks();
+            $dir = rtrim($this->stockDataDir, DIRECTORY_SEPARATOR);
+            $this->crossSectionRankCache = $this->remember('cross-section:'.$dir,
+                glob($dir.DIRECTORY_SEPARATOR.'*.csv') ?: [], fn (): array => $this->buildReturn5dCrossSectionRanks());
         }
 
         return $this->crossSectionRankCache[$date][$stockCode] ?? null;
@@ -275,6 +281,7 @@ class ResearchPredictionFeatureService
             $count = count($buckets);
             if ($count === 1) {
                 $allRanks[$date][$buckets[0]['code']] = 0.5;
+
                 continue;
             }
 
@@ -345,6 +352,13 @@ class ResearchPredictionFeatureService
             return $this->ihsgRegimeStateCache = collect();
         }
 
+        return $this->ihsgRegimeStateCache = collect($this->remember('ihsg-regime:'.$this->ihsgCsvPath,
+            [$this->ihsgCsvPath], fn (): array => $this->buildIhsgRegimeStates()));
+    }
+
+    /** @return array<string, array{bullish: ?bool, duration: ?int}> */
+    private function buildIhsgRegimeStates(): array
+    {
         $rows = $this->readCsv($this->ihsgCsvPath)
             ->map(fn (array $row): array => [
                 'date' => (string) ($row['date'] ?? ''),
@@ -388,7 +402,37 @@ class ResearchPredictionFeatureService
             }
         }
 
-        return $this->ihsgRegimeStateCache = $map;
+        return $map->all();
+    }
+
+    /**
+     * Peringkat lintas saham membaca SEMUA CSV (beberapa detik). Hasilnya disimpan di proses dan di cache file,
+     * dan dihitung ulang begitu ada CSV sumber yang berubah (waktu ubah atau ukuran).
+     *
+     * @param  list<string>  $sources
+     * @param  callable(): array  $build
+     */
+    private function remember(string $name, array $sources, callable $build): array
+    {
+        $signature = md5(implode('|', array_map(function (string $path): string {
+            clearstatcache(true, $path);
+
+            return $path.':'.filemtime($path).':'.filesize($path);
+        }, $sources)));
+        if (isset(self::$shared[$name]) && self::$shared[$name]['signature'] === $signature) {
+            return self::$shared[$name]['data'];
+        }
+
+        $key = 'research-features:'.md5($name);
+        $store = Cache::store(app()->environment('testing') ? 'array' : 'file');
+        $stored = $store->get($key);
+        if (! is_array($stored) || ($stored['signature'] ?? null) !== $signature) {
+            $stored = ['signature' => $signature, 'data' => $build()];
+            $store->forever($key, $stored);
+        }
+        self::$shared[$name] = $stored;
+
+        return $stored['data'];
     }
 
     protected function sentimentWindowStats(
@@ -422,6 +466,7 @@ class ResearchPredictionFeatureService
 
             if (($article->sentiment_method ?? null) === 'python_unavailable') {
                 $unavailable++;
+
                 continue;
             }
 
@@ -501,6 +546,7 @@ class ResearchPredictionFeatureService
         $header = fgetcsv($handle, null, ',', '"', '\\');
         if (! is_array($header)) {
             fclose($handle);
+
             return collect();
         }
 
@@ -568,6 +614,7 @@ class ResearchPredictionFeatureService
             $change = $slice[$index] - $slice[$index - 1];
             if ($change > 0) {
                 $gains[] = $change;
+
                 continue;
             }
 

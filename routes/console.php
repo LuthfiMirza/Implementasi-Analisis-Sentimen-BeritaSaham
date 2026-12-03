@@ -469,3 +469,13 @@ Schedule::command('ksei:fetch-ownership')
     ->timezone('Asia/Jakarta')
     ->withoutOverlapping()
     ->appendOutputTo(storage_path('logs/scheduler.log'));
+
+// LAMAN /evaluasi: menghitung DSS semua saham aktif makan sekitar semenit, terlalu lama untuk sekali buka laman.
+// Dihitung di belakang tiap 30 menit; laman hanya membaca hasil terakhir dan menampilkan jam hitungnya.
+Schedule::command('evaluasi:refresh')
+    ->everyThirtyMinutes()
+    ->between('06:00', '22:00')
+    ->timezone('Asia/Jakarta')
+    ->runInBackground()
+    ->withoutOverlapping(30)
+    ->appendOutputTo(storage_path('logs/scheduler.log'));
