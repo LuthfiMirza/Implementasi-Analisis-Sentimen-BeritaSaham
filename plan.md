@@ -617,3 +617,12 @@ Disetujui user ("Ya, percepat").
 
 ### TEMUAN (belum diperbaiki): semua 132 saham diprediksi "UP" dengan keyakinan 0,34
 Bukan akibat percepatan (jalur lama menghasilkan sama). `data/stocks/*.csv` berakhir 28 Agu 2026 dan `data/IHSG.csv` 21 Jul 2026, sedangkan harga di database sampai 3 Des 2026. `buildForDate()` mencari baris CSV tepat pada tanggal acuan, tidak ketemu, sehingga SEMUA fitur teknikal dan rezim bernilai null dan model mengeluarkan jawaban yang sama untuk tiap saham. Status "Bullish Support" di laman Evaluasi/DSS saat ini tidak berarti apa-apa.
+
+---
+
+### Fase IL3 — Bedah `jakeschincariol/day-trader-skill` + uji aturan ORB-nya di IDX — NEGATIF (3 Des 2026, eksploratif)
+
+- **Isi repo:** 11 skill Claude + tool Python untuk saham AS (Yahoo, Nasdaq, SEC, Alpaca): scanner → berita → entry → exit → "Time Machine" (10.000 replay + histori setup) → ukuran posisi → cek risiko → broker. Tidak ada model ML/sentimen; di `timemachine.py`, `scan.py`, `exit.py`, `size.py` tidak ditemukan kata commission/slippage/fee.
+- **Aturan inti diuji** (`quant/research_il/orb_repo_idx.py`): ORB 15 menit, close di atas range, stop tengah range, target 1R/2R, flat 15:45; bar 5m IDX 9 Sep–2 Des 2026, 119 saham, 1.903 trade.
+- **Hasil:** tanpa biaya sudah negatif (1R `-0,16%`/trade, PF 0,85; 2R `-0,07%`, PF 0,94); biaya 0,8% → 1R `-0,96%` (PF 0,38), 2R `-0,87%` (PF 0,48); per tanggal t=`-9,6`/`-8,1`. **Tidak diadopsi sebagai sinyal.**
+- **Yang layak ditiru (bukan sinyal):** rencana stop/target ditulis sebelum masuk, ukuran posisi dari rugi maksimum, cek batas risiko, laporan peluang jujur sebelum entry — wajib ditambah biaya 0,8% dan lot 100.
