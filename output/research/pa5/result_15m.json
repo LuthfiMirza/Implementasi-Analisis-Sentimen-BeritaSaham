@@ -1,0 +1,106 @@
+{
+    "aturan": "KF1",
+    "interval": "15m",
+    "dijalankan": "2026-12-03 14:38:03",
+    "aturan_dikunci": "2026-12-03",
+    "sejak": null,
+    "periode": [
+        "2026-09-02",
+        "2026-12-02"
+    ],
+    "hari": 66,
+    "saham": 91,
+    "biaya_pct": 0.4,
+    "tahap": {
+        "pemicu": {
+            "nama": "Pemicu saja",
+            "n": 3801,
+            "saham": 89,
+            "h4": {
+                "hari": 66,
+                "bersih_pct": -0.441,
+                "acak_bersih_pct": -0.444,
+                "naik_pct": 33.2,
+                "selisih_vs_acak_pct": 0.003,
+                "t_per_hari": 0.56
+            },
+            "eod": {
+                "hari": 66,
+                "bersih_pct": -0.394,
+                "acak_bersih_pct": -0.452,
+                "naik_pct": 36.8,
+                "selisih_vs_acak_pct": 0.058,
+                "t_per_hari": 1
+            }
+        },
+        "volume": {
+            "nama": "+ volume 1,5x",
+            "n": 1545,
+            "saham": 87,
+            "h4": {
+                "hari": 65,
+                "bersih_pct": -0.453,
+                "acak_bersih_pct": -0.438,
+                "naik_pct": 36.4,
+                "selisih_vs_acak_pct": -0.015,
+                "t_per_hari": 0.33
+            },
+            "eod": {
+                "hari": 65,
+                "bersih_pct": -0.377,
+                "acak_bersih_pct": -0.474,
+                "naik_pct": 40.6,
+                "selisih_vs_acak_pct": 0.097,
+                "t_per_hari": 0.93
+            }
+        },
+        "ma20": {
+            "nama": "+ volume + di atas MA20",
+            "n": 1476,
+            "saham": 87,
+            "h4": {
+                "hari": 65,
+                "bersih_pct": -0.459,
+                "acak_bersih_pct": -0.438,
+                "naik_pct": 36.4,
+                "selisih_vs_acak_pct": -0.021,
+                "t_per_hari": 0.21
+            },
+            "eod": {
+                "hari": 65,
+                "bersih_pct": -0.392,
+                "acak_bersih_pct": -0.478,
+                "naik_pct": 40.4,
+                "selisih_vs_acak_pct": 0.086,
+                "t_per_hari": 0.9
+            }
+        },
+        "kf1": {
+            "nama": "Lengkap (KF1): + IHSG naik",
+            "n": 1057,
+            "saham": 85,
+            "h4": {
+                "hari": 49,
+                "bersih_pct": -0.442,
+                "acak_bersih_pct": -0.448,
+                "naik_pct": 37,
+                "selisih_vs_acak_pct": 0.006,
+                "t_per_hari": -0.33
+            },
+            "eod": {
+                "hari": 49,
+                "bersih_pct": -0.291,
+                "acak_bersih_pct": -0.431,
+                "naik_pct": 40.6,
+                "selisih_vs_acak_pct": 0.14,
+                "t_per_hari": 0.27
+            }
+        }
+    },
+    "syarat": {
+        "n_minimal_100": true,
+        "untung_setelah_biaya": false,
+        "kalahkan_acak_t_2": false
+    },
+    "lulus": false
+}

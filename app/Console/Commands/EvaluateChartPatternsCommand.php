@@ -18,7 +18,7 @@ class EvaluateChartPatternsCommand extends Command
 {
     private const RULES_LOCKED = '2026-12-03';
 
-    private const COST_PCT = 0.4;
+    protected const COST_PCT = 0.4;
 
     private const MIN_VALUE = 20e9; // rata-rata nilai transaksi hari-hari SEBELUMNYA
 
@@ -130,7 +130,7 @@ class EvaluateChartPatternsCommand extends Command
      * @param  list<array<string, mixed>>  $bars
      * @return array<int, array{h4: float, eod: float}>
      */
-    private function forwardReturns(array $bars): array
+    protected function forwardReturns(array $bars): array
     {
         $days = [];
         foreach ($bars as $i => $b) {
@@ -158,7 +158,7 @@ class EvaluateChartPatternsCommand extends Command
     }
 
     /** @param list<float> $daily */
-    private function tStat(array $daily): ?float
+    protected function tStat(array $daily): ?float
     {
         $n = count($daily);
         if ($n < 3) {

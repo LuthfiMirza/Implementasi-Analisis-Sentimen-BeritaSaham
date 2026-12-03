@@ -525,3 +525,17 @@ Disetujui user ("Ya, uji gabungan"). Aturan ditulis dan di-commit sebelum satu p
 - **Hanya keterangan (bukan penentu lulus):** horizon 4 candle, dan hasil bertahap (pemicu saja, +volume, +volume+MA20, lengkap).
 - **Keterbatasan:** periode ini sudah pernah dilihat pada PA1/PA2 (eksploratif), hanya ±3 bulan, 5 menit dan harian tidak diuji. Harapan awal rendah (aturan jebol-lalu-reclaim+volume, IL2, gagal).
 
+### Hasil KF1 (dijalankan 3 Des 14:38, data 2 Sep–2 Des, 66 hari, 91 saham) — TIDAK LULUS
+
+`php artisan patterns:evaluate-combo --to=2026-12-02` → `output/research/pa5/result_15m.json`. Dijalankan sekali.
+
+| Tahap | n | Tutup hari, bersih | Beli acak, bersih | Naik | t | 4 candle, bersih | t |
+|---|---|---|---|---|---|---|---|
+| Pemicu saja | 3.801 | −0,39% | −0,45% | 36,8% | 1,00 | −0,44% | 0,56 |
+| + volume 1,5× | 1.545 | −0,38% | −0,47% | 40,6% | 0,93 | −0,45% | 0,33 |
+| + di atas MA20 | 1.476 | −0,39% | −0,48% | 40,4% | 0,90 | −0,46% | 0,21 |
+| **Lengkap KF1 (+ IHSG naik)** | **1.057** | **−0,29%** | **−0,43%** | **40,6%** | **0,27** | −0,44% | −0,33 |
+
+Syarat: n ≥ 100 ya; untung setelah biaya TIDAK (kotor ≈ +0,11%, biaya 0,4%); kalahkan acak t ≥ 2 TIDAK (t 0,27).
+Kesimpulan: konfirmasi gabungan tidak menghasilkan keunggulan yang bisa dibedakan dari kebetulan. Tidak diuji maju, tidak ditampilkan sebagai sinyal, dan aturan tidak disetel ulang pada data ini.
+
