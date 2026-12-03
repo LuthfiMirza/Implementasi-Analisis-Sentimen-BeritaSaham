@@ -245,3 +245,23 @@ def test_t6_hasil_nyata_dalam_periode_dan_saham_tanpa_lookahead():
     for df in frames.values():
         df.loc[251:, "volume"] = 1
     assert a == H.pick_stocks(frames, cal) and len(a[0]) == 20
+
+
+def test_tm2_riwayat_dan_evaluasi_rencana():
+    import plan_data as P
+
+    g = frame(100 * 1.02 ** np.arange(80))
+    r = P.info(g, 5, 0.05, 0.05)
+    h = r["riwayat"][0]
+    assert h["n"] == 75 and h["target"] == 75 and h["stop"] == 0 and h["rata_net_saat_stop"] is None
+    assert "p_target" not in h and r["hari_data"] == 79
+    plan = {"data_date": g.date.iloc[70], "close_prev": g.close.iloc[69], "entry": g.close.iloc[70],
+            "stop": g.close.iloc[70] * 0.9, "target": g.close.iloc[70] * 1.05, "days": 5}
+    e = P.evaluate_plan(g, plan)
+    assert e["status"] == "target" and e["hari"] == 3 and e["tanggal"] == g.date.iloc[73]
+    assert P.evaluate_plan(g, plan | {"data_date": g.date.iloc[79], "close_prev": g.close.iloc[78]})["status"] == "menunggu"
+    flat = frame([100.0] * 40)
+    p = {"data_date": flat.date.iloc[37], "close_prev": 100, "entry": 100, "stop": 90, "target": 120, "days": 5}
+    assert P.evaluate_plan(flat, p) == {"status": "berjalan", "hari": 2, "net": pytest.approx(-0.008)}
+    split = flat.assign(open=50.0, high=50.0, low=50.0, close=50.0)  # koreksi split sesudah dicatat
+    assert P.evaluate_plan(split, p)["net"] == pytest.approx(-0.008)

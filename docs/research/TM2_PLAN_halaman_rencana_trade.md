@@ -1,6 +1,6 @@
 # TM2 — Halaman "Rencana Trade" (T8 dari TM1) — Plan
 
-> Status: DIKERJAKAN (disetujui user 3 Des 2026: "Mulai T8"). Dasar: laporan
+> Status: SELESAI 3 Des 2026 (disetujui user 3 Des 2026: "Mulai T8"). Dasar: laporan
 > `reports/research_tm1_time_machine_20261203.md`.
 
 ## 1. Tujuan
@@ -30,7 +30,7 @@ opsional "sinyal asal" (S1–S6, S8–S12) atau "tanpa sinyal".
   jendela 120/250/750 hari: jumlah kena target, kena stop, waktu habis, rata-rata net, rata-rata rugi
   saat stop (termasuk gap). Mesin = `timemachine.run_plan` (sudah diuji).
 - Peringatan: likuiditas 20 hari < Rp30 M; tren IHSG MA50 ≤ MA200; data < 250 hari; data usang
-  (> 5 hari kalender); harga beli beda > 5% dari close terakhir; ada hari tanpa transaksi dalam 20 hari;
+  (> 5 hari kalender); bar hari ini bisa belum final; harga beli beda > 5% dari close terakhir; ada hari tanpa transaksi dalam 20 hari;
   gap turun saat buka pernah melebihi jarak stop; posisi > 25% modal; lot 0; sudah ≥ 5 variasi hari ini.
 - Profil strategi asal: dibaca dari `output/research_tm1/summary.json` dan `t4_risk.json`.
 
@@ -42,9 +42,18 @@ harga DB; log tidak pernah diubah. Beli dianggap di harga rencana pada tanggal d
 hasil dihitung dari hari transaksi sesudahnya.
 
 ## 7. Selesai bila
-- [ ] Test PHPUnit: tamu ditolak; halaman tampil; hitungan lot & fraksi; log append-only tanpa duplikat;
+- [x] Test PHPUnit: tamu ditolak; halaman tampil; hitungan lot & fraksi; log append-only tanpa duplikat;
       validasi input; Python palsu (pola `PYTHON_BINARY=php`); tidak ada kata "peluang menang"/vonis.
-- [ ] Test Python untuk `plan_data.py`.
-- [ ] `php artisan test` penuh hijau, `vendor/bin/pint` pada file baru, `npm run build`.
-- [ ] Dicek di browser (form → hasil → riwayat).
-- [ ] Dicatat di `plan.md`, log §11 TM1, memori; commit & push.
+- [x] Test Python untuk `plan_data.py`.
+- [x] `php artisan test` penuh hijau, `vendor/bin/pint` pada file baru, `npm run build`.
+- [x] Dicek di browser (form → hasil → riwayat).
+- [x] Dicatat di `plan.md`, log §11 TM1, memori; commit & push.
+
+## 8. Pelaksanaan (3 Des 2026)
+- Halaman `/rencana-trade` (menu "Rencana Trade"). Kode: `RencanaTradeController`, `app/Services/RencanaTrade/`,
+  `config/rencana_trade.php`, `quant/research_tm1/plan_data.py`, view `rencana-trade/index.blade.php`.
+- Tambahan atas §6: yang dicatat sebagai acuan skala adalah close hari **sebelum** tanggal data (`close_prev`),
+  karena bar hari berjalan bisa masih berubah.
+- Test: 8 PHPUnit + 1 test Python baru; `php artisan test` 738 lulus; `npm run build`; dicek di browser
+  (contoh BUMI 151/140/166, 10 hari). Catatan uji coba dihapus dari log sesudahnya.
+- Belum: evaluasi kejujuran jangka panjang (perlu rencana nyata terkumpul).

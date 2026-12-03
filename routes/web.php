@@ -18,6 +18,7 @@ use App\Http\Controllers\MarketIntelligenceController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\PatternLabController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RencanaTradeController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SentimentValidationController;
 use App\Http\Controllers\StockController;
@@ -80,6 +81,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/trades/{trade}/chart-data', [TradeController::class, 'chartData'])->whereNumber('trade')->name('trades.chart-data');
     Route::post('/trades/{trade}/close', [TradeController::class, 'close'])->name('trades.close');
     Route::patch('/trades/{trade}/real', [TradeController::class, 'toggleReal'])->whereNumber('trade')->name('trades.toggle-real');
+    Route::get('/rencana-trade', [RencanaTradeController::class, 'index'])->name('rencana-trade.index');
+    Route::post('/rencana-trade', [RencanaTradeController::class, 'store'])->name('rencana-trade.store');
     Route::get('/pola', [PatternLabController::class, 'index'])->name('pola.index');
     Route::get('/pola/{code}', [PatternLabController::class, 'show'])->where('code', '[A-Za-z0-9]{2,8}')->name('pola.show');
     Route::get('/pola/{code}/chart-data', [PatternLabController::class, 'chartData'])->where('code', '[A-Za-z0-9]{2,8}')->name('pola.chart-data');

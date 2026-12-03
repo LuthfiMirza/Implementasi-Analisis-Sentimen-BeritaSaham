@@ -1,6 +1,6 @@
 # TM1 — Time Machine: Uji 12 Strategi + Profil Risiko, lalu Halaman "Rencana Trade" — Plan Eksekusi
 
-> **Status**: T0–T7 SELESAI (3 Des 2026). Laporan: `reports/research_tm1_time_machine_20261203.md`. T8 menunggu persetujuan user.
+> **Status**: T0–T7 SELESAI (3 Des 2026). Laporan: `reports/research_tm1_time_machine_20261203.md`. T8 selesai (lihat `TM2_PLAN_halaman_rencana_trade.md`).
 > **Sifat**: riset **read-only** (Tahap T0–T7). Tidak ada perubahan kode live, database, scheduler,
 > Telegram, atau trade. Produk (halaman web) baru dikerjakan di Tahap T8 **setelah** laporan TM1
 > dibaca user dan disetujui.
@@ -342,6 +342,7 @@ Ditulis jadi plan terpisah `TM2_PLAN_halaman_rencana_trade.md`, isi minimal:
 | 2026-12-03 | T5 time machine satu rencana | `26bf9f8` (amandemen A3) + commit `tm1(T5)` | `quant/research_tm1/timemachine.py` (CLI); 17 test lolos. Contoh BUMI & DEWA × 3 rencana × jendela 120/250/750 di `output/research_tm1/t5/`. 750 hari: BUMI +10/−7 10h target 38%, rata net −0,63%; DEWA +20/−10 20h target 37%, +1,73%. Hasil antar jendela berubah tanda pada beberapa rencana. Angka peluang **belum teruji** (T6) |
 | 2026-12-03 | T6 uji kejujuran (GERBANG) | `7586aec` (amandemen A4) + commit `tm1(T6)` | **GAGAL.** 20 saham (dari 33 likuid), P1 1.848 dan P2 4.090 titik. Jendela terpilih di P1 = 120 hari (selisih 3,1); di P2 selisih rata 5,0 tapi kelompok terburuk (n≥30) 15,8 (> 10): kata mesin 54% → nyata 38%. Jendela 750 lolos di P2 (2,7 / 4,8) tetapi gagal di P1 (8,1 / 12,9) dan tidak boleh dipilih dari P2. Info: skill vs satu angka sama +4…+10% di P2, negatif di sebagian P1; hampir sama dengan frekuensi kejadian nyata; titik 'rata net > 0 di tiga jendela' hasil nyatanya P1 −2,75% vs lain −1,48%, P2 −1,02% vs −1,05%. Konsekuensi: halaman Rencana Trade **tanpa angka peluang dan tanpa vonis 'condong untung'**. `output/research_tm1/t6_*` |
 | 2026-12-03 | T7 laporan | commit `tm1(T7)` | `reports/research_tm1_time_machine_20261203.md`. Rekomendasi: tidak ada strategi untuk uang riil maupun protokol uji maju baru; Pola A/B & R6 tetap uji maju tanpa perubahan; T8 hanya alat disiplin tanpa angka peluang, menunggu persetujuan user |
+| 2026-12-03 | T8 halaman Rencana Trade | `98f2889` (plan TM2) + commit `tm2:` | Halaman `/rencana-trade`: lot dari rugi maksimum, titik impas, riwayat rencana sama, profil strategi, peringatan; tanpa angka peluang/vonis; log append-only. 738 test lulus, dicek di browser |
 
 ---
 
