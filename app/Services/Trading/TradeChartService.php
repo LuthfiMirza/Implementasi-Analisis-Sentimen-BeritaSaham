@@ -581,6 +581,10 @@ class TradeChartService
         $entry = (float) $trade->entry_price;
         $strategy = strtolower((string) ($trade->strategy_label ?? 'gabungan'));
 
+        if ($strategy === ForwardMarkTradeSyncService::LABEL) {
+            return $this->lockedMarkLevels($trade, $bars);
+        }
+
         $defaultSlPct = in_array($strategy, ['bottom_to_top', 'bsjp'], true) ? 3.0 : 3.5;
         $stopLoss = (float) $trade->stop_loss > 0
             ? (float) $trade->stop_loss
@@ -641,6 +645,51 @@ class TradeChartService
     }
 
     /**
+     * Level trade tanda manual uji maju mengikuti aturan jual terkunci: satu level jual yang naik mengikuti puncak
+     * (dihitung sejak titik beli, termasuk hari beli), tanpa target. Bukan stop/target generik di atas.
+     *
+     * @param  list<array<string, mixed>>  $bars
+     * @return array<string, mixed>
+     */
+    private function lockedMarkLevels(Trade $trade, array $bars): array
+    {
+        $m = app(ForwardMarkLevelService::class)->forTrade($trade);
+        $entry = (float) $trade->entry_price;
+        $stopPct = $entry > 0 ? round(($m['stop'] / $entry - 1) * 100, 2) : 0.0;
+
+        // tempelkan puncak ke candle yang memuatnya (bar chart bisa beda timeframe dengan bar hitungan)
+        $peakTime = null;
+        if ($m['peak_time'] !== null && $m['peak'] > $entry) {
+            foreach ($bars as $bar) {
+                if ((string) $bar['raw_date'] >= substr($m['peak_time'], 0, 10) && $bar['high'] >= $m['peak'] - 0.001) {
+                    $peakTime = $bar['time'];
+                    break;
+                }
+            }
+        }
+
+        return [
+            'rule' => 'tanda_manual',
+            'entry' => $entry,
+            'stop_loss' => $m['stop'],
+            'sl_pct' => $stopPct,
+            'stop_title' => $m['exit'] ? 'TITIK JUAL TERCAPAI' : 'LEVEL JUAL',
+            'target_1' => null,
+            'tp1_pct' => 0.0,
+            'target_2' => null,
+            'tp2_pct' => null,
+            'peak_price' => $m['peak'],
+            'peak_time' => $peakTime,
+            'mfe_pct' => $m['peak_pct'],
+            'trailing_pullback_pct' => $m['trail_pct'],
+            'trailing_activation_pct' => 0.0,
+            'trailing_active' => false,   // level jual sudah berupa trailing: jangan gambar garis kedua
+            'trailing_stop' => null,
+            'mark' => $m,
+        ];
+    }
+
+    /**
      * Build Lightweight Charts markers for BUY, PEAK, EXIT, and dated News Catalyst/Risk events.
      *
      * @param  list<array<string, mixed>>  $bars
@@ -657,6 +706,16 @@ class TradeChartService
         $markers = [];
         $entryDateStr = $trade->entry_date ? Carbon::parse($trade->entry_date)->timezone('Asia/Jakarta')->format('Y-m-d') : null;
         $entryBar = $this->findClosestBar($bars, $entryDateStr, true);
+
+        // tanda manual: jam belinya diketahui, jadi panah ditaruh di candle itu, bukan di candle terakhir hari itu
+        $markTime = $trade->strategy_label === ForwardMarkTradeSyncService::LABEL ? ($trade->indicators_snapshot['bar_time'] ?? null) : null;
+        if ($markTime !== null) {
+            foreach ($bars as $bar) {
+                if (isset($bar['raw_time']) && $bar['raw_date'] === $entryDateStr && $bar['raw_time'] <= $markTime) {
+                    $entryBar = $bar;
+                }
+            }
+        }
 
         if ($entryBar !== null) {
             $grade = $trade->signal_quality ? ' '.strtoupper((string) $trade->signal_quality) : '';

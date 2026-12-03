@@ -474,3 +474,8 @@ Log launchd/cron + `pmset -g log`: Mac (laptop, baterai) tidur 14:31→18:23 pad
 - Satu sinyal acak per hari, modal penuh, 55 hari: median modal 100 -> 50..62.
 - Setelah tembus high 4 hari: sempat +3% 22%; tutup balik di bawah resisten 46%. DEWA saja: 7 kejadian, 2 sempat +3%, 3 gagal (sampel kecil).
 - Keterbatasan: data pendek, bukan OOS, tanpa order book/running trade.
+
+### Fase DK3 — Kartu & garis chart trade tanda manual mengikuti aturan terkunci (3 Des 2026)
+- Bug: halaman trade tanda manual memakai level generik: stop awal 254 yang tidak ikut naik, "Trailing Belum Aktif / puncak 268" (rumus 2% yang melewati hari beli, padahal puncak live 282), dan target 281 buatan (+5% cadangan karena target_1 = 0). /trades dan /trades/live juga memakai trailing 2%.
+- Perbaikan: `ForwardMarkLevelService` (dipakai juga oleh alert Telegram) jadi satu sumber angka: arsip + bar Yahoo berjalan. Kartu detail trade (Level Jual / Puncak sejak beli / Tanpa target), kartu /trades, Live Monitor, garis chart, garis jejak tanda uji maju pada mode live, dan panah BUY di candle jam beli. Strategi lain tidak berubah.
+- Tampilan saja: tidak menutup trade, tidak menulis tabel harga. Verifikasi: 6 tes baru, suite 700 lulus, dicek di browser dengan data asli (level jual 266, puncak 282).

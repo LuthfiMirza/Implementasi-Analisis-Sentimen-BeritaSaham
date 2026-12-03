@@ -258,6 +258,7 @@ function tradeDetailChart(cfg) {
         if (tf !== this.timeframe || !this.liveOn || data.timeframe !== tf) return;
         this.applyLiveData(data);
         this.describeLive(data.live);
+        this.loadTrailing();   // garis jual tanda uji maju ikut bar berjalan
       } catch (e) {
         this.liveInfo = 'gagal ambil data live';
         this.liveStatusText = 'OFFLINE';
@@ -818,6 +819,7 @@ function tradeDetailChart(cfg) {
       try {
         let q = `code=${encodeURIComponent(this.ticker)}&pct=${encodeURIComponent(this.trailPct)}&trigger=${this.trailTrigger}`;
         if (this.trailTiered) q += `&tight_after=${encodeURIComponent(this.tightAfter)}&tight_pct=${encodeURIComponent(this.tightPct)}`;
+        if (this.liveAllowed && this.liveOn) q += '&live=1';
         if (this.trailActivate) {
           q += `&activate_at=${encodeURIComponent(this.activateAt)}`;
           if (Number(this.preSl) > 0) q += `&pre_sl=${encodeURIComponent(this.preSl)}`;
@@ -1447,7 +1449,7 @@ function tradeDetailChart(cfg) {
           lineWidth: 2,
           lineStyle: LightweightCharts.LineStyle.Dashed,
           axisLabelVisible: true,
-          title: `SL ${lv.sl_pct}%`,
+          title: lv.stop_title || `SL ${lv.sl_pct}%`,
         });
       }
       if (lv.target_1 > 0) {

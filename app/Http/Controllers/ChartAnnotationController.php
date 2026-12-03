@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ChartAnnotation;
 use App\Models\Stock;
 use App\Models\StockPrice;
+use App\Services\MarketData\YahooLiveBarsService;
 use App\Services\Trading\ChartTrailingStopService;
 use App\Services\Trading\ForwardMarkTradeSyncService;
 use App\Services\Trading\PatternClassifierService;
@@ -44,7 +45,9 @@ class ChartAnnotationController extends Controller
             'activate_at' => 'nullable|numeric|min:0.1|max:500',
             'pre_sl' => 'nullable|numeric|min:0.1|max:50',
             'breakeven' => 'nullable|boolean',
+            'live' => 'nullable|boolean',
         ]);
+        $live = (bool) ($data['live'] ?? false);
         $breakeven = (bool) ($data['breakeven'] ?? false);
         $activateAt = isset($data['activate_at']) ? (float) $data['activate_at'] : null;
         $preSl = $activateAt !== null && isset($data['pre_sl']) ? (float) $data['pre_sl'] : null;
@@ -59,8 +62,14 @@ class ChartAnnotationController extends Controller
         foreach ($buys as $a) {
             $date = $a->bar_date->format('Y-m-d');
             $time = $a->bar_time?->format('Y-m-d H:i:s');
-            $results[$a->id] = $svc->simulate($code, $date, $time, (float) $a->price, (float) $data['pct'], $data['trigger'] ?? 'low', $tightAfter, $tightPct, $activateAt, $preSl, $breakeven);
-            $locked[$a->id] = $svc->simulate($code, $date, $time, (float) $a->price, $L['pct'], $L['trigger'], $L['tight_after'], $L['tight_pct']);
+            // mode live: hanya tanda uji maju yang ikut bar Yahoo berjalan (tanda lama dihitung dari arsip saja)
+            $sim = $svc;
+            if ($live && $a->isForward()) {
+                $yahoo = app(YahooLiveBarsService::class);
+                $sim = $svc->withLiveBars($code, ['5m' => $yahoo->fetch($code, '5m')['bars'], '15m' => $yahoo->fetch($code, '15m')['bars']]);
+            }
+            $results[$a->id] = $sim->simulate($code, $date, $time, (float) $a->price, (float) $data['pct'], $data['trigger'] ?? 'low', $tightAfter, $tightPct, $activateAt, $preSl, $breakeven);
+            $locked[$a->id] = $sim->simulate($code, $date, $time, (float) $a->price, $L['pct'], $L['trigger'], $L['tight_after'], $L['tight_pct']);
         }
 
         return response()->json([

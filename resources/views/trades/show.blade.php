@@ -132,6 +132,39 @@
       </p>
     </div>
 
+    @if(($trade->strategy_label ?? '') === \App\Services\Trading\ForwardMarkTradeSyncService::LABEL)
+    {{-- Tanda manual uji maju: aturan jual terkunci (trailing, tanpa target) --}}
+    <div class="glass-card rounded-2xl p-3.5 border border-rose-500/20">
+      <p class="text-[11px] text-rose-400 uppercase tracking-wider font-medium"
+         x-text="levels.mark?.exit ? 'Titik Jual Tercapai' : 'Level Jual'"></p>
+      <p class="text-xl font-bold text-rose-300 mt-1"
+         x-text="'Rp ' + formatNum(levels.mark?.exit ? levels.mark.exit.price : levels.stop_loss)"></p>
+      <p class="text-xs text-slate-400 mt-0.5">
+        <span x-show="!levels.mark?.exit" x-text="(levels.sl_pct > 0 ? '+' : '') + levels.sl_pct.toFixed(2) + '% dari entry' + (distanceToSlPct !== null ? ' • Jarak ' + distanceToSlPct.toFixed(2) + '%' : '')"></span>
+        <span x-show="levels.mark?.exit" x-text="'pada ' + (levels.mark?.exit?.time ?? '')"></span>
+      </p>
+    </div>
+
+    <div class="glass-card rounded-2xl p-3.5 border border-amber-500/20">
+      <p class="text-[11px] text-amber-400 uppercase tracking-wider font-medium">Puncak sejak beli</p>
+      <p class="text-xl font-bold text-amber-300 mt-1" x-text="'Rp ' + formatNum(levels.peak_price)"></p>
+      <p class="text-xs text-slate-400 mt-0.5">
+        <span class="text-emerald-400" x-text="'+' + levels.mfe_pct.toFixed(2) + '%'"></span>
+        <span x-text="' • trailing ' + levels.trailing_pullback_pct + '%'"></span>
+        <span x-show="!levels.mark?.tightened" x-text="', jadi ' + levels.mark?.tight_pct + '% bila puncak ≥ Rp ' + formatNum(levels.mark?.tighten_price)"></span>
+      </p>
+    </div>
+
+    <div class="glass-card rounded-2xl p-3.5 border border-emerald-500/20">
+      <p class="text-[11px] text-emerald-400 uppercase tracking-wider font-medium">Target Profit</p>
+      <p class="text-xl font-bold text-emerald-300 mt-1">Tanpa target</p>
+      <p class="text-xs text-slate-400 mt-0.5">
+        Keluar lewat level jual. Stop awal <span x-text="'Rp ' + formatNum(levels.mark?.initial_stop)"></span>
+      </p>
+      <p class="text-[10px] text-slate-500 mt-0.5"
+         x-text="levels.mark?.as_of ? ('data s/d ' + levels.mark.as_of.slice(0, 16) + (levels.mark.live ? ' (Yahoo, tertunda ±10 mnt)' : ' (arsip)')) : 'belum ada data setelah beli'"></p>
+    </div>
+    @else
     {{-- 3. Hard Stop Loss --}}
     <div class="glass-card rounded-2xl p-3.5 border border-rose-500/20">
       <p class="text-[11px] text-rose-400 uppercase tracking-wider font-medium">Hard Stop Loss</p>
@@ -164,6 +197,7 @@
         </template>
       </p>
     </div>
+    @endif
   </div>
 
   @include('charts.partials.chart-workspace')

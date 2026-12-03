@@ -386,17 +386,24 @@
                x-text="hasPrice ? Math.round(last).toLocaleString('id-ID') : '—'"></p>
             <p class="text-[10px] text-slate-600" x-text="hasPrice ? (isLive ? 'live' : 'snapshot') : 'tidak tersedia'"></p>
           </div>
+          @php $mark = $markLevels[$trade->id] ?? null; @endphp
           <div class="bg-rose-500/5 rounded-xl p-3 border border-rose-500/20">
-            <p class="text-[10px] text-rose-400 mb-1">Stop Loss</p>
+            <p class="text-[10px] text-rose-400 mb-1">{{ $mark ? ($mark['exit'] ? 'Titik Jual Tercapai' : 'Level Jual') : 'Stop Loss' }}</p>
             <p class="font-mono font-bold text-rose-400">
-              {{ number_format($trade->stop_loss, 0, ',', '.') }}
+              {{ number_format($mark ? ($mark['exit']['price'] ?? $mark['stop']) : $trade->stop_loss, 0, ',', '.') }}
             </p>
+            @if($mark)
+              <p class="text-[10px] text-slate-600">{{ $mark['exit'] ? substr($mark['exit']['time'], 0, 16) : 'puncak '.number_format($mark['peak'], 0, ',', '.').' · trailing '.str_replace('.', ',', (string) $mark['trail_pct']).'%' }}</p>
+            @endif
           </div>
           <div class="bg-green-500/5 rounded-xl p-3 border border-green-500/20">
-            <p class="text-[10px] text-green-400 mb-1">Target 1 (2R)</p>
+            <p class="text-[10px] text-green-400 mb-1">{{ $mark ? 'Target' : 'Target 1 (2R)' }}</p>
             <p class="font-mono font-bold text-green-400">
-              {{ number_format($trade->target_1, 0, ',', '.') }}
+              {{ $mark ? '—' : number_format($trade->target_1, 0, ',', '.') }}
             </p>
+            @if($mark)
+              <p class="text-[10px] text-slate-600">tanpa target</p>
+            @endif
           </div>
           @if($trade->target_2)
           <div class="bg-emerald-500/5 rounded-xl p-3 border border-emerald-500/20">

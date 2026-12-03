@@ -153,7 +153,7 @@
         {{-- Bar jarak ke trailing stop --}}
         <div class="mb-3">
           <div class="flex items-center justify-between text-[11px] text-slate-500 mb-1">
-            <span>Jarak ke Trailing Stop (Rp<span x-text="fmtNum(p.trailing_sl)"></span>)</span>
+            <span><span x-text="p.stop_label"></span> (Rp<span x-text="fmtNum(p.trailing_sl)"></span>)</span>
             <span class="font-mono font-semibold"
                   :class="{
                     'text-rose-400': p.status === 'danger',
@@ -196,7 +196,10 @@
         </div>
 
         {{-- Sisa hari ke target waktu --}}
-        <div class="flex items-center justify-between text-[11px] pt-2 border-t border-slate-800/60">
+        <p x-show="!p.has_time_target" x-cloak class="text-[11px] text-slate-500 pt-2 border-t border-slate-800/60">
+          Aturan terkunci: trailing 5%, jadi 2,5% setelah +10%. Tanpa target waktu.
+        </p>
+        <div x-show="p.has_time_target" class="flex items-center justify-between text-[11px] pt-2 border-t border-slate-800/60">
           <span class="text-slate-500">
             Hari bursa ke-<span x-text="p.trading_days_held" class="text-slate-300 font-semibold"></span> / 10
           </span>

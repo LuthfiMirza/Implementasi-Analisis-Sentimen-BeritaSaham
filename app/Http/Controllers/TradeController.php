@@ -8,6 +8,8 @@ use App\Models\Stock;
 use App\Models\SystemSetting;
 use App\Models\Trade;
 use App\Services\MarketData\LiveMarketDataService;
+use App\Services\Trading\ForwardMarkLevelService;
+use App\Services\Trading\ForwardMarkTradeSyncService;
 use App\Services\Trading\SignalRadarService;
 use App\Services\Trading\TradeChartService;
 use App\Services\Trading\TradeQualityGraderService;
@@ -93,7 +95,10 @@ class TradeController extends Controller
         // "kalau posisi ini ditambahkan, exposure sektor X jadi berapa%").
         $stockSectors = $stocks->mapWithKeys(fn ($s) => [$s->id => $s->sector ?? 'Lainnya']);
 
-        return view('trades.index', compact('trades', 'open', 'stocks', 'live', 'preview', 'realSummary', 'sizing', 'exposure', 'stockSectors'));
+        $markLevels = $open->where('strategy_label', ForwardMarkTradeSyncService::LABEL)
+            ->mapWithKeys(fn (Trade $t) => [$t->id => app(ForwardMarkLevelService::class)->forTrade($t)]);
+
+        return view('trades.index', compact('trades', 'open', 'stocks', 'live', 'preview', 'realSummary', 'sizing', 'exposure', 'stockSectors', 'markLevels'));
     }
 
     // Ambang persentase exposure/konsentrasi -- dipakai server-side (kartu ringkasan) DAN
@@ -436,6 +441,14 @@ class TradeController extends Controller
             $peakForSl = max($milestonePeak ?? $entry, $current ?? $entry, $entry);
             $trailingSl = round($peakForSl * (1 - self::TRAILING_PULLBACK_PCT), 2);
 
+            // tanda manual uji maju: level jual & puncak dari aturan terkunci, bukan trailing 2%
+            $mark = $trade->strategy_label === ForwardMarkTradeSyncService::LABEL
+                ? app(ForwardMarkLevelService::class)->forTrade($trade) : null;
+            if ($mark !== null) {
+                $peakForSl = $mark['peak'];
+                $trailingSl = $mark['stop'];
+            }
+
             $distanceToSlPct = ($current !== null && $trailingSl > 0)
                 ? round(($current - $trailingSl) / $trailingSl * 100, 2)
                 : null;
@@ -447,6 +460,10 @@ class TradeController extends Controller
                     $distanceToSlPct <= self::SL_DISTANCE_WARNING_PCT => 'warning',
                     default => 'safe',
                 };
+            }
+
+            if (($mark['exit'] ?? null) !== null) {
+                $status = 'danger';
             }
 
             $tradingDaysHeld = $this->countTradingDays($trade->entry_date, now());
@@ -475,6 +492,12 @@ class TradeController extends Controller
                     : false,
                 'peak_since_entry' => $peakForSl,
                 'trailing_sl' => $trailingSl,
+                'stop_label' => match (true) {
+                    $mark === null => 'Jarak ke Trailing Stop',
+                    $mark['exit'] !== null => 'Titik jual tercapai '.substr($mark['exit']['time'], 11, 5).', level',
+                    default => 'Jarak ke Level Jual',
+                },
+                'has_time_target' => $mark === null,
                 'distance_to_sl_pct' => $distanceToSlPct,
                 'status' => $status,
                 'trading_days_held' => $tradingDaysHeld,

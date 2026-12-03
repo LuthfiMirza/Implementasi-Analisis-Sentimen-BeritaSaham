@@ -4,7 +4,6 @@ namespace App\Services\Trading;
 
 use App\Models\ChartAnnotation;
 use App\Models\Trade;
-use App\Services\MarketData\YahooLiveBarsService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
@@ -23,17 +22,13 @@ class ForwardMarkAlertService
 {
     public const STATE_FILE = 'forward_marks/alerts.json';
 
-    public function __construct(
-        private readonly ChartTrailingStopService $trailing,
-        private readonly YahooLiveBarsService $live,
-    ) {}
+    public function __construct(private readonly ForwardMarkLevelService $levels) {}
 
     /** @return list<string> baris laporan */
     public function run(bool $dryRun = false): array
     {
         $state = json_decode((string) Storage::disk('local')->get(self::STATE_FILE), true) ?: [];
         $lines = [];
-        $L = ChartTrailingStopService::LOCKED_RULE;
         $today = Carbon::now('Asia/Jakarta')->toDateString();
 
         $marks = ChartAnnotation::where('kind', 'buy')->whereDate('bar_date', '>', ChartTrailingStopService::LOCK_DATE)
@@ -54,9 +49,7 @@ class ForwardMarkAlertService
                 continue;
             }
 
-            $feeds = ['5m' => $this->live->fetch($a->stock_code, '5m'), '15m' => $this->live->fetch($a->stock_code, '15m')];
-            $sim = $this->trailing->withLiveBars($a->stock_code, array_map(fn (array $f) => $f['bars'], $feeds))
-                ->simulate($a->stock_code, $date, $time, $price, $L['pct'], $L['trigger'], $L['tight_after'], $L['tight_pct']);
+            ['sim' => $sim, 'live_ok' => $liveOk] = $this->levels->simulate($a->stock_code, $date, $time, $price, true);
 
             if ($sim === null) {
                 $lines[] = "{$label}: belum ada data harga, dilewati.";
@@ -64,7 +57,7 @@ class ForwardMarkAlertService
                 continue;
             }
 
-            $liveNote = $feeds['5m']['ok'] ? '' : ' [data live gagal diambil, hanya arsip]';
+            $liveNote = $liveOk ? '' : ' [data live gagal diambil, hanya arsip]';
             $exit = $sim['exit'];
             $lines[] = sprintf('%s: beli %s (%s) | puncak %s | %s%s', $label, $this->num($price), $date, $this->num($sim['peak']['price']),
                 $exit ? 'titik jual '.$this->num($exit['price']).' pada '.$exit['time']
