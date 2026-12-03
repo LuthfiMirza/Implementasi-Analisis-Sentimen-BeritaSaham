@@ -19,6 +19,17 @@ function tradeDetailChart(cfg) {
   let patternLines = [];
   let shapeSeries = [];
   let shapeChart = null;
+  // Garis stop per tanda Beli dipakai ulang. Series TIDAK boleh disimpan di state Alpine: lewat proxy,
+  // library tidak mengenalinya saat removeSeries sehingga garis lama menumpuk tiap penyegaran.
+  let trailLines = new Map(); // id tanda -> { series, sig }
+  let trailChart = null;
+  let trailBusy = false;
+  let trailAgain = false;
+  let trailBody = '';
+  let lastLiveAt = 0;
+  const valueMaps = new WeakMap(); // array indikator -> Map(waktu -> nilai)
+  // Objek chart/series jangan dibungkus proxy reaktif Alpine
+  const unwrapped = (o) => Object.defineProperty(o, '__v_skip', { value: true });
 
   return {
     tradeId: cfg.tradeId ?? null,
@@ -67,7 +78,6 @@ function tradeDetailChart(cfg) {
     lockedResults: {},
     lockedRule: cfg.lockedRule || null,
     focusBuyId: null,
-    trailSeries: [],
     rulerTip: null,
     csrf: cfg.csrf,
     annotateMode: null,
@@ -221,7 +231,8 @@ function tradeDetailChart(cfg) {
         if (!this.liveAllowed) return;
         this.pollLive(true);
         this.pollTimer = setInterval(() => this.pollLive(false), 30000);
-        document.addEventListener('visibilitychange', () => { if (!document.hidden) this.pollLive(false); });
+        // pindah-pindah tab tidak boleh memicu unduhan beruntun
+        document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastLiveAt > 15000) this.pollLive(false); });
       });
     },
 
@@ -260,6 +271,7 @@ function tradeDetailChart(cfg) {
     async refreshLive() {
       if (this.liveBusy || this.loading || this.posDrag) return;
       this.liveBusy = true;
+      lastLiveAt = Date.now();
       const tf = this.timeframe;
       try {
         const res = await fetch(this.chartUrl(tf), { headers: { 'Accept': 'application/json' } });
@@ -510,12 +522,12 @@ function tradeDetailChart(cfg) {
         this.candleIndex = new Map(candles.map((c, i) => [String(c.time), i]));
 
         // 1. Panel harga
-        this.mainChart = LC.createChart(mainEl, { ...baseOptions, width, height: this.mainHeight });
-        this.candleSeries = this.mainChart.addCandlestickSeries({
+        this.mainChart = unwrapped(LC.createChart(mainEl, { ...baseOptions, width, height: this.mainHeight }));
+        this.candleSeries = unwrapped(this.mainChart.addCandlestickSeries({
           upColor: '#10b981', downColor: '#f43f5e', borderVisible: false,
           wickUpColor: '#10b981', wickDownColor: '#f43f5e',
           priceLineVisible: false,
-        });
+        }));
         this.candleSeries.priceScale().applyOptions({
           scaleMargins: { top: 0.06, bottom: this.indicators.volume ? 0.24 : 0.06 },
         });
@@ -565,11 +577,11 @@ function tradeDetailChart(cfg) {
 
         // 2. Panel RSI (skala dikunci 0-100)
         if (this.indicators.rsi && rsiEl) {
-          this.rsiChart = LC.createChart(rsiEl, { ...baseOptions, width, height: 120 });
-          this.rsiSeries = this.rsiChart.addLineSeries({
+          this.rsiChart = unwrapped(LC.createChart(rsiEl, { ...baseOptions, width, height: 120 }));
+          this.rsiSeries = unwrapped(this.rsiChart.addLineSeries({
             color: '#a78bfa', lineWidth: 2, priceLineVisible: false, lastValueVisible: true,
             autoscaleInfoProvider: () => ({ priceRange: { minValue: 0, maxValue: 100 } }),
-          });
+          }));
           this.rsiSeries.priceScale().applyOptions({ scaleMargins: { top: 0.08, bottom: 0.08 } });
           this.rsiSeries.setData(this.padToCandles(this.payload.rsi14));
           feeds.push([this.rsiSeries, () => this.padToCandles(this.payload.rsi14)]);
@@ -580,10 +592,10 @@ function tradeDetailChart(cfg) {
 
         // 3. Panel MACD
         if (this.indicators.macd && macdEl) {
-          this.macdChart = LC.createChart(macdEl, { ...baseOptions, width, height: 120 });
+          this.macdChart = unwrapped(LC.createChart(macdEl, { ...baseOptions, width, height: 120 }));
           const hist = this.macdChart.addHistogramSeries({ priceLineVisible: false, lastValueVisible: false });
           hist.setData(this.padToCandles(this.payload.macd?.histogram));
-          this.macdLineSeries = this.macdChart.addLineSeries({ color: '#38bdf8', lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false });
+          this.macdLineSeries = unwrapped(this.macdChart.addLineSeries({ color: '#38bdf8', lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false }));
           this.macdLineSeries.setData(this.padToCandles(this.payload.macd?.macd));
           const sig = this.macdChart.addLineSeries({ color: '#fb923c', lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false });
           sig.setData(this.padToCandles(this.payload.macd?.signal));
@@ -726,22 +738,31 @@ function tradeDetailChart(cfg) {
 
     annoKey(a) { return (a.bar_time || (a.bar_date + ' 99:99:99')) + '#' + String(a.id).padStart(9, '0'); },
 
-    // Cari candle di timeframe saat ini untuk sebuah tanda
+    // Cari candle di timeframe saat ini untuk sebuah tanda. Dipanggil puluhan kali per gambar ulang, jadi
+    // dicari dengan belah dua pada array asli (tanpa proxy), bukan menelusuri semua candle.
     annotationCandleTime(a) {
-      const candles = this.payload.candles || [];
+      const candles = Alpine.raw(this.payload).candles || [];
       if (!candles.length) return null;
+      // indeks candle pertama yang memenuhi isPast (candle terurut waktu)
+      const firstWhere = (isPast) => {
+        let lo = 0, hi = candles.length;
+        while (lo < hi) { const mid = (lo + hi) >> 1; if (isPast(candles[mid])) hi = mid; else lo = mid + 1; }
+        return lo;
+      };
       if (typeof candles[0].time === 'number') {
+        const dayStart = Date.UTC(+a.bar_date.slice(0, 4), +a.bar_date.slice(5, 7) - 1, +a.bar_date.slice(8, 10)) / 1000;
+        const dayEnd = dayStart + 86400;
         const target = a.bar_time
           ? Date.UTC(+a.bar_time.slice(0, 4), +a.bar_time.slice(5, 7) - 1, +a.bar_time.slice(8, 10), +a.bar_time.slice(11, 13), +a.bar_time.slice(14, 16)) / 1000
-          : Date.UTC(+a.bar_date.slice(0, 4), +a.bar_date.slice(5, 7) - 1, +a.bar_date.slice(8, 10), 23, 59) / 1000;
-        let best = null;
-        for (const c of candles) { if (c.time <= target && this.dateOf(c.time) === a.bar_date) best = c.time; }
-        if (best === null) { const f = candles.find((c) => this.dateOf(c.time) === a.bar_date); best = f ? f.time : null; }
-        return best;
+          : dayStart + 86340;
+        // candle terakhir pada hari itu sampai jam tanda; kalau tidak ada, candle pertama hari itu
+        const i = firstWhere((c) => c.time > target || c.time >= dayEnd) - 1;
+        if (i >= 0 && candles[i].time >= dayStart) return candles[i].time;
+        const f = firstWhere((c) => c.time >= dayStart);
+        return f < candles.length && candles[f].time < dayEnd ? candles[f].time : null;
       }
-      let best = null;
-      for (const c of candles) { if (String(c.time) <= a.bar_date) best = c.time; }
-      return best;
+      const i = firstWhere((c) => String(c.time) > a.bar_date) - 1;
+      return i >= 0 ? candles[i].time : null;
     },
 
     applyMarkers() {
@@ -842,8 +863,19 @@ function tradeDetailChart(cfg) {
       this.loadTrailing();
     },
 
+    // Satu permintaan saja dalam satu waktu; panggilan yang datang saat sibuk diulang sekali sesudahnya.
     async loadTrailing() {
-      if (!this.annotations.some((a) => a.kind === 'buy')) { this.trailing = {}; this.applyMarkers(); return; }
+      if (!this.annotations.some((a) => a.kind === 'buy')) { this.trailing = {}; trailBody = ''; this.applyMarkers(); return; }
+      if (trailBusy) { trailAgain = true; return; }
+      trailBusy = true;
+      try {
+        do { trailAgain = false; await this.fetchTrailing(); } while (trailAgain);
+      } finally {
+        trailBusy = false;
+      }
+    },
+
+    async fetchTrailing() {
       try {
         let q = `code=${encodeURIComponent(this.ticker)}&pct=${encodeURIComponent(this.trailPct)}&trigger=${this.trailTrigger}`;
         if (this.trailTiered) q += `&tight_after=${encodeURIComponent(this.tightAfter)}&tight_pct=${encodeURIComponent(this.tightPct)}`;
@@ -855,7 +887,10 @@ function tradeDetailChart(cfg) {
         }
         const res = await fetch(`${this.trailingUrl}?${q}`, { headers: { 'Accept': 'application/json' } });
         if (!res.ok) return;
-        const data = await res.json();
+        const body = await res.text();
+        if (body === trailBody) return; // hasil sama: tidak perlu menggambar ulang
+        const data = JSON.parse(body);
+        trailBody = body;
         this.trailing = data.results || {};
         this.lockedResults = data.locked || {};
         this.lockedRule = data.locked_rule || null;
@@ -973,17 +1008,15 @@ function tradeDetailChart(cfg) {
 
     candleKey(c) { const i = this.candleBarInfo(c); return i.time || i.date; },
 
-    // Garis stop trailing bertangga untuk tiap tanda Beli
+    // Garis stop trailing bertangga untuk tiap tanda Beli. Hanya garis yang datanya berubah yang digambar ulang.
     drawTrailLines() {
       const chart = this.mainChart ? Alpine.raw(this.mainChart) : null;
-      if (this._trailChart && this._trailChart === chart) {
-        for (const sr of this.trailSeries) { try { chart.removeSeries(sr); } catch (e) {} }
-      }
-      this.trailSeries = [];
-      this._trailChart = chart;
-      if (!chart || !this.payload?.candles?.length) return;
-      const candles = this.payload.candles;
-      for (const a of this.annotations) {
+      if (trailChart !== chart) { trailLines = new Map(); trailChart = chart; } // chart lama sudah dibuang beserta garisnya
+      if (!chart) return;
+      const candles = Alpine.raw(this.payload)?.candles || [];
+      const keys = candles.map((c) => this.candleKey(c)); // sekali untuk semua garis
+      const seen = new Set();
+      for (const a of candles.length ? this.annotations : []) {
         if (this.focusBuyId && this.focusBuyId !== a.id) continue;
         const r = a.kind === 'buy' ? this.trailing[a.id] : null;
         if (!r || !r.path?.length) continue;
@@ -996,18 +1029,29 @@ function tradeDetailChart(cfg) {
           const k = et === null ? undefined : this.candleIndex.get(String(et));
           if (k !== undefined) ei = Math.max(si, k);
         }
+        const path = Alpine.raw(r).path;
         const data = [];
         let pi = -1;
         for (let k = si; k <= ei; k++) {
-          const nextKey = k + 1 < candles.length ? this.candleKey(candles[k + 1]) : '9999';
-          while (pi + 1 < r.path.length && r.path[pi + 1].t < nextKey) pi++;
-          if (pi >= 0) data.push({ time: candles[k].time, value: r.path[pi].stop });
+          const nextKey = k + 1 < candles.length ? keys[k + 1] : '9999';
+          while (pi + 1 < path.length && path[pi + 1].t < nextKey) pi++;
+          if (pi >= 0) data.push({ time: candles[k].time, value: path[pi].stop });
         }
         if (!data.length) continue;
-        const sr = chart.addLineSeries({ color: '#fb923c', lineWidth: 1, lineStyle: 2, lineType: 1,
-          priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
-        sr.setData(data);
-        this.trailSeries.push(sr);
+        seen.add(a.id);
+        const sig = JSON.stringify(data);
+        let line = trailLines.get(a.id);
+        if (line && line.sig === sig) continue;
+        if (!line) {
+          line = { series: chart.addLineSeries({ color: '#fb923c', lineWidth: 1, lineStyle: 2, lineType: 1,
+            priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }) };
+          trailLines.set(a.id, line);
+        }
+        line.series.setData(data);
+        line.sig = sig;
+      }
+      for (const [id, line] of trailLines) {
+        if (!seen.has(id)) { chart.removeSeries(line.series); trailLines.delete(id); }
       }
     },
 
@@ -1443,7 +1487,13 @@ function tradeDetailChart(cfg) {
       if (i === undefined) { this.hover = null; return; }
       const c = this.payload.candles[i];
       const prev = i > 0 ? this.payload.candles[i - 1] : null;
-      const find = (arr) => { const p = (arr || []).find((x) => String(x.time) === key); return p ? Number(p.value) : null; };
+      const find = (arr) => {
+        if (!arr) return null;
+        const list = Alpine.raw(arr);
+        let map = valueMaps.get(list);
+        if (!map) { map = new Map(list.map((x) => [String(x.time), x.value])); valueMaps.set(list, map); }
+        return map.has(key) ? Number(map.get(key)) : null;
+      };
       this.hover = {
         time: this.formatTime(c.time),
         open: c.open, high: c.high, low: c.low, close: c.close,

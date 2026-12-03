@@ -78,6 +78,9 @@ class PatternLabController extends Controller
 
         $buys = [];
         $positions = [];
+        foreach ($all->groupBy('stock_code') as $code => $marks) {
+            $this->trailing->preload((string) $code, $marks->min(fn (ChartAnnotation $a) => $a->bar_date->format('Y-m-d')));
+        }
         foreach ($all as $a) {
             $date = $a->bar_date->format('Y-m-d');
             $time = $a->bar_time?->format('Y-m-d H:i:s');

@@ -207,6 +207,38 @@ class ChartTrailingStopTest extends TestCase
         $this->assertSame('tp', $json['results'][$box->id]['exit']['reason']);
     }
 
+    public function test_preload_gives_the_same_results_without_requerying_per_mark(): void
+    {
+        $stock = $this->seedStock('XPRE');
+        foreach ([['2026-11-02', 100, 102, 98, 100, 'test'], ['2026-11-03', 100, 120, 100, 118, 'test'], ['2026-11-04', 118, 118, 100, 101, 'test'],
+            ['2026-11-09', 101, 103, 90, 92, 'seed']] as [$d, $o, $h, $l, $c, $src]) {
+            StockPrice::create(['stock_id' => $stock->id, 'price_date' => $d, 'open' => $o, 'high' => $h, 'low' => $l, 'close' => $c, 'volume' => 1, 'source' => $src]);
+        }
+        $this->intraday('XPRE', [['2026-11-04 09:00:00', 100, 101, 99, 100], ['2026-11-04 09:05:00', 100, 110, 100, 109],
+            ['2026-11-05 09:00:00', 109, 109, 100, 101]]);
+        $this->intraday('XPRE', [['2026-11-03 09:00:00', 100, 112, 100, 111], ['2026-11-03 09:15:00', 111, 111, 104, 105]], '15m');
+        $live = ['5m' => ['2026-11-05 09:05:00' => ['open' => 101, 'high' => 115, 'low' => 101, 'close' => 114]]];
+        // 5m, 15m, harian, dan tanggal yang hanya punya baris seed
+        $marks = ['2026-11-04', '2026-11-03', '2026-11-02', '2026-11-05', '2026-11-09', '2026-11-20'];
+
+        $preloaded = new ChartTrailingStopService;
+        $preloaded->preload('xpre', '2026-11-02');
+        foreach ($marks as $date) {
+            $fresh = new ChartTrailingStopService;
+            $this->assertSame($fresh->simulate('XPRE', $date, null, 100, 5), $preloaded->simulate('XPRE', $date, null, 100, 5), $date);
+            $this->assertSame($fresh->withLiveBars('XPRE', $live)->simulate('XPRE', $date, null, 100, 5),
+                $preloaded->withLiveBars('XPRE', $live)->simulate('XPRE', $date, null, 100, 5), "$date live");
+        }
+
+        DB::enableQueryLog();
+        DB::flushQueryLog();
+        foreach (['2026-11-04', '2026-11-03', '2026-11-02'] as $date) {
+            $preloaded->simulate('XPRE', $date, null, 100, 2);
+        }
+        $this->assertSame([], DB::getQueryLog());
+        DB::disableQueryLog();
+    }
+
     public function test_falls_back_to_daily_when_no_intraday(): void
     {
         $stock = $this->seedStock('XDLY');

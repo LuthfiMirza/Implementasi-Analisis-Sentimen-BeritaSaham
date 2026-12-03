@@ -35,11 +35,34 @@ class ChartTrailingStopService
 
     public const LOCK_DATE = '2026-12-01';
 
+    /** Batas bar intraday yang dibaca untuk satu tanda. */
+    private const BAR_LIMIT = 30000;
+
     /** @var array<string, list<array{t: string, open: float, high: float, low: float, close: float}>> */
     private array $cache = [];
 
     /** @var array<string, array<string, array<string, array{open: float, high: float, low: float, close: float}>>> [kode][interval][waktu bar] */
     private array $liveBars = [];
+
+    /** @var array<string, array{from: string, bars: list<array{t: string, open: float, high: float, low: float, close: float}>}> arsip hasil preload(), kunci "KODE|interval" */
+    private array $archive = [];
+
+    /**
+     * Muat arsip satu saham sekali untuk banyak tanda (laman chart bisa punya puluhan tanda). Hasil simulasi sama
+     * persis dengan tanpa preload; yang hilang hanya query berulang per tanda.
+     */
+    public function preload(string $code, string $fromDate): void
+    {
+        $code = strtoupper($code);
+        foreach (['5m', '15m'] as $interval) {
+            $rows = $this->intradayRows($code, $interval, $fromDate);
+            // arsip yang terpotong batas tidak boleh dipakai ulang untuk tanda yang lebih baru
+            if (count($rows) < self::BAR_LIMIT) {
+                $this->archive["$code|$interval"] = ['from' => $fromDate, 'bars' => $this->normalize($rows)];
+            }
+        }
+        $this->archive["$code|1d"] = ['from' => $fromDate, 'bars' => $this->queryDaily($code, $fromDate)];
+    }
 
     /**
      * Salinan yang ikut memakai bar berjalan (belum diarsipkan), mis. dari YahooLiveBarsService. Hanya untuk
@@ -303,12 +326,30 @@ class ChartTrailingStopService
         if (isset($this->cache[$key])) {
             return $this->cache[$key];
         }
-        $rows = Schema::hasTable('intraday_prices')
-            ? DB::table('intraday_prices')->where('stock_code', $code)->where('interval', $interval)
-                ->where('bar_time', '>=', $fromDate.' 00:00:00')->orderBy('bar_time')->limit(30000)
-                ->get(['bar_time', 'open', 'high', 'low', 'close'])
-            : [];
+        $bars = $this->fromArchive("$code|$interval", $fromDate, $fromDate.' 00:00:00')
+            ?? $this->normalize($this->intradayRows($code, $interval, $fromDate));
 
+        return $this->cache[$key] = $this->mergeLive($bars, $code, $interval, $fromDate);
+    }
+
+    /** @return list<object> */
+    private function intradayRows(string $code, string $interval, string $fromDate): array
+    {
+        if (! Schema::hasTable('intraday_prices')) {
+            return [];
+        }
+
+        return DB::table('intraday_prices')->where('stock_code', $code)->where('interval', $interval)
+            ->where('bar_time', '>=', $fromDate.' 00:00:00')->orderBy('bar_time')->limit(self::BAR_LIMIT)
+            ->get(['bar_time', 'open', 'high', 'low', 'close'])->all();
+    }
+
+    /**
+     * @param  list<object>  $rows
+     * @return list<array{t: string, open: float, high: float, low: float, close: float}>
+     */
+    private function normalize(array $rows): array
+    {
         $out = [];
         foreach ($rows as $r) {
             $c = (float) $r->close;
@@ -320,7 +361,33 @@ class ChartTrailingStopService
                 'high' => max((float) $r->high, $o, $c), 'low' => min((float) ($r->low ?: $c), $o, $c), 'close' => $c];
         }
 
-        return $this->cache[$key] = $this->mergeLive($out, $code, $interval, $fromDate);
+        return $out;
+    }
+
+    /**
+     * Potongan arsip preload mulai $floor, atau null bila arsipnya tidak mencakup tanggal itu.
+     *
+     * @return list<array{t: string, open: float, high: float, low: float, close: float}>|null
+     */
+    private function fromArchive(string $key, string $fromDate, string $floor): ?array
+    {
+        $archive = $this->archive[$key] ?? null;
+        if ($archive === null || $fromDate < $archive['from']) {
+            return null;
+        }
+        $bars = $archive['bars'];
+        $lo = 0;
+        $hi = count($bars);
+        while ($lo < $hi) {
+            $mid = ($lo + $hi) >> 1;
+            if ($bars[$mid]['t'] < $floor) {
+                $lo = $mid + 1;
+            } else {
+                $hi = $mid;
+            }
+        }
+
+        return array_slice($bars, $lo);
     }
 
     /**
@@ -357,6 +424,15 @@ class ChartTrailingStopService
 
     /** @return list<array{t: string, open: float, high: float, low: float, close: float}> */
     private function dailyFrom(string $code, string $fromDate): array
+    {
+        $bars = $this->fromArchive("$code|1d", $fromDate, $fromDate);
+
+        // potongan kosong ditanyakan langsung: canonicalize() memakai baris seed hanya bila tidak ada data lain
+        return $bars === null || $bars === [] ? $this->queryDaily($code, $fromDate) : $bars;
+    }
+
+    /** @return list<array{t: string, open: float, high: float, low: float, close: float}> */
+    private function queryDaily(string $code, string $fromDate): array
     {
         $stock = Stock::where('code', $code)->first();
         if (! $stock) {

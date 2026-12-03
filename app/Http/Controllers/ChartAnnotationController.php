@@ -59,14 +59,21 @@ class ChartAnnotationController extends Controller
         $L = ChartTrailingStopService::LOCKED_RULE;
         $results = [];
         $locked = [];
+        if ($buys->isNotEmpty()) {
+            $svc->preload($code, $buys->min(fn (ChartAnnotation $a) => $a->bar_date->format('Y-m-d')));
+        }
+        $liveSim = null;
         foreach ($buys as $a) {
             $date = $a->bar_date->format('Y-m-d');
             $time = $a->bar_time?->format('Y-m-d H:i:s');
             // mode live: hanya tanda uji maju yang ikut bar Yahoo berjalan (tanda lama dihitung dari arsip saja)
             $sim = $svc;
             if ($live && $a->isForward()) {
-                $yahoo = app(YahooLiveBarsService::class);
-                $sim = $svc->withLiveBars($code, ['5m' => $yahoo->fetch($code, '5m')['bars'], '15m' => $yahoo->fetch($code, '15m')['bars']]);
+                if ($liveSim === null) {
+                    $yahoo = app(YahooLiveBarsService::class);
+                    $liveSim = $svc->withLiveBars($code, ['5m' => $yahoo->fetch($code, '5m')['bars'], '15m' => $yahoo->fetch($code, '15m')['bars']]);
+                }
+                $sim = $liveSim;
             }
             $results[$a->id] = $sim->simulate($code, $date, $time, (float) $a->price, (float) $data['pct'], $data['trigger'] ?? 'low', $tightAfter, $tightPct, $activateAt, $preSl, $breakeven);
             $locked[$a->id] = $sim->simulate($code, $date, $time, (float) $a->price, $L['pct'], $L['trigger'], $L['tight_after'], $L['tight_pct']);
@@ -88,6 +95,9 @@ class ChartAnnotationController extends Controller
         $rows = ChartAnnotation::where('user_id', auth()->id())->where('stock_code', $code)->where('kind', 'position')->get();
 
         $results = [];
+        if ($rows->isNotEmpty()) {
+            $svc->preload($code, $rows->min(fn (ChartAnnotation $a) => $a->bar_date->format('Y-m-d')));
+        }
         foreach ($rows as $a) {
             $m = (array) $a->meta;
             $results[$a->id] = $svc->simulatePosition($code, $a->bar_date->format('Y-m-d'), $a->bar_time?->format('Y-m-d H:i:s'),

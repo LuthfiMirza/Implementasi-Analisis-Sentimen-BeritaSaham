@@ -570,3 +570,26 @@ Selisih per sinyal positif tetapi t bulanan negatif: hanya 30 dari 60 bulan yang
 Per pemicu (hanya keterangan, tidak boleh dipakai memilih): tembus resisten −0,63; double bottom +0,91 (t 0,51); segitiga naik −0,26; bendera naik +2,81 (n 121, t 1,42).
 Kesimpulan: tidak diuji maju, tidak dijadikan sinyal, aturan tidak disetel ulang pada data ini.
 
+
+## Fase OPT1 — Web terasa berat saat main chart (3 Des 2026)
+
+Keluhan user: chart tidak mulus. Diukur dulu di `/pola/DEWA` (45 tanda Beli), lalu diperbaiki.
+
+**Penyebab**
+1. **Garis stop trailing menumpuk (bug).** Series garis disimpan di state Alpine, sehingga `removeSeries()` menerima proxy, melempar "Value is undefined", dan errornya ditelan `try/catch`. Tiap gambar ulang (tiap 30 detik saat live, dua kali) menambah ±45 garis tanpa membuang yang lama. Efek samping: garis lama tetap tampil setelah pengaturan jual diubah atau satu tanda difokuskan.
+2. **`/chart-annotations/trailing` lambat:** tiap tanda memuat ulang bar 5m, 15m, dan harian.
+3. Permintaan trailing bisa berjalan bersamaan dan saling menumpuk; pindah tab memicu unduh ulang.
+4. Pencarian candle per tanda dan nilai hover menelusuri seluruh array.
+
+**Perbaikan:** garis disimpan di luar Alpine dan hanya digambar ulang bila datanya berubah; objek chart tidak lagi diproxy; `ChartTrailingStopService::preload()` memuat arsip sekali per saham (dipakai endpoint trailing, posisi, dan jurnal `/pola`); satu permintaan trailing dalam satu waktu; jeda 15 detik untuk unduh ulang karena pindah tab; belah dua + Map untuk pencarian.
+
+| Diukur | Sebelum | Sesudah |
+|---|---|---|
+| Gambar ulang tanda & garis di browser | 1.114–2.807 ms, makin lama makin berat | 3–13 ms |
+| `/chart-annotations/trailing` DEWA | 3.588 ms, 215 query | 196 ms, 7 query (live: 103 ms) |
+| Laman `/pola` | 7.463 ms, 599 query | 562–729 ms, 36–39 query |
+
+**Cek kesamaan:** 786 simulasi (semua tanda, arsip dan bar live, 3 variasi aturan) identik dengan kode lama; 2.225 pencarian candle di 5 timeframe identik; aturan terkunci tidak berubah. 721 tes lulus.
+**Belum diukur:** kemulusan geser/zoom (tab pratinjau tersembunyi, animasi tidak jalan).
+
+**Laman lain yang berat (sekali ukur lewat CLI, belum diubah):** `/evaluasi` 457 detik (2.656 query, HTML 1 MB); `/trades/radar` 18 lalu 7 detik (±350 query); `/analytics` 11 lalu 7 detik; `/backtest` 42 detik pertama kali lalu 0,1 detik.
