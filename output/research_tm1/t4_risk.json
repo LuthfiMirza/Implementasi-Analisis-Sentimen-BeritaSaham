@@ -1,0 +1,434 @@
+{
+  "S1": {
+    "nama": "GABUNGAN",
+    "universe": "luas",
+    "n_trade": 5570,
+    "A_semua_trade": {
+      "akhir_median": 41299.71092009853,
+      "akhir_p5": 35380.43945131873,
+      "akhir_p95": 49990.492699721224,
+      "peluang_rugi": 1.0,
+      "dd_median": -0.9978511269754211,
+      "dd_p95": -0.9982091322787945,
+      "beruntun_median": 13.0,
+      "beruntun_p95": 18.0,
+      "peluang_pernah_di_bawah_50": 1.0
+    },
+    "B_100_trade": {
+      "akhir_median": 13334215.194583066,
+      "akhir_p5": 10150094.656661607,
+      "akhir_p95": 17802477.542878672,
+      "peluang_rugi": 0.9551,
+      "dd_median": -0.30658490749939343,
+      "dd_p95": -0.45512789946818344,
+      "beruntun_median": 7.0,
+      "beruntun_p95": 12.0,
+      "peluang_pernah_di_bawah_50": 0.0104
+    }
+  },
+  "S1_asal": {
+    "nama": "GABUNGAN",
+    "universe": "asal",
+    "n_trade": 1401,
+    "A_semua_trade": {
+      "akhir_median": 1851094.2186705545,
+      "akhir_p5": 1715053.7194990544,
+      "akhir_p95": 2005466.9866365127,
+      "peluang_rugi": 1.0,
+      "dd_median": -0.909488288156959,
+      "dd_p95": -0.9282582764092728,
+      "beruntun_median": 10.0,
+      "beruntun_p95": 14.0,
+      "peluang_pernah_di_bawah_50": 1.0
+    },
+    "B_100_trade": {
+      "akhir_median": 15115986.541561497,
+      "akhir_p5": 11460539.907754913,
+      "akhir_p95": 20119687.479308177,
+      "peluang_rugi": 0.8463,
+      "dd_median": -0.23777222970904643,
+      "dd_p95": -0.39294101328421815,
+      "beruntun_median": 6.0,
+      "beruntun_p95": 10.0,
+      "peluang_pernah_di_bawah_50": 0.0013
+    }
+  },
+  "S2": {
+    "nama": "MOMENTUM",
+    "universe": "luas",
+    "n_trade": 4863,
+    "A_semua_trade": {
+      "akhir_median": 480024.230347499,
+      "akhir_p5": 335277.36964022485,
+      "akhir_p95": 679714.7288460635,
+      "peluang_rugi": 1.0,
+      "dd_median": -0.9783510827312727,
+      "dd_p95": -0.985566311493829,
+      "beruntun_median": 13.0,
+      "beruntun_p95": 17.0,
+      "peluang_pernah_di_bawah_50": 1.0
+    },
+    "B_100_trade": {
+      "akhir_median": 15565559.345758617,
+      "akhir_p5": 12084769.120363606,
+      "akhir_p95": 20761137.947709706,
+      "peluang_rugi": 0.8065,
+      "dd_median": -0.21472387026734274,
+      "dd_p95": -0.3586478019296489,
+      "beruntun_median": 7.0,
+      "beruntun_p95": 11.0,
+      "peluang_pernah_di_bawah_50": 0.0002
+    }
+  },
+  "S2_asal": {
+    "nama": "MOMENTUM",
+    "universe": "asal",
+    "n_trade": 523,
+    "A_semua_trade": {
+      "akhir_median": 31948853.510936007,
+      "akhir_p5": 31797988.840211727,
+      "akhir_p95": 32112214.6429015,
+      "peluang_rugi": 0.0,
+      "dd_median": -0.2549885871150796,
+      "dd_p95": -0.37062953512185515,
+      "beruntun_median": 8.0,
+      "beruntun_p95": 12.0,
+      "peluang_pernah_di_bawah_50": 0.0
+    },
+    "B_100_trade": {
+      "akhir_median": 19991245.844312504,
+      "akhir_p5": 14873685.334062707,
+      "akhir_p95": 27759621.611753695,
+      "peluang_rugi": 0.287,
+      "dd_median": -0.13756536172208328,
+      "dd_p95": -0.2593540479591488,
+      "beruntun_median": 6.0,
+      "beruntun_p95": 9.0,
+      "peluang_pernah_di_bawah_50": 0.0
+    }
+  },
+  "S3": {
+    "nama": "BOTTOM_REBOUND",
+    "universe": "luas",
+    "n_trade": 3290,
+    "A_semua_trade": {
+      "akhir_median": 320449.83490017493,
+      "akhir_p5": 250100.68835760778,
+      "akhir_p95": 414837.2611723076,
+      "peluang_rugi": 1.0,
+      "dd_median": -0.9839783928350657,
+      "dd_p95": -0.9885031482109051,
+      "beruntun_median": 13.0,
+      "beruntun_p95": 17.0,
+      "peluang_pernah_di_bawah_50": 1.0
+    },
+    "B_100_trade": {
+      "akhir_median": 14448830.1492927,
+      "akhir_p5": 11462554.377990738,
+      "akhir_p95": 19592594.858453386,
+      "peluang_rugi": 0.9079,
+      "dd_median": -0.2457254625000676,
+      "dd_p95": -0.3823319136534042,
+      "beruntun_median": 7.0,
+      "beruntun_p95": 12.0,
+      "peluang_pernah_di_bawah_50": 0.0002
+    }
+  },
+  "S3_asal": {
+    "nama": "BOTTOM_REBOUND",
+    "universe": "asal",
+    "n_trade": 178,
+    "A_semua_trade": {
+      "akhir_median": 16721915.096850013,
+      "akhir_p5": 16714589.511105012,
+      "akhir_p95": 16729335.023205016,
+      "peluang_rugi": 1.0,
+      "dd_median": -0.2069400256493631,
+      "dd_p95": -0.28771299560579017,
+      "beruntun_median": 7.0,
+      "beruntun_p95": 11.0,
+      "peluang_pernah_di_bawah_50": 0.0
+    },
+    "B_100_trade": {
+      "akhir_median": 17178960.501649998,
+      "akhir_p5": 13662056.621524999,
+      "akhir_p95": 22147086.172464993,
+      "peluang_rugi": 0.6185,
+      "dd_median": -0.15588646824304192,
+      "dd_p95": -0.2851374837480626,
+      "beruntun_median": 6.0,
+      "beruntun_p95": 10.0,
+      "peluang_pernah_di_bawah_50": 0.0
+    }
+  },
+  "S4": {
+    "nama": "TINS_BTT",
+    "universe": "luas",
+    "n_trade": 3523,
+    "A_semua_trade": {
+      "akhir_median": 155660.28336883883,
+      "akhir_p5": 125970.92515099976,
+      "akhir_p95": 195443.53708057993,
+      "peluang_rugi": 1.0,
+      "dd_median": -0.9918897440894371,
+      "dd_p95": -0.9935257278511381,
+      "beruntun_median": 14.0,
+      "beruntun_p95": 19.0,
+      "peluang_pernah_di_bawah_50": 1.0
+    },
+    "B_100_trade": {
+      "akhir_median": 13696340.338654086,
+      "akhir_p5": 10908006.297522971,
+      "akhir_p95": 17554299.533692196,
+      "peluang_rugi": 0.9652,
+      "dd_median": -0.27601031566776824,
+      "dd_p95": -0.40955312457785376,
+      "beruntun_median": 8.0,
+      "beruntun_p95": 13.0,
+      "peluang_pernah_di_bawah_50": 0.0016
+    }
+  },
+  "S4_asal": {
+    "nama": "TINS_BTT",
+    "universe": "asal",
+    "n_trade": 86,
+    "A_semua_trade": {
+      "akhir_median": 14828560.435250001,
+      "akhir_p5": 14782584.716650004,
+      "akhir_p95": 14874612.100350007,
+      "peluang_rugi": 1.0,
+      "dd_median": -0.20121462627324077,
+      "dd_p95": -0.24182275496779873,
+      "beruntun_median": 7.0,
+      "beruntun_p95": 12.0,
+      "peluang_pernah_di_bawah_50": 0.0
+    },
+    "B_100_trade": {
+      "akhir_median": 14360370.951500006,
+      "akhir_p5": 12011637.861975003,
+      "akhir_p95": 17358476.73142502,
+      "peluang_rugi": 0.9737,
+      "dd_median": -0.23118200467181732,
+      "dd_p95": -0.3462187364805549,
+      "beruntun_median": 8.0,
+      "beruntun_p95": 13.0,
+      "peluang_pernah_di_bawah_50": 0.0
+    }
+  },
+  "S5": {
+    "nama": "POLA_A",
+    "universe": "luas",
+    "n_trade": 459,
+    "A_semua_trade": {
+      "akhir_median": 7532247.370462327,
+      "akhir_p5": 6869798.494058944,
+      "akhir_p95": 7977877.438503166,
+      "peluang_rugi": 1.0,
+      "dd_median": -0.7924275879135992,
+      "dd_p95": -0.887197276171311,
+      "beruntun_median": 9.0,
+      "beruntun_p95": 13.0,
+      "peluang_pernah_di_bawah_50": 1.0
+    },
+    "B_100_trade": {
+      "akhir_median": 14955907.94307718,
+      "akhir_p5": 6634919.490771101,
+      "akhir_p95": 35187219.11457543,
+      "peluang_rugi": 0.645,
+      "dd_median": -0.45493114714192084,
+      "dd_p95": -0.6935381882179067,
+      "beruntun_median": 6.0,
+      "beruntun_p95": 10.0,
+      "peluang_pernah_di_bawah_50": 0.2419
+    }
+  },
+  "S6": {
+    "nama": "POLA_B",
+    "universe": "luas",
+    "n_trade": 1382,
+    "A_semua_trade": {
+      "akhir_median": 31744635.208906602,
+      "akhir_p5": 27443343.564833984,
+      "akhir_p95": 47558390.80886893,
+      "peluang_rugi": 0.0,
+      "dd_median": -0.8722368850079527,
+      "dd_p95": -0.9559721034644036,
+      "beruntun_median": 11.0,
+      "beruntun_p95": 16.0,
+      "peluang_pernah_di_bawah_50": 0.6634
+    },
+    "B_100_trade": {
+      "akhir_median": 18663324.78884483,
+      "akhir_p5": 7666972.145717812,
+      "akhir_p95": 49724299.85846651,
+      "peluang_rugi": 0.4762,
+      "dd_median": -0.4285827136896889,
+      "dd_p95": -0.6705297847322409,
+      "beruntun_median": 7.0,
+      "beruntun_p95": 11.0,
+      "peluang_pernah_di_bawah_50": 0.1658
+    }
+  },
+  "S8": {
+    "nama": "BREAKOUT_20D",
+    "universe": "luas",
+    "n_trade": 1560,
+    "A_semua_trade": {
+      "akhir_median": 32570338.96868802,
+      "akhir_p5": 30447207.159433033,
+      "akhir_p95": 37533360.76409314,
+      "peluang_rugi": 0.0,
+      "dd_median": -0.7028378393501734,
+      "dd_p95": -0.8444943674251968,
+      "beruntun_median": 12.0,
+      "beruntun_p95": 16.0,
+      "peluang_pernah_di_bawah_50": 0.3187
+    },
+    "B_100_trade": {
+      "akhir_median": 18671211.80855404,
+      "akhir_p5": 11001596.388467487,
+      "akhir_p95": 32926255.63823219,
+      "peluang_rugi": 0.4547,
+      "dd_median": -0.26776355994288936,
+      "dd_p95": -0.47243918307771954,
+      "beruntun_median": 7.0,
+      "beruntun_p95": 11.0,
+      "peluang_pernah_di_bawah_50": 0.0166
+    }
+  },
+  "S9": {
+    "nama": "BULL_FLAG",
+    "universe": "luas",
+    "n_trade": 807,
+    "A_semua_trade": {
+      "akhir_median": 3562573.9987796326,
+      "akhir_p5": 3022160.0316536054,
+      "akhir_p95": 4361931.50887432,
+      "peluang_rugi": 1.0,
+      "dd_median": -0.8611539048329759,
+      "dd_p95": -0.9144351674688233,
+      "beruntun_median": 12.0,
+      "beruntun_p95": 17.0,
+      "peluang_pernah_di_bawah_50": 1.0
+    },
+    "B_100_trade": {
+      "akhir_median": 14078091.353950951,
+      "akhir_p5": 8339138.365631276,
+      "akhir_p95": 24881274.71067067,
+      "peluang_rugi": 0.7638,
+      "dd_median": -0.37025972644614363,
+      "dd_p95": -0.581984392708882,
+      "beruntun_median": 8.0,
+      "beruntun_p95": 12.0,
+      "peluang_pernah_di_bawah_50": 0.1146
+    }
+  },
+  "S10": {
+    "nama": "RECLAIM_MA20",
+    "universe": "luas",
+    "n_trade": 1785,
+    "A_semua_trade": {
+      "akhir_median": 1605984.5269797328,
+      "akhir_p5": 1102162.8378825602,
+      "akhir_p95": 2446457.182423763,
+      "peluang_rugi": 1.0,
+      "dd_median": -0.9412644619313283,
+      "dd_p95": -0.9662293792805533,
+      "beruntun_median": 12.0,
+      "beruntun_p95": 17.0,
+      "peluang_pernah_di_bawah_50": 1.0
+    },
+    "B_100_trade": {
+      "akhir_median": 14402390.803774726,
+      "akhir_p5": 9098668.084201684,
+      "akhir_p95": 24038194.485894043,
+      "peluang_rugi": 0.7671,
+      "dd_median": -0.33414997269766744,
+      "dd_p95": -0.5341518808842115,
+      "beruntun_median": 7.0,
+      "beruntun_p95": 12.0,
+      "peluang_pernah_di_bawah_50": 0.0632
+    }
+  },
+  "S11": {
+    "nama": "OVERSOLD",
+    "universe": "luas",
+    "n_trade": 576,
+    "A_semua_trade": {
+      "akhir_median": 4608763.19384303,
+      "akhir_p5": 4233986.863953363,
+      "akhir_p95": 5017214.528884002,
+      "peluang_rugi": 1.0,
+      "dd_median": -0.8188168199484427,
+      "dd_p95": -0.8848038289202724,
+      "beruntun_median": 9.0,
+      "beruntun_p95": 13.0,
+      "peluang_pernah_di_bawah_50": 1.0
+    },
+    "B_100_trade": {
+      "akhir_median": 14129252.740167443,
+      "akhir_p5": 7848845.132908848,
+      "akhir_p95": 25605734.47710427,
+      "peluang_rugi": 0.7526,
+      "dd_median": -0.38609462245824067,
+      "dd_p95": -0.6089737081447215,
+      "beruntun_median": 6.0,
+      "beruntun_p95": 10.0,
+      "peluang_pernah_di_bawah_50": 0.1516
+    }
+  },
+  "S12": {
+    "nama": "OVERSOLD_BOUNCE",
+    "universe": "luas",
+    "n_trade": 527,
+    "A_semua_trade": {
+      "akhir_median": 1683645.1647575917,
+      "akhir_p5": 1441304.5164224058,
+      "akhir_p95": 1936689.8088296435,
+      "peluang_rugi": 1.0,
+      "dd_median": -0.9176019762475367,
+      "dd_p95": -0.9371049681511131,
+      "beruntun_median": 11.0,
+      "beruntun_p95": 17.0,
+      "peluang_pernah_di_bawah_50": 1.0
+    },
+    "B_100_trade": {
+      "akhir_median": 11108061.803298833,
+      "akhir_p5": 6785963.953633301,
+      "akhir_p95": 18844643.452936143,
+      "peluang_rugi": 0.9334,
+      "dd_median": -0.4542434155771737,
+      "dd_p95": -0.6476437295283997,
+      "beruntun_median": 8.0,
+      "beruntun_p95": 13.0,
+      "peluang_pernah_di_bawah_50": 0.2952
+    }
+  },
+  "S7": {
+    "nama": "KERANJANG_R6",
+    "universe": "portofolio",
+    "n_bulan": 54,
+    "A_semua_bulan": {
+      "akhir_median": 39291006.83330991,
+      "akhir_p5": 14008691.015359001,
+      "akhir_p95": 117535118.99719357,
+      "peluang_rugi": 0.1079,
+      "dd_median": -0.3374106588207991,
+      "dd_p95": -0.5908744508879736,
+      "beruntun_median": 2.0,
+      "beruntun_p95": 3.0,
+      "peluang_pernah_di_bawah_50": 0.0387
+    },
+    "B_12_bulan": {
+      "akhir_median": 20987657.08290734,
+      "akhir_p5": 13438576.94217545,
+      "akhir_p95": 36501344.36290555,
+      "peluang_rugi": 0.2965,
+      "dd_median": -0.10724613017644391,
+      "dd_p95": -0.3995252096433848,
+      "beruntun_median": 1.0,
+      "beruntun_p95": 2.0,
+      "peluang_pernah_di_bawah_50": 0.0058
+    }
+  }
+}

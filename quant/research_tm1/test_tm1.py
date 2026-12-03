@@ -143,3 +143,31 @@ def test_entry_lag_nol_hanya_geser_hari_beli():
     mask = np.zeros(len(g), bool); mask[30] = True
     tr, _ = E.ticker_trades("X", g, mask, ("hold", 10), entry_lag=0)
     assert tr[0]["entry"] == g.close[30] and tr[0]["exit"] == g.close[40]
+
+
+def test_risiko_urutan_dd_dan_beruntun():
+    import risk as K
+
+    idx = np.array([[0, 1, 2, 3]])
+    p = K.paths(idx, np.array([0.10, -0.10, -0.10, 0.20]), None)
+    assert p["final"][0] == pytest.approx(18e6 * 1.1 * 0.81 * 1.2)
+    assert p["max_dd"][0] == pytest.approx(0.81 - 1)
+    assert p["streak"][0] == 2
+
+
+def test_risiko_lot_acak_urutan_dan_seed():
+    import risk as K
+
+    net, entry = np.array([0.05, -0.03, 0.02, -0.04] * 5), np.full(20, 1000.0)
+    one = K.paths(np.array([[0]]), net, entry)  # 25% x 18jt = 45 lot @1000
+    assert one["final"][0] == pytest.approx(18e6 + 4500 * 1000 * 0.05)
+    mahal = K.paths(np.array([[0]]), net, np.full(20, 1e6))
+    assert mahal["final"][0] == 18e6  # lot tak terbeli
+    a = K.trade_profile(net, entry, n_sim=300)
+    assert a == K.trade_profile(net, entry, n_sim=300)
+    v = a["A_semua_trade"]  # urutan saja: modal akhir hampir sama
+    assert v["akhir_p95"] / v["akhir_p5"] - 1 < 0.01
+    idx = K.order_matrix(20, 20, False, 50, np.random.default_rng(1))
+    assert all(sorted(row) == list(range(20)) for row in idx.tolist())
+    blk = K.block_matrix(10, 7, 3, 5, np.random.default_rng(1))
+    assert blk.shape == (5, 7) and ((blk[:, 1] - blk[:, 0]) % 10 == 1).all()
