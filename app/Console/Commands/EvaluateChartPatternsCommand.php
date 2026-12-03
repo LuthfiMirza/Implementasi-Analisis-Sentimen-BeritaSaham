@@ -3,12 +3,13 @@
 namespace App\Console\Commands;
 
 use App\Services\Trading\ChartPatternDetector;
+use App\Services\Trading\ChartShapeDetector;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Apakah label "Pola" di chart lebih baik daripada beli acak? Detektor yang SAMA dengan chart dijalankan
+ * Apakah label "Pola" dan "Bentuk" di chart lebih baik daripada beli acak? Detektor yang SAMA dengan chart dijalankan
  * point-in-time pada arsip intraday. Beli di open candle berikutnya (hari yang sama), dilihat 4 candle
  * kemudian dan di penutupan hari itu, lalu dibandingkan dengan SEMUA saham layak yang "dibeli" pada tanggal
  * dan jam yang sama. t dihitung per tanggal (sinyal sehari saling berkorelasi).
@@ -25,7 +26,7 @@ class EvaluateChartPatternsCommand extends Command
 
     protected $description = 'Bandingkan hasil setelah tiap label pola otomatis dengan beli acak pada tanggal & jam yang sama';
 
-    public function handle(ChartPatternDetector $detector): int
+    public function handle(ChartPatternDetector $detector, ChartShapeDetector $shapes): int
     {
         $interval = $this->option('interval') === '5m' ? '5m' : '15m';
         $from = $this->option('from') ?: '0000-00-00';
@@ -62,7 +63,7 @@ class EvaluateChartPatternsCommand extends Command
                 $base[$key][2]++;
                 $dates[$bars[$i]['raw_date']] = true;
             }
-            foreach ($detector->events($bars) as $e) {
+            foreach ([...$detector->events($bars), ...$shapes->events($bars)] as $e) {
                 if (isset($forward[$e['i']]) && $bars[$e['i']]['raw_date'] >= $from) {
                     $signals[$e['code']][] = ['key' => $bars[$e['i']]['raw_time'], 'date' => $bars[$e['i']]['raw_date']] + $forward[$e['i']];
                 }
@@ -82,7 +83,7 @@ class EvaluateChartPatternsCommand extends Command
             'hari' => count($dates), 'saham' => $stocks, 'biaya_pct' => self::COST_PCT, 'pola' => [],
         ];
         $table = [];
-        foreach (ChartPatternDetector::PATTERNS as $code => [, $name, $side]) {
+        foreach (ChartPatternDetector::PATTERNS + ChartShapeDetector::NAMES as $code => [, $name, $side]) {
             if (empty($signals[$code])) {
                 continue;
             }

@@ -137,6 +137,7 @@ class TradeChartService
             'last_bar' => $lastBar,
             'live' => $this->liveMeta,
             'patterns' => app(ChartPatternDetector::class)->detect($bars, $tf),
+            'shapes' => app(ChartShapeDetector::class)->detect($bars, $tf),
         ];
     }
 

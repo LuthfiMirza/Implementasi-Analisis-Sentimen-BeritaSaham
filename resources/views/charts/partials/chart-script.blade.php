@@ -17,6 +17,8 @@ function tradeDetailChart(cfg) {
   let feeds = [];
   let priceLines = [];
   let patternLines = [];
+  let shapeSeries = [];
+  let shapeChart = null;
 
   return {
     tradeId: cfg.tradeId ?? null,
@@ -37,6 +39,7 @@ function tradeDetailChart(cfg) {
     stockMode: !!cfg.stockMode,
     activeRange: cfg.stockMode ? '3M' : 'trade',
     showPatterns: (() => { try { return localStorage.getItem('chart.patterns') === '1'; } catch (e) { return false; } })(),
+    showShapes: (() => { try { return localStorage.getItem('chart.shapes') === '1'; } catch (e) { return false; } })(),
     indicators: loadIndicators(),
     fullscreen: false,
     nativeFullscreen: false,
@@ -751,9 +754,10 @@ function tradeDetailChart(cfg) {
         mine.push({ time: x.time, position: 'aboveBar', color: '#fb923c', shape: 'arrowDown',
           text: 'TS ' + this.formatNum(x.price) + (x.n > 1 ? ' ×' + x.n : (this.focusBuyId ? ' (' + (x.pct >= 0 ? '+' : '') + x.pct.toFixed(1) + '%)' : '')) });
       }
-      const all = [...(this.baseMarkers || []), ...this.patternMarkers(), ...mine].sort((x, y) => (x.time < y.time ? -1 : x.time > y.time ? 1 : 0));
+      const all = [...(this.baseMarkers || []), ...this.patternMarkers(), ...this.shapeMarkers(), ...mine].sort((x, y) => (x.time < y.time ? -1 : x.time > y.time ? 1 : 0));
       this.candleSeries.setMarkers(all);
       this.drawTrailLines();
+      this.drawShapes();
       this.drawPositions();
     },
 
@@ -1471,6 +1475,58 @@ function tradeDetailChart(cfg) {
           axisLabelVisible: true, title: `${title} ×${level.touches}`,
         }));
       }
+    },
+
+    // ── Bentuk besar: double top/bottom, segitiga, bendera ────────────────────
+    toggleShapes() {
+      this.showShapes = !this.showShapes;
+      try { localStorage.setItem('chart.shapes', this.showShapes ? '1' : '0'); } catch (e) { /* opsional */ }
+      this.applyMarkers();
+    },
+
+    shapeColor(s) {
+      if (s.status !== 'sah') return '#c4b5fd';
+      return s.side === 'up' ? '#2dd4bf' : '#f472b6';
+    },
+
+    shapeMarkers() {
+      if (!this.showShapes) return [];
+      return (this.payload.shapes || []).map((s) => ({
+        time: s.time,
+        position: s.side === 'up' ? 'belowBar' : 'aboveBar',
+        color: this.shapeColor(s),
+        shape: s.side === 'up' ? 'arrowUp' : (s.side === 'down' ? 'arrowDown' : 'circle'),
+        text: s.short,
+      }));
+    },
+
+    drawShapes() {
+      const chart = this.mainChart ? Alpine.raw(this.mainChart) : null;
+      if (shapeChart && shapeChart === chart) {
+        for (const series of shapeSeries) { try { chart.removeSeries(series); } catch (e) {} }
+      }
+      shapeSeries = [];
+      shapeChart = chart;
+      if (!chart || !this.showShapes) return;
+      for (const s of (this.payload.shapes || [])) {
+        for (const points of s.lines) {
+          // library menolak dua titik di waktu yang sama
+          const data = points.filter((p, i) => i === 0 || p.time !== points[i - 1].time);
+          if (data.length < 2) continue;
+          const series = chart.addLineSeries({
+            color: this.shapeColor(s), lineWidth: 2,
+            lineStyle: s.status === 'sah' ? LightweightCharts.LineStyle.Solid : LightweightCharts.LineStyle.Dashed,
+            priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false,
+            autoscaleInfoProvider: () => null,
+          });
+          series.setData(data);
+          shapeSeries.push(series);
+        }
+      }
+    },
+
+    get listedShapes() {
+      return [...(this.payload.shapes || [])].reverse();
     },
 
     // 6 kejadian terbaru untuk daftar di bawah legenda

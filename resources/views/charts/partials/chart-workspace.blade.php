@@ -90,6 +90,12 @@
                 title="Pola candle, garis support/resisten, dan tanda tembus otomatis. Hanya keterangan, bukan sinyal.">
           <x-heroicon-o-eye class="w-3.5 h-3.5" /> Pola
         </button>
+        <button type="button" @click="toggleShapes()" :aria-pressed="showShapes ? 'true' : 'false'"
+                :class="showShapes ? 'bg-fuchsia-500/25 border-fuchsia-400 text-fuchsia-100' : 'border-slate-700 text-slate-400 hover:bg-slate-800'"
+                class="inline-flex items-center gap-1 px-2 py-1 rounded-md border font-semibold transition"
+                title="Gambar double top/bottom, segitiga, dan bendera otomatis. Hanya keterangan, bukan sinyal.">
+          <x-heroicon-o-presentation-chart-line class="w-3.5 h-3.5" /> Bentuk
+        </button>
         <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-orange-500/40 text-orange-200" title="Jual otomatis: jual saat harga turun X% dari puncak sejak tanda Beli (data 5 menit)">
           Jual otomatis: trailing
           <input type="number" min="0.5" max="50" step="0.5" x-model.number="trailPct" @change="setTrail()"
@@ -188,6 +194,20 @@
         <span x-show="!recentPatterns.length" class="text-slate-500">tidak ada pola pada candle yang terbaca</span>
       </div>
       <p class="text-slate-500">Hanya keterangan bentuk, bukan sinyal beli atau jual. Label muncul setelah candle selesai; candle yang terlalu sempit (di bawah 4 fraksi harga) tidak diberi label.</p>
+    </div>
+
+    {{-- Bentuk besar --}}
+    <div x-show="showShapes" x-cloak class="px-3 sm:px-4 py-2 border-b border-slate-800 bg-slate-900/60 text-[11px] text-slate-300 space-y-1">
+      <template x-for="s in listedShapes" :key="s.id">
+        <div class="flex flex-wrap items-center" style="column-gap:8px">
+          <span class="font-semibold" :style="'color:' + shapeColor(s)" x-text="s.name"></span>
+          <span x-text="s.status === 'sah' ? 'sah' : 'sedang terbentuk, bisa batal'"></span>
+          <span class="font-mono text-slate-400" x-text="patternWhen(s.at)"></span>
+          <span class="text-slate-400" x-text="s.note"></span>
+        </div>
+      </template>
+      <p x-show="!listedShapes.length" class="text-slate-500">Belum ada bentuk yang memenuhi aturan pada candle yang terbaca.</p>
+      <p class="text-slate-500">Garis penuh = sudah sah (candle ditutup menembus), garis putus = belum. Hanya keterangan bentuk, bukan sinyal beli atau jual.</p>
     </div>
 
     {{-- Legenda + info hover (OHLC, perubahan, volume, indikator, berita) --}}

@@ -1,6 +1,6 @@
 {
     "interval": "15m",
-    "dijalankan": "2026-12-03 12:30:40",
+    "dijalankan": "2026-12-03 12:40:41",
     "aturan_dikunci": "2026-12-03",
     "sejak": null,
     "periode": [
@@ -156,6 +156,132 @@
                 "naik_pct": 32.5,
                 "selisih_vs_acak_pct": -0.016,
                 "t_per_hari": -0.41
+            }
+        },
+        "double_top": {
+            "nama": "Double top",
+            "arah_buku": "down",
+            "n": 572,
+            "h4": {
+                "hari": 65,
+                "rata2_pct": -0.129,
+                "bersih_pct": -0.529,
+                "naik_pct": 35.3,
+                "selisih_vs_acak_pct": -0.043,
+                "t_per_hari": -1.28
+            },
+            "eod": {
+                "hari": 65,
+                "rata2_pct": -0.502,
+                "bersih_pct": -0.902,
+                "naik_pct": 35.1,
+                "selisih_vs_acak_pct": -0.163,
+                "t_per_hari": -2.09
+            }
+        },
+        "double_bottom": {
+            "nama": "Double bottom",
+            "arah_buku": "up",
+            "n": 538,
+            "h4": {
+                "hari": 64,
+                "rata2_pct": -0.071,
+                "bersih_pct": -0.471,
+                "naik_pct": 34,
+                "selisih_vs_acak_pct": -0.077,
+                "t_per_hari": 0.67
+            },
+            "eod": {
+                "hari": 64,
+                "rata2_pct": 0.124,
+                "bersih_pct": -0.276,
+                "naik_pct": 40,
+                "selisih_vs_acak_pct": 0.095,
+                "t_per_hari": 1.58
+            }
+        },
+        "triangle_up": {
+            "nama": "Segitiga tembus naik",
+            "arah_buku": "up",
+            "n": 897,
+            "h4": {
+                "hari": 66,
+                "rata2_pct": -0.029,
+                "bersih_pct": -0.429,
+                "naik_pct": 31.9,
+                "selisih_vs_acak_pct": 0.026,
+                "t_per_hari": 1
+            },
+            "eod": {
+                "hari": 66,
+                "rata2_pct": -0.059,
+                "bersih_pct": -0.459,
+                "naik_pct": 34.4,
+                "selisih_vs_acak_pct": -0.032,
+                "t_per_hari": -0.26
+            }
+        },
+        "triangle_down": {
+            "nama": "Segitiga tembus turun",
+            "arah_buku": "down",
+            "n": 806,
+            "h4": {
+                "hari": 66,
+                "rata2_pct": 0.024,
+                "bersih_pct": -0.376,
+                "naik_pct": 35.9,
+                "selisih_vs_acak_pct": 0.029,
+                "t_per_hari": 0.36
+            },
+            "eod": {
+                "hari": 66,
+                "rata2_pct": 0.117,
+                "bersih_pct": -0.283,
+                "naik_pct": 39.3,
+                "selisih_vs_acak_pct": 0.115,
+                "t_per_hari": 1.11
+            }
+        },
+        "bull_flag": {
+            "nama": "Bull flag",
+            "arah_buku": "up",
+            "n": 265,
+            "h4": {
+                "hari": 53,
+                "rata2_pct": 0.144,
+                "bersih_pct": -0.256,
+                "naik_pct": 40.4,
+                "selisih_vs_acak_pct": 0.061,
+                "t_per_hari": 0.36
+            },
+            "eod": {
+                "hari": 53,
+                "rata2_pct": 0.228,
+                "bersih_pct": -0.172,
+                "naik_pct": 44.2,
+                "selisih_vs_acak_pct": 0.078,
+                "t_per_hari": 0.62
+            }
+        },
+        "bear_flag": {
+            "nama": "Bear flag",
+            "arah_buku": "down",
+            "n": 327,
+            "h4": {
+                "hari": 50,
+                "rata2_pct": 0.274,
+                "bersih_pct": -0.126,
+                "naik_pct": 30.6,
+                "selisih_vs_acak_pct": 0.04,
+                "t_per_hari": 0.27
+            },
+            "eod": {
+                "hari": 50,
+                "rata2_pct": 0.894,
+                "bersih_pct": 0.494,
+                "naik_pct": 36.7,
+                "selisih_vs_acak_pct": 0.05,
+                "t_per_hari": 0.36
             }
         }
     }
