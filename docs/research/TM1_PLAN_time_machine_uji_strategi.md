@@ -453,3 +453,26 @@ urutan saja tidak ada artinya.
 6. **S7:** return bulanan dari kurva ekuitas T3, bootstrap blok 3 bulan berurutan (melingkar). Bulan
    sebelum investasi pertama (pemanasan MA200) dibuang. Horizon A = seluruh jumlah bulan, B = 12 bulan.
    Turun terdalam dihitung di titik akhir bulan, jadi **lebih dangkal** daripada harian.
+
+---
+
+## Amandemen terkunci TM1-A3 (3 Des 2026 — sebelum T5 dijalankan)
+
+Melengkapi hal yang tidak ditentukan §7 T5. Ditulis sebelum satu pun simulasi T5 dijalankan.
+
+1. **Data:** snapshot beku (§A1.1). Baris `volume = 0` (bukan hari transaksi) dibuang dulu, baru rasio
+   dihitung. Tidak ada pemotongan nilai ekstrem (dicek: tidak ada rasio close < 0,6 atau > 1,4).
+2. **Jendela:** N rasio harian terakhir sampai tanggal acuan (`asof`, ikut dihitung); N = 120/250/750.
+   Data setelah `asof` tidak boleh dipakai. Rasio tersedia < 60 → mesin menolak; < N → dipakai yang ada
+   dan ditandai.
+3. **Jalur:** blok 5 hari berurutan, awal blok acak seragam (tidak melingkar), disambung lalu dipotong
+   sepanjang maksimal hari; 10.000 jalur; seed `20261201`.
+4. **Harga beli** = titik awal jalur (dibeli di "close hari 0"); hari 0 tidak dicek.
+5. **Urutan dalam satu hari:** `open ≤ stop` → keluar di open; `open ≥ target` → keluar di open;
+   `low ≤ stop` → keluar di stop; `high ≥ target` → keluar di target; hari terakhir → keluar di close.
+6. **Biaya** 0,8% dipotong sekali. "Untung" = net > 0.
+7. **Kejadian nyata:** rencana yang sama dipasang di close setiap hari dalam jendela yang punya data
+   lengkap sepanjang maksimal hari sesudahnya (tumpang tindih, jadi jumlahnya bukan sampel bebas).
+8. **Kipas harga:** persentil 5/50/95 close per hari dari jalur **tanpa** stop/target.
+9. Tidak dimodelkan: fraksi harga, ARA/ARB, antrean, suspensi.
+10. Angka peluang T5 **belum boleh dipercaya** sebelum lolos T6.
