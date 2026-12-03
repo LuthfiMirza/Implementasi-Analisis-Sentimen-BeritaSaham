@@ -467,3 +467,10 @@ Log launchd/cron + `pmset -g log`: Mac (laptop, baterai) tidur 14:31→18:23 pad
 - Perbaikan: `own_exit_rule()` melewati POLA_* dan TANDA_MANUAL_MAJU (tanpa alert/flag/SYNC_ALERT_CLOSE); /status menampilkan aturannya, bukan level stop 2%; strategi tak dikenal tidak lagi dialihkan ke 'gabungan'.
 - Baru: `trades:alert-forward-marks` (tiap 15 menit 09:00-16:30) memakai `ChartTrailingStopService` + bar Yahoo berjalan (tertunda ~10 menit); maksimal 2 pesan per tanda (dirapatkan, titik jual); tidak menutup trade (penutupan tetap dari arsip). Pola sengaja tanpa alert jual.
 - Verifikasi: suite 694 lulus, 16 tes Python lulus, dry-run di data asli (DEWA 268: puncak 278, level jual 264). Belum terbukti: pengiriman Telegram nyata dari command baru (belum ada kondisi pemicu).
+
+### Fase ID1 — Backtest "target 3% per hari" dan tembus resisten, bar 5 menit (3 Des 2026, eksploratif) — NEGATIF
+- `quant/research_id1_intraday_target3.py` -> `output/research/id1/result.json`. 57 saham likuid (nilai harian >= Rp50 M), 2.067 saham-hari, 16 Sep–2 Des 2026 (55 hari, IHSG −15,9%: satu rezim turun). Entry open bar berikutnya +1 tick, TP +3% / tanpa stop, stop 2%, stop 3%, keluar hari itu; fee 0,4%.
+- Rata-rata net per trade (TP3 tanpa stop): beli 09:15 −1,22% (TP kena 22,6%); higher-low pagi −0,64%; tembus high pagi −0,37%; +volume −0,45%; tembus high 4 hari −0,80%; +volume −1,12%. Semua varian dan semua stop negatif; tanpa biaya hanya −0,44%..+0,37%.
+- Satu sinyal acak per hari, modal penuh, 55 hari: median modal 100 -> 50..62.
+- Setelah tembus high 4 hari: sempat +3% 22%; tutup balik di bawah resisten 46%. DEWA saja: 7 kejadian, 2 sempat +3%, 3 gagal (sampel kecil).
+- Keterbatasan: data pendek, bukan OOS, tanpa order book/running trade.
