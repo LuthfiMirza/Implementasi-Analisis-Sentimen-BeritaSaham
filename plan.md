@@ -493,3 +493,8 @@ Log launchd/cron + `pmset -g log`: Mac (laptop, baterai) tidur 14:31→18:23 pad
 - Uji `patterns:evaluate --interval=15m` (sama dengan PA1; angka PA1 tidak berubah). Bersih setelah 0,4% (4 candle / tutup hari): double top −0,53/−0,90 (n 572); double bottom −0,47/−0,28 (538); segitiga naik −0,43/−0,46 (897); segitiga turun −0,38/−0,28 (806); bull flag −0,26/−0,17 (265); bear flag −0,13/+0,49 (327).
 - Bear flag tutup hari +0,49% BUKAN keunggulan: selisih vs acak hanya +0,05% (t 0,36), artinya saham lain di jam yang sama juga naik. Double top tutup hari lebih buruk dari acak (t −2,09, searah buku), tetapi dari 26 perbandingan satu hasil seperti ini wajar karena kebetulan.
 - Keterbatasan sama dengan PA1: 67 hari, IHSG turun, bar 15m saja.
+
+### Fase PA3 — Rapikan toolbar chart (3 Des 2026)
+- Penyebab utama berantakan: `public/build` masih hasil build 30 Nov, sehingga class Tailwind yang ditambahkan sesudahnya (jarak antar tombol, warna tombol aktif, dll.) tidak ada. Diperbaiki dengan `npm run build`. `public/build` tidak ikut git: setelah menarik perubahan view, jalankan `npm run build`.
+- Toolbar disusun ulang: baris waktu + Live/layar penuh; baris Indikator (menu), Pola, Bentuk, Tandai (+magnet & penggaris sebagai ikon), dan Jual otomatis (pengaturan di dalam menu). Panel Pola & Bentuk jadi daftar berkolom. Fungsi tidak diubah.
+- Verifikasi: 714 tes lulus; dicek di browser lebar 1100 dan 375.

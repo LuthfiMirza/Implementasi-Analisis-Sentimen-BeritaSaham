@@ -4,210 +4,254 @@
        :class="fullscreen ? 'rounded-none' : ''"
        :style="fullscreen && !nativeFullscreen ? 'position:fixed;inset:0;z-index:60;overflow-y:auto;background:#0b1120' : (fullscreen ? 'background:#0b1120;overflow-y:auto' : '')">
 
-    {{-- Toolbar --}}
-    <div class="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 sm:px-4 py-2.5 bg-slate-900/70 border-b border-slate-800 text-xs">
-      {{-- Timeframe --}}
-      <div class="inline-flex rounded-lg bg-slate-950/70 border border-slate-700/70 p-0.5" role="group" aria-label="Timeframe">
-        <template x-for="tf in timeframeOptions" :key="tf.key">
-          <button type="button"
-                  @click="switchTimeframe(tf.key)"
-                  :disabled="loading || !isAvailable(tf.key)"
-                  :title="isAvailable(tf.key) ? tf.title : 'Data ' + tf.label + ' belum tersedia untuk tanggal trade ini'"
-                  :class="timeframe === tf.key
-                    ? 'bg-sky-500/20 text-sky-200 border-sky-500/40'
-                    : (isAvailable(tf.key) ? 'text-slate-400 hover:text-slate-100 border-transparent' : 'text-slate-600 cursor-not-allowed border-transparent')"
-                  class="px-2.5 py-1 rounded-md border font-semibold tabular-nums transition"
-                  x-text="tf.label"></button>
-        </template>
-      </div>
+    {{-- Toolbar: baris 1 = waktu & tampilan layar, baris 2 = isi chart, tanda, dan jual otomatis --}}
+    <div class="bg-slate-900/70 border-b border-slate-800 text-xs">
+      <div class="flex flex-wrap items-center gap-2 px-3 sm:px-4 pt-3 pb-2">
+        {{-- Timeframe --}}
+        <div class="inline-flex items-center h-8 rounded-lg bg-slate-950/70 border border-slate-700/70 p-0.5" role="group" aria-label="Timeframe">
+          <template x-for="tf in timeframeOptions" :key="tf.key">
+            <button type="button"
+                    @click="switchTimeframe(tf.key)"
+                    :disabled="loading || !isAvailable(tf.key)"
+                    :title="isAvailable(tf.key) ? tf.title : 'Data ' + tf.label + ' belum tersedia untuk tanggal trade ini'"
+                    :class="timeframe === tf.key
+                      ? 'bg-sky-500/25 text-sky-100'
+                      : (isAvailable(tf.key) ? 'text-slate-400 hover:text-slate-100' : 'text-slate-600 cursor-not-allowed')"
+                    class="h-full px-2.5 rounded-md font-semibold tabular-nums transition"
+                    x-text="tf.label"></button>
+          </template>
+        </div>
 
-      {{-- Rentang --}}
-      <div class="inline-flex rounded-lg bg-slate-950/70 border border-slate-700/70 p-0.5" role="group" aria-label="Rentang">
-        <template x-for="r in rangeOptions" :key="r.key">
-          <button type="button"
-                  @click="applyRange(r.key)"
-                  :class="activeRange === r.key ? 'bg-slate-700/70 text-slate-100 border-slate-600' : 'text-slate-400 hover:text-slate-100 border-transparent'"
-                  class="px-2 py-1 rounded-md border font-medium transition"
-                  x-text="r.label"></button>
-        </template>
-        <button type="button" x-show="!stockMode" @click="applyRange('trade')"
-                :class="activeRange === 'trade' ? 'bg-sky-500/20 text-sky-200 border-sky-500/40' : 'text-sky-300/80 hover:text-sky-200 border-transparent'"
-                class="px-2 py-1 rounded-md border font-medium transition">Fokus trade</button>
-      </div>
+        {{-- Rentang --}}
+        <div class="inline-flex items-center h-8 rounded-lg bg-slate-950/70 border border-slate-700/70 p-0.5" role="group" aria-label="Rentang">
+          <template x-for="r in rangeOptions" :key="r.key">
+            <button type="button"
+                    @click="applyRange(r.key)"
+                    :class="activeRange === r.key ? 'bg-slate-700 text-slate-100' : 'text-slate-400 hover:text-slate-100'"
+                    class="h-full px-2.5 rounded-md font-medium transition"
+                    x-text="r.label"></button>
+          </template>
+          <button type="button" x-show="!stockMode" @click="applyRange('trade')"
+                  :class="activeRange === 'trade' ? 'bg-sky-500/25 text-sky-100' : 'text-sky-300/80 hover:text-sky-200'"
+                  class="h-full px-2.5 rounded-md font-medium transition">Fokus trade</button>
+        </div>
 
-      {{-- Indikator --}}
-      <div class="flex flex-wrap items-center gap-1" role="group" aria-label="Indikator">
-        <template x-for="ind in indicatorOptions" :key="ind.key">
-          <button type="button"
-                  @click="toggleIndicator(ind.key)"
-                  :aria-pressed="indicators[ind.key] ? 'true' : 'false'"
-                  :class="indicators[ind.key] ? 'border-slate-500 bg-slate-800 text-slate-100' : 'border-slate-800 text-slate-500 hover:text-slate-300'"
-                  class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md border transition">
-            <span class="w-2.5 h-0.5 rounded-full" :style="'background:' + ind.color"></span>
-            <span x-text="ind.label"></span>
+        <div class="ml-auto flex items-center gap-2">
+          <div x-show="liveAllowed" class="inline-flex items-center gap-2">
+            <span class="hidden sm:inline text-[11px] text-slate-400 tabular-nums" x-show="liveOn && liveInfo" x-text="liveInfo"></span>
+            <button type="button" @click="toggleLive()" :aria-pressed="liveOn ? 'true' : 'false'"
+                    :class="liveOn ? 'border-emerald-500/50 text-emerald-200 bg-emerald-500/10' : 'border-slate-700 text-slate-400 hover:text-slate-200'"
+                    class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border font-semibold transition"
+                    title="Candle terbaru dari Yahoo tiap 30 detik pada jam bursa. Harga tertunda sekitar 10 menit.">
+              <span class="w-1.5 h-1.5 rounded-full" :class="liveOn ? 'bg-emerald-400 animate-pulse' : 'bg-slate-600'"></span>
+              Live
+            </button>
+          </div>
+          <button type="button" @click="toggleFullscreen()"
+                  class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border border-slate-700 text-slate-300 hover:text-slate-100 hover:bg-slate-800 transition"
+                  :title="fullscreen ? 'Keluar layar penuh (Esc)' : 'Layar penuh'">
+            <template x-if="!fullscreen"><x-heroicon-o-arrows-pointing-out class="w-3.5 h-3.5" /></template>
+            <template x-if="fullscreen"><x-heroicon-o-arrows-pointing-in class="w-3.5 h-3.5" /></template>
+            <span class="hidden md:inline" x-text="fullscreen ? 'Keluar' : 'Layar penuh'"></span>
           </button>
-        </template>
+        </div>
       </div>
 
-      {{-- Tandai manual (beli/jual/catatan) --}}
-      <div class="flex flex-wrap items-center gap-1" role="group" aria-label="Tandai di chart">
-        <span class="text-slate-500 mr-0.5">Tandai:</span>
-        <button type="button" @click="setAnnotateMode('buy')"
-                :class="annotateMode === 'buy' ? 'bg-cyan-500/25 border-cyan-400 text-cyan-100' : 'border-slate-700 text-cyan-300 hover:bg-cyan-500/10'"
-                class="px-2 py-1 rounded-md border font-semibold transition">Beli</button>
-        <button type="button" @click="setAnnotateMode('sell')"
-                :class="annotateMode === 'sell' ? 'bg-pink-500/25 border-pink-400 text-pink-100' : 'border-slate-700 text-pink-300 hover:bg-pink-500/10'"
-                class="px-2 py-1 rounded-md border font-semibold transition">Jual</button>
-        <button type="button" @click="setAnnotateMode('note')"
-                :class="annotateMode === 'note' ? 'bg-amber-500/25 border-amber-400 text-amber-100' : 'border-slate-700 text-amber-300 hover:bg-amber-500/10'"
-                class="px-2 py-1 rounded-md border font-semibold transition">Catatan</button>
-        <input x-show="annotateMode === 'note'" x-model="noteDraft" type="text" maxlength="255" placeholder="tulis catatan, lalu klik candle"
-               class="px-2 py-1 rounded-md bg-slate-900 border border-amber-500/40 text-amber-100 text-xs" style="width:220px">
-        <button type="button" @click="setAnnotateMode('position')"
-                :class="annotateMode === 'position' ? 'bg-emerald-500/25 border-emerald-400 text-emerald-100' : 'border-slate-700 text-emerald-300 hover:bg-emerald-500/10'"
-                class="inline-flex items-center gap-1 px-2 py-1 rounded-md border font-semibold transition" title="Posisi Pembelian: entry, target, stop, trailing">
-          <x-heroicon-o-arrows-up-down class="w-3.5 h-3.5" /> Posisi
-        </button>
-      </div>
+      <div class="relative flex flex-wrap items-center gap-x-4 gap-y-2 px-3 sm:px-4 pb-3">
+        {{-- Tampilkan di chart --}}
+        <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Tampilkan di chart">
+          <div x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false">
+            <button type="button" @click="open = !open" :aria-expanded="open ? 'true' : 'false'"
+                    :class="open ? 'border-slate-500 bg-slate-800 text-slate-100' : 'border-slate-700 text-slate-300 hover:bg-slate-800'"
+                    class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border font-medium transition">
+              <x-heroicon-o-adjustments-horizontal class="w-3.5 h-3.5" /> Indikator
+              <span class="px-1.5 rounded bg-slate-700 text-slate-200 tabular-nums" x-text="indicatorOptions.filter((i) => indicators[i.key]).length"></span>
+              <x-heroicon-o-chevron-down class="w-3 h-3" />
+            </button>
+            <div x-show="open" x-cloak class="rounded-xl border border-slate-700 shadow-2xl p-1.5"
+                 style="position:absolute;top:100%;left:12px;width:220px;z-index:30;background:#0f172a">
+              <template x-for="ind in indicatorOptions" :key="ind.key">
+                <button type="button" @click="toggleIndicator(ind.key)" :aria-pressed="indicators[ind.key] ? 'true' : 'false'"
+                        class="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-left hover:bg-slate-800 transition">
+                  <span class="w-3 h-1 rounded-full" :style="'background:' + ind.color"></span>
+                  <span class="flex-1" :class="indicators[ind.key] ? 'text-slate-100' : 'text-slate-500'" x-text="ind.label"></span>
+                  <span x-show="indicators[ind.key]" class="text-emerald-400 font-bold">&#10003;</span>
+                </button>
+              </template>
+            </div>
+          </div>
+          <button type="button" @click="togglePatterns()" :aria-pressed="showPatterns ? 'true' : 'false'"
+                  :class="showPatterns ? 'bg-amber-500/20 border-amber-400/70 text-amber-100' : 'border-slate-700 text-slate-300 hover:bg-slate-800'"
+                  class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border font-medium transition"
+                  title="Pola candle, garis support/resisten, dan tanda tembus otomatis. Hanya keterangan, bukan sinyal.">
+            <x-heroicon-o-eye class="w-3.5 h-3.5" /> Pola
+          </button>
+          <button type="button" @click="toggleShapes()" :aria-pressed="showShapes ? 'true' : 'false'"
+                  :class="showShapes ? 'bg-fuchsia-500/20 border-fuchsia-400/70 text-fuchsia-100' : 'border-slate-700 text-slate-300 hover:bg-slate-800'"
+                  class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border font-medium transition"
+                  title="Gambar double top/bottom, segitiga, dan bendera otomatis. Hanya keterangan, bukan sinyal.">
+            <x-heroicon-o-presentation-chart-line class="w-3.5 h-3.5" /> Bentuk
+          </button>
+        </div>
 
-      {{-- Alat ukur: magnet, penggaris, jual otomatis trailing --}}
-      <div class="flex flex-wrap items-center gap-1" role="group" aria-label="Alat ukur">
-        <button type="button" @click="toggleTool('magnet')"
-                :class="magnet ? 'bg-violet-500/25 border-violet-400 text-violet-100' : 'border-slate-700 text-slate-400 hover:bg-slate-800'"
-                class="inline-flex items-center gap-1 px-2 py-1 rounded-md border font-semibold transition"
-                title="Magnet: klik menempel ke Open/High/Low/Close candle terdekat">
-          <x-heroicon-o-cursor-arrow-ripple class="w-3.5 h-3.5" /> Magnet
-        </button>
-        <button type="button" @click="toggleTool('ruler')"
-                :class="ruler ? 'bg-violet-500/25 border-violet-400 text-violet-100' : 'border-slate-700 text-slate-400 hover:bg-slate-800'"
-                class="inline-flex items-center gap-1 px-2 py-1 rounded-md border font-semibold transition"
-                title="Penggaris: tampilkan % dari harga beli dan dari puncak saat kursor bergerak">
-          <x-heroicon-o-calculator class="w-3.5 h-3.5" /> Penggaris
-        </button>
-        <button type="button" @click="togglePatterns()" :aria-pressed="showPatterns ? 'true' : 'false'"
-                :class="showPatterns ? 'bg-amber-500/25 border-amber-400 text-amber-100' : 'border-slate-700 text-slate-400 hover:bg-slate-800'"
-                class="inline-flex items-center gap-1 px-2 py-1 rounded-md border font-semibold transition"
-                title="Pola candle, garis support/resisten, dan tanda tembus otomatis. Hanya keterangan, bukan sinyal.">
-          <x-heroicon-o-eye class="w-3.5 h-3.5" /> Pola
-        </button>
-        <button type="button" @click="toggleShapes()" :aria-pressed="showShapes ? 'true' : 'false'"
-                :class="showShapes ? 'bg-fuchsia-500/25 border-fuchsia-400 text-fuchsia-100' : 'border-slate-700 text-slate-400 hover:bg-slate-800'"
-                class="inline-flex items-center gap-1 px-2 py-1 rounded-md border font-semibold transition"
-                title="Gambar double top/bottom, segitiga, dan bendera otomatis. Hanya keterangan, bukan sinyal.">
-          <x-heroicon-o-presentation-chart-line class="w-3.5 h-3.5" /> Bentuk
-        </button>
-        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-orange-500/40 text-orange-200" title="Jual otomatis: jual saat harga turun X% dari puncak sejak tanda Beli (data 5 menit)">
-          Jual otomatis: trailing
-          <input type="number" min="0.5" max="50" step="0.5" x-model.number="trailPct" @change="setTrail()"
-                 class="bg-slate-900 border border-slate-700 rounded px-1 py-0 text-xs text-orange-100" style="width:52px">%
-          <select x-model="trailTrigger" @change="setTrail()" class="bg-slate-900 border border-slate-700 rounded px-1 py-0 text-xs text-orange-100">
-            <option value="low">sentuh (low)</option>
-            <option value="close">close bar</option>
-          </select>
-          <label class="inline-flex items-center gap-1 ml-1 cursor-pointer" title="Trailing bertingkat: longgar di awal, dirapatkan setelah untung besar">
-            <input type="checkbox" x-model="trailTiered" @change="setTrail()" class="rounded border-slate-600 bg-slate-900 text-orange-500"> bertingkat
-          </label>
-          <label class="inline-flex items-center gap-1 ml-1 cursor-pointer" title="Trailing baru dipasang setelah untung X%; sebelum itu hanya stop awal tetap">
-            <input type="checkbox" x-model="trailActivate" @change="setTrail()" class="rounded border-slate-600 bg-slate-900 text-orange-500"> aktif setelah untung
-          </label>
-          <span x-show="trailActivate" class="inline-flex items-center gap-1">
-            <input type="number" min="0.1" max="500" step="0.5" x-model.number="activateAt" @change="setTrail()"
-                   class="bg-slate-900 border border-slate-700 rounded px-1 py-0 text-xs text-orange-100" style="width:52px">% • stop awal
-            <input type="number" min="0" max="50" step="0.5" x-model="preSl" @change="setTrail()" placeholder="-"
-                   class="bg-slate-900 border border-slate-700 rounded px-1 py-0 text-xs text-orange-100" style="width:52px">%
-            <label class="inline-flex items-center gap-1 cursor-pointer" title="Begitu trailing aktif, stop tidak boleh di bawah harga beli">
-              <input type="checkbox" x-model="breakeven" @change="setTrail()" class="rounded border-slate-600 bg-slate-900 text-orange-500"> stop minimal impas
+        {{-- Tandai manual --}}
+        <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Tandai di chart">
+          <span class="text-slate-500">Tandai</span>
+          <button type="button" @click="setAnnotateMode('buy')"
+                  :class="annotateMode === 'buy' ? 'bg-cyan-500/25 border-cyan-400 text-cyan-100' : 'border-slate-700 text-cyan-300 hover:bg-cyan-500/10'"
+                  class="h-8 px-2.5 rounded-lg border font-semibold transition">Beli</button>
+          <button type="button" @click="setAnnotateMode('sell')"
+                  :class="annotateMode === 'sell' ? 'bg-pink-500/25 border-pink-400 text-pink-100' : 'border-slate-700 text-pink-300 hover:bg-pink-500/10'"
+                  class="h-8 px-2.5 rounded-lg border font-semibold transition">Jual</button>
+          <button type="button" @click="setAnnotateMode('note')"
+                  :class="annotateMode === 'note' ? 'bg-amber-500/25 border-amber-400 text-amber-100' : 'border-slate-700 text-amber-300 hover:bg-amber-500/10'"
+                  class="h-8 px-2.5 rounded-lg border font-semibold transition">Catatan</button>
+          <button type="button" @click="setAnnotateMode('position')"
+                  :class="annotateMode === 'position' ? 'bg-emerald-500/25 border-emerald-400 text-emerald-100' : 'border-slate-700 text-emerald-300 hover:bg-emerald-500/10'"
+                  class="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border font-semibold transition" title="Posisi Pembelian: entry, target, stop, trailing">
+            <x-heroicon-o-arrows-up-down class="w-3.5 h-3.5" /> Posisi
+          </button>
+          <button type="button" @click="toggleTool('magnet')" :aria-pressed="magnet ? 'true' : 'false'"
+                  :class="magnet ? 'bg-violet-500/25 border-violet-400 text-violet-100' : 'border-slate-700 text-slate-400 hover:bg-slate-800'"
+                  class="inline-flex items-center justify-center h-8 w-8 rounded-lg border transition"
+                  title="Magnet: klik menempel ke Open/High/Low/Close candle terdekat" aria-label="Magnet">
+            <x-heroicon-o-cursor-arrow-ripple class="w-4 h-4" />
+          </button>
+          <button type="button" @click="toggleTool('ruler')" :aria-pressed="ruler ? 'true' : 'false'"
+                  :class="ruler ? 'bg-violet-500/25 border-violet-400 text-violet-100' : 'border-slate-700 text-slate-400 hover:bg-slate-800'"
+                  class="inline-flex items-center justify-center h-8 w-8 rounded-lg border transition"
+                  title="Penggaris: tampilkan % dari harga beli dan dari puncak saat kursor bergerak" aria-label="Penggaris">
+            <x-heroicon-o-calculator class="w-4 h-4" />
+          </button>
+        </div>
+
+        {{-- Jual otomatis (pengaturan disembunyikan sampai dibuka) --}}
+        <div class="ml-auto" x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false">
+          <button type="button" @click="open = !open" :aria-expanded="open ? 'true' : 'false'"
+                  :class="open ? 'bg-orange-500/20 border-orange-400/70' : 'border-orange-500/40 hover:bg-orange-500/10'"
+                  class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border text-orange-100 font-medium transition"
+                  title="Jual otomatis: jual saat harga turun X% dari puncak sejak tanda Beli">
+            <template x-if="isLockedSettings"><x-heroicon-o-lock-closed class="w-3.5 h-3.5 text-emerald-300" /></template>
+            <span>Jual otomatis</span>
+            <span class="text-orange-300 tabular-nums" x-text="trailPct + '%' + (trailTiered ? ' → ' + tightPct + '% setelah +' + tightAfter + '%' : '')"></span>
+            <x-heroicon-o-chevron-down class="w-3 h-3" />
+          </button>
+          <div x-show="open" x-cloak class="rounded-xl border border-slate-700 shadow-2xl p-3 space-y-3 text-slate-300"
+               style="position:absolute;top:100%;right:12px;width:min(380px, calc(100% - 24px));z-index:30;background:#0f172a">
+            <p class="text-[11px] text-slate-400">Jual saat harga turun sekian persen dari puncak sejak tanda Beli (data 5 menit).</p>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="flex flex-col gap-1"><span class="text-slate-400">Jarak trailing (%)</span>
+                <input type="number" min="0.5" max="50" step="0.5" x-model.number="trailPct" @change="setTrail()"
+                       class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-100"></label>
+              <label class="flex flex-col gap-1"><span class="text-slate-400">Dihitung dari</span>
+                <select x-model="trailTrigger" @change="setTrail()" class="w-full bg-slate-950 border border-slate-700 rounded-lg py-1.5 text-xs text-slate-100">
+                  <option value="low">sentuh (low)</option>
+                  <option value="close">close bar</option>
+                </select></label>
+            </div>
+            <label class="flex items-center gap-2 cursor-pointer" title="Trailing bertingkat: longgar di awal, dirapatkan setelah untung besar">
+              <input type="checkbox" x-model="trailTiered" @change="setTrail()" class="rounded border-slate-600 bg-slate-950 text-orange-500">
+              <span>Rapatkan setelah untung besar</span>
             </label>
-          </span>
-          <span x-show="trailTiered" class="inline-flex items-center gap-1">
-            → rapat
-            <input type="number" min="0.5" max="50" step="0.5" x-model.number="tightPct" @change="setTrail()"
-                   class="bg-slate-900 border border-slate-700 rounded px-1 py-0 text-xs text-orange-100" style="width:52px">%
-            setelah untung
-            <input type="number" min="0.5" max="500" step="1" x-model.number="tightAfter" @change="setTrail()"
-                   class="bg-slate-900 border border-slate-700 rounded px-1 py-0 text-xs text-orange-100" style="width:52px">%
-          </span>
-        </span>
-        <span x-show="isLockedSettings" class="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-emerald-500/50 text-emerald-200 bg-emerald-500/10" title="Pengaturan sama dengan aturan yang dikunci 1 Des 2026">
-          <x-heroicon-o-lock-closed class="w-3.5 h-3.5" /> aturan terkunci
-        </span>
-        <button type="button" x-show="lockedRule && !isLockedSettings" @click="useLockedRule()"
-                class="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-slate-700 text-emerald-300 hover:bg-emerald-500/10">
-          <x-heroicon-o-lock-closed class="w-3.5 h-3.5" /> Pakai aturan terkunci
-        </button>
+            <div x-show="trailTiered" class="grid grid-cols-2 gap-3">
+              <label class="flex flex-col gap-1"><span class="text-slate-400">Setelah untung (%)</span>
+                <input type="number" min="0.5" max="500" step="1" x-model.number="tightAfter" @change="setTrail()"
+                       class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-100"></label>
+              <label class="flex flex-col gap-1"><span class="text-slate-400">Jarak jadi (%)</span>
+                <input type="number" min="0.5" max="50" step="0.5" x-model.number="tightPct" @change="setTrail()"
+                       class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-100"></label>
+            </div>
+            <label class="flex items-center gap-2 cursor-pointer" title="Trailing baru dipasang setelah untung X%; sebelum itu hanya stop awal tetap">
+              <input type="checkbox" x-model="trailActivate" @change="setTrail()" class="rounded border-slate-600 bg-slate-950 text-orange-500">
+              <span>Trailing baru aktif setelah untung</span>
+            </label>
+            <div x-show="trailActivate" class="space-y-2">
+              <div class="grid grid-cols-2 gap-3">
+                <label class="flex flex-col gap-1"><span class="text-slate-400">Aktif setelah (%)</span>
+                  <input type="number" min="0.1" max="500" step="0.5" x-model.number="activateAt" @change="setTrail()"
+                         class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-100"></label>
+                <label class="flex flex-col gap-1"><span class="text-slate-400">Stop awal (%)</span>
+                  <input type="number" min="0" max="50" step="0.5" x-model="preSl" @change="setTrail()" placeholder="-"
+                         class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-100"></label>
+              </div>
+              <label class="flex items-center gap-2 cursor-pointer" title="Begitu trailing aktif, stop tidak boleh di bawah harga beli">
+                <input type="checkbox" x-model="breakeven" @change="setTrail()" class="rounded border-slate-600 bg-slate-950 text-orange-500">
+                <span>Stop minimal impas</span>
+              </label>
+            </div>
+            <div class="pt-2 border-t border-slate-800">
+              <span x-show="isLockedSettings" class="inline-flex items-center gap-1 text-emerald-300" title="Pengaturan sama dengan aturan yang dikunci 1 Des 2026">
+                <x-heroicon-o-lock-closed class="w-3.5 h-3.5" /> Sama dengan aturan terkunci
+              </span>
+              <button type="button" x-show="lockedRule && !isLockedSettings" @click="useLockedRule()"
+                      class="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border border-emerald-500/50 text-emerald-300 hover:bg-emerald-500/10">
+                <x-heroicon-o-lock-closed class="w-3.5 h-3.5" /> Pakai aturan terkunci
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
-
-      <div x-show="liveAllowed" class="ml-auto inline-flex items-center gap-2">
-        <span class="text-[11px] text-slate-400 tabular-nums" x-show="liveOn && liveInfo" x-text="liveInfo"></span>
-        <button type="button" @click="toggleLive()" :aria-pressed="liveOn ? 'true' : 'false'"
-                :class="liveOn ? 'border-emerald-500/50 text-emerald-200 bg-emerald-500/10' : 'border-slate-700 text-slate-400 hover:text-slate-200'"
-                class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md border font-semibold transition"
-                title="Candle terbaru dari Yahoo tiap 30 detik pada jam bursa. Harga tertunda sekitar 10 menit.">
-          <span class="w-1.5 h-1.5 rounded-full" :class="liveOn ? 'bg-emerald-400 animate-pulse' : 'bg-slate-600'"></span>
-          Live
-        </button>
-      </div>
-
-      <button type="button" @click="toggleFullscreen()"
-              :class="liveAllowed ? '' : 'ml-auto'"
-              class="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-slate-700 text-slate-300 hover:text-slate-100 hover:bg-slate-800 transition"
-              :title="fullscreen ? 'Keluar layar penuh (Esc)' : 'Layar penuh'">
-        <template x-if="!fullscreen"><x-heroicon-o-arrows-pointing-out class="w-3.5 h-3.5" /></template>
-        <template x-if="fullscreen"><x-heroicon-o-arrows-pointing-in class="w-3.5 h-3.5" /></template>
-        <span class="hidden sm:inline" x-text="fullscreen ? 'Keluar' : 'Layar penuh'"></span>
-      </button>
     </div>
 
-    <div x-show="annotateMode" x-cloak class="px-3 sm:px-4 py-1.5 border-b border-slate-800 text-[11px] bg-slate-900/60 text-slate-300 flex flex-wrap items-center gap-2">
+    <div x-show="annotateMode" x-cloak class="px-3 sm:px-4 py-2 border-b border-slate-800 text-[11px] bg-slate-900/60 text-slate-300 flex flex-wrap items-center gap-2">
       <span x-text="({buy:'Mode BELI aktif', sell:'Mode JUAL aktif', note:'Mode CATATAN aktif', position:'Mode POSISI PEMBELIAN aktif'})[annotateMode]" class="font-semibold"></span>
+      <input x-show="annotateMode === 'note'" x-model="noteDraft" type="text" maxlength="255" placeholder="tulis catatan, lalu klik candle"
+             class="px-2 py-1 rounded-md bg-slate-900 border border-amber-500/40 text-amber-100 text-xs" style="width:220px">
       <span x-show="annotateMode === 'position'" class="text-emerald-300">Klik candle untuk titik entry. Kotak target (+5%) & stop (-3,5%) dibuat otomatis.</span>
       <span class="text-slate-400" x-text="magnet ? 'Klik candle: harga menempel ke Open/High/Low/Close terdekat (Magnet aktif). Untuk presisi jam, pakai timeframe 5m/15m.' : 'Klik candle: harga = titik yang diklik (dibatasi rentang candle, dibulatkan ke fraksi harga). Penggaris menampilkan angkanya sebelum klik.'"></span>
       <span x-show="annotationError" class="text-rose-300" x-text="annotationError"></span>
     </div>
 
     {{-- Pola otomatis --}}
-    <div x-show="showPatterns" x-cloak class="px-3 sm:px-4 py-2 border-b border-slate-800 bg-slate-900/60 text-[11px] text-slate-300 space-y-1">
-      <div class="flex flex-wrap items-center" style="column-gap:18px;row-gap:4px">
-        <span>Resisten:
-          <template x-if="payload.patterns?.resistance">
-            <span><span class="font-mono text-amber-300" x-text="formatNum(payload.patterns.resistance.price)"></span>
-              <span class="text-slate-400" x-text="`(${payload.patterns.resistance.touches} puncak, ${payload.patterns.resistance.closes_beyond} candle ditutup di atasnya)`"></span></span>
-          </template>
-          <span x-show="!payload.patterns?.resistance" class="text-slate-500">belum terbentuk</span>
+    <div x-show="showPatterns" x-cloak class="px-3 sm:px-4 py-3 border-b border-slate-800 bg-slate-950/40 text-[11px] text-slate-300 space-y-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="font-semibold text-amber-200 mr-1">Pola</span>
+        <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border border-amber-500/30 bg-amber-500/5">
+          <span class="text-slate-400">Resisten</span>
+          <span class="font-mono font-semibold text-amber-300" x-text="payload.patterns?.resistance ? formatNum(payload.patterns.resistance.price) : '-'"></span>
+          <span class="text-slate-500" x-show="payload.patterns?.resistance" x-text="payload.patterns?.resistance ? payload.patterns.resistance.touches + '× disentuh, ' + payload.patterns.resistance.closes_beyond + '× tutup di atasnya' : ''"></span>
         </span>
-        <span>Support:
-          <template x-if="payload.patterns?.support">
-            <span><span class="font-mono text-sky-300" x-text="formatNum(payload.patterns.support.price)"></span>
-              <span class="text-slate-400" x-text="`(${payload.patterns.support.touches} lembah, ${payload.patterns.support.closes_beyond} candle ditutup di bawahnya)`"></span></span>
-          </template>
-          <span x-show="!payload.patterns?.support" class="text-slate-500">belum terbentuk</span>
+        <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border border-sky-500/30 bg-sky-500/5">
+          <span class="text-slate-400">Support</span>
+          <span class="font-mono font-semibold text-sky-300" x-text="payload.patterns?.support ? formatNum(payload.patterns.support.price) : '-'"></span>
+          <span class="text-slate-500" x-show="payload.patterns?.support" x-text="payload.patterns?.support ? payload.patterns.support.touches + '× disentuh, ' + payload.patterns.support.closes_beyond + '× tutup di bawahnya' : ''"></span>
         </span>
-        <span class="text-slate-500" x-show="payload.patterns?.last_closed" x-text="'candle selesai terakhir ' + patternWhen(payload.patterns?.last_closed)"></span>
+        <span class="ml-auto text-slate-500" x-show="payload.patterns?.last_closed" x-text="'candle selesai ' + patternWhen(payload.patterns?.last_closed)"></span>
       </div>
-      <div class="flex flex-wrap items-center" style="column-gap:14px;row-gap:4px">
-        <span class="text-slate-500">Terbaru:</span>
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-1">
         <template x-for="e in recentPatterns" :key="e.at + e.code">
-          <span><span class="font-mono text-slate-400" x-text="patternWhen(e.at)"></span>
-            <span class="font-semibold" :style="'color:' + patternColor(e.side)" x-text="e.short"></span>
-            <span x-text="e.name + (e.level ? ' ' + formatNum(e.level) : '') + ', tutup ' + formatNum(e.close)"></span></span>
+          <div class="flex items-center gap-2">
+            <span class="font-mono text-slate-500 whitespace-nowrap" x-text="patternWhen(e.at)"></span>
+            <span class="font-semibold" :style="'min-width:52px;color:' + patternColor(e.side)" x-text="e.short"></span>
+            <span class="truncate" x-text="e.name + (e.level ? ' ' + formatNum(e.level) : '')"></span>
+            <span class="ml-auto font-mono text-slate-400" x-text="formatNum(e.close)"></span>
+          </div>
         </template>
-        <span x-show="!recentPatterns.length" class="text-slate-500">tidak ada pola pada candle yang terbaca</span>
       </div>
-      <p class="text-slate-500">Hanya keterangan bentuk, bukan sinyal beli atau jual. Label muncul setelah candle selesai; candle yang terlalu sempit (di bawah 4 fraksi harga) tidak diberi label.</p>
+      <p x-show="!recentPatterns.length" class="text-slate-500">Tidak ada pola pada candle yang terbaca.</p>
+      <p class="text-slate-500">Keterangan saja, bukan sinyal beli atau jual.</p>
     </div>
 
     {{-- Bentuk besar --}}
-    <div x-show="showShapes" x-cloak class="px-3 sm:px-4 py-2 border-b border-slate-800 bg-slate-900/60 text-[11px] text-slate-300 space-y-1">
-      <template x-for="s in listedShapes" :key="s.id">
-        <div class="flex flex-wrap items-center" style="column-gap:8px">
-          <span class="font-semibold" :style="'color:' + shapeColor(s)" x-text="s.name"></span>
-          <span x-text="s.status === 'sah' ? 'sah' : 'sedang terbentuk, bisa batal'"></span>
-          <span class="font-mono text-slate-400" x-text="patternWhen(s.at)"></span>
-          <span class="text-slate-400" x-text="s.note"></span>
-        </div>
-      </template>
+    <div x-show="showShapes" x-cloak class="px-3 sm:px-4 py-3 border-b border-slate-800 bg-slate-950/40 text-[11px] text-slate-300 space-y-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="font-semibold text-fuchsia-200 mr-1">Bentuk</span>
+        <span class="text-slate-500">garis penuh = sudah sah, garis putus = belum</span>
+      </div>
+      <div class="space-y-1">
+        <template x-for="s in listedShapes" :key="s.id">
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+            <span class="px-1.5 py-0.5 rounded border text-[10px] font-semibold text-center" style="min-width:76px"
+                  :class="s.status === 'sah' ? 'border-slate-600 text-slate-200' : 'border-violet-400/60 text-violet-200 bg-violet-500/10'"
+                  x-text="s.status === 'sah' ? 'SAH' : 'TERBENTUK'"></span>
+            <span class="font-semibold" :style="'color:' + shapeColor(s)" x-text="s.name"></span>
+            <span class="text-slate-400" x-text="s.note"></span>
+            <span class="ml-auto font-mono text-slate-500" x-text="patternWhen(s.at)"></span>
+          </div>
+        </template>
+      </div>
       <p x-show="!listedShapes.length" class="text-slate-500">Belum ada bentuk yang memenuhi aturan pada candle yang terbaca.</p>
-      <p class="text-slate-500">Garis penuh = sudah sah (candle ditutup menembus), garis putus = belum. Hanya keterangan bentuk, bukan sinyal beli atau jual.</p>
+      <p class="text-slate-500">Keterangan saja, bukan sinyal beli atau jual. Yang belum sah masih bisa batal.</p>
     </div>
 
     {{-- Legenda + info hover (OHLC, perubahan, volume, indikator, berita) --}}
