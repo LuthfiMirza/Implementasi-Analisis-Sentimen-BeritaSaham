@@ -539,3 +539,17 @@ Disetujui user ("Ya, uji gabungan"). Aturan ditulis dan di-commit sebelum satu p
 Syarat: n ≥ 100 ya; untung setelah biaya TIDAK (kotor ≈ +0,11%, biaya 0,4%); kalahkan acak t ≥ 2 TIDAK (t 0,27).
 Kesimpulan: konfirmasi gabungan tidak menghasilkan keunggulan yang bisa dibedakan dari kebetulan. Tidak diuji maju, tidak ditampilkan sebagai sinyal, dan aturan tidak disetel ulang pada data ini.
 
+## Fase PA6 — Uji pemicu yang sama di grafik HARIAN: aturan dikunci SEBELUM dijalankan (3 Des 2026)
+
+Disetujui user ("Ya, uji harian"). Ditulis dan di-commit sebelum satu pun hasil dilihat. Tidak disetel ulang pada data yang sama.
+
+- **Data:** `stock_prices` sumber `yahoo_history_incremental` (Sep 2021 – 2 Des 2026), disesuaikan dengan `quant/research_r1/price_adjustments.json`; IHSG harian dari `quant/forward_basket/cache/ihsg.csv`.
+- **Saham layak:** rata-rata nilai transaksi 20 hari sebelumnya ≥ Rp20 M. Hari beli harus ada volume. Jendela dengan perubahan close harian > 35% (dari 20 hari sebelum sinyal sampai akhir masa tahan) dibuang untuk sinyal DAN pembanding (artefak data/aksi korporasi).
+- **Aturan sama persis dengan KF1:** pemicu (tembus resisten, double bottom, segitiga tembus naik, bendera naik; detektor chart apa adanya) + volume ≥ 1,5 × rata-rata 20 hari sebelumnya + close > MA20 + IHSG hari itu ditutup di atas hari sebelumnya.
+- **Transaksi:** beli di open hari bursa berikutnya, jual di close hari ke-10 (hari beli = hari ke-1), biaya 0,4%.
+- **Pembanding:** semua saham layak pada tanggal sinyal yang sama, masa tahan sama.
+- **t dihitung dari rata-rata selisih per BULAN** (masa tahan saling tumpang tindih, jadi per tanggal akan menggelembungkan t).
+- **LULUS hanya bila keempatnya (tahap lengkap, 10 hari):** n ≥ 100; rata-rata setelah biaya > 0; selisih vs acak > 0 dengan t ≥ 2; selisih vs acak positif di KEDUA paruh (sampai 30 Apr 2024, dan sesudahnya). Bila lulus tetap wajib uji maju mulai 4 Des.
+- **Hanya keterangan:** masa tahan 5 dan 20 hari, hasil bertahap, dan rincian per pemicu (tanpa syarat tambahan).
+- **Keterbatasan:** daftar saham adalah yang dipantau SEKARANG (bias bertahan hidup, angka mutlak terlalu bagus; selisih vs acak lebih adil); periode ini sudah dipakai riset lain (R1–R7).
+
