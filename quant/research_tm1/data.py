@@ -14,6 +14,7 @@ import load_data as L  # noqa: E402
 
 FREEZE = "2026-12-02"
 SNAPSHOT = HERE / "cache" / "prices_frozen.csv"
+IHSG_SNAPSHOT = HERE / "cache" / "ihsg_frozen.csv"
 
 
 def build_snapshot() -> pd.DataFrame:
@@ -37,8 +38,29 @@ def build_snapshot() -> pd.DataFrame:
     return df
 
 
-def sha256() -> str:
-    return hashlib.sha256(SNAPSHOT.read_bytes()).hexdigest()
+def sha256(path: Path = SNAPSHOT) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def load_ihsg() -> pd.DataFrame:
+    """IHSG beku <= FREEZE: sumber R5 (s/d 30 Nov) + yfinance ^JKSE untuk sisa hari."""
+    if not IHSG_SNAPSHOT.is_file():
+        import yfinance as yf
+
+        sys.path.insert(0, str(ROOT / "quant" / "research_r5"))
+        import trend_market as TM
+
+        old = TM.load_ihsg()
+        y = yf.download("^JKSE", start="2026-11-01", end="2026-12-03", progress=False, auto_adjust=False)
+        y.columns = [c[0] if isinstance(c, tuple) else c for c in y.columns]
+        y = y.reset_index().rename(columns=str.lower)[["date", "open", "high", "low", "close", "volume"]]
+        df = pd.concat([old, y[y.date > old.date.max()]], ignore_index=True)
+        df = df[df.date <= FREEZE]
+        if df.date.max() < pd.Timestamp(FREEZE):
+            raise RuntimeError(f"IHSG hanya sampai {df.date.max().date()}, butuh {FREEZE}")
+        IHSG_SNAPSHOT.parent.mkdir(parents=True, exist_ok=True)
+        df.to_csv(IHSG_SNAPSHOT, index=False)
+    return pd.read_csv(IHSG_SNAPSHOT, parse_dates=["date"])
 
 
 def load_prices() -> pd.DataFrame:

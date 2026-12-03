@@ -136,3 +136,10 @@ def test_seed_sama_hasil_sama_dan_gerbang():
     m = E.metrics(tr, a, n_boot=200)
     assert set(E.gates(m)) == {"L1", "L2", "L3", "L4", "L5", "L6", "vonis"}
     assert E.gates({"n": 0})["vonis"] == "TIDAK LAYAK"
+
+
+def test_entry_lag_nol_hanya_geser_hari_beli():
+    g = S.indicators(frame(range(100, 160)))
+    mask = np.zeros(len(g), bool); mask[30] = True
+    tr, _ = E.ticker_trades("X", g, mask, ("hold", 10), entry_lag=0)
+    assert tr[0]["entry"] == g.close[30] and tr[0]["exit"] == g.close[40]

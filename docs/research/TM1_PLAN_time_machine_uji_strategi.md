@@ -336,6 +336,7 @@ Ditulis jadi plan terpisah `TM2_PLAN_halaman_rencana_trade.md`, isi minimal:
 | 2026-12-03 | T0 kunci aturan | commit `tm1(T0)` | Amandemen TM1-A1: data beku 2 Des; aturan 12 strategi dari kode; koreksi metode exit §5; gerbang T2 diperbaiki. Belum ada uji |
 | 2026-12-03 | T1 data + mesin + test | commit `tm1(T1)` | Snapshot beku 124.390 baris, 130 saham, 2021-09-02→2026-12-02, SHA-256 `9105fb8b7a8c7d486c24ee9684756c9f404fbf129be169985e0961e3f9aedabb`. `quant/research_tm1/` (data, signals, exits, engine = metrik+acak+syarat L1–L6); 11 test lolos, exit tetap-pullback identik dengan `simulate_exit` |
 | 2026-12-03 | T2 gerbang reproduksi | commit `tm1(T2)` | **LULUS semua**: S1 611 trade / −0,440% / 1.419 sinyal; S2 404 / +0,79% / 1.017; S5 459 dan S6 1.382 sinyal tertutup identik; S7 Rp39.384.927. Info harian vs 15m (26 Agu–2 Des): U-LUAS memenuhi ambang A2; U-ASAL S2, S3, S4 tidak (n hanya 8–16). Angka: `output/research_tm1/t2_calibration.json` |
+| 2026-12-03 | T3 uji 12 strategi | commit `tm1(T3)` | **0 dari 11 strategi per-trade lolos** (tidak ada KANDIDAT maupun LEMAH) di U-LUAS. Rata-rata net %/trade: S1 −1,16; S2 −0,53; S3 −0,78; S4 −1,07; S5 −0,19; S6 +0,81 (PF 1,10); S8 +0,36 (P1 −0,71); S9 −0,78; S10 −0,73; S11 −0,74; S12 −1,72. Tak satu pun batas bawah CI99 vs acak > 0. S7 portofolio Rp18→39,4 jt, DD −53,8% (vonis lama tetap). Tambahan data: IHSG beku ≤ 2 Des (R5 + yfinance), SHA-256 `898e107d920b25f2f1d82f4d17d058f4b20efac40da98d8d330e1561d9e2a13f`. Angka: `output/research_tm1/table_main.csv`, `summary.json` |
 
 ---
 

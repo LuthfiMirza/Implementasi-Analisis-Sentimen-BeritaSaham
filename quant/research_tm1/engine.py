@@ -39,12 +39,12 @@ def eligibility(g: pd.DataFrame, liquid: bool, warmup: int = WARMUP) -> np.ndarr
 
 
 def ticker_trades(ticker: str, g: pd.DataFrame, mask: np.ndarray, spec: tuple, cooldown: int | None = None,
-                  fee: float = FEE) -> tuple[list[dict], int]:
+                  fee: float = FEE, entry_lag: int = 1) -> tuple[list[dict], int]:
     """Sinyal close t -> beli close t+1. Tanpa cooldown: 1 posisi terbuka per saham."""
     arr, dates = arrays(g), g["date"].tolist()
     out, unfinished, last_sig, free_at = [], 0, -10**9, 0
     for t in np.where(mask)[0]:
-        e = t + 1
+        e = t + entry_lag  # 0 hanya untuk info S4 (beli close hari sinyal)
         if cooldown:
             if t - last_sig < cooldown:
                 continue
@@ -69,7 +69,8 @@ def ticker_trades(ticker: str, g: pd.DataFrame, mask: np.ndarray, spec: tuple, c
 
 
 def strategy_trades(key: str, frames: dict[str, pd.DataFrame], universe: str = "luas", exit_spec: tuple | None = None,
-                    fee: float = FEE, one_position: bool = False) -> tuple[pd.DataFrame, int]:
+                    fee: float = FEE, one_position: bool = False, entry_lag: int = 1,
+                    need_liquid: bool = False) -> tuple[pd.DataFrame, int]:
     cfg = STRATEGIES[key]
     spec = exit_spec or cfg["exit"]
     liquid = universe == "luas"
@@ -83,11 +84,11 @@ def strategy_trades(key: str, frames: dict[str, pd.DataFrame], universe: str = "
             sig = s1(g, use_drawdown=t not in NO_DRAWDOWN_ASAL)
         else:
             sig = cfg["fn"](g)
-        mask = sig.fillna(False).to_numpy() & eligibility(g, liquid)
+        mask = sig.fillna(False).to_numpy() & eligibility(g, liquid or need_liquid)
         if cfg.get("cooldown") and len(g) < 80:  # syarat >=80 bar hanya S5/S6 (A1.4)
             continue
         cooldown = None if one_position else cfg.get("cooldown")
-        r, u = ticker_trades(t, g, mask, spec, cooldown, fee)
+        r, u = ticker_trades(t, g, mask, spec, cooldown, fee, entry_lag)
         rows += r
         unfinished += u
     df = pd.DataFrame(rows)
