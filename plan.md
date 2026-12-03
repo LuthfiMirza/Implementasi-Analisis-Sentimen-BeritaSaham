@@ -510,3 +510,18 @@ Diminta user: panel terasa samar dan bias. Perubahan tampilan saja, aturan detek
 - Penjelasan dan angka uji disalin ke `app/Services/Trading/ChartPatternGuide.php` (dicocokkan dengan result_15m.json: 13 kode, 0 beda).
 - Belum dikerjakan: uji gabungan sinyal (usulan KF1: tembus/bentuk naik + volume ≥1,5× + di atas MA20 + IHSG di atas penutupan kemarin; lulus bila untung setelah biaya, t ≥ 2 vs acak, n ≥ 100, lalu uji maju). Menunggu persetujuan user.
 
+## Fase PA5 — Uji gabungan sinyal KF1: aturan dikunci SEBELUM dijalankan (3 Des 2026)
+
+Disetujui user ("Ya, uji gabungan"). Aturan ditulis dan di-commit sebelum satu pun hasil dilihat. Tidak boleh diubah lalu diuji ulang pada data yang sama.
+
+- **Data:** bar 15 menit `intraday_prices` sampai 2 Des 2026 (3 Des dikeluarkan: arsip baru sampai 11:45). Saham layak seperti PA1 (rata-rata nilai transaksi hari-hari sebelumnya ≥ Rp20 M, minimal 5 hari). Hanya candle selesai.
+- **Pemicu:** tembus resisten, double bottom, segitiga tembus naik, atau bendera naik yang SAH (detektor chart apa adanya). Beberapa pemicu di candle yang sama dihitung satu.
+- **Volume:** volume candle pemicu ≥ 1,5 × rata-rata 20 candle sebelumnya.
+- **Arah saham:** close candle pemicu > MA20 (20 close termasuk candle itu).
+- **Arah pasar:** IHSG (`COMPOSITE`, bar 15 menit terakhir ≤ jam candle pemicu) > close bar 15 menit terakhir hari bursa sebelumnya.
+- **Transaksi:** beli di open candle berikutnya (hari sama), jual di close candle terakhir hari itu, biaya 0,4%.
+- **Pembanding:** semua saham layak yang dibeli pada tanggal dan jam yang sama; t dihitung per tanggal.
+- **LULUS hanya bila ketiganya:** n ≥ 100, rata-rata setelah biaya > 0, dan selisih vs acak positif dengan t ≥ 2. Bila lulus, tetap wajib uji maju mulai 4 Des sebelum dianggap apa pun.
+- **Hanya keterangan (bukan penentu lulus):** horizon 4 candle, dan hasil bertahap (pemicu saja, +volume, +volume+MA20, lengkap).
+- **Keterbatasan:** periode ini sudah pernah dilihat pada PA1/PA2 (eksploratif), hanya ±3 bulan, 5 menit dan harian tidak diuji. Harapan awal rendah (aturan jebol-lalu-reclaim+volume, IL2, gagal).
+
