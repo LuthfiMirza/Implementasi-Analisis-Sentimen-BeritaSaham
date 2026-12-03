@@ -218,3 +218,30 @@ def test_tm_blok_berurutan_volume_nol_dan_data_kurang():
     with pytest.raises(ValueError):
         T.simulate(random_walk(50), 0.05, 0.1, 5, 120)
     assert T.simulate(random_walk(100), 0.05, 0.1, 5, 120, n_paths=50)["data_kurang"]
+
+
+def test_t6_kalibrasi_dan_gerbang():
+    import t6_honesty as H
+
+    pred = np.r_[np.full(100, 0.35), np.full(100, 0.62)]
+    act = np.r_[np.ones(35), np.zeros(65), np.ones(62), np.zeros(38)]
+    c = H.calibration(pred, act)
+    assert c["selisih_rata"] == pytest.approx(0.0) and H.passes(c) and len(c["kelompok"]) == 2
+    c = H.calibration(pred, np.zeros(200))
+    assert c["selisih_rata"] == pytest.approx(0.485) and not H.passes(c)
+    assert H.calibration([0.3] * 40, [0] * 40)["kelompok"][0]["kelompok"] == "30-40%"
+
+
+def test_t6_hasil_nyata_dalam_periode_dan_saham_tanpa_lookahead():
+    import t6_honesty as H
+
+    g = frame(100 * 1.01 ** np.arange(30))
+    assert H.outcome(g, 0, 0.05, 0.5, 5, g.date.iloc[5])["net"] == pytest.approx(1.01 ** 5 - 1.008)
+    assert H.outcome(g, 0, 0.05, 0.5, 5, g.date.iloc[4]) is None
+    assert H.outcome(g, 27, 0.05, 0.5, 5, "2099-01-01") is None
+    frames = {f"S{i}": random_walk(300, i) for i in range(30)}
+    cal = frames["S0"].date.tolist()
+    a = H.pick_stocks(frames, cal)
+    for df in frames.values():
+        df.loc[251:, "volume"] = 1
+    assert a == H.pick_stocks(frames, cal) and len(a[0]) == 20
