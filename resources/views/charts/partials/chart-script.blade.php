@@ -16,6 +16,7 @@ function tradeDetailChart(cfg) {
   // Referensi series & garis harga disimpan di luar objek Alpine (tidak perlu reaktif)
   let feeds = [];
   let priceLines = [];
+  let patternLines = [];
 
   return {
     tradeId: cfg.tradeId ?? null,
@@ -35,6 +36,7 @@ function tradeDetailChart(cfg) {
     hover: null,
     stockMode: !!cfg.stockMode,
     activeRange: cfg.stockMode ? '3M' : 'trade',
+    showPatterns: (() => { try { return localStorage.getItem('chart.patterns') === '1'; } catch (e) { return false; } })(),
     indicators: loadIndicators(),
     fullscreen: false,
     nativeFullscreen: false,
@@ -282,6 +284,8 @@ function tradeDetailChart(cfg) {
       priceLines.forEach((line) => this.candleSeries.removePriceLine(line));
       priceLines = [];
       this.drawStrategyPriceLines();
+      patternLines = [];
+      this.drawPatternLines();
       const last = candles[candles.length - 1];
       if (last) this.lastClose = last.close;
       this.setBaseMarkers();
@@ -440,6 +444,7 @@ function tradeDetailChart(cfg) {
       this.macdLineSeries = null;
       feeds = [];
       priceLines = [];
+      patternLines = [];
     },
 
     // Isi series indikator dengan titik kosong (whitespace) untuk setiap waktu candle, supaya indeks
@@ -534,6 +539,8 @@ function tradeDetailChart(cfg) {
         }
 
         this.drawStrategyPriceLines();
+        patternLines = [];
+        this.drawPatternLines();
         const charts = [this.mainChart];
 
         // 2. Panel RSI (skala dikunci 0-100)
@@ -744,7 +751,7 @@ function tradeDetailChart(cfg) {
         mine.push({ time: x.time, position: 'aboveBar', color: '#fb923c', shape: 'arrowDown',
           text: 'TS ' + this.formatNum(x.price) + (x.n > 1 ? ' ×' + x.n : (this.focusBuyId ? ' (' + (x.pct >= 0 ? '+' : '') + x.pct.toFixed(1) + '%)' : '')) });
       }
-      const all = [...(this.baseMarkers || []), ...mine].sort((x, y) => (x.time < y.time ? -1 : x.time > y.time ? 1 : 0));
+      const all = [...(this.baseMarkers || []), ...this.patternMarkers(), ...mine].sort((x, y) => (x.time < y.time ? -1 : x.time > y.time ? 1 : 0));
       this.candleSeries.setMarkers(all);
       this.drawTrailLines();
       this.drawPositions();
@@ -1425,6 +1432,55 @@ function tradeDetailChart(cfg) {
         macd: find(this.payload.macd?.macd),
         news: this.newsByTime?.get(key) || null,
       };
+    },
+
+    // ── Pola otomatis (keterangan, bukan sinyal) ──────────────────────────────
+    togglePatterns() {
+      this.showPatterns = !this.showPatterns;
+      try { localStorage.setItem('chart.patterns', this.showPatterns ? '1' : '0'); } catch (e) { /* opsional */ }
+      this.drawPatternLines();
+      this.applyMarkers();
+    },
+
+    patternColor(side) {
+      return side === 'up' ? '#34d399' : (side === 'down' ? '#fb7185' : '#cbd5e1');
+    },
+
+    patternMarkers() {
+      if (!this.showPatterns) return [];
+      return (this.payload.patterns?.events || []).map((e) => ({
+        time: e.time,
+        position: e.side === 'up' ? 'belowBar' : 'aboveBar',
+        color: this.patternColor(e.side),
+        shape: e.code.startsWith('break') ? 'square' : 'circle',
+        size: 0.6,
+        text: e.short,
+      }));
+    },
+
+    drawPatternLines() {
+      if (!this.candleSeries) return;
+      patternLines.forEach((line) => this.candleSeries.removePriceLine(line));
+      patternLines = [];
+      if (!this.showPatterns) return;
+      const p = this.payload.patterns || {};
+      for (const [level, color, title] of [[p.resistance, '#fbbf24', 'RESISTEN'], [p.support, '#60a5fa', 'SUPPORT']]) {
+        if (!level) continue;
+        patternLines.push(this.candleSeries.createPriceLine({
+          price: Number(level.price), color, lineWidth: 1, lineStyle: LightweightCharts.LineStyle.LargeDashed,
+          axisLabelVisible: true, title: `${title} ×${level.touches}`,
+        }));
+      }
+    },
+
+    // 6 kejadian terbaru untuk daftar di bawah legenda
+    get recentPatterns() {
+      return (this.payload.patterns?.events || []).slice(-6).reverse();
+    },
+
+    patternWhen(at) {
+      const s = String(at || '');
+      return s.slice(8, 10) + '/' + s.slice(5, 7) + (s.length > 10 ? ' ' + s.slice(11, 16) : '');
     },
 
     drawStrategyPriceLines() {

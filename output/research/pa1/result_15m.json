@@ -1,0 +1,162 @@
+{
+    "interval": "15m",
+    "dijalankan": "2026-12-03 12:30:40",
+    "aturan_dikunci": "2026-12-03",
+    "sejak": null,
+    "periode": [
+        "2026-09-02",
+        "2026-12-03"
+    ],
+    "hari": 67,
+    "saham": 91,
+    "biaya_pct": 0.4,
+    "pola": {
+        "bull_engulfing": {
+            "nama": "Bullish engulfing",
+            "arah_buku": "up",
+            "n": 689,
+            "h4": {
+                "hari": 66,
+                "rata2_pct": 0.003,
+                "bersih_pct": -0.397,
+                "naik_pct": 38,
+                "selisih_vs_acak_pct": -0.037,
+                "t_per_hari": -0.48
+            },
+            "eod": {
+                "hari": 66,
+                "rata2_pct": 0.105,
+                "bersih_pct": -0.295,
+                "naik_pct": 42.7,
+                "selisih_vs_acak_pct": -0.012,
+                "t_per_hari": 0.03
+            }
+        },
+        "bear_engulfing": {
+            "nama": "Bearish engulfing",
+            "arah_buku": "down",
+            "n": 476,
+            "h4": {
+                "hari": 67,
+                "rata2_pct": 0.017,
+                "bersih_pct": -0.383,
+                "naik_pct": 40.5,
+                "selisih_vs_acak_pct": -0.023,
+                "t_per_hari": -0.46
+            },
+            "eod": {
+                "hari": 67,
+                "rata2_pct": -0.077,
+                "bersih_pct": -0.477,
+                "naik_pct": 41.4,
+                "selisih_vs_acak_pct": -0.139,
+                "t_per_hari": -1.56
+            }
+        },
+        "hammer": {
+            "nama": "Hammer",
+            "arah_buku": "up",
+            "n": 925,
+            "h4": {
+                "hari": 66,
+                "rata2_pct": -0.249,
+                "bersih_pct": -0.649,
+                "naik_pct": 34.3,
+                "selisih_vs_acak_pct": -0.199,
+                "t_per_hari": -2.96
+            },
+            "eod": {
+                "hari": 66,
+                "rata2_pct": -0.405,
+                "bersih_pct": -0.805,
+                "naik_pct": 36.3,
+                "selisih_vs_acak_pct": -0.253,
+                "t_per_hari": -1.56
+            }
+        },
+        "shooting_star": {
+            "nama": "Shooting star",
+            "arah_buku": "down",
+            "n": 857,
+            "h4": {
+                "hari": 67,
+                "rata2_pct": -0.07,
+                "bersih_pct": -0.47,
+                "naik_pct": 39.2,
+                "selisih_vs_acak_pct": -0.028,
+                "t_per_hari": -1.15
+            },
+            "eod": {
+                "hari": 67,
+                "rata2_pct": -0.026,
+                "bersih_pct": -0.426,
+                "naik_pct": 42.2,
+                "selisih_vs_acak_pct": 0.004,
+                "t_per_hari": -0.68
+            }
+        },
+        "doji": {
+            "nama": "Doji",
+            "arah_buku": "neutral",
+            "n": 1201,
+            "h4": {
+                "hari": 67,
+                "rata2_pct": -0.039,
+                "bersih_pct": -0.439,
+                "naik_pct": 38.8,
+                "selisih_vs_acak_pct": -0.057,
+                "t_per_hari": -1
+            },
+            "eod": {
+                "hari": 67,
+                "rata2_pct": -0.024,
+                "bersih_pct": -0.424,
+                "naik_pct": 40.5,
+                "selisih_vs_acak_pct": -0.117,
+                "t_per_hari": -1.26
+            }
+        },
+        "break_up": {
+            "nama": "Tembus resisten",
+            "arah_buku": "up",
+            "n": 2414,
+            "h4": {
+                "hari": 66,
+                "rata2_pct": -0.068,
+                "bersih_pct": -0.468,
+                "naik_pct": 32.8,
+                "selisih_vs_acak_pct": 0.001,
+                "t_per_hari": 0.75
+            },
+            "eod": {
+                "hari": 66,
+                "rata2_pct": -0.025,
+                "bersih_pct": -0.425,
+                "naik_pct": 36.4,
+                "selisih_vs_acak_pct": 0.094,
+                "t_per_hari": 1.2
+            }
+        },
+        "break_down": {
+            "nama": "Jebol support",
+            "arah_buku": "down",
+            "n": 3496,
+            "h4": {
+                "hari": 67,
+                "rata2_pct": -0.001,
+                "bersih_pct": -0.401,
+                "naik_pct": 32.9,
+                "selisih_vs_acak_pct": 0.043,
+                "t_per_hari": 1.48
+            },
+            "eod": {
+                "hari": 67,
+                "rata2_pct": -0.171,
+                "bersih_pct": -0.571,
+                "naik_pct": 32.5,
+                "selisih_vs_acak_pct": -0.016,
+                "t_per_hari": -0.41
+            }
+        }
+    }
+}

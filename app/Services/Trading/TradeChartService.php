@@ -136,6 +136,7 @@ class TradeChartService
             'foreign_flow' => $this->foreignFlowService->summarize($ticker, 5),
             'last_bar' => $lastBar,
             'live' => $this->liveMeta,
+            'patterns' => app(ChartPatternDetector::class)->detect($bars, $tf),
         ];
     }
 

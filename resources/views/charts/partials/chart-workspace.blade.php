@@ -84,6 +84,12 @@
                 title="Penggaris: tampilkan % dari harga beli dan dari puncak saat kursor bergerak">
           <x-heroicon-o-calculator class="w-3.5 h-3.5" /> Penggaris
         </button>
+        <button type="button" @click="togglePatterns()" :aria-pressed="showPatterns ? 'true' : 'false'"
+                :class="showPatterns ? 'bg-amber-500/25 border-amber-400 text-amber-100' : 'border-slate-700 text-slate-400 hover:bg-slate-800'"
+                class="inline-flex items-center gap-1 px-2 py-1 rounded-md border font-semibold transition"
+                title="Pola candle, garis support/resisten, dan tanda tembus otomatis. Hanya keterangan, bukan sinyal.">
+          <x-heroicon-o-eye class="w-3.5 h-3.5" /> Pola
+        </button>
         <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-orange-500/40 text-orange-200" title="Jual otomatis: jual saat harga turun X% dari puncak sejak tanda Beli (data 5 menit)">
           Jual otomatis: trailing
           <input type="number" min="0.5" max="50" step="0.5" x-model.number="trailPct" @change="setTrail()"
@@ -151,6 +157,37 @@
       <span x-show="annotateMode === 'position'" class="text-emerald-300">Klik candle untuk titik entry. Kotak target (+5%) & stop (-3,5%) dibuat otomatis.</span>
       <span class="text-slate-400" x-text="magnet ? 'Klik candle: harga menempel ke Open/High/Low/Close terdekat (Magnet aktif). Untuk presisi jam, pakai timeframe 5m/15m.' : 'Klik candle: harga = titik yang diklik (dibatasi rentang candle, dibulatkan ke fraksi harga). Penggaris menampilkan angkanya sebelum klik.'"></span>
       <span x-show="annotationError" class="text-rose-300" x-text="annotationError"></span>
+    </div>
+
+    {{-- Pola otomatis --}}
+    <div x-show="showPatterns" x-cloak class="px-3 sm:px-4 py-2 border-b border-slate-800 bg-slate-900/60 text-[11px] text-slate-300 space-y-1">
+      <div class="flex flex-wrap items-center" style="column-gap:18px;row-gap:4px">
+        <span>Resisten:
+          <template x-if="payload.patterns?.resistance">
+            <span><span class="font-mono text-amber-300" x-text="formatNum(payload.patterns.resistance.price)"></span>
+              <span class="text-slate-400" x-text="`(${payload.patterns.resistance.touches} puncak, ${payload.patterns.resistance.closes_beyond} candle ditutup di atasnya)`"></span></span>
+          </template>
+          <span x-show="!payload.patterns?.resistance" class="text-slate-500">belum terbentuk</span>
+        </span>
+        <span>Support:
+          <template x-if="payload.patterns?.support">
+            <span><span class="font-mono text-sky-300" x-text="formatNum(payload.patterns.support.price)"></span>
+              <span class="text-slate-400" x-text="`(${payload.patterns.support.touches} lembah, ${payload.patterns.support.closes_beyond} candle ditutup di bawahnya)`"></span></span>
+          </template>
+          <span x-show="!payload.patterns?.support" class="text-slate-500">belum terbentuk</span>
+        </span>
+        <span class="text-slate-500" x-show="payload.patterns?.last_closed" x-text="'candle selesai terakhir ' + patternWhen(payload.patterns?.last_closed)"></span>
+      </div>
+      <div class="flex flex-wrap items-center" style="column-gap:14px;row-gap:4px">
+        <span class="text-slate-500">Terbaru:</span>
+        <template x-for="e in recentPatterns" :key="e.at + e.code">
+          <span><span class="font-mono text-slate-400" x-text="patternWhen(e.at)"></span>
+            <span class="font-semibold" :style="'color:' + patternColor(e.side)" x-text="e.short"></span>
+            <span x-text="e.name + (e.level ? ' ' + formatNum(e.level) : '') + ', tutup ' + formatNum(e.close)"></span></span>
+        </template>
+        <span x-show="!recentPatterns.length" class="text-slate-500">tidak ada pola pada candle yang terbaca</span>
+      </div>
+      <p class="text-slate-500">Hanya keterangan bentuk, bukan sinyal beli atau jual. Label muncul setelah candle selesai; candle yang terlalu sempit (di bawah 4 fraksi harga) tidak diberi label.</p>
     </div>
 
     {{-- Legenda + info hover (OHLC, perubahan, volume, indikator, berita) --}}
