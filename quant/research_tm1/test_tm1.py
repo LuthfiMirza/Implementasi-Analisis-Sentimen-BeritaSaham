@@ -171,3 +171,50 @@ def test_risiko_lot_acak_urutan_dan_seed():
     assert all(sorted(row) == list(range(20)) for row in idx.tolist())
     blk = K.block_matrix(10, 7, 3, 5, np.random.default_rng(1))
     assert blk.shape == (5, 7) and ((blk[:, 1] - blk[:, 0]) % 10 == 1).all()
+
+
+def _path(*days):
+    return np.array([list(days)], dtype=float)  # (1, hari, [o,h,l,c])
+
+
+def test_tm_urutan_dalam_hari_dan_biaya():
+    import timemachine as T
+
+    r = T.run_plan(_path([1, 1.20, 0.90, 1]), 0.05, 0.10)  # dua level tersentuh -> stop dulu
+    assert r["kind"][0] == "stop" and r["net"][0] == pytest.approx(-0.058)
+    r = T.run_plan(_path([0.90, 1.20, 0.85, 1]), 0.05, 0.10)  # gap turun: keluar di open
+    assert r["net"][0] == pytest.approx(-0.108)
+    r = T.run_plan(_path([1.15, 1.20, 0.90, 1]), 0.05, 0.10)  # gap naik: keluar di open
+    assert r["kind"][0] == "target" and r["net"][0] == pytest.approx(0.142)
+    r = T.run_plan(_path([1, 1.02, 0.99, 1.01], [1, 1.01, 0.99, 1.01]), 0.05, 0.10)
+    assert r["kind"][0] == "waktu" and r["held"][0] == 2 and r["net"][0] == pytest.approx(1.01 ** 2 - 1.008)
+
+
+def test_tm_konstan_seed_dan_tanpa_lookahead():
+    import timemachine as T
+
+    c = 100 * 1.01 ** np.arange(200)
+    s = T.simulate(frame(c), 0.05, 0.10, 5, 120, n_paths=200)
+    assert s["simulasi"]["p_waktu"] == 1.0
+    assert s["simulasi"]["rata_net"] == pytest.approx(1.01 ** 5 - 1.008)
+    assert s["nyata"]["n"] == 120 - 5 + 1
+    g = random_walk(400, 9)
+    cut = g.date.iloc[299]
+    a = T.simulate(g, 0.07, 0.10, 10, 250, asof=cut, n_paths=500)
+    g2 = g.copy(); g2.loc[300:, ["open", "high", "low", "close"]] *= 5
+    assert a == T.simulate(g2, 0.07, 0.10, 10, 250, asof=cut, n_paths=500)
+    assert a["asof"] == cut
+
+
+def test_tm_blok_berurutan_volume_nol_dan_data_kurang():
+    import timemachine as T
+
+    r = np.arange(40, dtype=float).reshape(10, 4)
+    p = T.block_paths(r, 7, 50, np.random.default_rng(1))
+    assert p.shape == (50, 7, 4) and (np.diff(p[:, :5, 0], axis=1) == 4).all()
+    g = random_walk(100, 2)
+    g.loc[50, "volume"] = 0
+    assert len(T.ratios(g)[0]) == 98
+    with pytest.raises(ValueError):
+        T.simulate(random_walk(50), 0.05, 0.1, 5, 120)
+    assert T.simulate(random_walk(100), 0.05, 0.1, 5, 120, n_paths=50)["data_kurang"]
