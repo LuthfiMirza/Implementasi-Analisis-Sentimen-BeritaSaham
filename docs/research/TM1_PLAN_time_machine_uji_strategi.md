@@ -332,10 +332,93 @@ Ditulis jadi plan terpisah `TM2_PLAN_halaman_rencana_trade.md`, isi minimal:
 
 | Tanggal | Tahap | Commit | Hasil singkat |
 |---|---|---|---|
-| 2026-12-03 | Plan ditulis | (commit ini) | Belum ada uji dijalankan |
+| 2026-12-03 | Plan ditulis | `85109c8` | Belum ada uji dijalankan |
+| 2026-12-03 | T0 kunci aturan | commit `tm1(T0)` | Amandemen TM1-A1: data beku 2 Des; aturan 12 strategi dari kode; koreksi metode exit §5; gerbang T2 diperbaiki. Belum ada uji |
 
 ---
 
-## Amandemen
+## Amandemen terkunci TM1-A1 (3 Des 2026, T0 — sebelum uji pertama)
 
-(Kosong. Amandemen terkunci TM1 ditulis di T0 sebelum uji pertama.)
+Ditulis setelah **membaca kode**, sebelum satu pun uji TM1 dijalankan. Kalau bertentangan dengan §0–§10,
+**bagian ini yang berlaku**.
+
+### A1.1 Data beku
+- Tanggal beku: **2026-12-02** (130 saham). Baris 2026-12-03 tidak dipakai: diambil 15:10 WIB (sesi belum
+  tutup) dan baru 128 saham.
+- Sumber: `stock_prices` `source='yahoo_history_incremental'` (mulai 2021-09-02), buang duplikat
+  (ticker, tanggal), `apply_price_adjustments(write_cache=False)` — sama dengan `load_prices_fresh()`.
+  Cache lama `quant/research_r1/cache/` **tidak** dipakai untuk uji utama.
+- Langkah pertama T1: ekspor satu snapshot ke `quant/research_tm1/cache/prices_frozen.csv` (tidak
+  di-commit), catat jumlah baris dan SHA-256 di §11. Semua tahap membaca snapshot itu.
+
+### A1.2 Aturan persis S1–S4 (dari kode)
+| No | Rumus | Baris sumber |
+|---|---|---|
+| S1 | `close[t]/close[t-2]-1 <= -0,05` ATAU (kaki drawdown) `close[t]/max(close[t-19..t])-1 <= -0,20` | `detect_signal.py` L67–68, L668, L671, L718–723; `research_r1/rules.py::detect_signals_for_ticker` |
+| S2 | RSI14 `ewm(alpha=1/14, adjust=False)` > 60 | `detect_signal.py` L149, `rsi()`; `rules.py::momentum_signals` |
+| S3 | `bottom = min(close[t-10..t-1])`; `close[t-1] < bottom*1,05` DAN `close[t] >= bottom*1,05` | `detect_signal.py` L174–175, `detect_bottom_rebound()` |
+| S4 | (stoch %K14 [low/high] < 30 ATAU %B < 0,25 ATAU RSI14 < 45) DAN `close>open` DAN `close>close[t-1]`; `%B=(close-(sma20-2sd20))/(4sd20)`, sd sampel | `detect_signal.py` `stochastic_k()`, `fetch_recent()`, `detect_tins_bottom_to_top()` |
+
+- Universe asal: S1 = 11 saham (`BUMI DEWA BRPT SMGR ESSA UNVR PTRO ENRG RAJA INET PSAB`), kaki drawdown
+  tidak berlaku untuk SMGR dan INET. S2 = `BUMI DEWA BRPT DSSA`. S3 = `BUMI DEWA`. S4 = `TINS`.
+- U-LUAS: kedua kaki S1 berlaku untuk semua saham (sama dengan U2 di R1-B).
+- S4 di live membeli di close hari sinyal. Uji utama tetap **close t+1** (seragam); versi close t
+  dilaporkan sebagai informasi.
+
+### A1.3 Koreksi mesin exit (§5 salah menggambarkan metode R1-B)
+- S1–S4 memakai logika `rules.py::simulate_exit` dengan `sl_rule='D-close'`:
+  1. stop: bila `close <= entry*(1-SL)`, keluar di close;
+  2. trailing (puncak = `high` hari-hari **sebelumnya** setelah entry, awalnya = entry): aktif bila
+     puncak ≥ `entry*1,02`; bila `low <= puncak*(1-pullback)` keluar di `min(open, puncak*(1-pullback))`;
+  3. urutan dalam hari: stop dulu, lalu trailing; batas waktu keluar di close.
+- S1, S2: SL 3,5%, pullback 2%, maks 10 hari (`E-main`). S3: SL 3,5%, pullback 2%, tanpa batas hari
+  (`E-notime`). S4: SL 3%, pullback 2% menjadi 2,5% bila `puncak/entry-1 >= 3%`, tanpa batas hari.
+- Pullback S4 yang berubah belum ada di `simulate_exit`: dibuat fungsi TM1 yang untuk pullback tetap
+  **wajib identik** dengan `simulate_exit` (diuji di T1).
+
+### A1.4 Aturan S5, S6
+- Persis `quant/forward_basket/run_patterns.py::features`: likuiditas ≥ Rp30 M dari 20 hari **sebelum**
+  hari sinyal, indeks bar ≥ 60, saham dengan ≥ 80 bar, **jeda 5 hari** per saham, beli close t+1, keluar
+  close hari ke-20 setelah entry.
+- Mengikuti protokol uji maju: posisi **boleh tumpang tindih** (bukan 1 posisi per saham). Versi 1 posisi
+  per saham dilaporkan sebagai informasi.
+
+### A1.5 Aturan S8–S12 (`trader-scanner/scan.py::find_setups`, commit `3d0f4ef6986f4984b7c6bd46f7ff4f87744c3abd`)
+| No | Rumus (c = close) |
+|---|---|
+| S8 | `c[t] > max(c[t-20..t-1])` |
+| S9 | `c[t-5]/c[t-15]-1 > 0,10` DAN `(max(c[t-4..t])-min(c[t-4..t]))/c[t] < 0,05` |
+| S10 | `c[t-1] < mean(c[t-20..t-1])` DAN `c[t] > mean(c[t-19..t])` |
+| S11 | `RSI14[t] < 30` |
+| S12 | `RSI14[t-1] < 30` DAN `c[t] > c[t-1]` |
+
+- RSI memakai rumus yang sama dengan S2 (skill memakai Wilder dengan benih rata-rata sederhana pada data
+  3 bulan; bedanya hanya di benih).
+
+### A1.6 Aturan seragam
+- Warm-up: sinyal dihitung mulai indeks bar 60 per saham (kecuali angka reproduksi T2 yang memakai
+  warm-up asli R1-B 20 / R4 150).
+- Likuiditas U-LUAS: rata-rata `close*volume` hari `t-20..t-1` ≥ Rp30 miliar (sama dengan A1.4).
+  Berlaku juga di U-ASAL **hanya sebagai info**; U-ASAL tanpa filter likuiditas.
+- Trade yang belum selesai sampai tanggal beku **dikeluarkan** dari statistik (jumlahnya dilaporkan).
+- Periode ditentukan oleh tanggal sinyal. 1 posisi terbuka per saham per strategi untuk S1–S4, S8–S12.
+- Pembanding acak: hari acak diambil dari saham yang sama, periode yang sama, dengan syarat warm-up dan
+  likuiditas yang sama.
+
+### A1.7 Gerbang T2 yang diperbaiki
+| Uji | Cara | Lulus bila |
+|---|---|---|
+| S1 | fungsi R1-B apa adanya (portofolio, 2021-09-02→2025-11-28) pada snapshot beku | 611 trade ±2%; rata-rata net −0,440% ±0,05 pp |
+| S1 sinyal | mesin sinyal TM1 (warm-up 20) vs R1-B U1 | 1.419 sinyal mentah ±1% |
+| S2 | fungsi R4 apa adanya, P-ALL U1 | 404 trade ±2%; rata-rata net +0,79% ±0,05 pp; 1.017 sinyal mentah ±1% |
+| S5, S6 | mesin TM1 vs `run_patterns.features` + jeda pada snapshot yang sama | daftar (saham, tanggal) **identik** |
+| S7 | `basket_momentum.simulate` P3 2021-09-02→2026-11-30 | modal akhir Rp39.384.927 ±0,5% |
+
+- Angka tabel protokol pola (A +1,2/+7,1/−3,5%; B +1,5/+6,1/−6,8%) menjadi **informasi**, bukan gerbang:
+  skrip asalnya tidak tersimpan dan periodenya tidak bisa dipastikan.
+- Cek harian vs 15m (S1–S4, sejak 26 Agu 2026) bersifat informasi, dibandingkan dengan ambang A2 R1-B
+  (korelasi ≥ 0,60; selisih rata-rata ≤ 0,5 pp; arah ≥ 70%).
+
+### A1.8 Tambahan riwayat
+- Lab strategi keluar Pola B (`reports/research_exit_polaB_20261201.md`, kode `a6ea61c`): 16 cara keluar,
+  terpilih tahan 40 hari, tetapi Des 2025–Okt 2026 −15,3%. TM1 tidak membuka ulang pilihan cara keluar.
