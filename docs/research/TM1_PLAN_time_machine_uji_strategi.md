@@ -477,3 +477,34 @@ Melengkapi hal yang tidak ditentukan §7 T5. Ditulis sebelum satu pun simulasi T
 8. **Kipas harga:** persentil 5/50/95 close per hari dari jalur **tanpa** stop/target.
 9. Tidak dimodelkan: fraksi harga, ARA/ARB, antrean, suspensi.
 10. Angka peluang T5 **belum boleh dipercaya** sebelum lolos T6.
+
+---
+
+## Amandemen terkunci TM1-A4 (3 Des 2026 — sebelum T6 dijalankan)
+
+Melengkapi §7 T6. Ditulis sebelum satu pun prediksi T6 dihitung. Syarat lulus rencana **tidak diubah**.
+
+**Masalah di §7 T6:** sampel disebut hanya di P2, padahal jendela harus dipilih di P1. Sampel dibuat di
+kedua periode.
+
+1. **Kalender:** semua tanggal unik di snapshot beku.
+2. **Saham (20, tetap untuk P1 dan P2):** kumpulan = saham yang punya ≥ 251 baris `volume > 0` sampai
+   hari kalender ke-251 dan rata-rata `close*volume` pada baris-baris itu ≥ Rp30 miliar (hanya data
+   sebelum evaluasi dimulai). Diambil acak 20 dengan seed `20261201`.
+3. **Tanggal:** P1 mulai hari kalender ke-251 (agar jendela 250 penuh), tiap 10 hari; P2 mulai hari
+   pertama P2, tiap 10 hari.
+4. **Titik sah:** saham bertransaksi di tanggal itu, ≥ 250 rasio tersedia sampai tanggal itu, dan hasil
+   nyata lengkap (H hari transaksi sesudahnya) **tidak melewati akhir periodenya** (P1: 2023-12-29; P2:
+   tanggal beku).
+5. **Prediksi:** `timemachine.simulate` dengan `asof` = tanggal itu (beli di close-nya), 10.000 jalur.
+   Jendela 750 belum penuh di seluruh P1 dan awal P2 (data mulai Sep 2021) — dipakai yang ada.
+6. **Ukuran:** P(target) dikelompokkan per 10 poin; selisih = |rata-rata prediksi − frekuensi nyata| per
+   kelompok; "selisih rata-rata" = rata-rata berbobot jumlah titik, tiga rencana digabung.
+7. **Pilih jendela** dengan selisih rata-rata terkecil di P1 (seri → yang lebih pendek).
+   **Gerbang:** jendela terpilih di **P2** harus: selisih rata-rata ≤ 5 poin DAN tidak ada kelompok
+   (n ≥ 30) meleset > 10 poin. Jendela lain di P2 hanya info.
+8. **Info (tidak mengubah vonis):** kalibrasi per rencana; P(stop) dan P(untung); skor Brier dibanding
+   "satu angka sama untuk semua saham" (frekuensi nyata P1 per rencana) — untuk tahu apakah mesin
+   memberi informasi, bukan sekadar benar rata-rata; frekuensi "kejadian nyata" sebagai penebak
+   pembanding; titik yang rata net prediksinya > 0 di **ketiga** jendela vs hasil nyatanya.
+9. Titik tidak saling bebas (tanggal sama bergerak bersama; horizon 20 hari tumpang tindih).
