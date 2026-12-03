@@ -382,15 +382,15 @@ Schedule::command('news:analyze')
 // JANGAN dihidupkan lagi -- kalau butuh snapshot demo, pakai source-tag yang TIDAK bentrok
 // dengan key data historis asli.
 
+// Tiga pekerjaan mingguan di bawah DICEK TIAP JAM; --if-stale membuatnya jalan sekali per pekan (mulai Minggu
+// 01:00 WIB) dan menyusul bila laptop mati/tidur. Slot tunggal mingguan dulu membuat data latih macet 30 Agu - 3 Des 2026.
 // WEEKLY PRICE HISTORY REFRESH: data/stocks/*.csv (sumber fitur teknikal training V6A/V6B/BUMI/DEWA)
 // ternyata tidak pernah dijadwalkan sama sekali -- ditemukan mentok ~2026-04-22 saat verifikasi
 // Fase N (retrain otomatis sudah aman tapi belum benar-benar menyerap harga terbaru). Dijadwalkan
-// 1 jam SEBELUM retrain-volatile di bawah supaya kedua jalur retrain (volatile Minggu 02:00,
-// produksi Senin 07:00) sama-sama dapat data segar dari satu refresh mingguan ini.
-Schedule::command('prediction:refresh-price-history')
-    ->weekly()
-    ->sundays()
-    ->at('01:00')
+// 1 jam SEBELUM retrain-volatile di bawah supaya kedua jalur retrain (volatile Minggu 02:00,Berjalan lebih dulu
+// daripada kedua latih ulang (mereka menunggu data pekan ini segar).
+Schedule::command('prediction:refresh-price-history --if-stale')
+    ->hourlyAt(0)
     ->timezone('Asia/Jakarta')
     ->withoutOverlapping()
     ->runInBackground()
@@ -407,10 +407,8 @@ Schedule::command('prediction:refresh-serving-prices --if-stale')
 
 // WEEKLY ML RETRAIN: model khusus saham volatil BUMI/DEWA.
 // Aman/idempotent: command skip otomatis jika belum ada data baru sejak training terakhir.
-Schedule::command('prediction:retrain-volatile')
-    ->weekly()
-    ->sundays()
-    ->at('02:00')
+Schedule::command('prediction:retrain-volatile --if-stale')
+    ->hourlyAt(20)
     ->timezone('Asia/Jakarta')
     ->withoutOverlapping()
     ->runInBackground()
@@ -438,12 +436,9 @@ Schedule::command('stocks:sync-fundamentals')
 
 // WEEKLY ML RETRAIN: model produksi V6A/V6B (10 saham resmi). Sebelumnya beku sejak 2026-06-21/22
 // tanpa jadwal retrain sama sekali (ditemukan saat audit 2026-07-20) -- berbeda dari BUMI/DEWA yang
-// sudah punya prediction:retrain-volatile. Dijadwalkan 1 jam setelah sync fundamental di atas supaya
-// tidak berebut resource. Aman/idempotent: command skip otomatis jika belum ada data baru.
-Schedule::command('prediction:retrain-production')
-    ->weekly()
-    ->mondays()
-    ->at('07:00')
+// sudah punya prediction:retrain-volatile. Dicek tiap jam pada menit ke-40. Aman/idempotent: command skip otomatis jika belum ada data baru.
+Schedule::command('prediction:retrain-production --if-stale')
+    ->hourlyAt(40)
     ->timezone('Asia/Jakarta')
     ->withoutOverlapping()
     ->runInBackground()

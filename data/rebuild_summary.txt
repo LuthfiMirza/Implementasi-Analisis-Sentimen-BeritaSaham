@@ -1,1 +1,1 @@
-IHSG (^JKSE): invalid, rows=8857, range=1990-04-06..2026-08-28, issues=missing_price_values
+IHSG (^JKSE): rebuilt, rows=8926, range=1990-04-06..2026-12-03, issues=-

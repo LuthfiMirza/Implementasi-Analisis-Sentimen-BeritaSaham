@@ -6,6 +6,7 @@ use App\Models\NewsArticle;
 use App\Models\Stock;
 use App\Models\StockPrice;
 use Carbon\Carbon;
+use App\Console\Commands\Concerns\CatchesUpWeekly;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
@@ -15,10 +16,13 @@ class RetrainVolatilePredictionModelsCommand extends Command
 {
     protected $signature = 'prediction:retrain-volatile
         {--dry-run : Show planned retrain without executing}
+        {--if-stale : Scheduled catch-up: run once per week, after the training data has been refreshed}
         {--force : Retrain even when no new data exists}
         {--model= : Optional model variant: bumi_technical, dewa_regime, dewa_technical}';
 
     protected $description = 'Safely retrain BUMI/DEWA volatile-stock prediction artifacts with backup, candidate gating, and JSONL history.';
+
+    use CatchesUpWeekly;
 
     protected const DEGRADATION_THRESHOLD = 0.05;
 
@@ -41,6 +45,11 @@ class RetrainVolatilePredictionModelsCommand extends Command
     ];
 
     public function handle(): int
+    {
+        return $this->catchUpWeekly('retrain-volatile', 'model', fn (): int => $this->retrain());
+    }
+
+    protected function retrain(): int
     {
         $selectedModel = $this->selectedModel();
         if ($selectedModel === false) {
@@ -126,16 +135,17 @@ class RetrainVolatilePredictionModelsCommand extends Command
                 continue;
             }
 
-            $macroDelta = ($newMetrics['macro_f1'] ?? 0.0) - ($oldMetrics['macro_f1'] ?? 0.0);
-            if ($macroDelta < -self::DEGRADATION_THRESHOLD) {
+            $rejection = $this->rejectionReason($oldMetrics, $newMetrics);
+            if ($rejection !== null) {
                 $candidateArtifact = $predictionDir.'/'.pathinfo($spec['artifact'], PATHINFO_FILENAME).'_candidate.joblib';
                 $candidateMetadata = $predictionDir.'/'.pathinfo($spec['metadata'], PATHINFO_FILENAME).'_candidate.json';
                 File::copy($newArtifactPath, $candidateArtifact);
                 File::copy($newMetadataPath, $candidateMetadata);
-                $this->appendHistory($historyPath, $this->historyRow($variant, 'candidate_only', $plan, $oldMetrics, $newMetrics, $force, $candidateArtifact));
-                $this->warn(sprintf('%s: new model is worse, saved as candidate only (macro F1 old %.4f -> new %.4f).', $variant, $oldMetrics['macro_f1'] ?? 0.0, $newMetrics['macro_f1'] ?? 0.0));
-                Log::warning('Volatile model candidate rejected due to macro F1 degradation', [
+                $this->appendHistory($historyPath, $this->historyRow($variant, 'candidate_only', $plan, $oldMetrics, $newMetrics, $force, $candidateArtifact) + ['reason' => $rejection]);
+                $this->warn(sprintf('%s: %s, saved as candidate only (macro F1 old %.4f -> new %.4f).', $variant, $rejection, $oldMetrics['macro_f1'] ?? 0.0, $newMetrics['macro_f1'] ?? 0.0));
+                Log::warning('Volatile model candidate rejected', [
                     'model' => $variant,
+                    'reason' => $rejection,
                     'old_macro_f1' => $oldMetrics['macro_f1'] ?? null,
                     'new_macro_f1' => $newMetrics['macro_f1'] ?? null,
                     'candidate_artifact' => $candidateArtifact,
@@ -249,14 +259,36 @@ class RetrainVolatilePredictionModelsCommand extends Command
         };
     }
 
+    /**
+     * Angka walk-forward yang dihitung ULANG pada tiap latih ulang, untuk algoritma yang dipakai produksi.
+     * `research_summary` sengaja tidak dipakai: nilainya konstanta di skrip latih, sehingga lama = baru selamanya.
+     */
     protected function metricsFromMetadata(array $metadata): array
     {
-        $summary = is_array($metadata['research_summary'] ?? null) ? $metadata['research_summary'] : [];
+        $models = collect($metadata['research_metrics_reference']['models'] ?? [])->keyBy('model_name');
+        $own = $models->get($metadata['selected_model']['model_name'] ?? '')['mean_metrics'] ?? [];
+        $random = $models->get('random_baseline')['mean_metrics'] ?? [];
 
         return [
-            'macro_f1' => isset($summary['macro_f1']) ? (float) $summary['macro_f1'] : null,
-            'directional_accuracy' => isset($summary['directional_accuracy']) ? (float) $summary['directional_accuracy'] : null,
+            'macro_f1' => isset($own['f1_macro']) ? (float) $own['f1_macro'] : null,
+            'directional_accuracy' => isset($own['directional_accuracy']) ? (float) $own['directional_accuracy'] : null,
+            'random_macro_f1' => isset($random['f1_macro']) ? (float) $random['f1_macro'] : null,
         ];
+    }
+
+    protected function rejectionReason(array $old, array $new): ?string
+    {
+        if ($new['macro_f1'] === null) {
+            return 'no fresh walk-forward score for the production algorithm';
+        }
+        if ($new['random_macro_f1'] !== null && $new['macro_f1'] <= $new['random_macro_f1']) {
+            return 'new model does not beat the random baseline';
+        }
+        if ($old['macro_f1'] !== null && $new['macro_f1'] - $old['macro_f1'] < -self::DEGRADATION_THRESHOLD) {
+            return 'new model is worse';
+        }
+
+        return null;
     }
 
     protected function historyRow(string $variant, string $decision, array $plan, ?array $oldMetrics, ?array $newMetrics, bool $force, ?string $artifactPath = null): array

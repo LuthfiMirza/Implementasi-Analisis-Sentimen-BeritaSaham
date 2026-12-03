@@ -1,4 +1,15 @@
-# Sentimena — IDX Stock Sentiment Analysis & Prediction (Skripsi)
+# Sentimena — IDX Stock Sentiment Analysis & Prediction
+
+## Status proyek (3 Des 2026)
+
+Skripsi **sudah selesai**. Proyek sekarang dikembangkan untuk dipakai **trading di dunia nyata (uang asli)**.
+Sebutan "skripsi/thesis" di bawah adalah asal-usul proyek. Aturan bukti tetap berlaku dan lebih ketat:
+
+- Per 3 Des 2026 **belum ada strategi per-trade yang terbukti untung** setelah biaya (`reports/research_tm1_time_machine_20261203.md`);
+  keranjang momentum R6 unggul tetapi drawdown −53,8%. Jangan menampilkan sinyal sebagai saran beli.
+- Strategi baru: aturan dikunci sebelum diuji, biaya 0,8%, pembanding acak, lalu uji maju sebelum uang asli.
+- Tidak ada angka peluang di produk tanpa uji kejujuran (time machine gagal, TM1 T6).
+- Tidak ada order otomatis ke broker; keputusan beli/jual tetap di tangan user.
 
 Laravel app + Python ML backend. Predicts IDX stock direction from technical + news-sentiment
 features, with a Decision Support System (DSS) layered on top. Built as a thesis project — honest,

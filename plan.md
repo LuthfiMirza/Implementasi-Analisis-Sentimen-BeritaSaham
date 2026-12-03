@@ -680,3 +680,36 @@ return_20d/EMA karena CSV lama memuat baris hari libur bervolume 0 (14, 15, 27, 
 - T6 selesai (3 Des): **uji kejujuran GAGAL**. Jendela 120 hari (terpilih di 2022–23) di 2024–26 meleset sampai 15,8 poin: saat mesin bilang peluang target 54%, kenyataannya 38%. 750 hari terlihat jujur di 2024–26 tapi tidak di 2022–23, tidak boleh dipilih belakangan. Rata net prediksi positif tidak menandakan untung nyata. Maka halaman Rencana Trade (kalau dibuat) tanpa angka peluang/vonis. Berikutnya T7 laporan.
 - **T7 selesai (3 Des) — TM1 ditutup.** Laporan `reports/research_tm1_time_machine_20261203.md`. Kesimpulan: 0 dari 11 strategi per-trade lolos; keranjang R6 satu-satunya keunggulan (DD −53,8%); trailing 2% rugi karena puncak kecil + biaya, bukan solusi digeser; angka peluang time machine gagal uji kejujuran. T8 (halaman Rencana Trade tanpa angka peluang) menunggu persetujuan user.
 - **T8 selesai (3 Des):** halaman `/rencana-trade` (plan `docs/research/TM2_PLAN_halaman_rencana_trade.md`): hitung lot dari rugi maksimum (fraksi harga IDX + biaya 0,8%), titik impas, riwayat rencana yang sama, profil strategi TM1, peringatan; **tanpa** angka peluang/vonis; rencana dicatat append-only di `storage/app/rencana_trade/log.jsonl`. Tidak menyentuh tabel `trades` maupun jadwal.
+
+### Status proyek (3 Des 2026): skripsi selesai, beralih ke trading dunia nyata
+Dinyatakan user. Ditulis juga di `CLAUDE.md`. Standar bukti tidak diturunkan; belum ada strategi yang terbukti untuk uang asli.
+
+### Data latih disegarkan lagi + pengaman model BUMI/DEWA dibetulkan (3 Des 2026)
+
+**Penyebab macet 30 Agu - 3 Des:** `prediction:refresh-price-history` dan dua latih ulang hanya punya satu slot per
+minggu; laptop mati/tidur di jam itu = terlewat tanpa susulan (log launchd: jalan terakhir 30 Agu). Saat jalan 30 Agu,
+IHSG juga dilewati (`missing_price_values`); pada 3 Des datanya bersih.
+
+**Perbaikan:** ketiganya dicek tiap jam dengan `--if-stale` (menit 00 / 20 / 40), jalan sekali per pekan mulai Minggu
+01:00 WIB (`WeeklyRunMarker`, penanda di `storage/app/weekly_markers/`). Latih ulang menunggu data latih pekan itu segar;
+percobaan gagal diulang setelah 6 jam (data) / 24 jam (model). Bar hari berjalan sebelum 16:30 tidak masuk data latih.
+
+**Pengaman BUMI/DEWA ternyata tidak pernah bekerja:** yang dibandingkan `research_summary`, konstanta di skrip latih
+(lama = baru selamanya, selalu "promoted"). Sekarang memakai skor walk-forward baru milik algoritma produksi, dan model
+ditolak bila: tak ada skor baru, tidak mengalahkan tebakan acak, atau turun > 0,05. Ini pengetatan, bukan pelonggaran.
+
+**Hasil (data sampai 3 Des 2026, macro-F1):**
+
+| Model | Lama | Baru | Keputusan |
+|---|---|---|---|
+| V6A teknikal | 0,3701 | 0,3724 | diganti (tanpa gerbang: metode uji berubah, kini ada purge 5 hari) |
+| V6B + sentimen | 0,3457 | 0,3491 | diganti (sama); akurasi arah 40,5% -> 39,8% |
+| BUMI | 0,3742 | 0,3313 | ditolak: di bawah tebakan acak 0,3376 |
+| DEWA regime | 0,5751 | 0,5112 | ditolak: turun 0,064 |
+| DEWA teknikal (GB) | - | - | ditolak: algoritmanya tidak ada di evaluasi ulang |
+
+Catatan jujur: V6A/V6B praktis sama lemahnya (akurasi arah sekitar 40%, tiga kelas). Model BUMI/DEWA yang terpasang
+masih versi 21 Juli; pada data baru, algoritma BUMI tidak lebih baik dari acak, jadi prediksinya jangan dipakai.
+Utang: evaluasi ulang untuk gradient boosting DEWA belum ada, jadi model itu tidak akan pernah diganti sampai dibuat.
+Server prediksi (port 8001) dulu memuat model hanya saat start; kini memuat ulang sendiri bila berkas model berubah.
+Cadangan sebelum perubahan: `storage/app/backup_data_latih_20261203/` (tidak ikut git).

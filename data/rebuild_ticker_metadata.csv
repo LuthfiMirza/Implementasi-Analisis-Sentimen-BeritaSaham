@@ -1,2 +1,2 @@
 ticker,symbol,status,rows,date_start,date_end,issues,output_path
-IHSG,^JKSE,invalid,8857,1990-04-06,2026-08-28,missing_price_values,data/IHSG.csv
+IHSG,^JKSE,rebuilt,8926,1990-04-06,2026-12-03,,data/IHSG.csv

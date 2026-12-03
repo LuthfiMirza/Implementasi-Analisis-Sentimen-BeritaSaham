@@ -233,7 +233,7 @@ def prepare_serving_frame(
     trim_to_last_gap: bool = False,
     before: str | None = None,
 ) -> pd.DataFrame:
-    """Optional clean-up for the serving copy of the price files (never used for training data).
+    """Optional clean-up. Training refresh uses only ``before``; the other two are for the serving copy.
 
     ``before`` drops rows on or after that date (an unfinished trading day), ``drop_incomplete_rows``
     drops rows with a missing price, and ``trim_to_last_gap`` keeps only the contiguous history after

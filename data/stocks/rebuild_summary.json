@@ -1,24 +1,124 @@
 {
   "series": [
     {
-      "name": "TINS",
-      "symbol": "TINS.JK",
+      "name": "BBCA",
+      "symbol": "BBCA.JK",
       "status": "rebuilt",
-      "rows": 6339,
-      "date_start": "2001-03-14",
-      "date_end": "2026-09-21",
+      "rows": 5544,
+      "date_start": "2004-06-08",
+      "date_end": "2026-12-03",
       "issues": [],
-      "output_path": "data/stocks/TINS.csv"
+      "output_path": "data/stocks/BBCA.csv"
     },
     {
-      "name": "PSAB",
-      "symbol": "PSAB.JK",
+      "name": "BBRI",
+      "symbol": "BBRI.JK",
       "status": "rebuilt",
-      "rows": 5789,
-      "date_start": "2003-04-23",
-      "date_end": "2026-09-21",
+      "rows": 5695,
+      "date_start": "2003-11-10",
+      "date_end": "2026-12-03",
       "issues": [],
-      "output_path": "data/stocks/PSAB.csv"
+      "output_path": "data/stocks/BBRI.csv"
+    },
+    {
+      "name": "BMRI",
+      "symbol": "BMRI.JK",
+      "status": "rebuilt",
+      "rows": 5780,
+      "date_start": "2003-07-14",
+      "date_end": "2026-12-03",
+      "issues": [],
+      "output_path": "data/stocks/BMRI.csv"
+    },
+    {
+      "name": "TLKM",
+      "symbol": "TLKM.JK",
+      "status": "rebuilt",
+      "rows": 5463,
+      "date_start": "2004-09-28",
+      "date_end": "2026-12-03",
+      "issues": [],
+      "output_path": "data/stocks/TLKM.csv"
+    },
+    {
+      "name": "ASII",
+      "symbol": "ASII.JK",
+      "status": "rebuilt",
+      "rows": 6493,
+      "date_start": "2000-10-17",
+      "date_end": "2026-12-03",
+      "issues": [],
+      "output_path": "data/stocks/ASII.csv"
+    },
+    {
+      "name": "GOTO",
+      "symbol": "GOTO.JK",
+      "status": "rebuilt",
+      "rows": 1113,
+      "date_start": "2022-04-11",
+      "date_end": "2026-12-03",
+      "issues": [],
+      "output_path": "data/stocks/GOTO.csv"
+    },
+    {
+      "name": "INDF",
+      "symbol": "INDF.JK",
+      "status": "rebuilt",
+      "rows": 6505,
+      "date_start": "2000-10-02",
+      "date_end": "2026-12-03",
+      "issues": [],
+      "output_path": "data/stocks/INDF.csv"
+    },
+    {
+      "name": "ICBP",
+      "symbol": "ICBP.JK",
+      "status": "rebuilt",
+      "rows": 6504,
+      "date_start": "2000-10-02",
+      "date_end": "2026-12-03",
+      "issues": [],
+      "output_path": "data/stocks/ICBP.csv"
+    },
+    {
+      "name": "ADRO",
+      "symbol": "ADRO.JK",
+      "status": "rebuilt",
+      "rows": 4512,
+      "date_start": "2008-07-16",
+      "date_end": "2026-12-03",
+      "issues": [],
+      "output_path": "data/stocks/ADRO.csv"
+    },
+    {
+      "name": "UNVR",
+      "symbol": "UNVR.JK",
+      "status": "rebuilt",
+      "rows": 5743,
+      "date_start": "2003-09-03",
+      "date_end": "2026-12-03",
+      "issues": [],
+      "output_path": "data/stocks/UNVR.csv"
+    },
+    {
+      "name": "BUMI",
+      "symbol": "BUMI.JK",
+      "status": "rebuilt",
+      "rows": 6327,
+      "date_start": "2001-06-07",
+      "date_end": "2026-12-03",
+      "issues": [],
+      "output_path": "data/stocks/BUMI.csv"
+    },
+    {
+      "name": "DEWA",
+      "symbol": "DEWA.JK",
+      "status": "rebuilt",
+      "rows": 4704,
+      "date_start": "2007-09-26",
+      "date_end": "2026-12-03",
+      "issues": [],
+      "output_path": "data/stocks/DEWA.csv"
     }
   ]
 }

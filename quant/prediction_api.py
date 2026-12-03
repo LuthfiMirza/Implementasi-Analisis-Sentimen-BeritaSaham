@@ -147,6 +147,27 @@ TICKER_SPECIFIC_VARIANTS = {
 }
 
 
+def store_stamp(store: PredictionModelStore) -> tuple[int, ...] | None:
+    try:
+        return tuple(path.stat().st_mtime_ns for path in (store.model_path, store.metadata_path))
+    except (AttributeError, OSError):
+        return None
+
+
+loaded_stamps: dict[int, tuple[int, ...] | None] = {}
+
+
+def reload_if_changed(store: PredictionModelStore) -> None:
+    """Muat ulang setelah latih ulang mengganti berkas model. Berkas yang belum utuh: model lama tetap dipakai."""
+    stamp = store_stamp(store)
+    if stamp is None or loaded_stamps.get(id(store)) == stamp:
+        return
+    previous = (store.model, store.metadata)
+    load_named_store(store)
+    if store.model is None:
+        store.model, store.metadata = previous
+
+
 def load_named_store(store: PredictionModelStore) -> None:
     model_path = store.model_path
     metadata_path = store.metadata_path
@@ -157,9 +178,11 @@ def load_named_store(store: PredictionModelStore) -> None:
     if not model_path.is_file() or not metadata_path.is_file():
         return
     try:
+        stamp = store_stamp(store)
         store.model = load_model(model_path)
         with metadata_path.open("r", encoding="utf-8") as handle:
             store.metadata = json.load(handle)
+        loaded_stamps[id(store)] = stamp
     except Exception:
         store.model = None
         store.metadata = None
@@ -250,6 +273,7 @@ def predict(payload: PredictionRequest) -> dict[str, object]:
         )
 
     selected_store = production_stores[model_variant]
+    reload_if_changed(selected_store)
     if selected_store.model is None or selected_store.metadata is None:
         if model_variant == "technical" and store.model is not None and store.metadata is not None:
             selected_store = store

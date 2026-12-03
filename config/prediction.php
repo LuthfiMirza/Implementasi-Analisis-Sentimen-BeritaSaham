@@ -15,6 +15,10 @@ return [
     'serving_data_dir' => env('PREDICTION_SERVING_DATA_DIR', env('APP_ENV') === 'testing'
         ? storage_path('framework/testing/serving_prices')
         : storage_path('app/serving_prices')),
+    // Penanda pekerjaan mingguan (segarkan data latih, latih ulang); lihat WeeklyRunMarker.
+    'marker_dir' => env('PREDICTION_MARKER_DIR', env('APP_ENV') === 'testing'
+        ? storage_path('framework/testing/weekly_markers')
+        : storage_path('app/weekly_markers')),
     // Batas umur (hari kalender) baris harga terakhir terhadap tanggal acuan; lebih tua = tidak diprediksi.
     'serving_max_stale_days' => (int) env('PREDICTION_SERVING_MAX_STALE_DAYS', 5),
 ];

@@ -119,6 +119,28 @@ class RetrainVolatilePredictionModelsCommandTest extends TestCase
         $this->assertContains('candidate_only', array_column($this->historyRows(), 'decision'));
     }
 
+    public function test_candidate_not_beating_random_baseline_is_rejected(): void
+    {
+        $this->writeFakeTrainScript(0.34, 0.35);
+
+        $this->artisan('prediction:retrain-volatile', ['--force' => true, '--model' => 'bumi_technical'])
+            ->expectsOutputToContain('random baseline')
+            ->assertExitCode(0);
+
+        $this->assertSame('production-bumi_technical', File::get($this->modelDir.'/model_bumi_technical.joblib'));
+    }
+
+    public function test_candidate_without_fresh_score_for_its_algorithm_is_rejected(): void
+    {
+        $this->writeFakeTrainScript(null);
+
+        $this->artisan('prediction:retrain-volatile', ['--force' => true, '--model' => 'dewa_technical'])
+            ->expectsOutputToContain('no fresh walk-forward score')
+            ->assertExitCode(0);
+
+        $this->assertSame('production-dewa_technical', File::get($this->modelDir.'/model_dewa_technical.joblib'));
+    }
+
     public function test_acceptable_candidate_is_archived_and_replaces_production(): void
     {
         $this->writeFakeTrainScript(0.42);
@@ -169,15 +191,16 @@ class RetrainVolatilePredictionModelsCommandTest extends TestCase
             File::put($this->modelDir.'/'.$spec['metadata'], json_encode([
                 'model_variant' => $variant,
                 'trained_at' => '2026-06-21T22:43:26+07:00',
-                'research_summary' => [
-                    'macro_f1' => $macroF1,
-                    'directional_accuracy' => 0.50,
-                ],
+                'research_summary' => ['macro_f1' => 0.99],
+                'selected_model' => ['model_name' => 'random_forest'],
+                'research_metrics_reference' => ['models' => [
+                    ['model_name' => 'random_forest', 'mean_metrics' => ['f1_macro' => $macroF1, 'directional_accuracy' => 0.50]],
+                ]],
             ], JSON_PRETTY_PRINT));
         }
     }
 
-    private function writeFakeTrainScript(float $macroF1): void
+    private function writeFakeTrainScript(?float $macroF1, float $randomF1 = 0.20): void
     {
         $specs = var_export($this->specs(), true);
         File::put($this->scriptPath, <<<'PHP_SCRIPT'
@@ -194,15 +217,17 @@ foreach ($specs as $variant => $spec) {
     file_put_contents($outputDir.'/'.$spec['metadata'], json_encode([
         'model_variant' => $variant,
         'trained_at' => date('c'),
-        'research_summary' => [
-            'macro_f1' => $macroF1,
-            'directional_accuracy' => 0.55,
-        ],
+        'research_summary' => ['macro_f1' => 0.99],
+        'selected_model' => ['model_name' => 'random_forest'],
+        'research_metrics_reference' => ['models' => [
+            ['model_name' => $macroF1 === null ? 'logistic_regression' : 'random_forest', 'mean_metrics' => ['f1_macro' => $macroF1, 'directional_accuracy' => 0.55]],
+            ['model_name' => 'random_baseline', 'mean_metrics' => ['f1_macro' => __RANDOM_F1__]],
+        ]],
     ], JSON_PRETTY_PRINT));
 }
 echo "fake train complete\n";
 PHP_SCRIPT);
-        File::put($this->scriptPath, str_replace(['__MACRO_F1__', '__SPECS__'], [(string) $macroF1, $specs], File::get($this->scriptPath)));
+        File::put($this->scriptPath, str_replace(['__MACRO_F1__', '__RANDOM_F1__', '__SPECS__'], [var_export($macroF1, true), (string) $randomF1, $specs], File::get($this->scriptPath)));
     }
 
     private function writeFakeDatasetScript(int $exitCode = 0): void

@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\NewsArticle;
 use App\Models\Stock;
 use App\Models\StockPrice;
+use App\Console\Commands\Concerns\CatchesUpWeekly;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
@@ -28,10 +29,13 @@ class RetrainProductionPredictionModelsCommand extends Command
 {
     protected $signature = 'prediction:retrain-production
         {--dry-run : Show planned retrain without executing}
+        {--if-stale : Scheduled catch-up: run once per week, after the training data has been refreshed}
         {--force : Retrain even when no new data exists}
         {--variant= : Optional model variant: technical, technical_sentiment}';
 
     protected $description = 'Safely retrain V6A/V6B production prediction models with fresh walk-forward evaluation, candidate gating, and JSONL history.';
+
+    use CatchesUpWeekly;
 
     protected const DEGRADATION_THRESHOLD = 0.05;
 
@@ -49,6 +53,11 @@ class RetrainProductionPredictionModelsCommand extends Command
     ];
 
     public function handle(): int
+    {
+        return $this->catchUpWeekly('retrain-production', 'variant', fn (): int => $this->retrain());
+    }
+
+    protected function retrain(): int
     {
         $selectedVariant = $this->selectedVariant();
         if ($selectedVariant === false) {

@@ -2,6 +2,8 @@
 
 namespace App\Console\Commands;
 
+use App\Services\Prediction\WeeklyRunMarker;
+use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Process;
 
@@ -17,7 +19,9 @@ use Illuminate\Support\Facades\Process;
  */
 class RefreshPriceHistoryCommand extends Command
 {
-    protected $signature = 'prediction:refresh-price-history {--ticker=* : Optional subset of stock tickers (IHSG always refreshes)}';
+    protected $signature = 'prediction:refresh-price-history
+        {--ticker=* : Optional subset of stock tickers (IHSG always refreshes)}
+        {--if-stale : Scheduled catch-up: skip when this week is already refreshed}';
 
     protected $description = 'Rebuild data/stocks/{TICKER}.csv + data/IHSG.csv from yfinance for the 10 official tickers + BUMI/DEWA';
 
@@ -28,6 +32,11 @@ class RefreshPriceHistoryCommand extends Command
 
     public function handle(): int
     {
+        $marker = new WeeklyRunMarker('price-history');
+        if ($this->option('if-stale') && ($marker->succeededThisWeek() || $marker->attemptedWithinHours(6))) {
+            return self::SUCCESS;
+        }
+
         $pythonBin = base_path('quant/.venv-fundamentals/bin/python3');
         $script = base_path('quant/rebuild_yfinance_ohlcv.py');
 
@@ -48,6 +57,7 @@ class RefreshPriceHistoryCommand extends Command
             return self::FAILURE;
         }
 
+        $marker->markAttempt();
         $stockSeries = $tickers->map(fn ($ticker) => "{$ticker}={$ticker}.JK")->all();
         [$rebuilt, $invalid] = $this->rebuildSeries($pythonBin, $script, $stockSeries, 'data/stocks');
 
@@ -65,6 +75,11 @@ class RefreshPriceHistoryCommand extends Command
 
         $this->info("Refresh selesai: {$rebuilt} seri diperbarui, {$invalid} dilewati.");
 
+        // Hanya pengambilan lengkap yang menandai pekan ini selesai; seri yang dilewati dicoba lagi.
+        if ($invalid === 0 && $requestedTickers->isEmpty()) {
+            $marker->markSuccess();
+        }
+
         return self::SUCCESS;
     }
 
@@ -80,6 +95,10 @@ class RefreshPriceHistoryCommand extends Command
         $command[] = $outputDir;
         $command[] = '--period';
         $command[] = 'max';
+        // Bar hari ini belum final sebelum 16:30 WIB; susulan bisa jalan di jam bursa.
+        $now = CarbonImmutable::now('Asia/Jakarta');
+        $command[] = '--before';
+        $command[] = ($now->lt($now->setTime(16, 30)) ? $now : $now->addDay())->toDateString();
 
         $result = Process::timeout(300)->run($command);
 

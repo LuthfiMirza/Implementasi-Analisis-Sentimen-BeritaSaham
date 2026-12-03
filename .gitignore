@@ -61,3 +61,7 @@ output/prediction_research/dataset_bumi_special.csv
 output/prediction_research/dataset_dewa_special.csv
 data/intraday/
 quant/drawdown_bounce_tracker/tracker.db
+
+# dibuat ulang tiap prediction:retrain-production
+/output/prediction_research/dataset_v6_retrain.csv
+/output/prediction_research/tickers_v6_retrain/

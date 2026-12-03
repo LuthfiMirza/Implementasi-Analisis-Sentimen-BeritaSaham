@@ -3,13 +3,11 @@
     {
       "name": "IHSG",
       "symbol": "^JKSE",
-      "status": "invalid",
-      "rows": 8857,
+      "status": "rebuilt",
+      "rows": 8926,
       "date_start": "1990-04-06",
-      "date_end": "2026-08-28",
-      "issues": [
-        "missing_price_values"
-      ],
+      "date_end": "2026-12-03",
+      "issues": [],
       "output_path": "data/IHSG.csv"
     }
   ]
