@@ -102,6 +102,21 @@ Ubah menjadi:
 - Selesai bila: test halaman radar, trades, dan detail trade tidak memuat "WR 72", "PF 7", "Beli Penuh",
   "100% Porsi", "Backtest Terbukti"; keterangan "bukan bukti untung" ada; semua test lama hijau.
 
+**Tambahan (disetujui user 5 Des 2026): kartu ringkasan di `/trades`.**
+Data 5 Des 2026, trade `gabungan` tertutup: kartu "Total PnL +Rp192 jt" terdiri dari 292 trade `SIMULASI`
+backtest (+Rp140,6 jt), 207 trade forward paper yang sudah dihitung ulang (lama +Rp49,8 jt, **jujur
+−Rp15,3 jt** setelah biaya), 16 trade tanpa hitungan jujur (±Rp1,5 jt), 1 trade riil (+Rp0,2 jt).
+- Tiga kartu ringkasan (Total PnL, Win Rate, Episode) memakai angka jujur dari
+  `TradeController::buildHonestCardSummary()` yang sudah ada (jangan ubah cara hitungnya, jangan tulis ke
+  database), berlabel "forward paper, jujur, setelah biaya 0,8%, n = ...".
+- Angka lama untuk trade yang sama ditulis kecil: "hitungan lama (menggelembung): ...".
+- Satu baris keterangan: jumlah trade SIMULASI backtest yang tidak dihitung, dan jumlah trade yang belum
+  punya hitungan jujur. Bila `has_honest` false: tampilkan "belum ada hitungan jujur", bukan angka lama sebagai
+  angka utama.
+- Kartu Transaksi Riil, daftar posisi, kotak B-S8, dan halaman laporan tidak berubah.
+- Tes invarian F2 untuk tiga kartu itu diperbarui dengan sengaja; tes baru: trade SIMULASI tidak masuk,
+  angka utama = jumlah `honest_pnl_percent_net` × nilai posisi, angka lama berlabel.
+
 Belum diputuskan (perlu keputusan user, bukan bagian F2b): teks yang sama di pesan Telegram dan porsi per
 grade di logika.
 
@@ -181,3 +196,4 @@ database `sentimena_dashboard`.
 - 4 Des 2026: **F1 selesai** (Codex, dicek Claude): menu berkelompok (`layouts/sidebar-nav`), jam bursa disatukan di `resources/js/market-session.js` (tiga hitungan lama salah: sesi 2 berakhir 15.00, Jumat/Senin-Kamis tertukar), pintasan `/`, label "Harga tertunda". Perbaikan Claude: garis gulir sidebar putih -> `slim-scrollbar`. `php artisan test` 750 lulus; `node --test tests/js/market-session.test.js` 6 lulus. Sisa: chip status bursa tidak tampil di HP (sama seperti sebelumnya); libur bursa belum dicek. Berikutnya F2.
 - 4 Des 2026: F2b (bersihkan klaim lama dan ajakan beli) disetujui user, dikerjakan setelah F2.
 - 5 Des 2026: **F2 selesai** (Antigravity, dicek Claude): 7 komponen `x-ui.*`, `App\Support\IndonesianNumber`, diterapkan ke Dashboard & Trade Journal. Tes invarian angka dijalankan ulang Claude pada tampilan LAMA (3 lulus) dan baru. Perbaikan Claude: OVER-EXPOSED kembali merah (sempat disamakan dengan WASPADA), spasi liar di persen IHSG. `php artisan test` 758 lulus. Belum diperbaiki (sudah ada sebelumnya): kartu posisi di HP melebar (kolom GRADE dan tombol terpotong); kartu "Total PnL (GABUNGAN)" masih `pnl_total` lama, bukan angka jujur `honest_*`. Berikutnya F2b.
+- 5 Des 2026: kartu Total PnL `/trades` dimasukkan ke F2b (disetujui user).
