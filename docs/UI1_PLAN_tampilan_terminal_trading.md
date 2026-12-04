@@ -153,3 +153,4 @@ database `sentimena_dashboard`.
 ## 6. Log
 - 4 Des 2026: plan ditulis (belum ada kode yang berubah).
 - 4 Des 2026: koreksi bar atas (sudah ada), tambah F0 login dan usulan alat riset R1–R5.
+- 4 Des 2026: urutan F0 + F1 → F2 → F3 → R1 → F4 → R2 → F5 → F6 **disetujui user**. Mulai F0 dan F1 di Codex (chat terpisah).
