@@ -82,6 +82,29 @@ saran. Lihat larangan di §3.
 - Selesai bila: tampilan dua halaman itu memakai komponen; test render komponen
   (`price-change` +1,5% hijau, −2% merah, 0 netral; format angka Indonesia).
 
+### F2b — Bersihkan klaim lama dan ajakan beli di web (disetujui user 4 Des 2026; setelah F2 selesai)
+Klaim yang sudah dicabut (lihat `GEMINI.md` §2) masih tampil. Lokasi (cek ulang nomor baris):
+
+| Lokasi | Yang tampil |
+|---|---|
+| `resources/views/trades/radar.blade.php` ±121–143 | "Grade A+ (100% Porsi)", "Grade A+ (WR 72.6% • PF 7.57)", "Grade A (WR 59.7%)" |
+| `resources/views/trades/radar.blade.php` ±511, ±643 | "Backtest Terbukti: WR 66.7% (+84.66%)", "Backtest: +453.83% (WR 50% …)" |
+| `app/Services/Trading/SignalRadarService.php` ±293–297, ±577–578 | saran "Eksekusi penuh …", "Setup Sempurna (WR 72.6%): Beli Penuh 100% Pre-Closing" |
+| `app/Services/Trading/TradeQualityGraderService.php` ±457 | label grade yang diteruskan ke tampilan (telusuri) |
+| `resources/views/trades/index.blade.php`, `trades/show.blade.php` | badge "GRADE …" |
+
+Ubah menjadi:
+- Hapus semua angka WR/PF/return hasil backtest lama dan semua kalimat ajakan beli atau porsi ("Beli Penuh",
+  "100% Porsi", "Eksekusi penuh", "High Conviction").
+- Badge grade tetap ada tetapi netral (tanpa warna "bagus"), dengan keterangan "skor lama, bukan bukti untung".
+- **Hanya teks dan tampilan.** Logika skor/grade, auto-skip, pencatatan paper trade, command, jadwal, dan
+  isi pesan Telegram **tidak diubah** di fase ini.
+- Selesai bila: test halaman radar, trades, dan detail trade tidak memuat "WR 72", "PF 7", "Beli Penuh",
+  "100% Porsi", "Backtest Terbukti"; keterangan "bukan bukti untung" ada; semua test lama hijau.
+
+Belum diputuskan (perlu keputusan user, bukan bagian F2b): teks yang sama di pesan Telegram dan porsi per
+grade di logika.
+
 ### F3 — Halaman satu saham "ala terminal" (fitur utama)
 - Halaman `/stocks/{code}` (route sudah ada) jadi layar tiga kolom di desktop:
   - **Kiri**: watchlist ringkas (klik = pindah saham tanpa keluar halaman).
