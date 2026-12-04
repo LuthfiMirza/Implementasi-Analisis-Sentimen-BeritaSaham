@@ -1,10 +1,5 @@
-<x-panel class="panel-frame sticky top-24 dashboard-watchlist-panel" x-data>
-    <div class="panel-header">
-        <div>
-            <p class="panel-title">Watchlist</p>
-            <h3 class="panel-heading">Portofolio Pantau</h3>
-        </div>
-    </div>
+<x-ui.card class="panel-frame sticky top-24 dashboard-watchlist-panel" x-data>
+    <x-ui.section-header kicker="Watchlist" title="Portofolio Pantau" tag="h3" :bordered="true" />
     @php
         $entries = ($watchlistInsights ?? collect());
         if ($entries->isEmpty() && isset($watchlist)) {
@@ -71,7 +66,7 @@
                 </div>
             </div>
         @empty
-            <p class="watchlist-empty">Belum ada saham di watchlist atau data belum siap. Tambahkan emiten untuk mulai memantau.</p>
+            <x-ui.empty-state compact class="text-left px-0 py-2" title="Belum ada saham di watchlist atau data belum siap. Tambahkan emiten untuk mulai memantau." />
         @endforelse
     </div>
     <div class="mt-4">
@@ -88,4 +83,4 @@
             @endforeach
         </div>
     </div>
-</x-panel>
+</x-ui.card>

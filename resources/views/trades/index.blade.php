@@ -2,13 +2,13 @@
 <div class="space-y-6">
 
   {{-- ── HEADER ── --}}
-  <div class="flex flex-wrap items-center justify-between gap-3">
-    <div>
-      <p class="text-xs text-slate-500 uppercase font-medium tracking-wider">Portfolio Tracker</p>
-      <h1 class="text-2xl font-bold text-slate-100 mt-0.5">Trade Journal</h1>
-      <p class="text-sm text-slate-400 mt-1">Rekam jejak sinyal DSS vs hasil aktual pasar</p>
-    </div>
-    <div class="flex items-center gap-2">
+  <x-ui.section-header
+    kicker="Portfolio Tracker"
+    title="Trade Journal"
+    subtitle="Rekam jejak sinyal DSS vs hasil aktual pasar"
+    tag="h1"
+  >
+    <x-slot:actions>
       <a href="{{ route('trades.radar') }}"
          class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-cyan-500/40
                 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 font-semibold text-sm transition shadow-sm"
@@ -26,13 +26,11 @@
       <button onclick="document.getElementById('addTradeModal').classList.remove('hidden')"
               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl
                      bg-sky-500 hover:bg-sky-400 text-slate-900 font-semibold text-sm transition">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-        </svg>
+        <x-heroicon-o-plus class="w-4 h-4" />
         Catat Trade Baru
       </button>
-    </div>
-  </div>
+    </x-slot:actions>
+  </x-ui.section-header>
 
   {{-- ── PREVIEW RINGKAS + LINK KE LAPORAN LENGKAP ── --}}
   {{-- Fase CN/CO: halaman ini dulu berisi SEMUA (stats, episode per bulan, strategi lain,
@@ -41,71 +39,65 @@
        Preview di sini SELALU GABUNGAN resmi (tidak ada toggle scope -- itu ada di laporan).
        Fase CO: 3 kartu terpisah (bukan bar datar) + "Trade Closed" (292, angka paling tidak
        bercerita) diganti Episode Independen -- lebih jujur menggambarkan performa. --}}
+  @php
+    $previewPnlTone = $preview['total_pnl'] > 0 ? 'up' : ($preview['total_pnl'] < 0 ? 'down' : 'neutral');
+  @endphp
   <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-    <div class="glass-card rounded-2xl p-4 border
-      {{ $preview['total_pnl'] >= 0 ? 'border-green-500/20 bg-green-500/[0.03]' : 'border-rose-500/20 bg-rose-500/[0.03]' }}">
-      <p class="text-[10px] text-slate-500 uppercase font-medium mb-1.5 flex items-center gap-1">
-        <x-heroicon-o-banknotes class="w-3 h-3" /> Total PnL (GABUNGAN)
-      </p>
-      <p class="text-xl sm:text-2xl font-bold whitespace-nowrap
-        {{ $preview['total_pnl'] >= 0 ? 'text-green-400' : 'text-rose-400' }}">
-        {{ $preview['total_pnl'] >= 0 ? '+' : '' }}Rp{{ number_format($preview['total_pnl'], 0, ',', '.') }}
-      </p>
-      <p class="text-[11px] text-slate-500 mt-1">Realized • {{ $preview['closed'] }} trade</p>
-    </div>
+    <x-ui.stat
+      label="Total PnL (GABUNGAN)"
+      :tone="$previewPnlTone"
+      :value="($preview['total_pnl'] >= 0 ? '+' : '').'Rp'.number_format($preview['total_pnl'], 0, ',', '.')"
+      :hint="'Realized • '.$preview['closed'].' trade'"
+    >
+      <x-slot:icon><x-heroicon-o-banknotes class="w-3 h-3" /></x-slot:icon>
+    </x-ui.stat>
 
-    <div class="glass-card rounded-2xl p-4 border
-      {{ $preview['win_rate'] >= 60 ? 'border-green-500/20 bg-green-500/[0.03]' :
-         ($preview['win_rate'] >= 40 ? 'border-amber-500/20 bg-amber-500/[0.03]' : 'border-rose-500/20 bg-rose-500/[0.03]') }}">
-      <p class="text-[10px] text-slate-500 uppercase font-medium mb-1.5 flex items-center gap-1">
-        <x-heroicon-o-check-badge class="w-3 h-3" /> Win Rate
-      </p>
-      <p class="text-xl sm:text-2xl font-bold
-        {{ $preview['win_rate'] >= 60 ? 'text-green-400' :
-           ($preview['win_rate'] >= 40 ? 'text-amber-400' : 'text-rose-400') }}">
-        {{ $preview['win_rate'] }}%
-      </p>
-      <p class="text-[11px] mt-1">
-        <span class="text-green-400">{{ $preview['win'] }}W</span>
+    <x-ui.stat
+      label="Win Rate"
+      tone="default"
+      :value="$preview['win_rate'].'%'"
+    >
+      <x-slot:icon><x-heroicon-o-check-badge class="w-3 h-3" /></x-slot:icon>
+      <x-slot:footer>
+        <span class="text-ui-up">{{ $preview['win'] }}W</span>
         <span class="text-slate-600">·</span>
-        <span class="text-rose-400">{{ $preview['loss'] }}L</span>
-      </p>
-    </div>
+        <span class="text-ui-down">{{ $preview['loss'] }}L</span>
+      </x-slot:footer>
+    </x-ui.stat>
 
-    <div class="glass-card rounded-2xl p-4 border
-      {{ $preview['episode_win_rate'] >= 60 ? 'border-sky-500/20 bg-sky-500/[0.03]' : 'border-slate-800/80' }}">
-      <p class="text-[10px] text-slate-500 uppercase font-medium mb-1.5 flex items-center gap-1">
-        <x-heroicon-o-chart-bar class="w-3 h-3" /> Episode Independen
-      </p>
-      <p class="text-xl sm:text-2xl font-bold text-sky-400">{{ $preview['episode_count'] }}</p>
-      <p class="text-[11px] text-slate-500 mt-1">
-        {{ $preview['episode_win_rate'] }}% WR • dari {{ $preview['closed'] }} trade mentah
-      </p>
-    </div>
+    <x-ui.stat
+      label="Episode Independen"
+      tone="info"
+      :value="$preview['episode_count']"
+      :hint="$preview['episode_win_rate'].'% WR • dari '.$preview['closed'].' trade mentah'"
+    >
+      <x-slot:icon><x-heroicon-o-chart-bar class="w-3 h-3" /></x-slot:icon>
+    </x-ui.stat>
   </div>
 
   {{-- Fase DP: transaksi RIIL (is_real) dipisah dari angka paper/backtest di atas. --}}
-  <div class="glass-card rounded-2xl p-4 border border-emerald-500/30 bg-emerald-500/[0.04]
-              flex flex-wrap items-center justify-between gap-3">
+  @php
+    $realPnlClass = $realSummary['pnl'] > 0 ? 'text-ui-up' : ($realSummary['pnl'] < 0 ? 'text-ui-down' : 'text-ui-neutral');
+  @endphp
+  <x-ui.card tone="info" class="flex flex-wrap items-center justify-between gap-3">
     <div>
-      <p class="text-[10px] text-emerald-300/80 uppercase font-medium mb-1.5 flex items-center gap-1">
+      <p class="text-[10px] text-ui-info/80 uppercase font-medium mb-1.5 flex items-center gap-1">
         <x-heroicon-o-shield-check class="w-3 h-3" /> Transaksi Riil (dieksekusi di broker)
       </p>
-      <p class="text-xl sm:text-2xl font-bold whitespace-nowrap
-        {{ $realSummary['pnl'] >= 0 ? 'text-emerald-400' : 'text-rose-400' }}">
+      <p class="text-xl sm:text-2xl font-bold font-mono tabular-nums whitespace-nowrap {{ $realPnlClass }}">
         {{ $realSummary['pnl'] >= 0 ? '+' : '' }}Rp{{ number_format($realSummary['pnl'], 0, ',', '.') }}
       </p>
     </div>
-    <div class="text-[11px] text-slate-400 text-right">
+    <div class="text-[11px] text-slate-400 text-right tabular-nums">
       <p>{{ $realSummary['closed'] }} closed • {{ $realSummary['open'] }} open</p>
       <p>
         WR {{ $realSummary['win_rate'] }}% ·
-        <span class="text-green-400">{{ $realSummary['win'] }}W</span>
-        <span class="text-rose-400">{{ $realSummary['loss'] }}L</span>
+        <span class="text-ui-up">{{ $realSummary['win'] }}W</span>
+        <span class="text-ui-down">{{ $realSummary['loss'] }}L</span>
       </p>
       <p class="text-slate-500 mt-0.5">Angka di atas = paper/sinyal, bukan uang riil</p>
     </div>
-  </div>
+  </x-ui.card>
 
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
     <a href="{{ route('trades.radar') }}"
@@ -129,20 +121,25 @@
       ✓ {{ session('status') }}
     </div>
   @endif
-  <div class="glass-card rounded-2xl p-4 border border-slate-800/80" x-data="{ editing: {{ $sizing['capital'] === null ? 'true' : 'false' }} }">
-    <div class="flex items-center justify-between mb-2">
-      <p class="text-[10px] text-slate-500 uppercase font-medium flex items-center gap-1">
-        <x-heroicon-o-scale class="w-3 h-3" /> Position Sizing
-      </p>
-      <button type="button" @click="editing = !editing" class="text-[11px] text-sky-400 hover:text-sky-300" x-text="editing ? 'Batal' : 'Ubah'"></button>
-    </div>
+  <x-ui.card x-data="{ editing: {{ $sizing['capital'] === null ? 'true' : 'false' }} }">
+    <x-ui.section-header
+      title="Position Sizing"
+      tag="h2"
+      titleClass="text-[10px] text-slate-500 uppercase font-medium"
+      class="mb-2"
+    >
+      <x-slot:icon><x-heroicon-o-scale class="w-3 h-3" /></x-slot:icon>
+      <x-slot:actions>
+        <button type="button" @click="editing = !editing" class="text-[11px] text-sky-400 hover:text-sky-300" x-text="editing ? 'Batal' : 'Ubah'"></button>
+      </x-slot:actions>
+    </x-ui.section-header>
 
     <div x-show="!editing" x-cloak class="flex items-center gap-4 text-sm">
       @if($sizing['capital'] !== null)
-        <span class="text-slate-300">Modal: <span class="font-mono font-semibold text-slate-100">Rp{{ number_format($sizing['capital'], 0, ',', '.') }}</span></span>
+        <span class="text-slate-300">Modal: <span class="font-mono tabular-nums font-semibold text-slate-100">Rp{{ number_format($sizing['capital'], 0, ',', '.') }}</span></span>
         <span class="text-slate-600">•</span>
-        <span class="text-slate-300">Risk/trade: <span class="font-mono font-semibold text-slate-100">{{ $sizing['risk_pct'] }}%</span></span>
-        <span class="text-slate-500 text-[11px]">(= Rp{{ number_format($sizing['capital'] * $sizing['risk_pct'] / 100, 0, ',', '.') }} maks rugi/trade)</span>
+        <span class="text-slate-300">Risk/trade: <span class="font-mono tabular-nums font-semibold text-slate-100">{{ $sizing['risk_pct'] }}%</span></span>
+        <span class="text-slate-500 text-[11px] tabular-nums">(= Rp{{ number_format($sizing['capital'] * $sizing['risk_pct'] / 100, 0, ',', '.') }} maks rugi/trade)</span>
       @else
         <span class="text-amber-400 text-[13px]">Belum diatur -- kalkulator "lot disarankan" belum bisa dipakai. Klik "Ubah" utk isi modal Anda.</span>
       @endif
@@ -165,7 +162,7 @@
       <p class="text-[10px] text-slate-500 mb-2">Standar risk management: 1-2% per trade.</p>
       <button type="submit" class="px-4 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-900 text-sm font-semibold transition">Simpan</button>
     </form>
-  </div>
+  </x-ui.card>
 
   {{-- ── TOTAL EXPOSURE WARNING (Fase DE) ── --}}
   {{-- Deteksi konsentrasi modal di posisi terbuka -- total exposure vs capital, plus breakdown
@@ -173,32 +170,37 @@
        terbuka semuanya DSSA (sektor Energy) = 75% total exposure -- kalau sektor itu kena
        sentimen negatif, ketiganya nyungsep bareng tanpa user sadar konsentrasinya sebesar itu. --}}
   @if($open->count() > 0)
-  <div class="glass-card rounded-2xl p-4 border
-    {{ $exposure['total_status'] === 'danger' ? 'border-rose-500/40 bg-rose-500/[0.04]' :
-       ($exposure['total_status'] === 'warning' ? 'border-amber-500/30 bg-amber-500/[0.03]' : 'border-slate-800/80') }}">
-    <div class="flex items-center justify-between mb-2">
-      <p class="text-[10px] text-slate-500 uppercase font-medium flex items-center gap-1">
-        <x-heroicon-o-chart-pie class="w-3 h-3" /> Total Exposure
-      </p>
-      @if($exposure['total_status'] === 'danger')
-        <span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 font-semibold inline-flex items-center gap-1">
-          <x-heroicon-o-exclamation-triangle class="w-3 h-3" /> OVER-EXPOSED
-        </span>
-      @elseif($exposure['total_status'] === 'warning')
-        <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-semibold inline-flex items-center gap-1">
-          <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> WASPADA
-        </span>
-      @endif
-    </div>
+  @php
+    $exposureCardTone = match ($exposure['total_status']) { 'danger' => 'down', 'warning' => 'warn', default => 'default' };
+  @endphp
+  <x-ui.card :tone="$exposureCardTone">
+    <x-ui.section-header
+      title="Total Exposure"
+      tag="h2"
+      titleClass="text-[10px] text-slate-500 uppercase font-medium"
+      class="mb-2"
+    >
+      <x-slot:icon><x-heroicon-o-chart-pie class="w-3 h-3" /></x-slot:icon>
+      <x-slot:actions>
+        @if($exposure['total_status'] === 'danger')
+          <x-ui.badge variant="turun">
+            <x-heroicon-o-exclamation-triangle class="w-3 h-3" /> OVER-EXPOSED
+          </x-ui.badge>
+        @elseif($exposure['total_status'] === 'warning')
+          <x-ui.badge variant="peringatan">
+            <span class="w-1.5 h-1.5 rounded-full bg-ui-warn"></span> WASPADA
+          </x-ui.badge>
+        @endif
+      </x-slot:actions>
+    </x-ui.section-header>
 
     <div class="flex items-baseline gap-3 mb-3">
-      <p class="text-xl font-bold font-mono
-        {{ $exposure['total_status'] === 'danger' ? 'text-rose-400' :
-           ($exposure['total_status'] === 'warning' ? 'text-amber-400' : 'text-slate-100') }}">
+      <p class="text-xl font-bold font-mono tabular-nums
+        {{ $exposure['total_status'] === 'danger' ? 'text-ui-down' : ($exposure['total_status'] === 'warning' ? 'text-ui-warn' : 'text-slate-100') }}">
         Rp{{ number_format($exposure['total_value'], 0, ',', '.') }}
       </p>
       @if($exposure['total_pct'] !== null)
-        <p class="text-sm text-slate-500">= {{ $exposure['total_pct'] }}% dari modal Rp{{ number_format($sizing['capital'], 0, ',', '.') }}</p>
+        <p class="text-sm text-slate-500 tabular-nums">= {{ $exposure['total_pct'] }}% dari modal Rp{{ number_format($sizing['capital'], 0, ',', '.') }}</p>
       @else
         <p class="text-[11px] text-amber-400">(isi Modal Trading di atas utk lihat % dari capital)</p>
       @endif
@@ -211,18 +213,18 @@
         <div>
           <div class="flex justify-between text-[11px] mb-0.5">
             <span class="text-slate-300">{{ $s['label'] }} <span class="text-slate-500">({{ implode(', ', $s['tickers']) }})</span></span>
-            <span class="font-mono {{ $s['status'] === 'danger' ? 'text-rose-400' : ($s['status'] === 'warning' ? 'text-amber-400' : 'text-slate-400') }}">{{ $s['pct_of_exposure'] }}%</span>
+            <span class="font-mono tabular-nums {{ $s['status'] === 'danger' ? 'text-ui-down' : ($s['status'] === 'warning' ? 'text-ui-warn' : 'text-slate-400') }}">{{ $s['pct_of_exposure'] }}%</span>
           </div>
           <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden">
             <div class="h-full rounded-full transition-all
-              {{ $s['status'] === 'danger' ? 'bg-rose-500' : ($s['status'] === 'warning' ? 'bg-amber-500' : 'bg-sky-500') }}"
+              {{ $s['status'] === 'danger' ? 'bg-ui-down' : ($s['status'] === 'warning' ? 'bg-ui-warn' : 'bg-sky-500') }}"
               style="width: {{ min(100, $s['pct_of_exposure']) }}%"></div>
           </div>
         </div>
       @endforeach
     </div>
     @endif
-  </div>
+  </x-ui.card>
   @endif
 
   {{-- ── UJI MAJU B-S8 (paper) ── --}}
@@ -231,9 +233,14 @@
   {{-- ── OPEN POSITIONS ── --}}
   @if($open->count() > 0)
   <div>
-    <h2 class="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-3 flex items-center gap-1.5">
-      <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Posisi Terbuka ({{ $open->count() }})
-    </h2>
+    <x-ui.section-header
+      :title="'Posisi Terbuka ('.$open->count().')'"
+      tag="h2"
+      titleClass="text-sm font-semibold text-slate-300 uppercase tracking-wider"
+      class="mb-3"
+    >
+      <x-slot:icon><span class="w-2 h-2 rounded-full bg-ui-info"></span></x-slot:icon>
+    </x-ui.section-header>
     <div class="space-y-3">
       @foreach($open as $trade)
       {{-- Bentuk blok, BUKAN shorthand @php(...) -- shorthand di sini akan tertelan oleh
@@ -260,19 +267,20 @@
           'tanda_manual_maju'     => ['bg-fuchsia-500/10 text-fuchsia-300 border-fuchsia-500/30', 'TANDA MANUAL MAJU (PAPER)'],
           default                 => ['bg-slate-800 text-slate-500 border-slate-700', '—'],
         };
+        $tradePositionData = sprintf(
+          'tradePosition(%s, %d, %s, %s, %s)',
+          (float) $trade->entry_price,
+          (int) $trade->lot_size,
+          $lv['last'] ?? 'null',
+          ($lv['is_live'] ?? false) ? 'true' : 'false',
+          ($lv['fetched_at'] ?? null) ? "'".$lv['fetched_at']."'" : 'null'
+        );
+        $tradePollInit = "startPolling('/api/stocks/{$trade->stock->code}/quote')";
       @endphp
       {{-- x-data di kartu ini bikin harga & P&L update sendiri (polling /api/stocks/{code}/quote,
            komponen tradePosition di resources/js/app.js) TANPA perlu refresh halaman -- nilai PHP
            di bawah cuma dipakai sebagai state AWAL sebelum polling pertama selesai. --}}
-      <div class="glass-card border border-sky-500/20 bg-sky-500/5 rounded-2xl p-4"
-           x-data="tradePosition(
-             {{ (float) $trade->entry_price }},
-             {{ (int) $trade->lot_size }},
-             {{ $lv['last'] ?? 'null' }},
-             {{ ($lv['is_live'] ?? false) ? 'true' : 'false' }},
-             {{ ($lv['fetched_at'] ?? null) ? "'".$lv['fetched_at']."'" : 'null' }}
-           )"
-           x-init="startPolling('/api/stocks/{{ $trade->stock->code }}/quote')">
+      <x-ui.card tone="info" x-data="{{ $tradePositionData }}" x-init="{{ $tradePollInit }}">
         <div class="flex items-start justify-between gap-4">
 
           {{-- Stock + Signal info --}}
@@ -302,9 +310,9 @@
                   {{ $strategyConfig[1] }}
                 </span>
                 @if($trade->is_real)
-                  <span class="px-1.5 py-0.5 rounded text-[9px] font-bold border bg-emerald-500/15 text-emerald-300 border-emerald-500/40">RIIL</span>
+                  <x-ui.badge variant="info" :pill="false" class="px-1.5 py-0.5 text-[9px] font-bold">RIIL</x-ui.badge>
                 @else
-                  <span class="px-1.5 py-0.5 rounded text-[9px] font-medium border bg-slate-800 text-slate-500 border-slate-700">PAPER</span>
+                  <x-ui.badge variant="paper" :pill="false" class="px-1.5 py-0.5 text-[9px] font-medium">PAPER</x-ui.badge>
                 @endif
               </div>
               <p class="text-[11px] text-slate-400">
@@ -447,7 +455,7 @@
             <a href="{{ route('trades.show', $trade) }}"
                class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-sky-500/15 border border-sky-500/40
                       text-sky-300 text-xs hover:bg-sky-500/25 transition font-semibold">
-              📈 Lihat Chart
+              <x-heroicon-o-presentation-chart-line class="w-3.5 h-3.5" /> Lihat Chart
             </a>
             <button onclick="openCloseModal({{ $trade->id }}, '{{ $trade->stock->code }}', {{ $trade->entry_price }})"
                     class="px-3 py-1.5 rounded-lg bg-green-500/10 border border-green-500/30
@@ -475,7 +483,7 @@
             </form>
           </div>
         </div>
-      </div>
+      </x-ui.card>
       @endforeach
     </div>
   </div>
@@ -483,19 +491,22 @@
 
   {{-- ── EMPTY STATE (no trades at all) ── --}}
   @if($trades->isEmpty())
-  <div class="glass-card border border-slate-800/80 rounded-2xl p-12 text-center">
-    <x-heroicon-o-chart-bar-square class="w-12 h-12 text-slate-700 mx-auto mb-4" />
-    <h3 class="text-lg font-semibold text-slate-200 mb-2">Belum Ada Trade Tercatat</h3>
-    <p class="text-slate-400 text-sm max-w-md mx-auto mb-6">
-      Mulai catat trade dari halaman Analytics saat sistem mendeteksi sinyal valid,
-      atau klik tombol di bawah untuk input manual.
-    </p>
-    <button onclick="document.getElementById('addTradeModal').classList.remove('hidden')"
-            class="px-6 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400
-                   text-slate-900 font-semibold text-sm transition">
-      + Catat Trade Pertama
-    </button>
-  </div>
+  <x-ui.empty-state
+    :card="true"
+    title="Belum Ada Trade Tercatat"
+    description="Mulai catat trade dari halaman Analytics saat sistem mendeteksi sinyal valid, atau klik tombol di bawah untuk input manual."
+  >
+    <x-slot:icon>
+      <x-heroicon-o-chart-bar-square class="w-12 h-12 text-slate-700" />
+    </x-slot:icon>
+    <x-slot:action>
+      <button onclick="document.getElementById('addTradeModal').classList.remove('hidden')"
+              class="px-6 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400
+                     text-slate-900 font-semibold text-sm transition">
+        + Catat Trade Pertama
+      </button>
+    </x-slot:action>
+  </x-ui.empty-state>
   @endif
 
 </div>

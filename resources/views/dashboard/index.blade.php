@@ -41,24 +41,35 @@
         {{-- Status pasar: dihitung otomatis dari penutupan IHSG (MarketStatusService), bukan teks tetap --}}
         @php
             $ms = $marketStatus ?? ['available' => false, 'severity' => 'amber', 'status' => 'DATA BELUM ADA', 'headline' => '', 'description' => ''];
-            $msTone = ['rose' => ['border-rose-500/40', 'bg-rose-500/15 text-rose-300 border-rose-500/40', 'text-rose-300'],
-                'amber' => ['border-amber-500/40', 'bg-amber-500/15 text-amber-300 border-amber-500/40', 'text-amber-300'],
-                'emerald' => ['border-emerald-500/40', 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40', 'text-emerald-300']][$ms['severity'] ?? 'amber'];
-            $msPct = fn ($x) => ($x >= 0 ? '+' : '−').number_format(abs($x), 2, ',', '.').'%';
+            $msCardTone = match ($ms['severity'] ?? 'amber') {
+                'rose' => 'down',
+                'emerald' => 'up',
+                default => 'warn',
+            };
+            $msBadgeVariant = match ($ms['severity'] ?? 'amber') {
+                'rose' => 'turun',
+                'emerald' => 'naik',
+                default => 'peringatan',
+            };
+            $msIconTone = match ($ms['severity'] ?? 'amber') {
+                'rose' => 'bg-ui-down/15 text-ui-down border-ui-down/35',
+                'emerald' => 'bg-ui-up/15 text-ui-up border-ui-up/35',
+                default => 'bg-ui-warn/15 text-ui-warn border-ui-warn/35',
+            };
         @endphp
-        <div class="glass-card rounded-2xl p-4 sm:p-5 border {{ $msTone[0] }} bg-slate-900/80 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xl">
+        <x-ui.card :tone="$msCardTone" padding="p-4 sm:p-5" class="flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xl">
             <div class="flex items-start sm:items-center gap-3.5">
-                <div class="w-11 h-11 rounded-xl border {{ $msTone[1] }} flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
+                <div class="w-11 h-11 rounded-xl border {{ $msIconTone }} flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
                     <x-heroicon-o-chart-bar class="w-6 h-6" />
                 </div>
                 <div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase border {{ $msTone[1] }}">
+                        <x-ui.badge :variant="$msBadgeVariant" class="px-2.5 tracking-wider uppercase font-bold">
                             STATUS: {{ $ms['status'] }}
-                        </span>
+                        </x-ui.badge>
                         @if($ms['available'] ?? false)
-                            <span class="text-[11px] text-slate-400 font-mono">
-                                IHSG {{ number_format($ms['close'], 2, ',', '.') }} ({{ $msPct($ms['change_pct']) }}) • MA20 {{ $msPct($ms['vs_ma20']) }} • MA50 {{ $msPct($ms['vs_ma50']) }} • RSI(14) {{ $ms['rsi14'] !== null ? number_format($ms['rsi14'], 1, ',', '.') : '-' }}
+                            <span class="text-[11px] text-slate-400 font-mono tabular-nums">
+                                IHSG {{ number_format($ms['close'], 2, ',', '.') }} (<x-ui.price-change :value="$ms['change_pct']" :decimals="2" />) • MA20 <x-ui.price-change :value="$ms['vs_ma20']" :decimals="2" /> • MA50 <x-ui.price-change :value="$ms['vs_ma50']" :decimals="2" /> • RSI(14) {{ $ms['rsi14'] !== null ? number_format($ms['rsi14'], 1, ',', '.') : '-' }}
                                 @if(!empty($ms['breadth']['gainers_pct'])) • {{ number_format($ms['breadth']['gainers_pct'], 1, ',', '.') }}% saham naik @endif
                                 @if(isset($ms['breadth']['near_arb_count'])) • {{ $ms['breadth']['near_arb_count'] }} mendekati ARB @endif
                             </span>
@@ -75,18 +86,18 @@
                     <span>Riset Pasar</span>
                 </a>
             </div>
-        </div>
+        </x-ui.card>
 
         {{-- Quick Hub Banner: Signal Radar --}}
-        <div class="glass-card rounded-2xl p-4 border border-cyan-500/30 bg-cyan-500/[0.04] flex flex-wrap items-center justify-between gap-4">
+        <x-ui.card tone="info" padding="p-4" class="flex flex-wrap items-center justify-between gap-4">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shrink-0">
+                <div class="w-10 h-10 rounded-xl bg-ui-info/10 border border-ui-info/30 flex items-center justify-center text-ui-info shrink-0">
                     <x-heroicon-o-signal class="w-6 h-6" />
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
                         <span class="text-sm font-bold text-slate-100">Signal Radar Live</span>
-                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 font-semibold border border-cyan-500/40">NEW: TINS Bottom-to-Top</span>
+                        <x-ui.badge variant="info">NEW: TINS Bottom-to-Top</x-ui.badge>
                     </div>
                     <p class="text-xs text-slate-400 mt-0.5">
                         Pantau radar sinyal live: strategi TINS Bottom-to-Top Swing, GABUNGAN Mean-Reversion, dan MOMENTUM secara real-time.
@@ -97,10 +108,10 @@
                 <a href="{{ route('trades.radar') }}"
                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-900 font-semibold text-xs transition shadow-sm">
                     <span>Buka Signal Radar</span>
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                    <x-heroicon-o-arrow-right class="w-3.5 h-3.5" />
                 </a>
             </div>
-        </div>
+        </x-ui.card>
 
         <div class="dashboard-workspace">
             <div class="dashboard-watchlist-shell">
@@ -125,7 +136,7 @@
 
                 <div class="dashboard-main-column">
                     <div x-data="priceQuote({{ json_encode($initialQuote) }}, {{ json_encode($price_change_pct) }})" x-init="startPolling('/api/stocks/{{ $stock->code }}/quote')" class="space-y-4">
-                        <x-panel padding="p-5" class="panel-frame panel-frame-lg space-y-5">
+                        <x-ui.card padding="p-5" class="panel-frame panel-frame-lg space-y-5">
                             <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                                 <div>
                                     <div class="section-label">Saham Aktif</div>
@@ -146,9 +157,9 @@
                                             <span :class="marketStatus().color" x-text="marketStatus().label">BEI</span>
                                         </span>
                                         @if($chart_mode === 'tradingview')
-                                            <span class="status-badge status-badge-info">
+                                            <x-ui.badge variant="info" class="tracking-wider uppercase">
                                                 Live Chart: TradingView
-                                            </span>
+                                            </x-ui.badge>
                                         @endif
                                     </div>
                                     <div class="price-change" :class="changePercent() >= 0 ? 'text-green-400' : 'text-rose-400'" x-text="formatPercent(changePercent())">
@@ -184,27 +195,23 @@
                             <div class="quote-source-note leading-snug">
                                 <span x-text="quote.is_live ? 'Kartu: backend live • Chart live: TradingView.' : 'Kartu: snapshot backend terakhir • Acuan live: TradingView (chart di bawah).'"></span>
                             </div>
-                        </x-panel>
+                        </x-ui.card>
 
-                        <x-panel padding="p-5" class="panel-frame panel-frame-lg">
-                            <div class="panel-header panel-header-chart">
-                                <div>
-                                    <p class="panel-title">Harga</p>
-                                    <h3 class="panel-heading">Tren Harga</h3>
-                                </div>
-                                <div class="chart-toolbar">
-                                    <x-timeframe-tabs class="timeframe-tabs" :active="$interval" :code="$stock->code" routeName="dashboard" />
-                                    <button type="button"
-                                            class="panel-action-button panel-action-button-compact hidden lg:inline-flex"
-                                            @click="toggleRightPanel()"
-                                            :aria-pressed="rightPanelOpen">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 transition-transform duration-200" :class="rightPanelOpen ? '' : 'rotate-180'" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                                        </svg>
-                                        <span x-text="rightPanelOpen ? 'Sembunyikan Panel' : 'Tampilkan Panel'">Sembunyikan Panel</span>
-                                    </button>
-                                </div>
-                            </div>
+                        <x-ui.card padding="p-5" class="panel-frame panel-frame-lg">
+                            <x-ui.section-header kicker="Harga" title="Tren Harga" tag="h3" :bordered="true" class="panel-header-chart">
+                                <x-slot:actions>
+                                    <div class="chart-toolbar">
+                                        <x-timeframe-tabs class="timeframe-tabs" :active="$interval" :code="$stock->code" routeName="dashboard" />
+                                        <button type="button"
+                                                class="panel-action-button panel-action-button-compact hidden lg:inline-flex"
+                                                @click="toggleRightPanel()"
+                                                :aria-pressed="rightPanelOpen">
+                                            <x-heroicon-o-chevron-left class="h-3.5 w-3.5 transition-transform duration-200" ::class="rightPanelOpen ? '' : 'rotate-180'" />
+                                            <span x-text="rightPanelOpen ? 'Sembunyikan Panel' : 'Tampilkan Panel'">Sembunyikan Panel</span>
+                                        </button>
+                                    </div>
+                                </x-slot:actions>
+                            </x-ui.section-header>
 
                             @if($chart_mode === 'internal')
                                 <canvas id="priceChart" class="chart-canvas"></canvas>
@@ -221,51 +228,44 @@
                                             class="w-full h-full rounded-[10px]" allowtransparency="true" frameborder="0"></iframe>
                                 </div>
                             @endif
-                        </x-panel>
+                        </x-ui.card>
 
                         <div class="dashboard-metrics-grid">
-                            <x-metric-card class="metric-panel" label="Sentimen Positif" :value="$sentiment_summary['positive_pct'].'%'" :hint="'Artikel: '.$sentiment_summary['positive']" />
-                            <x-metric-card class="metric-panel" label="Sentimen Netral" :value="$sentiment_summary['neutral_pct'].'%'" :hint="'Artikel: '.$sentiment_summary['neutral']" />
-                            <x-metric-card class="metric-panel" label="Sentimen Negatif" :value="$sentiment_summary['negative_pct'].'%'" :hint="'Artikel: '.$sentiment_summary['negative']" />
-                            <x-metric-card class="metric-panel" label="Sentimen Unavailable" :value="$sentiment_summary['sentiment_unavailable_count']" :hint="'Tidak dihitung ke distribusi'" />
+                            <x-ui.stat class="metric-panel" label="Sentimen Positif" :value="$sentiment_summary['positive_pct'].'%'" :hint="'Artikel: '.$sentiment_summary['positive']" />
+                            <x-ui.stat class="metric-panel" label="Sentimen Netral" :value="$sentiment_summary['neutral_pct'].'%'" :hint="'Artikel: '.$sentiment_summary['neutral']" />
+                            <x-ui.stat class="metric-panel" label="Sentimen Negatif" :value="$sentiment_summary['negative_pct'].'%'" :hint="'Artikel: '.$sentiment_summary['negative']" />
+                            <x-ui.stat class="metric-panel" label="Sentimen Unavailable" :value="$sentiment_summary['sentiment_unavailable_count']" :hint="'Tidak dihitung ke distribusi'" />
                         </div>
 
-                        <x-panel padding="p-5" class="panel-frame panel-frame-lg">
-                            <div class="panel-header">
-                                <div>
-                                    <p class="panel-title">Insight Otomatis</p>
-                                    <h3 class="panel-heading">Narasi Singkat</h3>
-                                </div>
-                                <a href="{{ route('analytics.index', ['code' => $stock->code]) }}" class="panel-action-link">Lihat analytics</a>
-                            </div>
+                        <x-ui.card padding="p-5" class="panel-frame panel-frame-lg">
+                            <x-ui.section-header kicker="Insight Otomatis" title="Narasi Singkat" tag="h3" :bordered="true">
+                                <x-slot:actions>
+                                    <a href="{{ route('analytics.index', ['code' => $stock->code]) }}" class="panel-action-link">Lihat analytics</a>
+                                </x-slot:actions>
+                            </x-ui.section-header>
                             <p class="panel-body-copy">{{ $insight }}</p>
                             <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-[14px]">
                                 @if($sentiment_summary['top_positive'])
-                                    <x-panel padding="p-4" class="panel-frame">
+                                    <x-ui.card padding="p-4" class="panel-frame">
                                         <p class="metric-label">Headline Positif</p>
                                         <p class="headline-card-title">{{ Str::limit($sentiment_summary['top_positive']->title, 80) }}</p>
-                                    </x-panel>
+                                    </x-ui.card>
                                 @endif
                                 @if($sentiment_summary['top_negative'])
-                                    <x-panel padding="p-4" class="panel-frame">
+                                    <x-ui.card padding="p-4" class="panel-frame">
                                         <p class="metric-label">Headline Negatif</p>
                                         <p class="headline-card-title">{{ Str::limit($sentiment_summary['top_negative']->title, 80) }}</p>
-                                    </x-panel>
+                                    </x-ui.card>
                                 @endif
                             </div>
-                        </x-panel>
+                        </x-ui.card>
                     </div>
                 </div>
 
                 <div class="dashboard-right-shell" :class="rightPanelOpen ? 'is-open' : 'is-collapsed'">
                     <div class="dashboard-right-column">
-                        <x-panel padding="p-5" class="panel-frame dashboard-right-panel-card">
-                            <div class="panel-header">
-                                <div>
-                                    <p class="panel-title">Sentimen</p>
-                                    <h3 class="panel-heading">Distribusi</h3>
-                                </div>
-                            </div>
+                        <x-ui.card padding="p-5" class="panel-frame dashboard-right-panel-card">
+                            <x-ui.section-header kicker="Sentimen" title="Distribusi" tag="h3" :bordered="true" />
 
                             <div class="sentiment-distribution-layout">
                                 <div class="sentiment-donut-block">
@@ -322,30 +322,25 @@
                                     <p class="sentiment-summary-value">{{ number_format($totalAnalyzed) }}</p>
                                 </div>
                             </div>
-                        </x-panel>
+                        </x-ui.card>
 
-                        <x-panel padding="p-5" class="panel-frame dashboard-right-panel-card flex-1 flex flex-col min-h-[360px]" x-data="newsRefresh('{{ $stock->code }}')">
-                            <div class="panel-header">
-                                <div>
-                                    <h3 class="panel-heading">Berita Terkini</h3>
+                        <x-ui.card padding="p-5" class="panel-frame dashboard-right-panel-card flex-1 flex flex-col min-h-[360px]" x-data="newsRefresh('{{ $stock->code }}')">
+                            <x-ui.section-header title="Berita Terkini" tag="h3" :bordered="true">
+                                <x-slot:meta>
                                     <p class="panel-meta mt-0.5" x-text="lastRefreshed">
                                         {{ now()->format('d M H:i') }}
                                     </p>
-                                </div>
-                                <div class="flex items-center gap-2">
+                                </x-slot:meta>
+                                <x-slot:actions>
                                     <a href="{{ route('news.index', ['code' => $stock->code]) }}" class="panel-action-link">Lihat semua</a>
                                     <button @click="refresh()"
                                             :disabled="loading"
                                             class="panel-action-button disabled:cursor-wait">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" :class="loading ? 'animate-spin' : ''"
-                                             fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                                        </svg>
+                                        <x-heroicon-o-arrow-path class="h-3 w-3" ::class="loading ? 'animate-spin' : ''" />
                                         <span x-text="loading ? 'Fetching...' : 'Refresh'">Refresh</span>
                                     </button>
-                                </div>
-                            </div>
+                                </x-slot:actions>
+                            </x-ui.section-header>
 
                             <div x-show="savedCount !== null" x-cloak
                                  class="status-message status-message-success mb-2"
@@ -402,9 +397,7 @@
                                                 </p>
                                             </a>
                                         @empty
-                                            <div class="news-empty-state">
-                                                Belum ada berita. Klik Refresh untuk fetch terbaru.
-                                            </div>
+                                            <x-ui.empty-state compact title="Belum ada berita. Klik Refresh untuk fetch terbaru." />
                                         @endforelse
                                     </div>
 
@@ -441,7 +434,7 @@
                                     </div>
                                 </div>
                             </div>
-                        </x-panel>
+                        </x-ui.card>
                     </div>
                 </div>
             </div>
