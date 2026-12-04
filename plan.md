@@ -733,3 +733,6 @@ Selesai (Codex, dicek Claude). Rincian di `docs/UI1_PLAN_tampilan_terminal_tradi
 
 ### UI1 F1 — menu berkelompok dan jam bursa (4 Des 2026)
 Selesai (Codex, dicek Claude). Jam bursa di web sebelumnya salah (sesi 2 dianggap tutup 15.00); sekarang satu fungsi `resources/js/market-session.js`, dites dengan `node --test tests/js/market-session.test.js`.
+
+### GEMINI.md diperbarui (4 Des 2026, disetujui user)
+Klaim lama (win rate/profit factor tinggi, grade A+ dengan ukuran posisi, trailing "optimal") dicabut dari `GEMINI.md` dan `laravel-app/GEMINI.md`; diganti status proyek, aturan bukti, dan larangan untuk agen. Salinan lama versi root: `../GEMINI.lama-20261204.txt` (di luar git).
