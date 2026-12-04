@@ -24,43 +24,7 @@
                     <div class="app-brand-title">IDX Sentiment</div>
                 </div>
             </div>
-            <nav class="app-sidebar-nav flex-1 px-0 py-4 space-y-1 text-sm">
-                @php
-                    $nav = [
-                        ['label' => 'Dashboard', 'route' => 'dashboard', 'href' => route('dashboard'), 'icon' => 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001 1h4a1 1 0 001-1m-6 0V9m0 12h6'],
-                        ['label' => 'Berita Terkini', 'route' => 'news.index', 'href' => route('news.index'), 'icon' => 'M4 6h16M4 10h16M4 14h10m-4 4h4'],
-                        ['label' => 'Market Intelligence', 'route' => 'market-intelligence.*', 'href' => route('market-intelligence.index'), 'icon' => 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'],
-                        ['label' => 'Watchlist', 'route' => 'watchlist.index', 'href' => route('watchlist.index'), 'icon' => 'M5 4h14a1 1 0 011 1v10a1 1 0 01-.553.894l-6.894 3.447a1 1 0 01-.894 0L4.765 15.96A1 1 0 014 15V5a1 1 0 011-1z'],
-                        ['label' => 'Prediksi', 'route' => 'analytics.index', 'href' => route('analytics.index'), 'icon' => 'M3 17l6-6 4 4 8-8'],
-                        ['label' => 'Market Alerts', 'route' => 'market-alerts.*', 'href' => route('market-alerts.index'), 'icon' => 'M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9'],
-                        ['label' => 'Evaluasi Model', 'route' => 'evaluasi.index', 'href' => route('evaluasi.index'), 'icon' => 'M9 17v-6h6v6m-7 4h8a2 2 0 002-2v-8l-5-5H9a2 2 0 00-2 2v11a2 2 0 002 2z'],
-                        ['label' => 'Audit Sentimen', 'route' => 'evaluasi.sentimen', 'href' => route('evaluasi.sentimen'), 'icon' => 'M12 8c1.656 0 3-1.567 3-3.5S13.656 1 12 1 9 2.567 9 4.5 10.344 8 12 8zm0 0v6m0 0l-4 9m4-9l4 9'],
-                        ['label' => 'Backtest DSS', 'route' => 'backtest.index', 'href' => route('backtest.index'), 'icon' => 'M4 12h16m-8-8v16'],
-                        ['label' => 'Lab Pola', 'route' => 'pola.*', 'href' => route('pola.index'), 'icon' => 'M7 21V9m5 12V3m5 18v-8M4 21h16'],
-                        ['label' => 'Rencana Trade', 'route' => 'rencana-trade.*', 'href' => route('rencana-trade.index'), 'icon' => 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 012-2h2a2 2 0 012 2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 14l2 2 4-4'],
-                        ['label' => 'Trade Journal', 'route' => 'trades.index', 'href' => route('trades.index'), 'icon' => 'M9 7h6m-6 4h6m-9 4h12M5 5a2 2 0 012-2h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5z'],
-                        ['label' => 'Live Monitor', 'route' => 'trades.live', 'href' => route('trades.live'), 'icon' => 'M13 10V3L4 14h7v7l9-11h-7z'],
-                        ['label' => 'Signal Radar', 'route' => 'trades.radar', 'href' => route('trades.radar'), 'icon' => 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z'],
-                        ['label' => 'Radar Log', 'route' => 'trades.radar-log', 'href' => route('trades.radar-log'), 'icon' => 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4'],
-                        ['label' => 'BSJP Tracker', 'route' => 'trades.bsjp-tracker*', 'href' => route('trades.bsjp-tracker'), 'icon' => 'M13 10V3L4 14h7v7l9-11h-7z'],
-                    ];
-                    if (auth()->user()?->isAdmin()) {
-                        $nav[] = ['label' => 'Admin Users', 'route' => 'admin.users.*', 'href' => route('admin.users.index'), 'icon' => 'M17 20h5v-2a4 4 0 00-4-4h-1M9 20H4v-2a4 4 0 014-4h1m0-4a4 4 0 100-8 4 4 0 000 8zm8 0a3 3 0 100-6 3 3 0 000 6z'];
-                        $nav[] = ['label' => 'Admin Stocks', 'route' => 'admin.stocks.*', 'href' => route('admin.stocks.index'), 'icon' => 'M4 19V5m0 14h16M8 17V9m4 8V7m4 10v-5'];
-                    }
-                @endphp
-                @foreach($nav as $item)
-                    @php $active = request()->routeIs($item['route']); @endphp
-                    <a href="{{ $item['href'] }}"
-                       class="app-nav-item {{ $active ? 'app-nav-item-active' : '' }}"
-                       :title="desktopSidebarOpen ? '' : '{{ $item['label'] }}'">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $item['icon'] }}" />
-                        </svg>
-                        <span class="app-nav-label" x-show="desktopSidebarOpen" x-transition.opacity.duration.150ms>{{ $item['label'] }}</span>
-                    </a>
-                @endforeach
-            </nav>
+            @include('layouts.sidebar-nav', ['compact' => true])
             <div class="app-sidebar-footer">
                 <div class="app-sidebar-user" x-show="desktopSidebarOpen" x-transition.opacity.duration.150ms>
                     <div class="section-label">Masuk sebagai</div>
@@ -81,9 +45,7 @@
                         x-on:click="toggleDesktopSidebar()"
                         :aria-label="desktopSidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'"
                         :title="desktopSidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'">
-                    <svg class="h-4 w-4 transition-transform duration-200" :class="desktopSidebarOpen ? '' : 'rotate-180'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                    </svg>
+                    <x-heroicon-o-chevron-left class="h-4 w-4 transition-transform duration-200" ::class="desktopSidebarOpen ? '' : 'rotate-180'" />
                     <span class="app-sidebar-toggle-label" x-show="desktopSidebarOpen" x-transition.opacity.duration.150ms>Collapse</span>
                 </button>
             </div>
@@ -92,7 +54,7 @@
         {{-- Mobile overlay --}}
         <div x-show="mobileSidebarOpen" x-cloak class="app-mobile-overlay fixed inset-0 lg:hidden" x-on:click="mobileSidebarOpen = false"></div>
         <aside x-show="mobileSidebarOpen" x-cloak x-transition
-               class="app-sidebar fixed inset-y-0 left-0 w-[220px] lg:hidden z-50">
+               class="app-sidebar flex flex-col fixed inset-y-0 left-0 w-[220px] lg:hidden z-50">
             <div class="px-4 py-4 flex items-center justify-between border-b border-white/10">
                 <div class="flex items-center gap-3">
                     <div class="app-logo-mark h-10 w-10 flex items-center justify-center">
@@ -103,34 +65,19 @@
                         <div class="app-brand-title">IDX Sentiment</div>
                     </div>
                 </div>
-                <button x-on:click="mobileSidebarOpen = false" class="text-slate-400 hover:text-slate-100">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
+                <button aria-label="Tutup menu" x-on:click="mobileSidebarOpen = false" class="text-slate-400 hover:text-slate-100">
+                    <x-heroicon-o-x-mark class="w-6 h-6" />
                 </button>
             </div>
-            <nav class="px-0 py-4 space-y-1 text-sm">
-                @foreach($nav as $item)
-                    @php $active = request()->routeIs($item['route']); @endphp
-                    <a href="{{ $item['href'] }}"
-                       class="app-nav-item {{ $active ? 'app-nav-item-active' : '' }}">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $item['icon'] }}" />
-                        </svg>
-                        <span>{{ $item['label'] }}</span>
-                    </a>
-                @endforeach
-            </nav>
+            @include('layouts.sidebar-nav', ['compact' => false])
         </aside>
 
         {{-- Content --}}
         <div class="flex-1 min-w-0 app-content-shell flex flex-col min-h-screen" :style="desktopContentStyle">
             <header class="app-topbar sticky top-0 z-30 px-4 lg:px-6">
                 <div class="app-topbar-row flex items-center gap-4">
-                    <button class="lg:hidden text-slate-200" x-on:click="mobileSidebarOpen = true">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                        </svg>
+                    <button aria-label="Buka menu" class="lg:hidden text-slate-200" x-on:click="mobileSidebarOpen = true">
+                        <x-heroicon-o-bars-3 class="w-6 h-6" />
                     </button>
                     <div class="flex-1 min-w-0 relative" x-data x-on:click.away="$store.universalSearch.close()">
                         <div class="app-search universal-search-trigger px-4" :class="$store.universalSearch.isOpen ? 'universal-search-trigger-active' : ''">
@@ -270,16 +217,17 @@
                             </div>
                         </div>
                     </div>
-                    <div class="hidden md:flex items-center gap-3 text-[11px]" x-data="marketClock()" x-init="start()">
+                    <div class="hidden md:flex items-center gap-3 text-[11px]" x-data="marketClock()">
                         <a href="{{ route('health') }}" target="_blank"
                            class="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20 transition"
                            title="Lihat status kesehatan sistem & 5 servis">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                             <span>Sistem: Aktif</span>
                         </a>
-                        <div class="topbar-chip">
+                        <div class="topbar-chip" title="berdasarkan jadwal, hari libur bursa belum dicek">
                             Market: <span class="font-semibold" :class="statusClass" x-text="statusLabel"></span>
                         </div>
+                        <span class="topbar-chip">Harga tertunda</span>
                         <div class="topbar-chip topbar-chip-mono" x-text="timeText + ' WIB'"></div>
                     </div>
                     <div class="relative" x-data="{ open: false }">
@@ -327,9 +275,7 @@
                                 class="content-sidebar-expand"
                                 x-on:click="toggleDesktopSidebar(true)"
                                 aria-label="Expand sidebar">
-                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                            </svg>
+                            <x-heroicon-o-chevron-right class="h-4 w-4" />
                         </button>
                     </div>
                     {{ $slot }}
@@ -361,51 +307,6 @@
                 };
             };
 
-            window.marketClock = function () {
-                return {
-                    statusLabel: 'CLOSED',
-                    statusClass: 'text-slate-400',
-                    timeText: '',
-                    start() {
-                        this.update();
-                        setInterval(() => this.update(), 1000);
-                    },
-                    update() {
-                        const nowJkt = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
-                        this.timeText = nowJkt.toLocaleString('id-ID', {
-                            timeZone: 'Asia/Jakarta',
-                            day: '2-digit',
-                            month: 'short',
-                            year: 'numeric',
-                            hour: '2-digit',
-                            minute: '2-digit',
-                            second: '2-digit',
-                            hour12: false,
-                        });
-
-                        const day = nowJkt.getDay(); // 0 Sunday, 6 Saturday
-                        const h = nowJkt.getHours();
-                        const m = nowJkt.getMinutes();
-                        const openMorning = (h > 9 || (h === 9 && m >= 0)) && (h < 12 || (h === 12 && m === 0));
-                        const openAfternoon = (h > 13 || (h === 13 && m >= 30)) && (h < 15 || (h === 15 && m === 0));
-                        const onBreak = (h === 12) || (h === 13 && m < 30);
-
-                        if (day === 0 || day === 6) {
-                            this.statusLabel = 'CLOSED';
-                            this.statusClass = 'text-slate-400';
-                        } else if (openMorning || openAfternoon) {
-                            this.statusLabel = 'OPEN';
-                            this.statusClass = 'text-green-400';
-                        } else if (onBreak) {
-                            this.statusLabel = 'BREAK';
-                            this.statusClass = 'text-amber-400';
-                        } else {
-                            this.statusLabel = 'CLOSED';
-                            this.statusClass = 'text-slate-400';
-                        }
-                    },
-                };
-            };
         });
     </script>
     @stack('scripts')

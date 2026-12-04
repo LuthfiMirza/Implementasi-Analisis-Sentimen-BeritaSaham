@@ -1,4 +1,5 @@
 import './bootstrap';
+import { marketSession } from './market-session.js';
 
 import Alpine from 'alpinejs';
 import Chart from 'chart.js/auto';
@@ -10,21 +11,31 @@ window.universalSearchReady = () => Alpine.store('universalSearch')?.init();
 // Dipakai priceQuote DAN tradePosition -- 20s pas jam bursa, lebih jarang di luar itu, supaya
 // tidak spam request percuma pas market tutup.
 function getQuotePollingInterval() {
-    const now = new Date();
-    const wib = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
-    const hour = wib.getHours();
-    const min = wib.getMinutes();
-    const day = wib.getDay(); // 0=Sun, 6=Sat
-    const timeNum = hour * 100 + min;
-
-    if (day === 0 || day === 6) return 300000; // weekend
-    if (timeNum >= 900 && timeNum <= 1130) return 20000; // sesi 1
-    if (timeNum >= 1330 && timeNum <= 1500) return 20000; // sesi 2
-    if (timeNum >= 845 && timeNum < 900) return 30000; // pre-market
-    return 180000; // di luar jam
+    return marketSession(new Date()).interval;
 }
 
 document.addEventListener('alpine:init', () => {
+    Alpine.store('marketMinute', Math.floor(Date.now() / 60000));
+    const clock = new Intl.DateTimeFormat('id-ID', {
+        timeZone: 'Asia/Jakarta', day: '2-digit', month: 'short', year: 'numeric',
+        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
+    });
+    Alpine.data('marketClock', () => ({
+        timeText: '', statusLabel: '', statusClass: '', timer: null,
+        init() {
+            this.update();
+            this.timer = setInterval(() => this.update(), 1000);
+        },
+        update() {
+            const now = new Date();
+            const session = marketSession(now);
+            Alpine.store('marketMinute', Math.floor(now.getTime() / 60000));
+            this.timeText = clock.format(now);
+            this.statusLabel = session.label;
+            this.statusClass = session.color;
+        },
+        destroy() { clearInterval(this.timer); },
+    }));
     // Kartu "Posisi Terbuka" di /trades -- harga & P&L update sendiri tanpa refresh halaman.
     // Reuse endpoint /api/stocks/{code}/quote yang sama dengan priceQuote di bawah, tapi
     // komponen terpisah karena butuh state tambahan (entryPrice/shares) untuk hitung P&L
@@ -743,20 +754,7 @@ document.addEventListener('alpine:init', () => {
             return parseFloat(this.quote?.change_percent) || 0;
         },
         marketStatus() {
-            const now = new Date();
-            const wib = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
-            const hour = wib.getHours();
-            const min = wib.getMinutes();
-            const day = wib.getDay();
-            const timeNum = hour * 100 + min;
-
-            if (day === 0 || day === 6) return { label: 'Market Tutup', color: 'text-slate-400', dot: 'bg-slate-400' };
-            if (timeNum >= 900 && timeNum <= 1130) return { label: 'Sesi 1', color: 'text-green-400', dot: 'bg-green-400' };
-            if (timeNum >= 1130 && timeNum < 1330) return { label: 'Istirahat', color: 'text-yellow-400', dot: 'bg-yellow-400' };
-            if (timeNum >= 1330 && timeNum <= 1500) return { label: 'Sesi 2', color: 'text-green-400', dot: 'bg-green-400' };
-            if (timeNum >= 845 && timeNum < 900) return { label: 'Pre-Market', color: 'text-sky-400', dot: 'bg-sky-400' };
-            if (timeNum > 1500 && timeNum <= 1515) return { label: 'Post-Trading', color: 'text-orange-400', dot: 'bg-orange-400' };
-            return { label: 'After Hours', color: 'text-slate-400', dot: 'bg-slate-400' };
+            return marketSession(new Date(this.$store.marketMinute * 60000));
         },
     }));
 });
@@ -799,7 +797,9 @@ document.addEventListener('alpine:init', () => {
         init() {
             this.loadHistory();
             window.addEventListener('keydown', (event) => {
-                if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+                const slash = event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey
+                    && !event.target.isContentEditable && !event.target.closest?.('input, textarea, select, [role="textbox"]');
+                if (slash || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k')) {
                     event.preventDefault();
                     this.focusInput();
                 }

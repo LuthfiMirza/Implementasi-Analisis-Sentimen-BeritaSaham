@@ -730,3 +730,6 @@ Cadangan sebelum perubahan: `storage/app/backup_data_latih_20261203/` (tidak iku
 
 ### UI1 F0 — halaman login baru (4 Des 2026)
 Selesai (Codex, dicek Claude). Rincian di `docs/UI1_PLAN_tampilan_terminal_trading.md` bagian Log. Berikutnya F1 (menu dan bar atas).
+
+### UI1 F1 — menu berkelompok dan jam bursa (4 Des 2026)
+Selesai (Codex, dicek Claude). Jam bursa di web sebelumnya salah (sesi 2 dianggap tutup 15.00); sekarang satu fungsi `resources/js/market-session.js`, dites dengan `node --test tests/js/market-session.test.js`.
