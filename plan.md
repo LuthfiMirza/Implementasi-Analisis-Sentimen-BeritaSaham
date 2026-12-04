@@ -727,3 +727,6 @@ Cadangan sebelum perubahan: `storage/app/backup_data_latih_20261203/` (tidak iku
 - Evaluasi: 40 pasangan trade selesai (stop vs tanpa stop) atau 3 Des 2027; syarat P1-P4 di protokol.
 - Test: 7 pytest baru; `php artisan test` 745 lulus. Aturan uji maju lain tidak diubah.
 - Tampilan (3 Des, disetujui user): kotak "Uji B-S8" di `/trades` (`ForwardStopTestService`, `config/forward_stop_test.php`, `trades/partials/forward-stop-test`): jumlah pasangan, posisi berjalan + level stop, sinyal menunggu; rata-rata ditahan sampai 40 pasangan; label "bukan saran beli". Aturan uji tidak berubah. `php artisan test` 748 lulus.
+
+### UI1 F0 — halaman login baru (4 Des 2026)
+Selesai (Codex, dicek Claude). Rincian di `docs/UI1_PLAN_tampilan_terminal_trading.md` bagian Log. Berikutnya F1 (menu dan bar atas).

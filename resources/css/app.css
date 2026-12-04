@@ -2,6 +2,13 @@
 @tailwind components;
 @tailwind utilities;
 
+.guest-card label, .guest-card .guest-copy { @apply text-slate-300; }
+.guest-card input:not([type=hidden]) { @apply border-slate-600 bg-slate-900 text-slate-100 focus:border-emerald-400 focus:ring-emerald-400; }
+.guest-card input[type=checkbox]:checked { @apply bg-emerald-600; }
+.guest-card button[type=submit]:not(.guest-link) { @apply bg-emerald-400 text-slate-950 normal-case tracking-normal hover:bg-emerald-300 focus:bg-emerald-300 focus:ring-emerald-400 focus:ring-offset-slate-900; }
+.guest-card .guest-link { @apply text-sm text-emerald-300 underline underline-offset-4 hover:text-emerald-200; }
+.guest-card ul { @apply text-red-300; }
+
 :root {
     --sidebar-width-open: 220px;
     --sidebar-width-collapsed: 52px;

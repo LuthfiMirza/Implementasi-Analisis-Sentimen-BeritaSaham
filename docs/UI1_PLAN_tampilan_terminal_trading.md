@@ -154,3 +154,4 @@ database `sentimena_dashboard`.
 - 4 Des 2026: plan ditulis (belum ada kode yang berubah).
 - 4 Des 2026: koreksi bar atas (sudah ada), tambah F0 login dan usulan alat riset R1–R5.
 - 4 Des 2026: urutan F0 + F1 → F2 → F3 → R1 → F4 → R2 → F5 → F6 **disetujui user**. Mulai F0 dan F1 di Codex (chat terpisah).
+- 4 Des 2026: **F0 selesai** (dikerjakan Codex, dicek Claude): halaman auth gelap KeySignal, pesan gagal login Indonesia (`lang/id/auth.php`); `php artisan test` 749 lulus; dicek desktop & HP. Sisa kecil: ikon mata tidak berganti saat sandi ditampilkan; pesan validasi lain & status email reset masih Inggris. Berikutnya F1.

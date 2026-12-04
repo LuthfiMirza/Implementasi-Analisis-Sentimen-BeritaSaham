@@ -14,7 +14,7 @@ class AuthenticationTest extends TestCase
     {
         $response = $this->get('/login');
 
-        $response->assertStatus(200);
+        $response->assertOk()->assertSeeText('KeySignal')->assertDontSee('M305.8 81.125');
     }
 
     public function test_users_can_authenticate_using_the_login_screen(): void
@@ -34,11 +34,25 @@ class AuthenticationTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $this->post('/login', [
+        $this->followingRedirects()->from('/login')->post('/login', [
             'email' => $user->email,
             'password' => 'wrong-password',
-        ]);
+        ])->assertSeeText('Email atau kata sandi salah.');
 
+        $this->assertGuest();
+    }
+
+    public function test_throttled_login_displays_wait_time_in_indonesian(): void
+    {
+        $this->freezeTime();
+        $credentials = ['email' => 'contoh@example.test', 'password' => 'salah'];
+
+        foreach (range(1, 5) as $attempt) {
+            $this->from('/login')->post('/login', $credentials)->assertSessionHasErrors(['email' => 'Email atau kata sandi salah.']);
+        }
+
+        $this->followingRedirects()->from('/login')->post('/login', $credentials)
+            ->assertSeeText('Terlalu banyak percobaan masuk. Coba lagi dalam 60 detik.');
         $this->assertGuest();
     }
 

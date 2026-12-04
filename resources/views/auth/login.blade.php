@@ -1,6 +1,7 @@
 <x-guest-layout>
+    <x-slot:heading>Masuk</x-slot:heading>
     <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+    <x-auth-session-status class="mb-4 !text-green-300" :status="session('status')" />
 
     <form method="POST" action="{{ route('login') }}">
         @csrf
@@ -14,12 +15,17 @@
 
         <!-- Password -->
         <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
+            <x-input-label for="password" :value="__('Kata sandi')" />
 
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
+            <div class="relative mt-1" x-data="{ visible: false }">
+                <x-text-input id="password" class="block w-full pr-12" type="password"
+                    x-bind:type="visible ? 'text' : 'password'" name="password" required autocomplete="current-password" />
+                <button type="button" class="absolute inset-y-0 right-0 px-3 text-slate-300"
+                    aria-label="Tampilkan kata sandi" aria-controls="password"
+                    :aria-label="visible ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'" @click="visible = !visible">
+                    <x-heroicon-o-eye class="h-5 w-5" aria-hidden="true" />
+                </button>
+            </div>
 
             <x-input-error :messages="$errors->get('password')" class="mt-2" />
         </div>
@@ -27,20 +33,20 @@
         <!-- Remember Me -->
         <div class="block mt-4">
             <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded dark:bg-gray-900 border-gray-300 dark:border-gray-700 text-indigo-600 shadow-sm focus:ring-indigo-500 dark:focus:ring-indigo-600 dark:focus:ring-offset-gray-800" name="remember">
-                <span class="ms-2 text-sm text-gray-600 dark:text-gray-400">{{ __('Remember me') }}</span>
+                <input id="remember_me" type="checkbox" class="rounded" name="remember">
+                <span class="ms-2 guest-copy text-sm">{{ __('Ingat saya') }}</span>
             </label>
         </div>
 
         <div class="flex items-center justify-end mt-4">
             @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800" href="{{ route('password.request') }}">
-                    {{ __('Forgot your password?') }}
+                <a class="guest-link" href="{{ route('password.request') }}">
+                    {{ __('Lupa kata sandi?') }}
                 </a>
             @endif
 
             <x-primary-button class="ms-3">
-                {{ __('Log in') }}
+                {{ __('Masuk') }}
             </x-primary-button>
         </div>
     </form>
