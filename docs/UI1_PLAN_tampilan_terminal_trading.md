@@ -41,6 +41,23 @@ saran. Lihat larangan di §3.
 
 ## 4. Fase
 
+> **Koreksi 4 Des 2026 (setelah cek layar user):** bar atas SUDAH punya pencarian `Ctrl K`, status
+> "Market: OPEN/CLOSED", jam WIB, dan **ticker berjalan** (widget TradingView ticker-tape,
+> `layouts/app.blade.php` ±baris 150–320). Semuanya **dipertahankan**, tidak dibuat ulang. F1 hanya
+> menambah: status sesi lebih rinci (Pra-buka/Sesi 1/Istirahat/Sesi 2/Tutup) dan label "harga tertunda".
+
+### F0 — Halaman login profesional (kecil, boleh paralel dengan F1)
+- Sekarang: halaman bawaan Laravel Breeze (logo Laravel, latar abu terang) — tidak cocok dengan app yang gelap.
+- Jadi: latar gelap senada app, dua kolom di desktop. Kiri: nama **KeySignal** + logo sendiri (SVG sederhana,
+  bukan logo Laravel), satu kalimat "Riset dan jurnal trading saham IDX", tiga poin kecil (Jurnal & rencana trade ·
+  Berita & sentimen · Uji maju tanpa uang). Kanan: kartu form (label "Email atau username" bila memang
+  diterima backend; cek dulu), tombol lihat password (heroicon `eye`), "Ingat saya", tombol Masuk.
+- Teks dalam bahasa Indonesia; di HP satu kolom (form saja + logo).
+- Berlaku untuk semua halaman `layouts/guest` (login, lupa password, reset, register) dan `application-logo`.
+- **Tidak** mengubah logika auth, route, atau rate limit.
+- Selesai bila: test login yang ada tetap hijau; test baru: halaman login tidak lagi memuat logo Laravel dan
+  memuat "KeySignal"; screenshot desktop & HP dicek Claude.
+
 ### F1 — Kerangka & menu (fondasi, kerjakan pertama)
 - Sidebar dikelompokkan (bisa dilipat per grup), urutan:
   - **Pasar**: Dashboard, Berita, Market Alerts, Market Intelligence
@@ -99,15 +116,32 @@ saran. Lihat larangan di §3.
 - Toast seragam untuk sukses/gagal form.
 - Halaman 404/500 bergaya sama.
 
+### R — Alat bantu riset trading (USULAN, menunggu persetujuan per butir)
+Semua alat ini **menampilkan bukti, bukan saran beli**. Urut dari yang paling berguna:
+- **R1 Papan Uji Maju**: satu halaman berisi semua uji tanpa uang yang berjalan (Pola A, Pola B, B-S8,
+  FWD-R6/R6A, tanda manual): aturan singkat, mulai kapan, jumlah trade/pasangan vs syarat evaluasi, tanggal
+  evaluasi, status ("mengumpulkan data" / "siap dievaluasi"). Rata-rata hasil disembunyikan sampai syarat
+  protokol terpenuhi. Hanya membaca `storage/app/forward_*/log.jsonl` dan `output/forward_*/latest.json`.
+- **R2 Arsip Temuan Riset**: daftar ide yang sudah diuji beserta vonisnya (lulus/gagal, angka kunci, link
+  laporan), dari `plan.md`/`reports/`. Ada pencarian, supaya ide yang sudah gagal tidak diulang.
+  Isinya file data terkurasi (mis. `config/research_findings.php`), bukan parsing otomatis plan.md.
+- **R3 Screener**: saring saham likuid dengan kondisi teknikal (RSI, MA20/50/200, volume relatif, %
+  hari ini, likuiditas 20 hari). Hasil = daftar saham, tanpa peringkat "terbaik", dengan catatan "kondisi ini
+  belum terbukti untung". Tombol "Usulkan jadi aturan uji" hanya menyalin kondisi ke catatan, tidak memasang uji.
+- **R4 Evaluasi disiplin**: dari log Rencana Trade dan trade riil: berapa trade punya rencana, berapa
+  keluar sesuai stop rencana, rugi terbesar vs rugi maksimum rencana. Tujuannya menilai kebiasaan, bukan strategi.
+- **R5 Kekuatan relatif**: grafik saham vs IHSG (garis rasio) di halaman saham (F3).
+- Kalender emiten (dividen, laporan keuangan, libur bursa) **ditunda**: belum ada sumber data yang bisa dipercaya.
+
 ## 5. Urutan & cara eksekusi di Codex
 
-F1 → F2 → F3 → F4 → F5 → F6. Satu fase per chat Codex. Setelah tiap fase: Claude cek di browser,
+F0 + F1 → F2 → F3 → R1 → F4 → R2 → F5 → F6 (R3–R5 setelah dinilai). Satu fase per chat Codex. Setelah tiap fase: Claude cek di browser,
 commit & push, catat di `plan.md`.
 
 ### Prompt langkah 1 untuk Codex (contoh F1; ganti nama fase untuk fase lain)
 
 ```text
-Tujuan: kerjakan fase F1 di laravel-app/docs/UI1_PLAN_tampilan_terminal_trading.md (baca seluruh file, terutama §3 Larangan). Saat ini: sidebar 16 item datar dengan ikon SVG manual di resources/views/layouts/app.blade.php. Hasil yang diharapkan: menu dikelompokkan Pasar/Saham/Trading/Riset/Admin, heroicons, bar atas dengan status pasar WIB dan pintasan / atau Ctrl+K ke pencarian, semua URL lama tetap jalan.
+Tujuan: kerjakan fase F1 di laravel-app/docs/UI1_PLAN_tampilan_terminal_trading.md (baca seluruh file, terutama §3 Larangan). Saat ini: sidebar 16 item datar dengan ikon SVG manual di resources/views/layouts/app.blade.php. Hasil yang diharapkan: menu dikelompokkan Pasar/Saham/Trading/Riset/Admin, heroicons, status sesi bursa lebih rinci dan label harga tertunda di bar atas; pencarian Ctrl K, jam WIB, dan ticker berjalan TradingView yang sudah ada DIPERTAHANKAN; semua URL lama tetap jalan.
 Panggil explorer untuk menelusuri layout, komponen, route, dan test terkait tanpa mengubah file. Berdasarkan temuannya, jelaskan lokasi kode, usulkan perubahan terkecil, dan sebutkan tes yang akan membuktikan hasilnya. Tunggu persetujuan saya sebelum mengedit.
 ```
 
@@ -118,3 +152,4 @@ database `sentimena_dashboard`.
 
 ## 6. Log
 - 4 Des 2026: plan ditulis (belum ada kode yang berubah).
+- 4 Des 2026: koreksi bar atas (sudah ada), tambah F0 login dan usulan alat riset R1–R5.
