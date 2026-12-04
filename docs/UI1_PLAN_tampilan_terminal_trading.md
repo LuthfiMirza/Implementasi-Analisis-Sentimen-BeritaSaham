@@ -158,7 +158,7 @@ Semua alat ini **menampilkan bukti, bukan saran beli**. Urut dari yang paling be
 
 ## 5. Urutan & cara eksekusi di Codex
 
-F0 + F1 → F2 → F3 → R1 → F4 → R2 → F5 → F6 (R3–R5 setelah dinilai). Satu fase per chat Codex. Setelah tiap fase: Claude cek di browser,
+F0 + F1 → F2 → F2b → F3 → R1 → F4 → R2 → F5 → F6 (R3–R5 setelah dinilai). Satu fase per chat Codex. Setelah tiap fase: Claude cek di browser,
 commit & push, catat di `plan.md`.
 
 ### Prompt langkah 1 untuk Codex (contoh F1; ganti nama fase untuk fase lain)
@@ -179,3 +179,4 @@ database `sentimena_dashboard`.
 - 4 Des 2026: urutan F0 + F1 → F2 → F3 → R1 → F4 → R2 → F5 → F6 **disetujui user**. Mulai F0 dan F1 di Codex (chat terpisah).
 - 4 Des 2026: **F0 selesai** (dikerjakan Codex, dicek Claude): halaman auth gelap KeySignal, pesan gagal login Indonesia (`lang/id/auth.php`); `php artisan test` 749 lulus; dicek desktop & HP. Sisa kecil: ikon mata tidak berganti saat sandi ditampilkan; pesan validasi lain & status email reset masih Inggris. Berikutnya F1.
 - 4 Des 2026: **F1 selesai** (Codex, dicek Claude): menu berkelompok (`layouts/sidebar-nav`), jam bursa disatukan di `resources/js/market-session.js` (tiga hitungan lama salah: sesi 2 berakhir 15.00, Jumat/Senin-Kamis tertukar), pintasan `/`, label "Harga tertunda". Perbaikan Claude: garis gulir sidebar putih -> `slim-scrollbar`. `php artisan test` 750 lulus; `node --test tests/js/market-session.test.js` 6 lulus. Sisa: chip status bursa tidak tampil di HP (sama seperti sebelumnya); libur bursa belum dicek. Berikutnya F2.
+- 4 Des 2026: F2b (bersihkan klaim lama dan ajakan beli) disetujui user, dikerjakan setelah F2.
