@@ -755,3 +755,6 @@ Uji akhir 2023–2026 (46 periode, 460 posisi, biaya 0,8%): model +75,9% vs univ
 
 ### HG1 grid backtest 1 jam: TIDAK LOLOS (8 Des 2026)
 Ide user "coba banyak kemungkinan di setiap bar" diuji dengan aturan dikunci: 20 saham likuid, bar 1 jam Yahoo Nov 2023–Des 2026, 360 kombinasi (long/short × 5 pemicu × 4 target × 3 stop × 3 lama pegang), periode A pilih / B uji, biaya 0,8%. Setelah biaya 0/360 positif di A maupun B; terbaik sebelum biaya cuma +0,4%/trade. Satu-satunya pola konsisten: setelah turun ≥2% harga cenderung lanjut turun (short untung kotor, long "beli saat turun" terburuk) — dipakai sebagai rem, bukan sinyal. Rincian `quant/research_hg1/LAPORAN.md`. Jangan ulangi dengan grid lebih besar di data yang sama.
+
+### Broker summary / orderbook: DITUNDA (8 Des 2026)
+Tidak ada sumber gratis broker summary historis per saham yang bisa diunduh (Stockbit tanpa tombol ekspor; statistik IDX hanya total per broker). Orderbook historis tidak tersedia. User memutuskan tunda; tidak ada scraping akun Stockbit tanpa izin tertulis. Bila dibuka lagi: data dari izin/ekspor Stockbit atau vendor, lalu uji gaya HG1 (aturan dikunci, A/B, acak, biaya 0,8%).
