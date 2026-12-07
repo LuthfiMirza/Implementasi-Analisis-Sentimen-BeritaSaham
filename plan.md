@@ -749,3 +749,6 @@ Dikerjakan Codex, diaudit Claude: `reports/pred1_audit.md`. Tebakan harian kini 
 
 ### PRED1 selesai: peringkat relatif TIDAK LULUS (8 Des 2026)
 Uji akhir 2023–2026 (46 periode, 460 posisi, biaya 0,8%): model +75,9% vs universe −9,4%, momentum polos −4,6%, IHSG −22,5%. Gagal G1 (CI95 kelebihan −0,35% s.d. +3,52% memuat nol), G3 (unggul atas momentum hanya 2 dari 4 tahun), G6 (drawdown harian −37,8% > 35%). Tanpa 3 periode terbaik hasilnya −9,4%; ada bias saham yang bertahan. **Riset arah berbasis harga/volume ditutup**; jangan ulangi dengan setelan lain pada data yang sama. T3 (label tampilan netral) juga selesai. Rincian: `reports/pred1_T8.md`, `reports/pred1_audit.md`.
+
+### Panel status pencatat di Dashboard (8 Des 2026)
+`RecorderStatusService` menilai dari data yang ada (bukan "job pernah jalan"): penjadwal, harga harian, arsip intraday 15m/5m, ringkasan IDX resmi, tebakan harian, keranjang, pola, uji stop, berita. Merah bila tertinggal hari bursa, kuning bila bolong atau mungkin libur; hasil disimpan 5 menit. Tidak ada pesan Telegram. Temuan pertama: ringkasan IDX 7 Des gagal diambil (HTTP 403 dari IDX); job susulan `idx:fetch-daily-summary --recover` jalan 08:30, cadangan manual `--file=`.

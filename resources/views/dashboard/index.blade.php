@@ -88,6 +88,8 @@
             </div>
         </x-ui.card>
 
+        @include('dashboard.partials.recorder-status', ['recorderStatus' => $recorderStatus ?? null])
+
         {{-- Quick Hub Banner: Signal Radar --}}
         <x-ui.card tone="info" padding="p-4" class="flex flex-wrap items-center justify-between gap-4">
             <div class="flex items-center gap-3">

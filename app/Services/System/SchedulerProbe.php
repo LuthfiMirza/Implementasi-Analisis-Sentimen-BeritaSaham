@@ -9,11 +9,11 @@ use Throwable;
 /**
  * Cek apakah scheduler Laravel hidup.
  *
- * Mac ini menjalankan scheduler lewat LaunchAgent `com.luthfimirza.sentimena.scheduler` yang
- * memanggil `artisan schedule:run` tiap 60 detik (gaya cron) -- BUKAN proses `schedule:work` yang
- * terus hidup. Jadi pgrep `schedule:work` saja selalu bilang "inactive" walau scheduler jalan.
- * Solusinya: tiap `schedule:run` mulai, AppServiceProvider mencatat heartbeat ke cache; scheduler
- * dianggap hidup kalau heartbeat masih segar ATAU ada proses `schedule:work`.
+ * Mac ini menjalankan scheduler lewat cron yang memanggil `artisan schedule:run` tiap menit (LaunchAgent
+ * lama dimatikan 7 Des 2026) -- BUKAN proses `schedule:work` yang terus hidup. Jadi pgrep `schedule:work`
+ * saja selalu bilang "inactive" walau scheduler jalan. Solusinya: tiap `schedule:run` mulai,
+ * AppServiceProvider mencatat heartbeat ke cache; scheduler dianggap hidup kalau heartbeat masih segar
+ * ATAU ada proses `schedule:work`.
  *
  * Dipisah dari HealthController supaya test bisa mengganti hasilnya lewat container.
  */
