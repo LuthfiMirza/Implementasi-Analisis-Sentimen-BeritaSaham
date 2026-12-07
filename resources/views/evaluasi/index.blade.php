@@ -81,9 +81,6 @@
                     </span>
                     <span class="font-semibold text-slate-400">{{ $summary['avg_score'] ?? 0 }}/100</span>
                 </div>
-                <div class="text-sm flex items-center justify-between">
-                    <span>Avg Confidence</span><span class="font-semibold text-green-400">{{ $summary['avg_confidence'] ?? 0 }}</span>
-                </div>
             </x-panel>
 
             <x-panel class="p-4 space-y-2">
@@ -130,7 +127,6 @@
                             </th>
                             <th class="px-4 py-3 text-left">Status</th>
                             <th class="px-4 py-3 text-left">Prediksi</th>
-                            <th class="px-4 py-3 text-left">Confidence</th>
                             <th class="px-4 py-3 text-left">Sentimen Avg</th>
                             <th class="px-4 py-3 text-left">Berita</th>
                             <th class="px-4 py-3 text-left">Indikator</th>
@@ -159,7 +155,7 @@
                                 </td>
                                 <td class="px-4 py-3">
                                     <span class="inline-flex items-center max-w-[140px] text-xs px-2.5 py-1 rounded-full border border-slate-700 text-slate-200 bg-slate-900/60 whitespace-nowrap overflow-hidden text-ellipsis">
-                                        {{ $r['status'] }}
+                                        {{ \App\Support\PredictionDisplay::statusLabel($r['status'] ?? null) }}
                                     </span>
                                 </td>
                                 <td class="px-4 py-3">
@@ -174,16 +170,6 @@
                                     @endif
                                     @if($r['data_date'] ?? null)
                                         <div class="text-[10px] text-slate-500 whitespace-nowrap">data {{ \Illuminate\Support\Carbon::parse($r['data_date'])->format('d M Y') }}</div>
-                                    @endif
-                                </td>
-                                <td class="px-4 py-3">
-                                    @if(in_array($r['prediction'], ['up', 'flat', 'down'], true))
-                                        <div class="w-24 bg-slate-800 rounded-full h-2">
-                                            <div class="h-2 rounded-full bg-sky-500" style="width: {{ ($r['confidence'] ?? 0) * 100 }}%"></div>
-                                        </div>
-                                        <span class="text-xs text-slate-300">{{ round(($r['confidence'] ?? 0)*100,1) }}%</span>
-                                    @else
-                                        <span class="text-xs text-slate-500">–</span>
                                     @endif
                                 </td>
                                 <td class="px-4 py-3">
@@ -252,7 +238,6 @@
                                 Prediksi: <span class="font-semibold {{ $r['prediction']==='up' ? 'text-green-400' : ($r['prediction']==='down' ? 'text-rose-400' : 'text-slate-300') }}">
                                     {{ strtoupper($r['prediction']) }}
                                 </span>
-                                ({{ round(($r['confidence'] ?? 0)*100,1) }}%)
                             @else
                                 Prediksi: <span class="text-slate-500">tidak tersedia</span>
                             @endif

@@ -15,7 +15,8 @@ Tanggal: 7 Des 2026
   - Menampilkan status evaluasi ulang terakhir dari `retrain_history.jsonl` tepat di bawah header tiap kartu prediksi; kartu yang kandidat barunya ditolak (`candidate_only`, termasuk BUMI & DEWA) menampilkan peringatan `"Tidak lolos evaluasi ulang, jangan dipakai."` dengan ikon `<x-heroicon-o-exclamation-triangle>`.
   - Menyembunyikan persentase keyakinan/probabilitas (`Probability` / `Regime Probability` `%`, `($prediction['confidence'])`, dan `• {{ $decision['confidence'] }}`).
   - Mengganti tampilan status internal dengan `PredictionDisplay::statusLabel(...)` berwarna netral.
-- `resources/views/dashboard/partials/sidebar.blade.php` — mengganti badge `BUY` hijau / `SELL` merah / `HOLD` amber dengan badge netral `.watchlist-status-model` bertuliskan `Model: naik / turun / datar / tanpa data` lewat `PredictionDisplay::statusLabel(...)`.
+- `resources/views/dashboard/partials/sidebar.blade.php` — mengganti badge `BUY` hijau / `SELL` merah / `HOLD` amber dengan badge netral `.watchlist-status-model` bertuliskan `Model: naik / turun / datar / tanpa data` lewat `PredictionDisplay::statusLabel(...)` **hanya bila keputusan model benar-benar dihitung**; saat `watchlist_insights` kosong (Dashboard tidak memanggil model), badge model tidak ditampilkan sama sekali.
+- `app/Services/Analytics/DecisionSupportService.php` — mengubah narasi di `narrativeSummary()` (`baris 1325`) dari `'keputusan: '.$status.' (confidence '.$confidence.')'` menjadi `'keputusan: '.PredictionDisplay::statusLabel($status)` sehingga halaman Analytics tidak lagi menampilkan `"Bullish Support"` maupun `"(confidence ...)"` (status dan confidence internal di array kembalian tetap utuh).
 - `resources/css/app.css` — menambahkan `.watchlist-status-model` (warna slate netral, border eksplisit, `text-transform: none`, `white-space: nowrap`) setelah override `.watchlist-status` di akhir stylesheet; `npm run build` dijalankan.
 - `resources/views/watchlist/index.blade.php` — menggunakan `PredictionDisplay::statusLabel(...)` dengan badge netral dan menghapus `Conf: {{ $decision['confidence'] }}`.
 - `resources/views/evaluasi/index.blade.php` — menghapus `Avg Confidence`, kolom `Confidence` beserta progress bar `%`, dan `({{ round($r['confidence']*100,1) }}%)`; mengganti tampilan status dengan `PredictionDisplay::statusLabel(...)`.
@@ -23,23 +24,25 @@ Tanggal: 7 Des 2026
 
 Nama status internal pada `DecisionSupportService` tidak diubah; log P0 tetap mencatat `probabilities`.
 
-## 2. Temuan Reviewer & Tester yang Diperbaiki
+## 2. Temuan Reviewer, Tester & Audit yang Diperbaiki
 
 1. **CSS cascade override (`resources/css/app.css`):** `.watchlist-status-model` awalnya diletakkan sebelum `.watchlist-status` akhir file sehingga border dan letter-spacing tertimpa. Dipindahkan setelah `.watchlist-status-sell` dan `npm run build` dijalankan ulang.
 2. **Peringatan retrain saat `data_unavailable`:** Banner status/peringatan `retrain_history.jsonl` dipindahkan tepat di bawah header kartu agar tetap tampil walau fitur sedang `data_unavailable` atau `sentimentUnavailable`.
 3. **Label `dewa_regime`:** `PredictionDisplay::retrainCardStatus()` kini menampilkan `"akurasi rezim"` untuk `dewa_regime` dan `"akurasi arah"` untuk varian arah.
 4. **Tes halaman:** Diperkuat dengan salinan CSV serving agar `Http::fake` benar-benar mengeksekusi kartu prediksi penuh (`11` request pada `/analytics` dan real prediction di `/evaluasi/BBCA`), plus memperbaiki parameter view tes (`stocks`, `computedAt`, `scenario_flat`, `WatchlistService::add`).
+5. **Temuan Audit #1 (Dashboard tanpa insight model):** `resources/views/dashboard/partials/sidebar.blade.php` tidak lagi mengisi status bawaan `Hold` saat `$watchlistInsights` kosong (`StockDashboardService.php:66`), dan menyembunyikan badge `.watchlist-status-model` bila tidak ada keputusan model yang dihitung. Ditambahkan tes `GET /dashboard` dan render partial tanpa insight yang memastikan teks `"Model:"` tidak muncul.
+6. **Temuan Audit #2 (Narasi DSS di Analytics):** `DecisionSupportService.php:1325` diperbaiki memakai `PredictionDisplay::statusLabel($status)` tanpa bagian `(confidence ...)`. Ditambahkan assertion pada tes `/analytics?code=BBCA` dengan DSS sungguhan bahwa `"Bullish Support"` dan `"confidence"` tidak muncul, sementara `"keputusan: Model: naik"` tampil.
 
 ## 3. Perintah yang Dijalankan dan Keluarannya
 
-1. `cd laravel-app && npm run build`
-   - Exit code: `0` — `public/build/assets/app-CKKaPFDQ.css` & `app-C_vmseUr.js` `✓ built in 3.34s`
-2. `cd laravel-app && vendor/bin/pint --test app/Support/PredictionDisplay.php app/Services/Prediction/StockPredictionCardsService.php tests/Feature/PredictionDisplayAndClaimsTest.php`
-   - Exit code: `0` — `PASS ... 3 files`
-3. `cd laravel-app && php artisan test tests/Feature/PredictionDisplayAndClaimsTest.php tests/Feature/PredictionDualModelTest.php tests/Feature/AnalyticsPageTest.php tests/Feature/WatchlistPageTest.php tests/Unit/DecisionSupportServiceTest.php`
-   - Exit code: `0` — `Tests: 19 passed (116 assertions)`
+1. `cd laravel-app && vendor/bin/pint --test app/Support/PredictionDisplay.php app/Services/Prediction/StockPredictionCardsService.php app/Services/Analytics/DecisionSupportService.php tests/Feature/PredictionDisplayAndClaimsTest.php`
+   - Exit code: `0` — `PASS`
+2. `cd laravel-app && php artisan test tests/Feature/PredictionDisplayAndClaimsTest.php tests/Unit/DecisionSupportServiceTest.php`
+   - Exit code: `0` — `Tests: 9 passed (86 assertions)`
+3. `cd laravel-app && npm run build`
+   - Exit code: `0` — `public/build/assets/app-CKKaPFDQ.css` & `app-C_vmseUr.js` `✓ built in 2.20s`
 4. `cd laravel-app && php artisan test`
-   - Exit code: `0` — `Tests: 770 passed (3962 assertions)`
+   - Exit code: `0` — `Tests: 770 passed (3971 assertions)`
 
 ## 4. Evaluasi "Selesai bila"
 

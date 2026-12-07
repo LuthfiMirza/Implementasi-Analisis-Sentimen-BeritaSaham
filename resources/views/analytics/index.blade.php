@@ -13,11 +13,11 @@
                     <p class="text-xs uppercase text-slate-400">Analytics & Prediksi</p>
                     <div class="flex flex-wrap items-center gap-3">
                         <h1 class="text-3xl font-bold">{{ $stock->code }} • {{ $stock->company_name }}</h1>
-                        <span class="text-[12px] px-3 py-1 rounded-full border border-slate-700 bg-slate-900/60">
-                            {{ $decision['status'] }} • {{ $decision['confidence'] }}
+                        <span class="text-[12px] px-3 py-1 rounded-full border border-slate-700 bg-slate-900/60 text-slate-200">
+                            {{ \App\Support\PredictionDisplay::statusLabel($decision['status'] ?? null) }}
                         </span>
-                        <span class="text-[12px] px-3 py-1 rounded-full border border-slate-700 bg-slate-900/60">
-                            Prediksi: {{ filled($prediction['predicted_direction']) ? strtoupper($prediction['predicted_direction']).' ('.$prediction['confidence'].')' : 'tidak tersedia' }}
+                        <span class="text-[12px] px-3 py-1 rounded-full border border-slate-700 bg-slate-900/60 text-slate-200">
+                            Prediksi: {{ filled($prediction['predicted_direction']) ? strtoupper($prediction['predicted_direction']) : 'tidak tersedia' }}
                         </span>
                     </div>
                     @php $quote = $liveQuote ?? null; @endphp
@@ -78,7 +78,7 @@
                     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-3">
                         <div>
                             <p class="text-xs uppercase text-slate-400">Model Pendukung Keputusan</p>
-                            <h3 class="font-semibold">{{ $decision['status'] }} • {{ $decision['confidence'] }}</h3>
+                            <h3 class="font-semibold">{{ \App\Support\PredictionDisplay::statusLabel($decision['status'] ?? null) }}</h3>
                             <p class="text-[11px] text-slate-500 mt-0.5">Status berdasarkan model prediksi arah tervalidasi (walk-forward, akurasi ~40%). Bukan rekomendasi final — selalu lakukan riset mandiri.</p>
                         </div>
                         <div class="text-xs text-slate-400 text-right">
@@ -796,7 +796,7 @@
 
                 <x-panel padding="p-6" class="border-sky-500/30 bg-sky-500/5">
                     <div class="text-sm text-sky-100 leading-relaxed">
-                        Model prediksi adalah hasil riset skripsi yang diuji dengan walk-forward validation. Untuk 10 ticker resmi, Model Teknikal V6A (technical-only) mencapai directional accuracy ~44.0% (macro-F1 42.6%) di held-out test terbaru — <strong>lebih baik</strong> dari Model Teknikal+Sentimen V6B (~40.6% akurasi, macro-F1 37.1%, diukur 2026-07-20 di baris held-out yang sama). Menambahkan fitur sentimen ke V6B TIDAK terbukti meningkatkan akurasi dibanding V6A — konsisten dengan temuan audit sentimen sesi ini (lihat plan.md Fase A/C). V6A yang jadi acuan default sistem. Untuk BUMI/DEWA, model yang tampil adalah model khusus per-saham dan tidak digabung dengan V6A/V6B. Output ini bersifat estimasi indikatif untuk decision support, bukan rekomendasi investasi final atau jaminan hasil.
+                        Model prediksi diuji dengan walk-forward validation (akurasi arah sekitar 40% untuk tiga kelas, sedikit di atas tebakan acak). Status evaluasi ulang terbaru setiap model dibaca langsung dari <code>retrain_history.jsonl</code> pada tiap kartu di bawah. Untuk BUMI/DEWA, model khusus per-saham tidak digabung dengan V6A/V6B. Output ini bersifat estimasi indikatif untuk decision support, bukan saran beli/jual atau jaminan hasil.
                     </div>
                 </x-panel>
 
@@ -809,7 +809,7 @@
                             ],
                             'technical_sentiment' => [
                                 'title' => 'Prediksi Teknikal + Sentimen',
-                                'subtitle' => 'V6B Logistic Regression · technical + berita · akurasi lebih rendah dari V6A (40.6% vs 44.0%)',
+                                'subtitle' => 'V6B Logistic Regression · technical + berita',
                             ],
                             'bumi_technical' => [
                                 'title' => 'Prediksi Teknikal BUMI',
@@ -821,7 +821,7 @@
                             ],
                             'dewa_technical' => [
                                 'title' => 'Prediksi Arah DEWA',
-                                'subtitle' => 'DEWA Gradient Boosting · ATR threshold 0.5 · macro F1 0.41, directional accuracy 0.51',
+                                'subtitle' => 'DEWA Gradient Boosting · ATR threshold 0.5',
                             ],
                         ];
                     @endphp
@@ -863,6 +863,26 @@
                                     </span>
                                 </div>
 
+                                @php
+                                    $retrainInfo = \App\Support\PredictionDisplay::retrainCardStatus($variant, $retrainStatus[$variant] ?? null);
+                                @endphp
+
+                                @if($retrainInfo['is_rejected'])
+                                    <div class="rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-sm text-rose-100 flex items-start gap-2.5">
+                                        <x-heroicon-o-exclamation-triangle class="w-4 h-4 shrink-0 mt-0.5 text-rose-300" />
+                                        <div>
+                                            <div class="font-semibold">{{ $retrainInfo['warning'] }}</div>
+                                            @if($retrainInfo['summary'])
+                                                <p class="text-xs text-rose-200/90 mt-1">{{ $retrainInfo['summary'] }}</p>
+                                            @endif
+                                        </div>
+                                    </div>
+                                @elseif($retrainInfo['summary'])
+                                    <div class="rounded-lg border border-slate-700/80 bg-slate-900/60 p-3 text-xs text-slate-300">
+                                        Status evaluasi ulang terakhir: {{ $retrainInfo['summary'] }}
+                                    </div>
+                                @endif
+
                                 @if($cardSource === 'data_unavailable')
                                     <div class="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4">
                                         <div class="text-amber-200 font-semibold">Tidak ada prediksi</div>
@@ -888,22 +908,9 @@
                                     </div>
 
                                     <div>
-                                        <div class="text-xs uppercase text-slate-400">{{ $isRegime ? 'Regime Probability' : 'Probability' }}</div>
-                                        <div class="text-4xl font-bold text-slate-100">
-                                            {{ number_format(((float) ($item['probability'] ?? 0)) * 100, 1) }}%
-                                        </div>
-                                    </div>
-
-                                    <div>
                                         <div class="text-xs uppercase text-slate-400">Basis</div>
                                         <p class="text-sm text-slate-300 mt-1">{{ $item['basis'] ?? '-' }}</p>
                                     </div>
-
-                                    @if($variant === 'dewa_technical')
-                                        <div class="rounded-lg border border-sky-500/30 bg-sky-500/10 p-3 text-sm text-sky-100">
-                                            Model ini sudah dipromosikan ke Gradient Boosting (macro F1 0.4102, directional accuracy 0.5050) setelah menang vs model lama dan vs majority-class baseline pada sample identik. Tetap gunakan sebagai estimasi indikatif, bukan sinyal final.
-                                        </div>
-                                    @endif
 
                                     <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
                                         <div class="rounded-lg border border-slate-800 p-3">

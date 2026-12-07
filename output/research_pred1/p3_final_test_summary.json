@@ -1,0 +1,1834 @@
+{
+  "mode": "final",
+  "hard_max_date": null,
+  "eval_years": [
+    2023,
+    2024,
+    2025,
+    2026
+  ],
+  "config": {
+    "feature_columns": [
+      "return_1d",
+      "return_3d",
+      "return_5d",
+      "return_20d",
+      "atr14_pct",
+      "atr_ratio",
+      "volume_ratio_5d",
+      "volume_ratio_20d",
+      "price_vs_ema20_pct",
+      "price_vs_ema50",
+      "rsi_slope_5d",
+      "return_5d_cross_section_rank",
+      "volume_spike_flag",
+      "return_60d",
+      "return_120d",
+      "return_250d",
+      "dist_from_high_252d",
+      "volatility_20d",
+      "log_median_turnover_60d"
+    ],
+    "feature_count": 19,
+    "model_class": "HistGradientBoostingRegressor",
+    "model_params": {
+      "learning_rate": 0.05,
+      "max_depth": 3,
+      "max_iter": 300,
+      "min_samples_leaf": 200,
+      "random_state": 42
+    },
+    "min_median_turnover_60d": 5000000000.0,
+    "min_close_price": 100.0,
+    "min_history_bars": 252,
+    "horizon_bars": 20,
+    "purge_trading_days": 20,
+    "top_n": 10,
+    "roundtrip_fee": 0.008,
+    "n_random_portfolios": 1000,
+    "block_bootstrap_size": 3,
+    "max_drawdown_limit": 0.35
+  },
+  "panel_stats": {
+    "panel_rows_eligible": 431630,
+    "panel_rows_labeled": 428332,
+    "panel_tickers": 507,
+    "jump_excluded_label_rows": 446,
+    "max_panel_date": "2026-12-07",
+    "max_ihsg_date": "2026-12-07"
+  },
+  "walk_forward_folds": [
+    {
+      "year": 2023,
+      "train_start": "2001-08-15",
+      "train_end": "2022-12-02",
+      "max_train_date_used": "2022-12-02",
+      "test_start": "2023-01-02",
+      "test_end": "2023-12-29",
+      "purge_gap_trading_days": 20,
+      "train_rows": 300432,
+      "test_rows": 29436,
+      "shuffled_labels": false
+    },
+    {
+      "year": 2024,
+      "train_start": "2001-08-15",
+      "train_end": "2023-11-29",
+      "max_train_date_used": "2023-11-29",
+      "test_start": "2024-01-02",
+      "test_end": "2024-12-30",
+      "purge_gap_trading_days": 20,
+      "train_rows": 330066,
+      "test_rows": 28816,
+      "shuffled_labels": false
+    },
+    {
+      "year": 2025,
+      "train_start": "2001-08-15",
+      "train_end": "2024-11-28",
+      "max_train_date_used": "2024-11-28",
+      "test_start": "2025-01-02",
+      "test_end": "2025-12-30",
+      "purge_gap_trading_days": 20,
+      "train_rows": 358551,
+      "test_rows": 33333,
+      "shuffled_labels": false
+    },
+    {
+      "year": 2026,
+      "train_start": "2001-08-15",
+      "train_end": "2025-11-28",
+      "max_train_date_used": "2025-11-28",
+      "test_start": "2026-01-02",
+      "test_end": "2026-12-07",
+      "purge_gap_trading_days": 20,
+      "train_rows": 391258,
+      "test_rows": 36655,
+      "shuffled_labels": false
+    }
+  ],
+  "gates": {
+    "all_passed": false,
+    "required_positive_years": 3,
+    "total_years": 4,
+    "G1_excess_vs_ew_ci95": {
+      "passed": false,
+      "mean_period_excess": 0.01549,
+      "ci95_low": -0.003523,
+      "ci95_high": 0.03524
+    },
+    "G2_positive_years_vs_ew": {
+      "passed": true,
+      "positive_years": 4,
+      "required": 3,
+      "by_year": {
+        "2023": 0.00587,
+        "2024": 0.001593,
+        "2025": 0.021982,
+        "2026": 0.035922
+      }
+    },
+    "G3_beat_plain_momentum": {
+      "passed": false,
+      "mean_period_diff": 0.005905,
+      "positive_years": 2,
+      "required": 3,
+      "by_year": {
+        "2023": 0.010841,
+        "2024": -0.012951,
+        "2025": -0.056262,
+        "2026": 0.097208
+      }
+    },
+    "G4_random_percentile": {
+      "passed": true,
+      "percentile_total_return": 100.0,
+      "percentile_mean_period_return": 100.0,
+      "required": 95.0
+    },
+    "G5_drop_top5_positions": {
+      "passed": true,
+      "mean_position_excess_without_top5": 0.006022,
+      "total_positions": 460
+    },
+    "G6_max_drawdown_le_35pct": {
+      "passed": false,
+      "max_drawdown_daily": -0.377653,
+      "max_drawdown_period": -0.274923,
+      "limit": -0.35
+    }
+  },
+  "model": {
+    "periods": [
+      {
+        "signal_date": "2023-01-02",
+        "entry_date": "2023-01-03",
+        "exit_date": "2023-02-01",
+        "year": 2023,
+        "n_stocks": 10,
+        "gross_return": -0.044586314343381894,
+        "fee": 0.006400000000000001,
+        "net_return": -0.0509863143433819,
+        "turnover_buy_frac": 1.0,
+        "turnover_sell_frac": 0.6
+      },
+      {
+        "signal_date": "2023-01-31",
+        "entry_date": "2023-02-01",
+        "exit_date": "2023-03-01",
+        "year": 2023,
+        "n_stocks": 10,
+        "gross_return": -0.04375407530361499,
+        "fee": 0.0044,
+        "net_return": -0.048154075303615,
+        "turnover_buy_frac": 0.6,
+        "turnover_sell_frac": 0.5
+      },
+      {
+        "signal_date": "2023-02-28",
+        "entry_date": "2023-03-01",
+        "exit_date": "2023-03-31",
+        "year": 2023,
+        "n_stocks": 10,
+        "gross_return": 0.06311727079984368,
+        "fee": 0.0036,
+        "net_return": 0.05951727079984368,
+        "turnover_buy_frac": 0.5,
+        "turnover_sell_frac": 0.4
+      },
+      {
+        "signal_date": "2023-03-30",
+        "entry_date": "2023-03-31",
+        "exit_date": "2023-05-09",
+        "year": 2023,
+        "n_stocks": 10,
+        "gross_return": 0.037461340460826366,
+        "fee": 0.0024000000000000002,
+        "net_return": 0.03506134046082636,
+        "turnover_buy_frac": 0.4,
+        "turnover_sell_frac": 0.2
+      },
+      {
+        "signal_date": "2023-05-08",
+        "entry_date": "2023-05-09",
+        "exit_date": "2023-06-09",
+        "year": 2023,
+        "n_stocks": 10,
+        "gross_return": -0.07309337092985653,
+        "fee": 0.0032,
+        "net_return": -0.07629337092985652,
+        "turnover_buy_frac": 0.2,
+        "turnover_sell_frac": 0.6
+      },
+      {
+        "signal_date": "2023-06-08",
+        "entry_date": "2023-06-09",
+        "exit_date": "2023-07-12",
+        "year": 2023,
+        "n_stocks": 10,
+        "gross_return": 0.03322371133833705,
+        "fee": 0.0048000000000000004,
+        "net_return": 0.028423711338337043,
+        "turnover_buy_frac": 0.6,
+        "turnover_sell_frac": 0.6
+      },
+      {
+        "signal_date": "2023-07-11",
+        "entry_date": "2023-07-12",
+        "exit_date": "2023-08-10",
+        "year": 2023,
+        "n_stocks": 10,
+        "gross_return": 0.044385728574479685,
+        "fee": 0.0044,
+        "net_return": 0.039985728574479684,
+        "turnover_buy_frac": 0.6,
+        "turnover_sell_frac": 0.5
+      },
+      {
+        "signal_date": "2023-08-09",
+        "entry_date": "2023-08-10",
+        "exit_date": "2023-09-08",
+        "year": 2023,
+        "n_stocks": 10,
+        "gross_return": 0.10296370019919998,
+        "fee": 0.004,
+        "net_return": 0.09896370019919998,
+        "turnover_buy_frac": 0.5,
+        "turnover_sell_frac": 0.5
+      },
+      {
+        "signal_date": "2023-09-07",
+        "entry_date": "2023-09-08",
+        "exit_date": "2023-10-09",
+        "year": 2023,
+        "n_stocks": 10,
+        "gross_return": -0.011929987932781338,
+        "fee": 0.0044,
+        "net_return": -0.016329987932781342,
+        "turnover_buy_frac": 0.5,
+        "turnover_sell_frac": 0.6
+      },
+      {
+        "signal_date": "2023-10-06",
+        "entry_date": "2023-10-09",
+        "exit_date": "2023-11-06",
+        "year": 2023,
+        "n_stocks": 10,
+        "gross_return": 0.007916786023349998,
+        "fee": 0.0048000000000000004,
+        "net_return": 0.003116786023349994,
+        "turnover_buy_frac": 0.6,
+        "turnover_sell_frac": 0.6
+      },
+      {
+        "signal_date": "2023-11-03",
+        "entry_date": "2023-11-06",
+        "exit_date": "2023-12-04",
+        "year": 2023,
+        "n_stocks": 10,
+        "gross_return": 0.023284228604821287,
+        "fee": 0.0036000000000000003,
+        "net_return": 0.019684228604821285,
+        "turnover_buy_frac": 0.6,
+        "turnover_sell_frac": 0.3
+      },
+      {
+        "signal_date": "2023-12-01",
+        "entry_date": "2023-12-04",
+        "exit_date": "2024-01-04",
+        "year": 2023,
+        "n_stocks": 10,
+        "gross_return": -0.059746315605008773,
+        "fee": 0.0028000000000000004,
+        "net_return": -0.06254631560500877,
+        "turnover_buy_frac": 0.3,
+        "turnover_sell_frac": 0.4
+      },
+      {
+        "signal_date": "2024-01-03",
+        "entry_date": "2024-01-04",
+        "exit_date": "2024-02-01",
+        "year": 2024,
+        "n_stocks": 10,
+        "gross_return": 0.07855115594187112,
+        "fee": 0.0032,
+        "net_return": 0.07535115594187111,
+        "turnover_buy_frac": 0.4,
+        "turnover_sell_frac": 0.4
+      },
+      {
+        "signal_date": "2024-01-31",
+        "entry_date": "2024-02-01",
+        "exit_date": "2024-03-05",
+        "year": 2024,
+        "n_stocks": 10,
+        "gross_return": 0.051459902671111626,
+        "fee": 0.0028000000000000004,
+        "net_return": 0.04865990267111162,
+        "turnover_buy_frac": 0.4,
+        "turnover_sell_frac": 0.3
+      },
+      {
+        "signal_date": "2024-03-04",
+        "entry_date": "2024-03-05",
+        "exit_date": "2024-04-05",
+        "year": 2024,
+        "n_stocks": 10,
+        "gross_return": 0.06024617720647514,
+        "fee": 0.002,
+        "net_return": 0.05824617720647514,
+        "turnover_buy_frac": 0.3,
+        "turnover_sell_frac": 0.2
+      },
+      {
+        "signal_date": "2024-04-04",
+        "entry_date": "2024-04-05",
+        "exit_date": "2024-05-16",
+        "year": 2024,
+        "n_stocks": 10,
+        "gross_return": -0.024528169956723234,
+        "fee": 0.0032,
+        "net_return": -0.027728169956723236,
+        "turnover_buy_frac": 0.2,
+        "turnover_sell_frac": 0.6
+      },
+      {
+        "signal_date": "2024-05-15",
+        "entry_date": "2024-05-16",
+        "exit_date": "2024-06-19",
+        "year": 2024,
+        "n_stocks": 10,
+        "gross_return": -0.03859259106213582,
+        "fee": 0.0048000000000000004,
+        "net_return": -0.04339259106213582,
+        "turnover_buy_frac": 0.6,
+        "turnover_sell_frac": 0.6
+      },
+      {
+        "signal_date": "2024-06-14",
+        "entry_date": "2024-06-19",
+        "exit_date": "2024-07-17",
+        "year": 2024,
+        "n_stocks": 10,
+        "gross_return": 0.08117346179101453,
+        "fee": 0.0044,
+        "net_return": 0.07677346179101453,
+        "turnover_buy_frac": 0.6,
+        "turnover_sell_frac": 0.5
+      },
+      {
+        "signal_date": "2024-07-16",
+        "entry_date": "2024-07-17",
+        "exit_date": "2024-08-14",
+        "year": 2024,
+        "n_stocks": 10,
+        "gross_return": 0.014821444749447587,
+        "fee": 0.0044,
+        "net_return": 0.010421444749447584,
+        "turnover_buy_frac": 0.5,
+        "turnover_sell_frac": 0.6
+      },
+      {
+        "signal_date": "2024-08-13",
+        "entry_date": "2024-08-14",
+        "exit_date": "2024-09-11",
+        "year": 2024,
+        "n_stocks": 10,
+        "gross_return": -0.003915859879360428,
+        "fee": 0.0052,
+        "net_return": -0.009115859879360432,
+        "turnover_buy_frac": 0.6,
+        "turnover_sell_frac": 0.7
+      },
+      {
+        "signal_date": "2024-09-10",
+        "entry_date": "2024-09-11",
+        "exit_date": "2024-10-10",
+        "year": 2024,
+        "n_stocks": 10,
+        "gross_return": -0.048803416446466574,
+        "fee": 0.0048000000000000004,
+        "net_return": -0.05360341644646658,
+        "turnover_buy_frac": 0.7,
+        "turnover_sell_frac": 0.5
+      },
+      {
+        "signal_date": "2024-10-09",
+        "entry_date": "2024-10-10",
+        "exit_date": "2024-11-07",
+        "year": 2024,
+        "n_stocks": 10,
+        "gross_return": -0.021916879318253635,
+        "fee": 0.0036,
+        "net_return": -0.025516879318253638,
+        "turnover_buy_frac": 0.5,
+        "turnover_sell_frac": 0.4
+      },
+      {
+        "signal_date": "2024-11-06",
+        "entry_date": "2024-11-07",
+        "exit_date": "2024-12-06",
+        "year": 2024,
+        "n_stocks": 10,
+        "gross_return": -0.04692247199917311,
+        "fee": 0.0032,
+        "net_return": -0.050122471999173114,
+        "turnover_buy_frac": 0.4,
+        "turnover_sell_frac": 0.4
+      },
+      {
+        "signal_date": "2024-12-05",
+        "entry_date": "2024-12-06",
+        "exit_date": "2025-01-09",
+        "year": 2024,
+        "n_stocks": 10,
+        "gross_return": -0.025530008794292625,
+        "fee": 0.0032,
+        "net_return": -0.028730008794292626,
+        "turnover_buy_frac": 0.4,
+        "turnover_sell_frac": 0.4
+      },
+      {
+        "signal_date": "2025-01-08",
+        "entry_date": "2025-01-09",
+        "exit_date": "2025-02-11",
+        "year": 2025,
+        "n_stocks": 10,
+        "gross_return": -0.07403395471675436,
+        "fee": 0.0036,
+        "net_return": -0.07763395471675436,
+        "turnover_buy_frac": 0.4,
+        "turnover_sell_frac": 0.5
+      },
+      {
+        "signal_date": "2025-02-10",
+        "entry_date": "2025-02-11",
+        "exit_date": "2025-03-11",
+        "year": 2025,
+        "n_stocks": 10,
+        "gross_return": -0.05838527180250793,
+        "fee": 0.0032,
+        "net_return": -0.06158527180250793,
+        "turnover_buy_frac": 0.5,
+        "turnover_sell_frac": 0.3
+      },
+      {
+        "signal_date": "2025-03-10",
+        "entry_date": "2025-03-11",
+        "exit_date": "2025-04-17",
+        "year": 2025,
+        "n_stocks": 10,
+        "gross_return": -0.0035231864367060274,
+        "fee": 0.004,
+        "net_return": -0.007523186436706029,
+        "turnover_buy_frac": 0.3,
+        "turnover_sell_frac": 0.7
+      },
+      {
+        "signal_date": "2025-04-16",
+        "entry_date": "2025-04-17",
+        "exit_date": "2025-05-21",
+        "year": 2025,
+        "n_stocks": 10,
+        "gross_return": 0.09809080504599763,
+        "fee": 0.0064,
+        "net_return": 0.09169080504599762,
+        "turnover_buy_frac": 0.7,
+        "turnover_sell_frac": 0.9
+      },
+      {
+        "signal_date": "2025-05-20",
+        "entry_date": "2025-05-21",
+        "exit_date": "2025-06-24",
+        "year": 2025,
+        "n_stocks": 10,
+        "gross_return": -0.003667960274121096,
+        "fee": 0.0064,
+        "net_return": -0.010067960274121102,
+        "turnover_buy_frac": 0.9,
+        "turnover_sell_frac": 0.7
+      },
+      {
+        "signal_date": "2025-06-23",
+        "entry_date": "2025-06-24",
+        "exit_date": "2025-07-23",
+        "year": 2025,
+        "n_stocks": 10,
+        "gross_return": 0.14154877234709753,
+        "fee": 0.006,
+        "net_return": 0.13554877234709753,
+        "turnover_buy_frac": 0.7,
+        "turnover_sell_frac": 0.8
+      },
+      {
+        "signal_date": "2025-07-22",
+        "entry_date": "2025-07-23",
+        "exit_date": "2025-08-21",
+        "year": 2025,
+        "n_stocks": 10,
+        "gross_return": 0.10517260845664107,
+        "fee": 0.006,
+        "net_return": 0.09917260845664108,
+        "turnover_buy_frac": 0.8,
+        "turnover_sell_frac": 0.7
+      },
+      {
+        "signal_date": "2025-08-20",
+        "entry_date": "2025-08-21",
+        "exit_date": "2025-09-19",
+        "year": 2025,
+        "n_stocks": 10,
+        "gross_return": -0.045931414170395535,
+        "fee": 0.0056,
+        "net_return": -0.05153141417039554,
+        "turnover_buy_frac": 0.7,
+        "turnover_sell_frac": 0.7
+      },
+      {
+        "signal_date": "2025-09-18",
+        "entry_date": "2025-09-19",
+        "exit_date": "2025-10-17",
+        "year": 2025,
+        "n_stocks": 10,
+        "gross_return": 0.26070173673859526,
+        "fee": 0.0052,
+        "net_return": 0.2555017367385953,
+        "turnover_buy_frac": 0.7,
+        "turnover_sell_frac": 0.6
+      },
+      {
+        "signal_date": "2025-10-16",
+        "entry_date": "2025-10-17",
+        "exit_date": "2025-11-14",
+        "year": 2025,
+        "n_stocks": 10,
+        "gross_return": 0.10108028221426542,
+        "fee": 0.006,
+        "net_return": 0.09508028221426541,
+        "turnover_buy_frac": 0.6,
+        "turnover_sell_frac": 0.9
+      },
+      {
+        "signal_date": "2025-11-13",
+        "entry_date": "2025-11-14",
+        "exit_date": "2025-12-12",
+        "year": 2025,
+        "n_stocks": 10,
+        "gross_return": 0.1401478872623349,
+        "fee": 0.006,
+        "net_return": 0.1341478872623349,
+        "turnover_buy_frac": 0.9,
+        "turnover_sell_frac": 0.6
+      },
+      {
+        "signal_date": "2025-12-11",
+        "entry_date": "2025-12-12",
+        "exit_date": "2026-01-15",
+        "year": 2025,
+        "n_stocks": 10,
+        "gross_return": 0.23067209379388895,
+        "fee": 0.006,
+        "net_return": 0.224672093793889,
+        "turnover_buy_frac": 0.6,
+        "turnover_sell_frac": 0.9
+      },
+      {
+        "signal_date": "2026-01-14",
+        "entry_date": "2026-01-15",
+        "exit_date": "2026-02-13",
+        "year": 2026,
+        "n_stocks": 10,
+        "gross_return": -0.03596668584547218,
+        "fee": 0.0064,
+        "net_return": -0.042366685845472186,
+        "turnover_buy_frac": 0.9,
+        "turnover_sell_frac": 0.7
+      },
+      {
+        "signal_date": "2026-02-12",
+        "entry_date": "2026-02-13",
+        "exit_date": "2026-03-17",
+        "year": 2026,
+        "n_stocks": 10,
+        "gross_return": -0.13958683087280085,
+        "fee": 0.006,
+        "net_return": -0.14558683087280086,
+        "turnover_buy_frac": 0.7,
+        "turnover_sell_frac": 0.8
+      },
+      {
+        "signal_date": "2026-03-16",
+        "entry_date": "2026-03-17",
+        "exit_date": "2026-04-22",
+        "year": 2026,
+        "n_stocks": 10,
+        "gross_return": 0.27422862563869177,
+        "fee": 0.0072000000000000015,
+        "net_return": 0.2670286256386918,
+        "turnover_buy_frac": 0.8,
+        "turnover_sell_frac": 1.0
+      },
+      {
+        "signal_date": "2026-04-21",
+        "entry_date": "2026-04-22",
+        "exit_date": "2026-05-25",
+        "year": 2026,
+        "n_stocks": 10,
+        "gross_return": -0.09920160393925168,
+        "fee": 0.007600000000000001,
+        "net_return": -0.10680160393925169,
+        "turnover_buy_frac": 1.0,
+        "turnover_sell_frac": 0.9
+      },
+      {
+        "signal_date": "2026-05-22",
+        "entry_date": "2026-05-25",
+        "exit_date": "2026-06-26",
+        "year": 2026,
+        "n_stocks": 10,
+        "gross_return": 0.049229107010012985,
+        "fee": 0.0064,
+        "net_return": 0.04282910701001298,
+        "turnover_buy_frac": 0.9,
+        "turnover_sell_frac": 0.7
+      },
+      {
+        "signal_date": "2026-06-25",
+        "entry_date": "2026-06-26",
+        "exit_date": "2026-07-24",
+        "year": 2026,
+        "n_stocks": 10,
+        "gross_return": 0.045636695346601454,
+        "fee": 0.0048000000000000004,
+        "net_return": 0.04083669534660145,
+        "turnover_buy_frac": 0.7,
+        "turnover_sell_frac": 0.5
+      },
+      {
+        "signal_date": "2026-07-23",
+        "entry_date": "2026-07-24",
+        "exit_date": "2026-08-24",
+        "year": 2026,
+        "n_stocks": 10,
+        "gross_return": -0.08016004823469795,
+        "fee": 0.0048000000000000004,
+        "net_return": -0.08496004823469797,
+        "turnover_buy_frac": 0.5,
+        "turnover_sell_frac": 0.7
+      },
+      {
+        "signal_date": "2026-08-21",
+        "entry_date": "2026-08-24",
+        "exit_date": "2026-09-22",
+        "year": 2026,
+        "n_stocks": 10,
+        "gross_return": 0.0026827251316577593,
+        "fee": 0.0056,
+        "net_return": -0.0029172748683422454,
+        "turnover_buy_frac": 0.7,
+        "turnover_sell_frac": 0.7
+      },
+      {
+        "signal_date": "2026-09-21",
+        "entry_date": "2026-09-22",
+        "exit_date": "2026-10-20",
+        "year": 2026,
+        "n_stocks": 10,
+        "gross_return": -0.1611415258352622,
+        "fee": 0.0068000000000000005,
+        "net_return": -0.1679415258352622,
+        "turnover_buy_frac": 0.7,
+        "turnover_sell_frac": 1.0
+      },
+      {
+        "signal_date": "2026-10-19",
+        "entry_date": "2026-10-20",
+        "exit_date": "2026-11-17",
+        "year": 2026,
+        "n_stocks": 10,
+        "gross_return": 0.07486962670225623,
+        "fee": 0.008000000000000002,
+        "net_return": 0.06686962670225623,
+        "turnover_buy_frac": 1.0,
+        "turnover_sell_frac": 1.0
+      }
+    ],
+    "total_return": 0.758733,
+    "mean_period_net_return": 0.016438,
+    "max_drawdown_daily": -0.377653,
+    "max_drawdown_period": -0.274923,
+    "avg_period_turnover": 0.6022,
+    "execution_audit": {
+      "n_periods": 46,
+      "n_positions": 460,
+      "skip_ara_total": 1,
+      "skip_missing_entry_total": 0,
+      "delayed_exit_total": 0,
+      "positions_with_jump_gt_35": 0
+    }
+  },
+  "benchmarks": {
+    "a_equal_weight_universe": {
+      "periods": [
+        {
+          "signal_date": "2023-01-02",
+          "year": 2023,
+          "n_universe_tradable": 132,
+          "gross_return": -6.55575768998635e-05
+        },
+        {
+          "signal_date": "2023-01-31",
+          "year": 2023,
+          "n_universe_tradable": 123,
+          "gross_return": -0.011085075081367897
+        },
+        {
+          "signal_date": "2023-02-28",
+          "year": 2023,
+          "n_universe_tradable": 115,
+          "gross_return": -0.029876353967540126
+        },
+        {
+          "signal_date": "2023-03-30",
+          "year": 2023,
+          "n_universe_tradable": 112,
+          "gross_return": -0.0062741355675372526
+        },
+        {
+          "signal_date": "2023-05-08",
+          "year": 2023,
+          "n_universe_tradable": 118,
+          "gross_return": 0.003820367288990589
+        },
+        {
+          "signal_date": "2023-06-08",
+          "year": 2023,
+          "n_universe_tradable": 119,
+          "gross_return": 0.05094698218154689
+        },
+        {
+          "signal_date": "2023-07-11",
+          "year": 2023,
+          "n_universe_tradable": 127,
+          "gross_return": -0.01715643316078599
+        },
+        {
+          "signal_date": "2023-08-09",
+          "year": 2023,
+          "n_universe_tradable": 131,
+          "gross_return": 0.019216131995544686
+        },
+        {
+          "signal_date": "2023-09-07",
+          "year": 2023,
+          "n_universe_tradable": 132,
+          "gross_return": -0.0020496374879307713
+        },
+        {
+          "signal_date": "2023-10-06",
+          "year": 2023,
+          "n_universe_tradable": 129,
+          "gross_return": -0.06633939830133069
+        },
+        {
+          "signal_date": "2023-11-03",
+          "year": 2023,
+          "n_universe_tradable": 125,
+          "gross_return": 0.022087350208845783
+        },
+        {
+          "signal_date": "2023-12-01",
+          "year": 2023,
+          "n_universe_tradable": 122,
+          "gross_return": -0.0032176933389649275
+        },
+        {
+          "signal_date": "2024-01-03",
+          "year": 2024,
+          "n_universe_tradable": 115,
+          "gross_return": -0.015108097928665071
+        },
+        {
+          "signal_date": "2024-01-31",
+          "year": 2024,
+          "n_universe_tradable": 113,
+          "gross_return": -0.002068649114117189
+        },
+        {
+          "signal_date": "2024-03-04",
+          "year": 2024,
+          "n_universe_tradable": 110,
+          "gross_return": 0.024673409079335632
+        },
+        {
+          "signal_date": "2024-04-04",
+          "year": 2024,
+          "n_universe_tradable": 112,
+          "gross_return": -0.014107544276376973
+        },
+        {
+          "signal_date": "2024-05-15",
+          "year": 2024,
+          "n_universe_tradable": 115,
+          "gross_return": -0.0563864659964573
+        },
+        {
+          "signal_date": "2024-06-14",
+          "year": 2024,
+          "n_universe_tradable": 116,
+          "gross_return": 0.09752885690922833
+        },
+        {
+          "signal_date": "2024-07-16",
+          "year": 2024,
+          "n_universe_tradable": 115,
+          "gross_return": 0.005496771151527059
+        },
+        {
+          "signal_date": "2024-08-13",
+          "year": 2024,
+          "n_universe_tradable": 117,
+          "gross_return": 0.04916720535579313
+        },
+        {
+          "signal_date": "2024-09-10",
+          "year": 2024,
+          "n_universe_tradable": 124,
+          "gross_return": 0.013097381678139324
+        },
+        {
+          "signal_date": "2024-10-09",
+          "year": 2024,
+          "n_universe_tradable": 134,
+          "gross_return": -0.01714336183624004
+        },
+        {
+          "signal_date": "2024-11-06",
+          "year": 2024,
+          "n_universe_tradable": 143,
+          "gross_return": -0.022901588705489393
+        },
+        {
+          "signal_date": "2024-12-05",
+          "year": 2024,
+          "n_universe_tradable": 136,
+          "gross_return": -0.05012083046380926
+        },
+        {
+          "signal_date": "2025-01-08",
+          "year": 2025,
+          "n_universe_tradable": 127,
+          "gross_return": -0.019660412607929747
+        },
+        {
+          "signal_date": "2025-02-10",
+          "year": 2025,
+          "n_universe_tradable": 121,
+          "gross_return": -0.03811858247042209
+        },
+        {
+          "signal_date": "2025-03-10",
+          "year": 2025,
+          "n_universe_tradable": 123,
+          "gross_return": -0.01981708016785576
+        },
+        {
+          "signal_date": "2025-04-16",
+          "year": 2025,
+          "n_universe_tradable": 121,
+          "gross_return": 0.12892574216340147
+        },
+        {
+          "signal_date": "2025-05-20",
+          "year": 2025,
+          "n_universe_tradable": 130,
+          "gross_return": 0.0003502649296696124
+        },
+        {
+          "signal_date": "2025-06-23",
+          "year": 2025,
+          "n_universe_tradable": 129,
+          "gross_return": 0.0924073418652786
+        },
+        {
+          "signal_date": "2025-07-22",
+          "year": 2025,
+          "n_universe_tradable": 139,
+          "gross_return": 0.09624105587201191
+        },
+        {
+          "signal_date": "2025-08-20",
+          "year": 2025,
+          "n_universe_tradable": 142,
+          "gross_return": 0.023273985024380432
+        },
+        {
+          "signal_date": "2025-09-18",
+          "year": 2025,
+          "n_universe_tradable": 160,
+          "gross_return": 0.09007825454026108
+        },
+        {
+          "signal_date": "2025-10-16",
+          "year": 2025,
+          "n_universe_tradable": 164,
+          "gross_return": 0.029626201209849372
+        },
+        {
+          "signal_date": "2025-11-13",
+          "year": 2025,
+          "n_universe_tradable": 173,
+          "gross_return": 0.088503866560065
+        },
+        {
+          "signal_date": "2025-12-11",
+          "year": 2025,
+          "n_universe_tradable": 168,
+          "gross_return": 0.09188107155740251
+        },
+        {
+          "signal_date": "2026-01-14",
+          "year": 2026,
+          "n_universe_tradable": 176,
+          "gross_return": -0.11021088665256253
+        },
+        {
+          "signal_date": "2026-02-12",
+          "year": 2026,
+          "n_universe_tradable": 196,
+          "gross_return": -0.16786250512075562
+        },
+        {
+          "signal_date": "2026-03-16",
+          "year": 2026,
+          "n_universe_tradable": 189,
+          "gross_return": 0.14902360310357102
+        },
+        {
+          "signal_date": "2026-04-21",
+          "year": 2026,
+          "n_universe_tradable": 181,
+          "gross_return": -0.1845634651202933
+        },
+        {
+          "signal_date": "2026-05-22",
+          "year": 2026,
+          "n_universe_tradable": 161,
+          "gross_return": -0.055847813533284954
+        },
+        {
+          "signal_date": "2026-06-25",
+          "year": 2026,
+          "n_universe_tradable": 155,
+          "gross_return": 0.06866951856539481
+        },
+        {
+          "signal_date": "2026-07-23",
+          "year": 2026,
+          "n_universe_tradable": 148,
+          "gross_return": 0.05982764745771276
+        },
+        {
+          "signal_date": "2026-08-21",
+          "year": 2026,
+          "n_universe_tradable": 145,
+          "gross_return": -0.005050527967329118
+        },
+        {
+          "signal_date": "2026-09-21",
+          "year": 2026,
+          "n_universe_tradable": 152,
+          "gross_return": -0.25937498894513
+        },
+        {
+          "signal_date": "2026-10-19",
+          "year": 2026,
+          "n_universe_tradable": 150,
+          "gross_return": 0.013159555943913472
+        }
+      ],
+      "total_return": -0.09399,
+      "mean_period_return": 0.000948,
+      "universe_positions_with_jump_gt_35": 4
+    },
+    "b_random_10_stock": {
+      "n_portfolios": 1000,
+      "seed": 20261207,
+      "median_total_return": -0.399347,
+      "p95_total_return": 0.081823,
+      "median_mean_period_return": -0.006778
+    },
+    "c_plain_momentum_120d": {
+      "periods": [
+        {
+          "signal_date": "2023-01-02",
+          "entry_date": "2023-01-03",
+          "exit_date": "2023-02-01",
+          "year": 2023,
+          "n_stocks": 10,
+          "gross_return": -0.02667102516067831,
+          "fee": 0.006400000000000001,
+          "net_return": -0.033071025160678315,
+          "turnover_buy_frac": 1.0,
+          "turnover_sell_frac": 0.6
+        },
+        {
+          "signal_date": "2023-01-31",
+          "entry_date": "2023-02-01",
+          "exit_date": "2023-03-01",
+          "year": 2023,
+          "n_stocks": 10,
+          "gross_return": -0.06825168782269166,
+          "fee": 0.0048000000000000004,
+          "net_return": -0.07305168782269165,
+          "turnover_buy_frac": 0.6,
+          "turnover_sell_frac": 0.6
+        },
+        {
+          "signal_date": "2023-02-28",
+          "entry_date": "2023-03-01",
+          "exit_date": "2023-03-31",
+          "year": 2023,
+          "n_stocks": 10,
+          "gross_return": 0.03151707825359704,
+          "fee": 0.004,
+          "net_return": 0.02751707825359704,
+          "turnover_buy_frac": 0.6,
+          "turnover_sell_frac": 0.4
+        },
+        {
+          "signal_date": "2023-03-30",
+          "entry_date": "2023-03-31",
+          "exit_date": "2023-05-09",
+          "year": 2023,
+          "n_stocks": 10,
+          "gross_return": -0.015177420874685588,
+          "fee": 0.0032,
+          "net_return": -0.01837742087468559,
+          "turnover_buy_frac": 0.4,
+          "turnover_sell_frac": 0.4
+        },
+        {
+          "signal_date": "2023-05-08",
+          "entry_date": "2023-05-09",
+          "exit_date": "2023-06-09",
+          "year": 2023,
+          "n_stocks": 10,
+          "gross_return": -0.023882912560969683,
+          "fee": 0.0032,
+          "net_return": -0.027082912560969685,
+          "turnover_buy_frac": 0.4,
+          "turnover_sell_frac": 0.4
+        },
+        {
+          "signal_date": "2023-06-08",
+          "entry_date": "2023-06-09",
+          "exit_date": "2023-07-12",
+          "year": 2023,
+          "n_stocks": 10,
+          "gross_return": 0.1215352177625973,
+          "fee": 0.0028000000000000004,
+          "net_return": 0.1187352177625973,
+          "turnover_buy_frac": 0.4,
+          "turnover_sell_frac": 0.3
+        },
+        {
+          "signal_date": "2023-07-11",
+          "entry_date": "2023-07-12",
+          "exit_date": "2023-08-10",
+          "year": 2023,
+          "n_stocks": 10,
+          "gross_return": 0.06767896447735086,
+          "fee": 0.002,
+          "net_return": 0.06567896447735086,
+          "turnover_buy_frac": 0.3,
+          "turnover_sell_frac": 0.2
+        },
+        {
+          "signal_date": "2023-08-09",
+          "entry_date": "2023-08-10",
+          "exit_date": "2023-09-08",
+          "year": 2023,
+          "n_stocks": 10,
+          "gross_return": -0.037760588852860086,
+          "fee": 0.0024000000000000002,
+          "net_return": -0.04016058885286009,
+          "turnover_buy_frac": 0.2,
+          "turnover_sell_frac": 0.4
+        },
+        {
+          "signal_date": "2023-09-07",
+          "entry_date": "2023-09-08",
+          "exit_date": "2023-10-09",
+          "year": 2023,
+          "n_stocks": 10,
+          "gross_return": 0.12351683527535111,
+          "fee": 0.0032,
+          "net_return": 0.12031683527535111,
+          "turnover_buy_frac": 0.4,
+          "turnover_sell_frac": 0.4
+        },
+        {
+          "signal_date": "2023-10-06",
+          "entry_date": "2023-10-09",
+          "exit_date": "2023-11-06",
+          "year": 2023,
+          "n_stocks": 10,
+          "gross_return": -0.08671111860989597,
+          "fee": 0.0028000000000000004,
+          "net_return": -0.08951111860989598,
+          "turnover_buy_frac": 0.4,
+          "turnover_sell_frac": 0.3
+        },
+        {
+          "signal_date": "2023-11-03",
+          "entry_date": "2023-11-06",
+          "exit_date": "2023-12-04",
+          "year": 2023,
+          "n_stocks": 10,
+          "gross_return": 0.00042492306402165393,
+          "fee": 0.0032,
+          "net_return": -0.0027750769359783482,
+          "turnover_buy_frac": 0.3,
+          "turnover_sell_frac": 0.5
+        },
+        {
+          "signal_date": "2023-12-01",
+          "entry_date": "2023-12-04",
+          "exit_date": "2024-01-04",
+          "year": 2023,
+          "n_stocks": 10,
+          "gross_return": -0.14386610060323285,
+          "fee": 0.004,
+          "net_return": -0.14786610060323285,
+          "turnover_buy_frac": 0.5,
+          "turnover_sell_frac": 0.5
+        },
+        {
+          "signal_date": "2024-01-03",
+          "entry_date": "2024-01-04",
+          "exit_date": "2024-02-01",
+          "year": 2024,
+          "n_stocks": 10,
+          "gross_return": -0.08588601813825461,
+          "fee": 0.004,
+          "net_return": -0.08988601813825461,
+          "turnover_buy_frac": 0.5,
+          "turnover_sell_frac": 0.5
+        },
+        {
+          "signal_date": "2024-01-31",
+          "entry_date": "2024-02-01",
+          "exit_date": "2024-03-05",
+          "year": 2024,
+          "n_stocks": 10,
+          "gross_return": -0.021758686425267626,
+          "fee": 0.0036,
+          "net_return": -0.02535868642526763,
+          "turnover_buy_frac": 0.5,
+          "turnover_sell_frac": 0.4
+        },
+        {
+          "signal_date": "2024-03-04",
+          "entry_date": "2024-03-05",
+          "exit_date": "2024-04-05",
+          "year": 2024,
+          "n_stocks": 10,
+          "gross_return": 0.11517839203059806,
+          "fee": 0.0032,
+          "net_return": 0.11197839203059805,
+          "turnover_buy_frac": 0.4,
+          "turnover_sell_frac": 0.4
+        },
+        {
+          "signal_date": "2024-04-04",
+          "entry_date": "2024-04-05",
+          "exit_date": "2024-05-16",
+          "year": 2024,
+          "n_stocks": 10,
+          "gross_return": 0.21000884376198967,
+          "fee": 0.0028000000000000004,
+          "net_return": 0.20720884376198967,
+          "turnover_buy_frac": 0.4,
+          "turnover_sell_frac": 0.3
+        },
+        {
+          "signal_date": "2024-05-15",
+          "entry_date": "2024-05-16",
+          "exit_date": "2024-06-19",
+          "year": 2024,
+          "n_stocks": 10,
+          "gross_return": -0.07218258687463862,
+          "fee": 0.0024000000000000002,
+          "net_return": -0.07458258687463862,
+          "turnover_buy_frac": 0.3,
+          "turnover_sell_frac": 0.3
+        },
+        {
+          "signal_date": "2024-06-14",
+          "entry_date": "2024-06-19",
+          "exit_date": "2024-07-17",
+          "year": 2024,
+          "n_stocks": 10,
+          "gross_return": 0.15375211639832875,
+          "fee": 0.0024000000000000002,
+          "net_return": 0.15135211639832874,
+          "turnover_buy_frac": 0.3,
+          "turnover_sell_frac": 0.3
+        },
+        {
+          "signal_date": "2024-07-16",
+          "entry_date": "2024-07-17",
+          "exit_date": "2024-08-14",
+          "year": 2024,
+          "n_stocks": 10,
+          "gross_return": 0.0728756320797954,
+          "fee": 0.0024000000000000002,
+          "net_return": 0.0704756320797954,
+          "turnover_buy_frac": 0.3,
+          "turnover_sell_frac": 0.3
+        },
+        {
+          "signal_date": "2024-08-13",
+          "entry_date": "2024-08-14",
+          "exit_date": "2024-09-11",
+          "year": 2024,
+          "n_stocks": 10,
+          "gross_return": 0.04988244700166522,
+          "fee": 0.0024000000000000002,
+          "net_return": 0.04748244700166522,
+          "turnover_buy_frac": 0.3,
+          "turnover_sell_frac": 0.3
+        },
+        {
+          "signal_date": "2024-09-10",
+          "entry_date": "2024-09-11",
+          "exit_date": "2024-10-10",
+          "year": 2024,
+          "n_stocks": 10,
+          "gross_return": -0.05300509430884921,
+          "fee": 0.0036000000000000003,
+          "net_return": -0.05660509430884921,
+          "turnover_buy_frac": 0.3,
+          "turnover_sell_frac": 0.6
+        },
+        {
+          "signal_date": "2024-10-09",
+          "entry_date": "2024-10-10",
+          "exit_date": "2024-11-07",
+          "year": 2024,
+          "n_stocks": 10,
+          "gross_return": 0.08845533137541547,
+          "fee": 0.0048000000000000004,
+          "net_return": 0.08365533137541546,
+          "turnover_buy_frac": 0.6,
+          "turnover_sell_frac": 0.6
+        },
+        {
+          "signal_date": "2024-11-06",
+          "entry_date": "2024-11-07",
+          "exit_date": "2024-12-06",
+          "year": 2024,
+          "n_stocks": 10,
+          "gross_return": -0.12933016427961289,
+          "fee": 0.0036000000000000003,
+          "net_return": -0.13293016427961288,
+          "turnover_buy_frac": 0.6,
+          "turnover_sell_frac": 0.3
+        },
+        {
+          "signal_date": "2024-12-05",
+          "entry_date": "2024-12-06",
+          "exit_date": "2025-01-09",
+          "year": 2024,
+          "n_stocks": 10,
+          "gross_return": -0.10333044720431436,
+          "fee": 0.0028000000000000004,
+          "net_return": -0.10613044720431437,
+          "turnover_buy_frac": 0.3,
+          "turnover_sell_frac": 0.4
+        },
+        {
+          "signal_date": "2025-01-08",
+          "entry_date": "2025-01-09",
+          "exit_date": "2025-02-11",
+          "year": 2025,
+          "n_stocks": 10,
+          "gross_return": 0.3042780845976049,
+          "fee": 0.0024000000000000002,
+          "net_return": 0.3018780845976049,
+          "turnover_buy_frac": 0.4,
+          "turnover_sell_frac": 0.2
+        },
+        {
+          "signal_date": "2025-02-10",
+          "entry_date": "2025-02-11",
+          "exit_date": "2025-03-11",
+          "year": 2025,
+          "n_stocks": 10,
+          "gross_return": -0.036695059226444435,
+          "fee": 0.0016,
+          "net_return": -0.03829505922644444,
+          "turnover_buy_frac": 0.2,
+          "turnover_sell_frac": 0.2
+        },
+        {
+          "signal_date": "2025-03-10",
+          "entry_date": "2025-03-11",
+          "exit_date": "2025-04-17",
+          "year": 2025,
+          "n_stocks": 10,
+          "gross_return": -0.09862890605723358,
+          "fee": 0.0032,
+          "net_return": -0.10182890605723358,
+          "turnover_buy_frac": 0.2,
+          "turnover_sell_frac": 0.6
+        },
+        {
+          "signal_date": "2025-04-16",
+          "entry_date": "2025-04-17",
+          "exit_date": "2025-05-21",
+          "year": 2025,
+          "n_stocks": 10,
+          "gross_return": 0.16342590848517355,
+          "fee": 0.0044,
+          "net_return": 0.15902590848517356,
+          "turnover_buy_frac": 0.6,
+          "turnover_sell_frac": 0.5
+        },
+        {
+          "signal_date": "2025-05-20",
+          "entry_date": "2025-05-21",
+          "exit_date": "2025-06-24",
+          "year": 2025,
+          "n_stocks": 10,
+          "gross_return": 0.1134583588051494,
+          "fee": 0.0032,
+          "net_return": 0.1102583588051494,
+          "turnover_buy_frac": 0.5,
+          "turnover_sell_frac": 0.3
+        },
+        {
+          "signal_date": "2025-06-23",
+          "entry_date": "2025-06-24",
+          "exit_date": "2025-07-23",
+          "year": 2025,
+          "n_stocks": 10,
+          "gross_return": 0.14857022351888854,
+          "fee": 0.0032,
+          "net_return": 0.14537022351888854,
+          "turnover_buy_frac": 0.3,
+          "turnover_sell_frac": 0.5
+        },
+        {
+          "signal_date": "2025-07-22",
+          "entry_date": "2025-07-23",
+          "exit_date": "2025-08-21",
+          "year": 2025,
+          "n_stocks": 10,
+          "gross_return": 0.05167716233070287,
+          "fee": 0.0048000000000000004,
+          "net_return": 0.04687716233070286,
+          "turnover_buy_frac": 0.5,
+          "turnover_sell_frac": 0.7
+        },
+        {
+          "signal_date": "2025-08-20",
+          "entry_date": "2025-08-21",
+          "exit_date": "2025-09-19",
+          "year": 2025,
+          "n_stocks": 10,
+          "gross_return": 0.13558325600019444,
+          "fee": 0.0048000000000000004,
+          "net_return": 0.13078325600019444,
+          "turnover_buy_frac": 0.7,
+          "turnover_sell_frac": 0.5
+        },
+        {
+          "signal_date": "2025-09-18",
+          "entry_date": "2025-09-19",
+          "exit_date": "2025-10-17",
+          "year": 2025,
+          "n_stocks": 10,
+          "gross_return": 0.4218254280159723,
+          "fee": 0.0036,
+          "net_return": 0.41822542801597234,
+          "turnover_buy_frac": 0.5,
+          "turnover_sell_frac": 0.4
+        },
+        {
+          "signal_date": "2025-10-16",
+          "entry_date": "2025-10-17",
+          "exit_date": "2025-11-14",
+          "year": 2025,
+          "n_stocks": 10,
+          "gross_return": -0.057590244160341954,
+          "fee": 0.0036,
+          "net_return": -0.06119024416034195,
+          "turnover_buy_frac": 0.4,
+          "turnover_sell_frac": 0.5
+        },
+        {
+          "signal_date": "2025-11-13",
+          "entry_date": "2025-11-14",
+          "exit_date": "2025-12-12",
+          "year": 2025,
+          "n_stocks": 10,
+          "gross_return": 0.3216457301860455,
+          "fee": 0.0032,
+          "net_return": 0.31844573018604544,
+          "turnover_buy_frac": 0.5,
+          "turnover_sell_frac": 0.3
+        },
+        {
+          "signal_date": "2025-12-11",
+          "entry_date": "2025-12-12",
+          "exit_date": "2026-01-15",
+          "year": 2025,
+          "n_stocks": 10,
+          "gross_return": 0.07586696445086195,
+          "fee": 0.0028000000000000004,
+          "net_return": 0.07306696445086194,
+          "turnover_buy_frac": 0.3,
+          "turnover_sell_frac": 0.4
+        },
+        {
+          "signal_date": "2026-01-14",
+          "entry_date": "2026-01-15",
+          "exit_date": "2026-02-13",
+          "year": 2026,
+          "n_stocks": 10,
+          "gross_return": -0.30634264827256263,
+          "fee": 0.0032,
+          "net_return": -0.3095426482725626,
+          "turnover_buy_frac": 0.4,
+          "turnover_sell_frac": 0.4
+        },
+        {
+          "signal_date": "2026-02-12",
+          "entry_date": "2026-02-13",
+          "exit_date": "2026-03-17",
+          "year": 2026,
+          "n_stocks": 10,
+          "gross_return": -0.24901405146212738,
+          "fee": 0.0032,
+          "net_return": -0.25221405146212744,
+          "turnover_buy_frac": 0.4,
+          "turnover_sell_frac": 0.4
+        },
+        {
+          "signal_date": "2026-03-16",
+          "entry_date": "2026-03-17",
+          "exit_date": "2026-04-22",
+          "year": 2026,
+          "n_stocks": 10,
+          "gross_return": 0.23009005916529457,
+          "fee": 0.0036,
+          "net_return": 0.22649005916529452,
+          "turnover_buy_frac": 0.4,
+          "turnover_sell_frac": 0.5
+        },
+        {
+          "signal_date": "2026-04-21",
+          "entry_date": "2026-04-22",
+          "exit_date": "2026-05-25",
+          "year": 2026,
+          "n_stocks": 10,
+          "gross_return": -0.2694330659201703,
+          "fee": 0.0044,
+          "net_return": -0.27383306592017026,
+          "turnover_buy_frac": 0.5,
+          "turnover_sell_frac": 0.6
+        },
+        {
+          "signal_date": "2026-05-22",
+          "entry_date": "2026-05-25",
+          "exit_date": "2026-06-26",
+          "year": 2026,
+          "n_stocks": 10,
+          "gross_return": -0.20106475104426144,
+          "fee": 0.0052,
+          "net_return": -0.20626475104426145,
+          "turnover_buy_frac": 0.6,
+          "turnover_sell_frac": 0.7
+        },
+        {
+          "signal_date": "2026-06-25",
+          "entry_date": "2026-06-26",
+          "exit_date": "2026-07-24",
+          "year": 2026,
+          "n_stocks": 10,
+          "gross_return": 0.04254730289424082,
+          "fee": 0.0052,
+          "net_return": 0.03734730289424082,
+          "turnover_buy_frac": 0.7,
+          "turnover_sell_frac": 0.6
+        },
+        {
+          "signal_date": "2026-07-23",
+          "entry_date": "2026-07-24",
+          "exit_date": "2026-08-24",
+          "year": 2026,
+          "n_stocks": 10,
+          "gross_return": 0.006958944173441728,
+          "fee": 0.0044,
+          "net_return": 0.0025589441734417246,
+          "turnover_buy_frac": 0.6,
+          "turnover_sell_frac": 0.5
+        },
+        {
+          "signal_date": "2026-08-21",
+          "entry_date": "2026-08-24",
+          "exit_date": "2026-09-22",
+          "year": 2026,
+          "n_stocks": 10,
+          "gross_return": 0.03708875959346963,
+          "fee": 0.0036,
+          "net_return": 0.03348875959346963,
+          "turnover_buy_frac": 0.5,
+          "turnover_sell_frac": 0.4
+        },
+        {
+          "signal_date": "2026-09-21",
+          "entry_date": "2026-09-22",
+          "exit_date": "2026-10-20",
+          "year": 2026,
+          "n_stocks": 10,
+          "gross_return": -0.22818992047038203,
+          "fee": 0.004,
+          "net_return": -0.23218992047038203,
+          "turnover_buy_frac": 0.4,
+          "turnover_sell_frac": 0.6
+        },
+        {
+          "signal_date": "2026-10-19",
+          "entry_date": "2026-10-20",
+          "exit_date": "2026-11-17",
+          "year": 2026,
+          "n_stocks": 10,
+          "gross_return": -0.12453375945132059,
+          "fee": 0.006400000000000001,
+          "net_return": -0.1309337594513206,
+          "turnover_buy_frac": 0.6,
+          "turnover_sell_frac": 1.0
+        }
+      ],
+      "total_return": -0.045522,
+      "mean_period_net_return": 0.010533,
+      "max_drawdown_daily": -0.752019,
+      "max_drawdown_period": -0.736503,
+      "avg_period_turnover": 0.4457,
+      "execution_audit": {
+        "n_periods": 46,
+        "n_positions": 460,
+        "skip_ara_total": 0,
+        "skip_missing_entry_total": 0,
+        "delayed_exit_total": 0,
+        "positions_with_jump_gt_35": 1
+      }
+    },
+    "d_ihsg": {
+      "periods": [
+        {
+          "signal_date": "2023-01-02",
+          "year": 2023,
+          "return": -0.001761
+        },
+        {
+          "signal_date": "2023-01-31",
+          "year": 2023,
+          "return": 0.000612
+        },
+        {
+          "signal_date": "2023-02-28",
+          "year": 2023,
+          "return": -0.004969
+        },
+        {
+          "signal_date": "2023-03-30",
+          "year": 2023,
+          "return": -0.005795
+        },
+        {
+          "signal_date": "2023-05-08",
+          "year": 2023,
+          "return": -0.015301
+        },
+        {
+          "signal_date": "2023-06-08",
+          "year": 2023,
+          "return": 0.019633
+        },
+        {
+          "signal_date": "2023-07-11",
+          "year": 2023,
+          "return": 0.011503
+        },
+        {
+          "signal_date": "2023-08-09",
+          "year": 2023,
+          "return": 0.011592
+        },
+        {
+          "signal_date": "2023-09-07",
+          "year": 2023,
+          "return": -0.009532
+        },
+        {
+          "signal_date": "2023-10-06",
+          "year": 2023,
+          "return": -0.014469
+        },
+        {
+          "signal_date": "2023-11-03",
+          "year": 2023,
+          "return": 0.039947
+        },
+        {
+          "signal_date": "2023-12-01",
+          "year": 2023,
+          "return": 0.032581
+        },
+        {
+          "signal_date": "2024-01-03",
+          "year": 2024,
+          "return": -0.009357
+        },
+        {
+          "signal_date": "2024-01-31",
+          "year": 2024,
+          "return": 0.010341
+        },
+        {
+          "signal_date": "2024-03-04",
+          "year": 2024,
+          "return": -0.007019
+        },
+        {
+          "signal_date": "2024-04-04",
+          "year": 2024,
+          "return": -0.005818
+        },
+        {
+          "signal_date": "2024-05-15",
+          "year": 2024,
+          "return": -0.064315
+        },
+        {
+          "signal_date": "2024-06-14",
+          "year": 2024,
+          "return": 0.077349
+        },
+        {
+          "signal_date": "2024-07-16",
+          "year": 2024,
+          "return": 0.015946
+        },
+        {
+          "signal_date": "2024-08-13",
+          "year": 2024,
+          "return": 0.053309
+        },
+        {
+          "signal_date": "2024-09-10",
+          "year": 2024,
+          "return": -0.034542
+        },
+        {
+          "signal_date": "2024-10-09",
+          "year": 2024,
+          "return": -0.017103
+        },
+        {
+          "signal_date": "2024-11-06",
+          "year": 2024,
+          "return": -0.009616
+        },
+        {
+          "signal_date": "2024-12-05",
+          "year": 2024,
+          "return": -0.028676
+        },
+        {
+          "signal_date": "2025-01-08",
+          "year": 2025,
+          "return": -0.065335
+        },
+        {
+          "signal_date": "2025-02-10",
+          "year": 2025,
+          "return": -0.01417
+        },
+        {
+          "signal_date": "2025-03-10",
+          "year": 2025,
+          "return": -0.019714
+        },
+        {
+          "signal_date": "2025-04-16",
+          "year": 2025,
+          "return": 0.110454
+        },
+        {
+          "signal_date": "2025-05-20",
+          "year": 2025,
+          "return": -0.035198
+        },
+        {
+          "signal_date": "2025-06-23",
+          "year": 2025,
+          "return": 0.074873
+        },
+        {
+          "signal_date": "2025-07-22",
+          "year": 2025,
+          "return": 0.071163
+        },
+        {
+          "signal_date": "2025-08-20",
+          "year": 2025,
+          "return": 0.011755
+        },
+        {
+          "signal_date": "2025-09-18",
+          "year": 2025,
+          "return": 0.017077
+        },
+        {
+          "signal_date": "2025-10-16",
+          "year": 2025,
+          "return": 0.030172
+        },
+        {
+          "signal_date": "2025-11-13",
+          "year": 2025,
+          "return": 0.032661
+        },
+        {
+          "signal_date": "2025-12-11",
+          "year": 2025,
+          "return": 0.048606
+        },
+        {
+          "signal_date": "2026-01-14",
+          "year": 2026,
+          "return": -0.09174
+        },
+        {
+          "signal_date": "2026-02-12",
+          "year": 2026,
+          "return": -0.141431
+        },
+        {
+          "signal_date": "2026-03-16",
+          "year": 2026,
+          "return": 0.064135
+        },
+        {
+          "signal_date": "2026-04-21",
+          "year": 2026,
+          "return": -0.178085
+        },
+        {
+          "signal_date": "2026-05-22",
+          "year": 2026,
+          "return": -0.028656
+        },
+        {
+          "signal_date": "2026-06-25",
+          "year": 2026,
+          "return": 0.042699
+        },
+        {
+          "signal_date": "2026-07-23",
+          "year": 2026,
+          "return": 0.044204
+        },
+        {
+          "signal_date": "2026-08-21",
+          "year": 2026,
+          "return": -0.023176
+        },
+        {
+          "signal_date": "2026-09-21",
+          "year": 2026,
+          "return": -0.220916
+        },
+        {
+          "signal_date": "2026-10-19",
+          "year": 2026,
+          "return": 0.066203
+        }
+      ],
+      "total_return": -0.224949,
+      "mean_period_return": -0.003476,
+      "max_drawdown_daily": -0.463115
+    }
+  },
+  "limitations": [
+    "Bias bertahan hidup (survivorship bias): daftar saham diambil dari idx_daily_summaries tahun 2026, sehingga hanya mencakup emiten yang masih tercatat pada 2026; hasil historis cenderung tampak terlalu bagus.",
+    "Kesalahan aksi korporasi Yahoo Finance: harga harian dari yfinance dapat memiliki lonjakan palsu akibat stock split/right issue/dividen; lonjakan harian > 35% dilaporkan dan dikeluarkan dari label, tidak diperbaiki dengan tangan."
+  ],
+  "dataset_freeze_date": "2026-12-07",
+  "dataset_sha256": "098ceafbf75d2e7b6849b9b5f3ced74be0b1a5b18043c6127503c2f32b80a2ae"
+}

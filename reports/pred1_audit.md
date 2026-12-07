@@ -54,3 +54,21 @@
 - T7 pada 2016–2022: model kalah dari momentum polos, penurunan terdalam −68,8%, dan G1, G3, G5, G6 tidak
   terpenuhi. Peluang T8 lulus kecil. Aturan tetap tidak diubah.
 - `prediction:score-log` belum dijadwalkan (tidak diminta plan); jalankan manual saat ingin melihat hitungan.
+
+## Audit T3 (perbaikan) dan T8 — 8 Des 2026
+
+**T3: lolos.** Dashboard tanpa keputusan model tidak lagi menampilkan badge; narasi Analytics menulis
+"keputusan: Model: naik" tanpa confidence. Diperiksa dari HTML hasil render; `php artisan test` 770 lulus
+(3971 assertions), Pint lulus. Diff `DecisionSupportService.php` juga memuat perapian gaya oleh Pint.
+
+**T8: lolos sebagai pekerjaan, strateginya TIDAK LULUS** (G1, G3, G6 gagal).
+
+- `p3_ranking.py` tidak berubah sejak audit T7; 919 berkas data beku cocok.
+- Uji akhir saya jalankan ulang ke folder sementara untuk mencocokkan (kode, data, seed sama; bukan percobaan
+  baru): tidak ada angka yang berbeda. Berkas hasil worker tidak ditimpa.
+- Total dan drawdown akhir periode cocok dengan hitungan dari daftar 46 periode (selisih hanya cara menerapkan
+  biaya beli/jual); IHSG cocok dari harga mentah. Berapa kali worker menjalankannya tidak bisa dibuktikan,
+  tetapi kode dan data terkunci sehingga hasilnya tidak bisa disetel.
+- Tidak ada di laporan worker: **seluruh kenaikan bergantung pada 3 dari 46 periode** (tanpa ketiganya −9,4%),
+  dan per tahun sekitar 2023 +1%, 2024 +2%, 2025 +110%, 2026 −19%.
+- Sesuai §8: riset arah berbasis harga/volume ditutup. Tidak ada pengulangan dengan setelan lain.

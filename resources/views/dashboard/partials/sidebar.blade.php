@@ -6,7 +6,7 @@
             $entries = $watchlist->map(fn($stock) => [
                 'stock' => $stock,
                 'latest' => $stock->latestPrice,
-                'decision' => ['status' => 'Hold', 'confidence' => 'Rendah'],
+                'decision' => null,
                 'sparkline' => collect(),
             ]);
         }
@@ -16,14 +16,11 @@
             @php
                 $stock = $row['stock'];
                 $latest = $row['latest'] ?? null;
-                $decision = $row['decision'] ?? ['status' => 'Hold', 'confidence' => 'Rendah'];
+                $decision = is_array($row['decision'] ?? null) ? $row['decision'] : null;
                 $spark = $row['sparkline'] ?? collect();
-                $signal = match($decision['status']) {
-                    'Bullish Support', 'BUY', 'Buy' => ['label' => 'BUY', 'class' => 'watchlist-status watchlist-status-buy'],
-                    'Warning', 'SELL', 'Sell' => ['label' => 'SELL', 'class' => 'watchlist-status watchlist-status-sell'],
-                    'Data Tidak Cukup' => ['label' => 'N/A', 'class' => 'watchlist-status watchlist-status-hold'],
-                    default => ['label' => 'HOLD', 'class' => 'watchlist-status watchlist-status-hold'],
-                };
+                $modelStatusLabel = ($decision !== null && filled($decision['status'] ?? null))
+                    ? \App\Support\PredictionDisplay::statusLabel($decision['status'])
+                    : null;
             @endphp
             @php
                 $initPrice = $latest?->close ?? 0;
@@ -32,9 +29,11 @@
             <div class="watchlist-item flex items-center justify-between"
                  x-data="stockTicker('{{ $stock->code }}', {{ $initPrice }}, {{ $initChange }})">
                 <div class="w-2/3">
-                    <div class="flex items-center justify-between">
+                    <div class="flex items-center justify-between gap-2">
                         <div class="watchlist-symbol">{{ $stock->code }}</div>
-                        <span class="{{ $signal['class'] }}">{{ $signal['label'] }}</span>
+                        @if($modelStatusLabel !== null)
+                            <span class="watchlist-status watchlist-status-model">{{ $modelStatusLabel }}</span>
+                        @endif
                     </div>
                     <div class="watchlist-name">{{ \Illuminate\Support\Str::limit($stock->company_name, 28) }}</div>
                     <div class="flex items-end gap-1 h-8 mt-1">

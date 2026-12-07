@@ -2259,6 +2259,15 @@
         color: var(--color-red);
     }
 
+    .watchlist-status-model {
+        background: rgba(148, 163, 184, 0.12);
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        color: #cbd5e1;
+        letter-spacing: 0.02em;
+        text-transform: none;
+        white-space: nowrap;
+    }
+
     .watchlist-price {
         font-size: 12px;
         font-weight: 500;

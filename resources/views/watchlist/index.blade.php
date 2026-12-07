@@ -36,11 +36,7 @@
                     $latest = $item['latest'];
                     $decision = $item['decision'];
                     $spark = $item['sparkline'];
-                    $statusColor = match($decision['status']) {
-                        'Bullish Support' => 'bg-green-500/15 text-green-300 border border-green-500/30',
-                        'Warning' => 'bg-rose-500/15 text-rose-300 border border-rose-500/30',
-                        default => 'bg-amber-500/15 text-amber-200 border border-amber-500/30',
-                    };
+                    $modelStatusLabel = \App\Support\PredictionDisplay::statusLabel($decision['status'] ?? null);
                 @endphp
                 <div class="border border-slate-800 rounded-xl p-4 bg-slate-900/50 hover:border-slate-700 transition">
                     <div class="flex items-start justify-between gap-3">
@@ -48,7 +44,7 @@
                             <div class="font-bold text-lg">{{ $stock->code }}</div>
                             <div class="text-xs text-slate-400">{{ \Illuminate\Support\Str::limit($stock->company_name, 48) }}</div>
                         </div>
-                        <span class="text-[11px] px-2 py-1 rounded-full {{ $statusColor }}">{{ $decision['status'] }}</span>
+                        <span class="text-[11px] px-2 py-1 rounded-full bg-slate-800/80 text-slate-200 border border-slate-700 whitespace-nowrap">{{ $modelStatusLabel }}</span>
                     </div>
                     <div class="flex items-center justify-between mt-3">
                         <div>
@@ -72,7 +68,6 @@
                     </div>
                     <div class="flex items-center justify-between text-xs text-slate-400 mt-2">
                         <span>Sentimen: {{ $decision['weighted_sentiment'] ?? $decision['sentiment_average'] }}</span>
-                        <span>Conf: {{ $decision['confidence'] }}</span>
                     </div>
                     @if($item['negative_alert'])
                         <div class="mt-3 text-xs text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-lg px-3 py-2">

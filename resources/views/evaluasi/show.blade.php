@@ -21,7 +21,7 @@
                 <div class="text-3xl font-bold {{ $statusColor }}">{{ number_format($score, 1) }}</div>
                 <div class="mt-2">
                     <span class="px-2 py-0.5 rounded-full text-xs border border-slate-700 text-slate-200">
-                        {{ $result['status'] ?? 'N/A' }}
+                        {{ \App\Support\PredictionDisplay::statusLabel($result['status'] ?? null) }}
                     </span>
                 </div>
             </x-panel>
@@ -31,13 +31,11 @@
                     $predLabel = match ($pred) { 'up' => '▲ UP', 'down' => '▼ DOWN', 'flat' => '→ FLAT', default => 'Tanpa data' };
                     $dataDate = $result['prediction_features']['prediction_feature_date'] ?? null;
                     $predClass = $pred === 'up' ? 'text-green-400' : ($pred === 'down' ? 'text-rose-400' : 'text-slate-300');
-                    $conf = round(($result['prediction_confidence'] ?? 0) * 100, 1);
                 @endphp
                 <div class="text-xs text-slate-400 uppercase">Prediksi</div>
                 <div class="text-2xl font-semibold {{ $predClass }}">{{ $predLabel }}</div>
                 @if($pred)
-                    <div class="text-sm text-slate-300 mt-1">Confidence: {{ $conf }}%</div>
-                    <div class="text-[11px] text-slate-500">Metode: {{ $result['prediction_method'] ?? 'scoring' }}@if($dataDate) • data harga {{ \Illuminate\Support\Carbon::parse($dataDate)->format('d M Y') }}@endif</div>
+                    <div class="text-[11px] text-slate-500 mt-1">Metode: {{ $result['prediction_method'] ?? 'scoring' }}@if($dataDate) • data harga {{ \Illuminate\Support\Carbon::parse($dataDate)->format('d M Y') }}@endif</div>
                 @else
                     <div class="text-[11px] text-amber-300/90 mt-1">{{ $result['prediction_basis'] ?? 'Prediksi tidak tersedia.' }}</div>
                 @endif

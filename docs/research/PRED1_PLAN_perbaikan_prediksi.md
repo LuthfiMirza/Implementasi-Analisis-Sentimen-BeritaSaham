@@ -308,3 +308,5 @@ Di akhir, ringkas status T1–T7 lalu berhenti.
 - 7 Des 2026: audit T1–T7 (`reports/pred1_audit.md`). T1, T2, T4–T7 lolos dan di-commit. T3 dikembalikan
   (Dashboard menampilkan "Model: datar" tanpa memanggil model; teks "Bullish Support" masih ada di Analytics).
   P2 gagal gerbang. T8 boleh dijalankan sekali, tanpa mengubah `p3_ranking.py`.
+- 8 Des 2026: audit T3 perbaikan dan T8. T3 lolos. T8 dijalankan; **P3 tidak lulus** (G1, G3, G6). Riset arah
+  berbasis harga/volume ditutup. T1–T8 selesai; yang berjalan tinggal pencatatan tebakan harian (T1).

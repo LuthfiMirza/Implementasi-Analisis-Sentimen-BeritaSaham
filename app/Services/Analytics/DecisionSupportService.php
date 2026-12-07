@@ -3,6 +3,9 @@
 namespace App\Services\Analytics;
 
 use App\Models\Stock;
+use App\Services\Prediction\BaselinePredictionService;
+use App\Services\Prediction\FeatureBuilderService;
+use App\Support\PredictionDisplay;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
@@ -12,7 +15,7 @@ class DecisionSupportService
     public function __construct(
         protected ?SentimentPriceAnalyticsService $sentimentPriceAnalyticsService = null,
     ) {
-        $this->sentimentPriceAnalyticsService ??= new SentimentPriceAnalyticsService();
+        $this->sentimentPriceAnalyticsService ??= new SentimentPriceAnalyticsService;
     }
 
     public function analyze(Stock $stock, Collection $prices, Collection $articles, ?array $analytics = null): array
@@ -85,8 +88,8 @@ class DecisionSupportService
 
         // Prediction integration (moved up: status/confidence now derive from this, not from
         // the composite score above -- see statusAndConfidence() docblock for why).
-        $featureBuilder = app(\App\Services\Prediction\FeatureBuilderService::class);
-        $predictor = app(\App\Services\Prediction\BaselinePredictionService::class);
+        $featureBuilder = app(FeatureBuilderService::class);
+        $predictor = app(BaselinePredictionService::class);
         $predictionFeatures = $featureBuilder->build($stock, $orderedPrices, $articles, $analytics, 30, $analysisDate);
         $predictionResult = $predictor->predict($predictionFeatures);
 
@@ -516,6 +519,7 @@ class DecisionSupportService
     protected function normalizeComponent(float $value, float $min = -1, float $max = 1): float
     {
         $clamped = max($min, min($max, $value));
+
         return (($clamped - $min) / ($max - $min)) * 100;
     }
 
@@ -645,6 +649,7 @@ class DecisionSupportService
             return 50;
         }
         $position = $bollinger['position'] ?? 'neutral';
+
         return match ($position) {
             'oversold' => 80,
             'overbought' => 20,
@@ -682,6 +687,7 @@ class DecisionSupportService
                 $s = $s - ($s / $period) + $values[$i];
                 $smoothed[] = $s;
             }
+
             return $smoothed;
         };
 
@@ -695,6 +701,7 @@ class DecisionSupportService
             if ($trVal == 0) {
                 $plusDI[] = 0;
                 $minusDI[] = 0;
+
                 continue;
             }
             $plusDI[] = 100 * ($pdmSmooth[$i] ?? 0) / $trVal;
@@ -827,11 +834,16 @@ class DecisionSupportService
 
         $patterns = [];
 
-        $c0 = $closes[$n - 1]; $o0 = $opens[$n - 1];
-        $h0 = $highs[$n - 1];  $l0 = $lows[$n - 1];
-        $c1 = $closes[$n - 2]; $o1 = $opens[$n - 2];
-        $h1 = $highs[$n - 2];  $l1 = $lows[$n - 2];
-        $c2 = $closes[$n - 3]; $o2 = $opens[$n - 3];
+        $c0 = $closes[$n - 1];
+        $o0 = $opens[$n - 1];
+        $h0 = $highs[$n - 1];
+        $l0 = $lows[$n - 1];
+        $c1 = $closes[$n - 2];
+        $o1 = $opens[$n - 2];
+        $h1 = $highs[$n - 2];
+        $l1 = $lows[$n - 2];
+        $c2 = $closes[$n - 3];
+        $o2 = $opens[$n - 3];
 
         $body0 = abs($c0 - $o0);
         $body1 = abs($c1 - $o1);
@@ -918,7 +930,7 @@ class DecisionSupportService
             }
         } elseif ($stock->per === null || $stock->per <= 0) {
             $score -= 10;
-            $risks[] = "PER negatif/N/A — perusahaan masih merugi";
+            $risks[] = 'PER negatif/N/A — perusahaan masih merugi';
         }
 
         if ($stock->roe !== null) {
@@ -1203,6 +1215,7 @@ class DecisionSupportService
         foreach ($values as $price) {
             $ema = ($price * $k) + ($ema * (1 - $k));
         }
+
         return $ema;
     }
 
@@ -1260,7 +1273,7 @@ class DecisionSupportService
             ($technical['obv']['divergence'] ?? null) === 'bullish' ? 'OBV divergensi bullish — akumulasi terdeteksi.' : null,
             ($technical['obv']['obv_trend'] ?? null) === 'rising' ? 'Volume terbobot (OBV) mengkonfirmasi kenaikan harga.' : null,
             ($technical['adx']['strength'] ?? null) === 'strong' && ($technical['adx']['direction'] ?? null) === 'bullish' ? 'ADX kuat dengan arah bullish — tren solid.' : null,
-            ($technical['candles']['signal'] ?? null) === 'bullish' ? 'Pola candlestick bullish terdeteksi: '.implode(', ', array_map(fn($p) => $p['name'], $technical['candles']['patterns'] ?? [])) : null,
+            ($technical['candles']['signal'] ?? null) === 'bullish' ? 'Pola candlestick bullish terdeteksi: '.implode(', ', array_map(fn ($p) => $p['name'], $technical['candles']['patterns'] ?? [])) : null,
             ($technical['atr']['volatility'] ?? null) === 'low' ? 'ATR rendah — volatilitas terkontrol.' : null,
         ]));
     }
@@ -1278,7 +1291,7 @@ class DecisionSupportService
             (($technical['stochastic']['k'] ?? null) !== null && ($technical['stochastic']['k'] > 80) && ($technical['stochastic']['cross'] ?? null) === 'bearish') ? 'Stochastic: sinyal jual dari zona overbought.' : null,
             ($technical['obv']['divergence'] ?? null) === 'bearish' ? 'OBV divergensi bearish — distribusi terdeteksi.' : null,
             ($technical['adx']['strength'] ?? null) === 'strong' && ($technical['adx']['direction'] ?? null) === 'bearish' ? 'ADX kuat dengan arah bearish — tren turun solid.' : null,
-            ($technical['candles']['signal'] ?? null) === 'bearish' ? 'Pola candlestick bearish terdeteksi: '.implode(', ', array_map(fn($p) => $p['name'], $technical['candles']['patterns'] ?? [])) : null,
+            ($technical['candles']['signal'] ?? null) === 'bearish' ? 'Pola candlestick bearish terdeteksi: '.implode(', ', array_map(fn ($p) => $p['name'], $technical['candles']['patterns'] ?? [])) : null,
         ]));
     }
 
@@ -1322,7 +1335,7 @@ class DecisionSupportService
             $maContext,
             $rsi ? 'RSI '.$rsi : null,
             ($macroSignal['caution_flag'] ?? false) ? ($macroSignal['narrative'] ?? null) : null,
-            'keputusan: '.$status.' (confidence '.$confidence.')',
+            'keputusan: '.PredictionDisplay::statusLabel($status),
         ];
 
         return implode('; ', array_filter($pieces));
