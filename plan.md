@@ -758,3 +758,6 @@ Ide user "coba banyak kemungkinan di setiap bar" diuji dengan aturan dikunci: 20
 
 ### Broker summary / orderbook: DITUNDA (8 Des 2026)
 Tidak ada sumber gratis broker summary historis per saham yang bisa diunduh (Stockbit tanpa tombol ekspor; statistik IDX hanya total per broker). Orderbook historis tidak tersedia. User memutuskan tunda; tidak ada scraping akun Stockbit tanpa izin tertulis. Bila dibuka lagi: data dari izin/ekspor Stockbit atau vendor, lalu uji gaya HG1 (aturan dikunci, A/B, acak, biaya 0,8%).
+
+### IDX 403 = tantangan Cloudflare; jalur manual lewat inbox (8 Des 2026)
+Sejak ±7 Des seluruh idx.co.id (termasuk beranda) membalas 403 `cf-mitigated: challenge` ("Just a moment...") ke klien otomatis; impersonasi curl_cffi tidak lagi lolos. Sengaja TIDAK dibuat pembobol tantangan. Perbaikan: scraper langsung berhenti dengan pesan jelas; `idx:fetch-daily-summary` (termasuk job 08:30 --recover) kini memuat semua `storage/app/idx_inbox/*.json` lalu memindahkannya ke processed/ (atau failed/); `--file` menerima folder; saat gagal, command mencetak tautan JSON per tanggal yang hilang. User membuka tautan di browser, simpan sebagai YYYYMMDD.json ke inbox. 7 Des masih bolong (hanya yahoo_live_sync, tanpa data asing).

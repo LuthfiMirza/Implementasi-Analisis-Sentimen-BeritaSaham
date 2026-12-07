@@ -23,7 +23,7 @@ class FetchIdxDailySummaryCommand extends Command
         {--backfill=0 : Also fetch this many calendar days before --date (weekends skipped).}
         {--recover : Self-heal: fetch any of the last few trading days (before today) missing from the table.}
         {--recover-days=5 : How many trading days back --recover looks.}
-        {--file= : Parse a locally saved JSON file instead of scraping (manual fallback).}
+        {--file= : Parse a locally saved JSON file (or every *.json in a folder) instead of scraping (manual fallback).}
         {--force : Re-fetch dates already present in the table.}';
 
     protected $description = 'Ingest the IDX end-of-day stock summary (volume, price, foreign flow) for the Market Alerts page';
@@ -33,6 +33,10 @@ class FetchIdxDailySummaryCommand extends Command
         $file = $this->option('file');
         $baseDate = $this->resolveDate($this->option('date'));
         $backfill = max(0, (int) $this->option('backfill'));
+
+        if ($file === null) {
+            $this->ingestInbox();
+        }
 
         if ($this->option('recover')) {
             return $this->recover();
@@ -77,6 +81,7 @@ class FetchIdxDailySummaryCommand extends Command
 
         if ($failures > 0 && $totalRows === 0) {
             $this->error("Gagal total ({$failures} tanggal). Coba lagi nanti atau pakai --file=.");
+            $this->printManualHelp($dates->all());
 
             return self::FAILURE;
         }
@@ -137,6 +142,7 @@ class FetchIdxDailySummaryCommand extends Command
 
         if ($failures > 0 && $rows === 0) {
             $this->error("Recover gagal: {$failures} tanggal tidak bisa diambil. Coba lagi nanti atau pakai --file=.");
+            $this->printManualHelp($missing->all());
 
             return self::FAILURE;
         }
@@ -183,25 +189,88 @@ class FetchIdxDailySummaryCommand extends Command
 
     private function ingestFromFile(string $path): int
     {
+        if (is_dir($path)) {
+            $files = glob(rtrim($path, '/').'/*.json') ?: [];
+            if ($files === []) {
+                $this->error("Tidak ada file *.json di folder: {$path}");
+
+                return self::FAILURE;
+            }
+            $ok = 0;
+            foreach ($files as $f) {
+                $ok += $this->ingestJsonFile($f) !== null ? 1 : 0;
+            }
+
+            return $ok > 0 ? self::SUCCESS : self::FAILURE;
+        }
+
         if (! is_file($path)) {
             $this->error("File tidak ditemukan: {$path}");
 
             return self::FAILURE;
         }
 
-        $rows = $this->decodeRows((string) file_get_contents($path), null);
-        if ($rows === null) {
-            return self::FAILURE;
+        return $this->ingestJsonFile($path, $this->option('date')) !== null ? self::SUCCESS : self::FAILURE;
+    }
+
+    /**
+     * Ingest one saved IDX JSON file. Date comes from the payload's Date field, then a
+     * YYYYMMDD / YYYY-MM-DD in the file name, then --date. Returns the stored date or null.
+     */
+    private function ingestJsonFile(string $path, ?string $fallbackDate = null): ?string
+    {
+        $rows = $this->decodeRows((string) file_get_contents($path), basename($path));
+        if ($rows === null || $rows === []) {
+            $this->warn('  '.basename($path).': tidak ada baris saham, dilewati.');
+
+            return null;
         }
 
-        // Trust the Date field inside the payload; fall back to --date.
         $iso = $rows[0]['Date'] ?? null;
-        $iso = $iso ? CarbonImmutable::parse($iso)->toDateString() : $this->resolveDate($this->option('date'))->toDateString();
+        if ($iso) {
+            $iso = CarbonImmutable::parse($iso)->toDateString();
+        } elseif (preg_match('/(\d{4})-?(\d{2})-?(\d{2})/', basename($path), $m)) {
+            $iso = "{$m[1]}-{$m[2]}-{$m[3]}";
+        } elseif ($fallbackDate !== null && $fallbackDate !== '') {
+            $iso = $this->resolveDate($fallbackDate)->toDateString();
+        } else {
+            $this->warn('  '.basename($path).': tanggal tidak diketahui (beri nama file YYYYMMDD.json), dilewati.');
+
+            return null;
+        }
 
         $count = $this->upsert($iso, $rows);
-        $this->info("✓ {$iso}: {$count} saham disimpan dari file.");
+        $this->info("✓ {$iso}: {$count} saham disimpan dari file ".basename($path).'.');
 
-        return self::SUCCESS;
+        return $iso;
+    }
+
+    /** Ingest every *.json dropped into the inbox folder, then move it to processed/. */
+    private function ingestInbox(): void
+    {
+        $dir = (string) config('market_alerts.inbox_dir');
+        $files = is_dir($dir) ? (glob($dir.'/*.json') ?: []) : [];
+
+        foreach ($files as $f) {
+            $iso = $this->ingestJsonFile($f);
+            $target = $dir.'/'.($iso !== null ? 'processed' : 'failed');
+            if (! is_dir($target)) {
+                mkdir($target, 0775, true);
+            }
+            rename($f, $target.'/'.basename($f));
+        }
+    }
+
+    /** @param array<int, CarbonImmutable> $dates */
+    private function printManualHelp(array $dates): void
+    {
+        $dir = (string) config('market_alerts.inbox_dir');
+        $this->line('Jalur manual: buka tiap tautan di browser, simpan halamannya sebagai <YYYYMMDD>.json ke');
+        $this->line("  {$dir}/");
+        $this->line('  lalu jalankan: php artisan idx:fetch-daily-summary --recover (atau tunggu job 08:30).');
+        foreach ($dates as $d) {
+            $this->line('  https://www.idx.co.id/primary/TradingSummary/GetStockSummary?length=9999&start=0&date='.$d->format('Ymd'));
+        }
     }
 
     /**

@@ -75,6 +75,14 @@ def fetch(date_yyyymmdd: str, timeout: int) -> list[dict]:
             continue
 
         if resp.status_code != 200:
+            if resp.headers.get("cf-mitigated") == "challenge":
+                # Cloudflare now demands an interactive browser challenge. Trying more
+                # profiles will not help and we deliberately do not try to defeat it:
+                # the manual path (browser download -> storage/app/idx_inbox) takes over.
+                raise SystemExit(
+                    "IDX memasang tantangan Cloudflare (cf-mitigated=challenge); "
+                    "unduh JSON lewat browser lalu taruh di storage/app/idx_inbox/"
+                )
             last_error = f"{profile}: HTTP {resp.status_code}"
             continue
 

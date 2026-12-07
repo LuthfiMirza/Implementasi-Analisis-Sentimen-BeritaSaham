@@ -5,6 +5,9 @@ return [
     'python_binary' => env('IDX_SCRAPE_PYTHON', base_path('quant/.venv-fundamentals/bin/python3')),
     'scrape_script' => base_path('quant/idx_market/fetch_stock_summary.py'),
     'scrape_timeout' => (int) env('IDX_SCRAPE_TIMEOUT', 90),
+    // Manual fallback: JSON files saved from the browser here are ingested by every run of
+    // idx:fetch-daily-summary (incl. the 08:30 --recover job), then moved to processed/.
+    'inbox_dir' => env('IDX_INBOX_DIR', storage_path('app/idx_inbox')),
 
     // Minutes to cache the computed alert lists (keyed by trade date).
     'cache_minutes' => (int) env('MARKET_ALERTS_CACHE_MINUTES', 15),
