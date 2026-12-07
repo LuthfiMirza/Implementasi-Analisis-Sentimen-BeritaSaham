@@ -271,8 +271,37 @@ bertentangan dengan kode, laporkan dulu; jangan menebak. Tunggu persetujuan saya
 
 **Sesudah selesai, ke Claude cukup:** `audit PRED1 T1`.
 
+### Mode berantai (dipilih user 7 Des 2026; menggantikan "satu tugas per chat" dan persetujuan per langkah)
+
+Worker mengerjakan **T1 sampai T7** berurutan, Claude mengaudit sekali di akhir, baru T8 dijalankan.
+T8 tetap di belakang audit karena uji akhirnya hanya boleh sekali: kalau mesinnya bocor, data uji sudah terpakai.
+Entri log P0 yang dibuat kode yang ternyata cacat dinyatakan batal lewat amandemen protokol, tidak dihapus.
+
+```text
+Baca laravel-app/docs/research/PRED1_PLAN_perbaikan_prediksi.md seluruhnya (terutama §0, §1, §2, §11) dan
+WORKFLOW-CODEX.md. Kerjakan tugas T1 sampai T7 berurutan sampai selesai. Anda sudah saya setujui untuk mengedit:
+jangan berhenti menunggu persetujuan per langkah atau per tugas. JANGAN mengerjakan T8.
+
+Sebelum mulai: bila belum ada, simpan keluaran `git status --short` ke reports/pred1_baseline_status.txt; file
+yang sudah berubah di situ bukan milik Anda. Bila reports/pred1_progress.md sudah ada, lanjutkan dari sana dan
+lewati tugas yang sudah selesai.
+
+Per tugas: explorer menelusuri kode; implementasi perubahan terkecil; reviewer memeriksa diff dan tester
+menjalankan tes; perbaiki temuannya; tulis reports/pred1_T<n>.md (file yang diubah, perintah yang benar-benar
+dijalankan beserta keluarannya, hasil terhadap "Selesai bila", yang belum diuji); perbarui
+reports/pred1_progress.md. Lalu lanjut ke tugas berikutnya.
+
+Aturan: patuhi §2, tidak ada commit atau push. Aturan terkunci tidak boleh diubah. Hasil uji yang gagal adalah
+hasil yang sah, laporkan apa adanya dan jangan cari setelan lain. Bila sebuah tugas terhalang atau plan
+bertentangan dengan kode, catat di laporan, jangan menebak, lanjut ke tugas lain yang tidak bergantung padanya.
+Di akhir, ringkas status T1–T7 lalu berhenti.
+```
+
+**Sesudah selesai, ke Claude cukup:** `audit PRED1 T1-T7`.
+
 ## 12. Log dan amandemen
 
 - 7 Des 2026: plan ditulis (belum ada kode yang berubah).
 - 7 Des 2026: user menyetujui D1 (persentase keyakinan disembunyikan) dan D2 (drawdown maksimal 35%). Tidak ada
   aturan uji yang berubah; tidak ada tugas yang masih menunggu keputusan.
+- 7 Des 2026: user memilih mode berantai (§11): T1–T7 tanpa jeda, audit sekali di akhir, T8 setelah audit.
