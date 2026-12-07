@@ -7,9 +7,14 @@ use App\Models\Stock;
 use App\Models\StockPrice;
 use App\Services\Analytics\BacktestService;
 use App\Services\Analytics\DecisionSupportService;
+use App\Services\Prediction\FeatureBuilderService;
+use App\Services\Prediction\ResearchPredictionFeatureService;
 use Carbon\Carbon;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class BacktestServiceTest extends TestCase
@@ -52,11 +57,9 @@ class BacktestServiceTest extends TestCase
 
         $dss = new class extends DecisionSupportService
         {
-            public function __construct()
-            {
-            }
+            public function __construct() {}
 
-            public function analyze(\App\Models\Stock $stock, Collection $prices, Collection $articles, ?array $analytics = null): array
+            public function analyze(Stock $stock, Collection $prices, Collection $articles, ?array $analytics = null): array
             {
                 $hasMacro = $articles->contains(fn ($article) => $article->source_provider === 'ojk_rss');
 
@@ -117,11 +120,9 @@ class BacktestServiceTest extends TestCase
 
         $dss = new class extends DecisionSupportService
         {
-            public function __construct()
-            {
-            }
+            public function __construct() {}
 
-            public function analyze(\App\Models\Stock $stock, Collection $prices, Collection $articles, ?array $analytics = null): array
+            public function analyze(Stock $stock, Collection $prices, Collection $articles, ?array $analytics = null): array
             {
                 return [
                     'prediction' => 'up',
@@ -139,6 +140,148 @@ class BacktestServiceTest extends TestCase
         $this->assertCount(4, $result['results']);
         foreach ($result['results'] as $row) {
             $this->assertLessThan(5.0, abs($row['actual_return']));
+        }
+    }
+
+    public function test_backtest_bumi_and_dewa_payload_has_no_null_features_and_skips_incomplete_windows(): void
+    {
+        $tempDir = storage_path('framework/testing/p1b-backtest-'.uniqid());
+        $stocksDir = $tempDir.'/stocks';
+        File::ensureDirectoryExists($stocksDir);
+
+        try {
+            $dates = [];
+            $cursor = CarbonImmutable::parse('2025-01-02', 'Asia/Jakarta');
+            while (count($dates) < 250) {
+                if (! $cursor->isWeekend()) {
+                    $dates[] = $cursor->toDateString();
+                }
+                $cursor = $cursor->addDay();
+            }
+
+            $writeCsv = static function (string $path, array $dateList, float $start): void {
+                $lines = ['date,open,high,low,close,adj_close,volume,dividends,splits,source'];
+                foreach ($dateList as $idx => $d) {
+                    $close = $start + ($idx * 1.2) + (($idx % 4) * 0.3);
+                    $lines[] = sprintf('%s,%.4f,%.4f,%.4f,%.4f,%.4f,%d,0,0,test', $d, $close, $close * 1.02, $close * 0.98, $close, $close, 1_000_000 + ($idx * 1000));
+                }
+                File::put($path, implode("\n", $lines)."\n");
+            };
+
+            $writeCsv($tempDir.'/IHSG.csv', $dates, 7000.0);
+            $writeCsv($stocksDir.'/BUMI.csv', $dates, 150.0);
+            $writeCsv($stocksDir.'/DEWA.csv', $dates, 120.0);
+            foreach (config('prediction.official_tickers', ['BBCA']) as $code) {
+                $writeCsv($stocksDir."/{$code}.csv", $dates, 1000.0);
+            }
+
+            config([
+                'prediction.serving_data_dir' => $tempDir,
+                'services.python_prediction.endpoint' => 'http://prediction-api.test/predict',
+            ]);
+
+            $bumi = Stock::factory()->create(['code' => 'BUMI', 'company_name' => 'Bumi Resources']);
+            $dewa = Stock::factory()->create(['code' => 'DEWA', 'company_name' => 'Darma Henwa']);
+
+            // Insert last 65 trading dates into DB stock_prices for BUMI and DEWA
+            $recentDates = array_slice($dates, -65);
+            foreach ([$bumi, $dewa] as $stock) {
+                foreach ($recentDates as $idx => $d) {
+                    $close = 150.0 + ($idx * 1.5);
+                    StockPrice::factory()->create([
+                        'stock_id' => $stock->id,
+                        'price_date' => Carbon::parse($d, 'Asia/Jakarta'),
+                        'open' => $close - 1,
+                        'high' => $close + 3,
+                        'low' => $close - 3,
+                        'close' => $close,
+                        'volume' => 2_000_000,
+                        'interval_type' => '1d',
+                    ]);
+                }
+            }
+
+            $capturedPayloads = [];
+            Http::fake(function ($request) use (&$capturedPayloads) {
+                $variant = $request['model_variant'] ?? '';
+                $capturedPayloads[] = [
+                    'variant' => $variant,
+                    'features' => $request['features'] ?? [],
+                ];
+
+                if ($variant === 'dewa_regime') {
+                    return Http::response([
+                        'predicted_regime' => 'move',
+                        'probability' => 0.61,
+                        'model_variant' => 'dewa_regime',
+                    ]);
+                }
+
+                return Http::response([
+                    'predicted_direction' => 'up',
+                    'probability' => 0.54,
+                    'model_variant' => $variant,
+                ]);
+            });
+
+            $dss = new class extends DecisionSupportService
+            {
+                public function __construct() {}
+
+                public function analyze(Stock $stock, Collection $prices, Collection $articles, ?array $analytics = null): array
+                {
+                    return [
+                        'prediction' => 'flat',
+                        'prediction_confidence' => 0.5,
+                        'final_score' => 50,
+                        'sentiment_average' => 0.0,
+                    ];
+                }
+            };
+
+            $service = new BacktestService($dss, null, new FeatureBuilderService(ResearchPredictionFeatureService::forServing()));
+            $bumiResult = $service->runForStock($bumi, 30, 5, 5, 1.0, false, null, 3);
+            $dewaResult = $service->runForStock($dewa, 30, 5, 5, 1.0, false, null, 3);
+
+            $this->assertNotEmpty($bumiResult['results']);
+            $this->assertNotEmpty($dewaResult['results']);
+            $this->assertNotEmpty($capturedPayloads);
+
+            $variantsSeen = [];
+            foreach ($capturedPayloads as $item) {
+                $variantsSeen[$item['variant']] = true;
+                $features = $item['features'];
+                foreach (ResearchPredictionFeatureService::TECHNICAL_COLUMNS as $col) {
+                    $this->assertNotNull(
+                        $features[$col] ?? null,
+                        "Feature {$col} must not be null for variant {$item['variant']}"
+                    );
+                }
+                $this->assertContains($features['market_regime_bullish'], [0, 1]);
+                $this->assertGreaterThanOrEqual(1, $features['regime_duration']);
+                $this->assertSame(0.5, $features['return_5d_cross_section_rank']);
+            }
+            $this->assertArrayHasKey('bumi_technical', $variantsSeen);
+            $this->assertArrayHasKey('dewa_technical', $variantsSeen);
+            $this->assertArrayHasKey('dewa_regime', $variantsSeen);
+
+            // Part 2: Incomplete features (short IHSG.csv -> regime is null) MUST skip windows and send NO requests
+            $incompleteDir = $tempDir.'_incomplete';
+            File::ensureDirectoryExists($incompleteDir.'/stocks');
+            $writeCsv($incompleteDir.'/IHSG.csv', array_slice($dates, -10), 7000.0);
+            $writeCsv($incompleteDir.'/stocks/BUMI.csv', $dates, 150.0);
+            config(['prediction.serving_data_dir' => $incompleteDir]);
+
+            $capturedPayloads = [];
+            $serviceIncomplete = new BacktestService($dss, null, new FeatureBuilderService(ResearchPredictionFeatureService::forServing()));
+            $incompleteResult = $serviceIncomplete->runForStock($bumi, 30, 5, 5, 1.0, false, null, 3);
+
+            $this->assertSame([], $capturedPayloads);
+            $this->assertArrayHasKey('error', $incompleteResult);
+            $this->assertArrayNotHasKey('results', $incompleteResult);
+        } finally {
+            File::deleteDirectory($tempDir);
+            File::deleteDirectory($tempDir.'_incomplete');
         }
     }
 }

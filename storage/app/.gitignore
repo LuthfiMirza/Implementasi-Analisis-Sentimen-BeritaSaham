@@ -8,3 +8,5 @@
 !forward_patterns/log.jsonl
 !forward_patterns_stop/
 !forward_patterns_stop/log.jsonl
+!prediction_log/
+!prediction_log/log.jsonl

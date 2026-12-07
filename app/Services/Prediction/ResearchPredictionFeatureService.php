@@ -55,6 +55,9 @@ class ResearchPredictionFeatureService
 
     public const INCOMPLETE_MESSAGE = 'Tidak diprediksi: data harga untuk model belum tersedia atau sudah usang untuk saham/tanggal ini.';
 
+    /** Varian model satu-saham (dataset latih selalu bernilai 0,5 untuk peringkat lintas saham). */
+    public const SINGLE_TICKER_VARIANTS = ['bumi_technical', 'dewa_technical', 'dewa_regime'];
+
     /** Hasil mahal yang dipakai bersama semua instance dalam satu proses, kunci "nama:sumber". */
     private static array $shared = [];
 
@@ -62,22 +65,40 @@ class ResearchPredictionFeatureService
 
     protected ?array $crossSectionRankCache = null;
 
+    protected ?array $officialCrossSectionReturnsCache = null;
+
     protected ?Collection $ihsgRegimeCache = null;
 
     protected ?Collection $ihsgRegimeStateCache = null;
 
+    /** @var list<string>|null */
+    protected ?array $crossSectionTickers = null;
+
+    /**
+     * @param  list<string>|null  $crossSectionTickers  Bila diisi, peringkat lintas saham dihitung terhadap daftar ini (+ saham itu sendiri bila di luar daftar).
+     */
     public function __construct(
         protected ?string $stockDataDir = null,
         protected ?string $ihsgCsvPath = null,
         protected int $maxStaleDays = 0,
+        ?array $crossSectionTickers = null,
     ) {
         $this->stockDataDir ??= base_path('data/stocks');
         $this->ihsgCsvPath ??= base_path('data/IHSG.csv');
+        if ($crossSectionTickers !== null) {
+            $normalized = array_values(array_unique(array_filter(array_map(
+                static fn (string $code): string => strtoupper(trim($code)),
+                $crossSectionTickers,
+            ))));
+            $this->crossSectionTickers = $normalized !== [] ? $normalized : null;
+        }
     }
 
     /**
      * Instance untuk melayani prediksi: memakai salinan harga yang disegarkan harian bila ada, dan boleh memakai
      * baris terakhir sebelum tanggal acuan selama umurnya masih dalam batas (hari ini yang belum tutup, akhir pekan).
+     * Peringkat lintas saham dihitung di antara 10 saham resmi (sesuai saat latih V6A/V6B; saham di luar daftar
+     * dibandingkan terhadap 10 saham resmi + dirinya sendiri).
      * Ekspor data latih TIDAK memakai ini: ia tetap membaca data/stocks dan menuntut tanggal yang persis.
      */
     public static function forServing(): self
@@ -86,12 +107,30 @@ class ResearchPredictionFeatureService
             return new self;
         }
         $maxStaleDays = (int) config('prediction.serving_max_stale_days', 5);
+        $officialTickers = (array) config('prediction.official_tickers', []);
+        $crossSectionTickers = $officialTickers !== [] ? $officialTickers : null;
         $dir = rtrim((string) config('prediction.serving_data_dir'), DIRECTORY_SEPARATOR);
         if ($dir !== '' && is_file($dir.DIRECTORY_SEPARATOR.'IHSG.csv')) {
-            return new self($dir.DIRECTORY_SEPARATOR.'stocks', $dir.DIRECTORY_SEPARATOR.'IHSG.csv', $maxStaleDays);
+            return new self($dir.DIRECTORY_SEPARATOR.'stocks', $dir.DIRECTORY_SEPARATOR.'IHSG.csv', $maxStaleDays, $crossSectionTickers);
         }
 
-        return new self(maxStaleDays: $maxStaleDays);
+        return new self(maxStaleDays: $maxStaleDays, crossSectionTickers: $crossSectionTickers);
+    }
+
+    /**
+     * Sesuaikan payload fitur untuk varian tertentu sebelum dikirim ke API prediksi.
+     * Model khusus BUMI/DEWA dilatih pada dataset satu saham sehingga return_5d_cross_section_rank selalu 0,5.
+     *
+     * @param  array<string, mixed>  $features
+     * @return array<string, mixed>
+     */
+    public static function featuresForVariant(array $features, string $variant): array
+    {
+        if (in_array($variant, self::SINGLE_TICKER_VARIANTS, true)) {
+            $features['return_5d_cross_section_rank'] = 0.5;
+        }
+
+        return $features;
     }
 
     /** Fitur dari builder ini yang tidak lengkap tidak boleh dikirim ke model: model akan tetap menjawab. */
@@ -139,7 +178,7 @@ class ResearchPredictionFeatureService
             'price_vs_ema20_pct' => $row['price_vs_ema20_pct'] ?? null,
             'price_vs_ema50' => $row['price_vs_ema50'] ?? null,
             'rsi_slope_5d' => $row['rsi_slope_5d'] ?? null,
-            'return_5d_cross_section_rank' => $this->return5dCrossSectionRank($stock->code, $featurePoint->toDateString()),
+            'return_5d_cross_section_rank' => $this->return5dCrossSectionRank($stock->code, $featurePoint->toDateString(), $row['return_5d'] ?? null),
             'volume_spike_flag' => $row['volume_spike_flag'] ?? null,
             'market_regime_bullish' => $regimeBullish === null ? null : (int) $regimeBullish,
             'regime_duration' => $regimeState['duration'] ?? null,
@@ -329,8 +368,12 @@ class ResearchPredictionFeatureService
         return $this->stockSeriesCache[$code] = $result;
     }
 
-    protected function return5dCrossSectionRank(string $stockCode, string $date): ?float
+    protected function return5dCrossSectionRank(string $stockCode, string $date, ?float $stockReturn5d = null): ?float
     {
+        if ($this->crossSectionTickers !== null) {
+            return $this->return5dOfficialCrossSectionRank($stockCode, $date, $stockReturn5d);
+        }
+
         if ($this->crossSectionRankCache === null) {
             $dir = rtrim($this->stockDataDir, DIRECTORY_SEPARATOR);
             $this->crossSectionRankCache = $this->remember('cross-section:'.$dir,
@@ -338,6 +381,110 @@ class ResearchPredictionFeatureService
         }
 
         return $this->crossSectionRankCache[$date][$stockCode] ?? null;
+    }
+
+    protected function return5dOfficialCrossSectionRank(string $stockCode, string $date, ?float $stockReturn5d): ?float
+    {
+        if ($this->officialCrossSectionReturnsCache === null) {
+            $dir = rtrim($this->stockDataDir, DIRECTORY_SEPARATOR);
+            $tickers = $this->crossSectionTickers ?? [];
+            sort($tickers);
+            $sources = [];
+            foreach ($tickers as $ticker) {
+                $path = $dir.DIRECTORY_SEPARATOR.$ticker.'.csv';
+                if (is_file($path)) {
+                    $sources[] = $path;
+                }
+            }
+
+            $cacheName = 'cross-section-official-returns:'.$dir.':'.implode(',', $tickers);
+            $this->officialCrossSectionReturnsCache = $this->remember(
+                $cacheName,
+                $sources,
+                fn (): array => $this->buildOfficialReturn5dByDate($sources),
+            );
+        }
+
+        $upperCode = strtoupper(trim($stockCode));
+        $returnsOnDate = $this->officialCrossSectionReturnsCache[$date] ?? [];
+        $isOfficial = in_array($upperCode, $this->crossSectionTickers ?? [], true);
+
+        if ($isOfficial) {
+            if (! array_key_exists($upperCode, $returnsOnDate)) {
+                return null;
+            }
+            $pool = $returnsOnDate;
+        } else {
+            if ($stockReturn5d === null) {
+                return null;
+            }
+            $pool = $returnsOnDate;
+            $pool[$upperCode] = $stockReturn5d;
+        }
+
+        return $this->rankWithinReturnMap($pool, $upperCode);
+    }
+
+    /**
+     * @param  list<string>  $sources
+     * @return array<string, array<string, float>>
+     */
+    protected function buildOfficialReturn5dByDate(array $sources): array
+    {
+        $byDate = [];
+        foreach ($sources as $path) {
+            $code = strtoupper(pathinfo($path, PATHINFO_FILENAME));
+            foreach ($this->return5dRowsFromCsv($path) as $date => $return5d) {
+                $byDate[$date][$code] = $return5d;
+            }
+        }
+
+        return $byDate;
+    }
+
+    /**
+     * Formula persis sama dengan ExportPredictionResearchDatasetCommand::applyCrossSectionalReturnRanks.
+     *
+     * @param  array<string, float>  $returnsByTicker
+     */
+    protected function rankWithinReturnMap(array $returnsByTicker, string $targetCode): ?float
+    {
+        if (! array_key_exists($targetCode, $returnsByTicker)) {
+            return null;
+        }
+
+        $buckets = [];
+        foreach ($returnsByTicker as $code => $return5d) {
+            $buckets[] = ['code' => $code, 'return_5d' => (float) $return5d];
+        }
+
+        usort($buckets, fn (array $left, array $right): int => $left['return_5d'] <=> $right['return_5d']);
+        $count = count($buckets);
+        if ($count === 1) {
+            return 0.5;
+        }
+
+        $position = 0;
+        while ($position < $count) {
+            $tieEnd = $position;
+            while (
+                $tieEnd + 1 < $count
+                && abs($buckets[$tieEnd + 1]['return_5d'] - $buckets[$position]['return_5d']) < 0.0000001
+            ) {
+                $tieEnd++;
+            }
+
+            $normalizedRank = round((($position + $tieEnd) / 2) / ($count - 1), 6);
+            for ($cursor = $position; $cursor <= $tieEnd; $cursor++) {
+                if ($buckets[$cursor]['code'] === $targetCode) {
+                    return $normalizedRank;
+                }
+            }
+
+            $position = $tieEnd + 1;
+        }
+
+        return null;
     }
 
     protected function buildReturn5dCrossSectionRanks(): array

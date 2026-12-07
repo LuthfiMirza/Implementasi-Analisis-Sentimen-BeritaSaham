@@ -16,8 +16,7 @@ class StockPredictionCardsService
 {
     public function __construct(
         protected BaselinePredictionService $baselinePredictionService,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array<string, array<string, mixed>>
@@ -84,8 +83,9 @@ class StockPredictionCardsService
         }
 
         try {
+            $payloadFeatures = ResearchPredictionFeatureService::featuresForVariant($features, $variant);
             $response = Http::timeout((int) config('services.python_prediction.timeout', 5))
-                ->post($endpoint, ['features' => $features, 'model_variant' => $variant]);
+                ->post($endpoint, ['features' => $payloadFeatures, 'model_variant' => $variant]);
             $payload = $response->successful() ? $response->json() : null;
 
             return is_array($payload) && (array_key_exists('predicted_direction', $payload) || array_key_exists('predicted_regime', $payload) || ($payload['has_sufficient_sentiment_data'] ?? null) === false)
@@ -140,7 +140,7 @@ class StockPredictionCardsService
      */
     public function latestRetrainStatus(): array
     {
-        $path = storage_path('app/prediction/retrain_history.jsonl');
+        $path = (string) (config('prediction.retrain_history_path') ?: storage_path('app/prediction/retrain_history.jsonl'));
         if (! File::exists($path)) {
             return [];
         }

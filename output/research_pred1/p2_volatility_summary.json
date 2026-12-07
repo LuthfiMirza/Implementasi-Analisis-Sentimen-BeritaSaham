@@ -1,0 +1,401 @@
+{
+  "config": {
+    "min_median_turnover_20d": 10000000000.0,
+    "min_close_price": 100.0,
+    "min_history_bars": 252,
+    "big_move_threshold": 0.05,
+    "horizon_bars": 5,
+    "purge_trading_days": 5,
+    "tier_cutoffs": {
+      "tinggi_gt_pct": 0.8,
+      "rendah_le_pct": 0.4
+    },
+    "baseline_years": [
+      2019,
+      2020,
+      2021,
+      2022
+    ],
+    "eval_years": [
+      2023,
+      2024,
+      2025,
+      2026
+    ]
+  },
+  "panel_stats": {
+    "panel_rows_eligible": 183644,
+    "panel_rows_labeled": 183224,
+    "panel_tickers": 464,
+    "jump_excluded_rows": 15
+  },
+  "decision": {
+    "selected_candidate": "A",
+    "b_beats_a_by_3pp_years": [],
+    "b_minus_a_high_freq_by_year": {
+      "2023": 0.007656,
+      "2024": 0.010875,
+      "2025": 0.026087,
+      "2026": 0.000513
+    },
+    "passed": false,
+    "show_frequency_numbers": false,
+    "baseline_high_freq": 0.54452,
+    "year_checks": {
+      "2023": {
+        "pass_high_1_5x": true,
+        "pass_low_0_75x": true,
+        "pass_year": true,
+        "high_freq_vs_baseline_diff": -0.064448,
+        "within_5pp_of_baseline": false
+      },
+      "2024": {
+        "pass_high_1_5x": true,
+        "pass_low_0_75x": true,
+        "pass_year": true,
+        "high_freq_vs_baseline_diff": -0.072705,
+        "within_5pp_of_baseline": false
+      },
+      "2025": {
+        "pass_high_1_5x": false,
+        "pass_low_0_75x": true,
+        "pass_year": false,
+        "high_freq_vs_baseline_diff": 0.036185,
+        "within_5pp_of_baseline": true
+      },
+      "2026": {
+        "pass_high_1_5x": false,
+        "pass_low_0_75x": true,
+        "pass_year": false,
+        "high_freq_vs_baseline_diff": 0.162409,
+        "within_5pp_of_baseline": false
+      }
+    }
+  },
+  "candidate_a": {
+    "baseline_2019_2022": {
+      "n_all": 87035,
+      "n_dates": 993,
+      "avg_universe_per_day": 87.65,
+      "freq_all": 0.353938,
+      "tinggi": {
+        "n": 17801,
+        "share": 0.204527,
+        "freq": 0.54452,
+        "ratio_vs_all": 1.5385
+      },
+      "sedang": {
+        "n": 34818,
+        "share": 0.400046,
+        "freq": 0.379488,
+        "ratio_vs_all": 1.0722
+      },
+      "rendah": {
+        "n": 34416,
+        "share": 0.395427,
+        "freq": 0.229515,
+        "ratio_vs_all": 0.6485
+      }
+    },
+    "by_year": {
+      "2023": {
+        "n_all": 21704,
+        "n_dates": 239,
+        "avg_universe_per_day": 90.81,
+        "freq_all": 0.266587,
+        "tinggi": {
+          "n": 4441,
+          "share": 0.204617,
+          "freq": 0.480072,
+          "ratio_vs_all": 1.8008
+        },
+        "sedang": {
+          "n": 8682,
+          "share": 0.400018,
+          "freq": 0.27079,
+          "ratio_vs_all": 1.0158
+        },
+        "rendah": {
+          "n": 8581,
+          "share": 0.395365,
+          "freq": 0.151847,
+          "ratio_vs_all": 0.5696
+        }
+      },
+      "2024": {
+        "n_all": 22092,
+        "n_dates": 237,
+        "avg_universe_per_day": 93.22,
+        "freq_all": 0.290014,
+        "tinggi": {
+          "n": 4506,
+          "share": 0.203965,
+          "freq": 0.471815,
+          "ratio_vs_all": 1.6269
+        },
+        "sedang": {
+          "n": 8843,
+          "share": 0.400281,
+          "freq": 0.305326,
+          "ratio_vs_all": 1.0528
+        },
+        "rendah": {
+          "n": 8743,
+          "share": 0.395754,
+          "freq": 0.18083,
+          "ratio_vs_all": 0.6235
+        }
+      },
+      "2025": {
+        "n_all": 26463,
+        "n_dates": 236,
+        "avg_universe_per_day": 112.13,
+        "freq_all": 0.393568,
+        "tinggi": {
+          "n": 5390,
+          "share": 0.203681,
+          "freq": 0.580705,
+          "ratio_vs_all": 1.4755
+        },
+        "sedang": {
+          "n": 10579,
+          "share": 0.399766,
+          "freq": 0.453067,
+          "ratio_vs_all": 1.1512
+        },
+        "rendah": {
+          "n": 10494,
+          "share": 0.396554,
+          "freq": 0.237469,
+          "ratio_vs_all": 0.6034
+        }
+      },
+      "2026": {
+        "n_all": 25930,
+        "n_dates": 219,
+        "avg_universe_per_day": 118.4,
+        "freq_all": 0.503008,
+        "tinggi": {
+          "n": 5282,
+          "share": 0.203702,
+          "freq": 0.706929,
+          "ratio_vs_all": 1.4054
+        },
+        "sedang": {
+          "n": 10364,
+          "share": 0.399691,
+          "freq": 0.560401,
+          "ratio_vs_all": 1.1141
+        },
+        "rendah": {
+          "n": 10284,
+          "share": 0.396606,
+          "freq": 0.340432,
+          "ratio_vs_all": 0.6768
+        }
+      }
+    }
+  },
+  "candidate_b": {
+    "baseline_2020_2022_oos": {
+      "n_all": 69613,
+      "n_dates": 735,
+      "avg_universe_per_day": 94.71,
+      "freq_all": 0.368911,
+      "tinggi": {
+        "n": 14223,
+        "share": 0.204315,
+        "freq": 0.571188,
+        "ratio_vs_all": 1.5483
+      },
+      "sedang": {
+        "n": 27845,
+        "share": 0.399997,
+        "freq": 0.39824,
+        "ratio_vs_all": 1.0795
+      },
+      "rendah": {
+        "n": 27545,
+        "share": 0.395688,
+        "freq": 0.234816,
+        "ratio_vs_all": 0.6365
+      }
+    },
+    "by_year": {
+      "2023": {
+        "n_all": 21704,
+        "n_dates": 239,
+        "avg_universe_per_day": 90.81,
+        "freq_all": 0.266587,
+        "tinggi": {
+          "n": 4441,
+          "share": 0.204617,
+          "freq": 0.487728,
+          "ratio_vs_all": 1.8295
+        },
+        "sedang": {
+          "n": 8682,
+          "share": 0.400018,
+          "freq": 0.271596,
+          "ratio_vs_all": 1.0188
+        },
+        "rendah": {
+          "n": 8581,
+          "share": 0.395365,
+          "freq": 0.147069,
+          "ratio_vs_all": 0.5517
+        }
+      },
+      "2024": {
+        "n_all": 22092,
+        "n_dates": 237,
+        "avg_universe_per_day": 93.22,
+        "freq_all": 0.290014,
+        "tinggi": {
+          "n": 4506,
+          "share": 0.203965,
+          "freq": 0.48269,
+          "ratio_vs_all": 1.6644
+        },
+        "sedang": {
+          "n": 8843,
+          "share": 0.400281,
+          "freq": 0.302499,
+          "ratio_vs_all": 1.043
+        },
+        "rendah": {
+          "n": 8743,
+          "share": 0.395754,
+          "freq": 0.178085,
+          "ratio_vs_all": 0.6141
+        }
+      },
+      "2025": {
+        "n_all": 26463,
+        "n_dates": 236,
+        "avg_universe_per_day": 112.13,
+        "freq_all": 0.393568,
+        "tinggi": {
+          "n": 5389,
+          "share": 0.203643,
+          "freq": 0.606792,
+          "ratio_vs_all": 1.5418
+        },
+        "sedang": {
+          "n": 10581,
+          "share": 0.399841,
+          "freq": 0.443625,
+          "ratio_vs_all": 1.1272
+        },
+        "rendah": {
+          "n": 10493,
+          "share": 0.396516,
+          "freq": 0.233584,
+          "ratio_vs_all": 0.5935
+        }
+      },
+      "2026": {
+        "n_all": 25930,
+        "n_dates": 219,
+        "avg_universe_per_day": 118.4,
+        "freq_all": 0.503008,
+        "tinggi": {
+          "n": 5281,
+          "share": 0.203664,
+          "freq": 0.707442,
+          "ratio_vs_all": 1.4064
+        },
+        "sedang": {
+          "n": 10365,
+          "share": 0.39973,
+          "freq": 0.560058,
+          "ratio_vs_all": 1.1134
+        },
+        "rendah": {
+          "n": 10284,
+          "share": 0.396606,
+          "freq": 0.340529,
+          "ratio_vs_all": 0.677
+        }
+      }
+    },
+    "walk_forward_folds": [
+      {
+        "year": 2020,
+        "train_start": "2019-01-01",
+        "train_end": "2019-12-19",
+        "test_start": "2020-01-02",
+        "test_end": "2020-12-30",
+        "purge_gap_trading_days": 5,
+        "train_rows": 17086,
+        "test_rows": 17185
+      },
+      {
+        "year": 2021,
+        "train_start": "2019-01-01",
+        "train_end": "2020-12-21",
+        "test_start": "2021-01-04",
+        "test_end": "2021-12-30",
+        "purge_gap_trading_days": 5,
+        "train_rows": 34044,
+        "test_rows": 26690
+      },
+      {
+        "year": 2022,
+        "train_start": "2019-01-01",
+        "train_end": "2021-12-23",
+        "test_start": "2022-01-03",
+        "test_end": "2022-12-30",
+        "purge_gap_trading_days": 5,
+        "train_rows": 60750,
+        "test_rows": 25738
+      },
+      {
+        "year": 2023,
+        "train_start": "2019-01-01",
+        "train_end": "2022-12-23",
+        "test_start": "2023-01-02",
+        "test_end": "2023-12-29",
+        "purge_gap_trading_days": 5,
+        "train_rows": 86610,
+        "test_rows": 21704
+      },
+      {
+        "year": 2024,
+        "train_start": "2019-01-01",
+        "train_end": "2023-12-20",
+        "test_start": "2024-01-02",
+        "test_end": "2024-12-30",
+        "purge_gap_trading_days": 5,
+        "train_rows": 108296,
+        "test_rows": 22092
+      },
+      {
+        "year": 2025,
+        "train_start": "2019-01-01",
+        "train_end": "2024-12-19",
+        "test_start": "2025-01-02",
+        "test_end": "2025-12-30",
+        "purge_gap_trading_days": 5,
+        "train_rows": 130400,
+        "test_rows": 26468
+      },
+      {
+        "year": 2026,
+        "train_start": "2019-01-01",
+        "train_end": "2025-12-19",
+        "test_start": "2026-01-02",
+        "test_end": "2026-12-07",
+        "purge_gap_trading_days": 5,
+        "train_rows": 156612,
+        "test_rows": 26340
+      }
+    ]
+  },
+  "limitations": [
+    "Bias bertahan hidup (survivorship bias): daftar saham diambil dari idx_daily_summaries tahun 2026, sehingga hanya mencakup emiten yang masih tercatat pada 2026; hasil historis cenderung tampak terlalu bagus.",
+    "Kesalahan aksi korporasi Yahoo Finance: harga harian dari yfinance dapat memiliki lonjakan palsu akibat stock split/right issue/dividen; lonjakan harian > 35% dilaporkan dan dikeluarkan dari label, tidak diperbaiki dengan tangan."
+  ],
+  "dataset_freeze_date": "2026-12-07",
+  "dataset_sha256": "098ceafbf75d2e7b6849b9b5f3ced74be0b1a5b18043c6127503c2f32b80a2ae"
+}

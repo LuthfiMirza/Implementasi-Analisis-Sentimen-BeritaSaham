@@ -144,6 +144,40 @@ class RebuildYfinanceOhlcvTestCase(unittest.TestCase):
 
         self.assertEqual(["invalid", "rebuilt"], [record.status for record in records])
 
+    def test_allow_gaps_writes_suspended_history_while_still_rejecting_corrupt_data(self) -> None:
+        old = _clean_daily_frame("2023-01-02", periods=5)
+        recent = _clean_daily_frame("2024-06-03", periods=5)
+        gapped = pd.concat([old, recent])
+
+        corrupt = _clean_daily_frame("2025-01-02", periods=6)
+        corrupt.iloc[2, corrupt.columns.get_loc("Close")] = float("nan")
+
+        def fetcher(symbol: str, period: str) -> pd.DataFrame:
+            return gapped if symbol == "SUSP.JK" else corrupt
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            out = Path(tmpdir)
+            default_records = rebuild_series(
+                series=[("SUSP", "SUSP.JK")],
+                output_dir=out / "default",
+                fetcher=fetcher,
+            )
+            self.assertEqual("invalid", default_records[0].status)
+            self.assertIn("non_daily_gap_detected", default_records[0].issues)
+            self.assertFalse((out / "default" / "SUSP.csv").exists())
+
+            allowed_records = rebuild_series(
+                series=[("SUSP", "SUSP.JK"), ("BAD", "BAD.JK")],
+                output_dir=out / "allowed",
+                fetcher=fetcher,
+                allow_gaps=True,
+            )
+            self.assertEqual(["rebuilt", "invalid"], [r.status for r in allowed_records])
+            self.assertIn("non_daily_gap_detected", allowed_records[0].issues)
+            self.assertTrue((out / "allowed" / "SUSP.csv").exists())
+            self.assertFalse((out / "allowed" / "BAD.csv").exists())
+            self.assertIn("missing_price_values", allowed_records[1].issues)
+
 
 if __name__ == "__main__":
     unittest.main()

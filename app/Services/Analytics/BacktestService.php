@@ -6,6 +6,7 @@ use App\Models\NewsArticle;
 use App\Models\Stock;
 use App\Models\StockPrice;
 use App\Services\Prediction\FeatureBuilderService;
+use App\Services\Prediction\ResearchPredictionFeatureService;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
@@ -18,8 +19,8 @@ class BacktestService
         protected ?SentimentPriceAnalyticsService $analyticsService = null,
         protected ?FeatureBuilderService $featureBuilderService = null,
     ) {
-        $this->analyticsService ??= new SentimentPriceAnalyticsService();
-        $this->featureBuilderService ??= new FeatureBuilderService();
+        $this->analyticsService ??= new SentimentPriceAnalyticsService;
+        $this->featureBuilderService ??= new FeatureBuilderService;
     }
 
     /**
@@ -83,10 +84,19 @@ class BacktestService
                     $macroRegulatorySignal
                 );
                 $result = $this->dss->analyze($stock, $windowPrices, $windowArticles, $analytics);
-                $features = array_merge(
-                    $this->featureBuilderService->build($stock, $windowPrices, $windowArticles, $analytics, $lookback, $signalDate),
-                    $this->technicalFeaturesForIndex($stock, $allPrices, $i - 1)
+                $builtFeatures = $this->featureBuilderService->build($stock, $windowPrices, $windowArticles, $analytics, $lookback, $signalDate);
+                if (in_array($stock->code, ['BUMI', 'DEWA'], true) && ResearchPredictionFeatureService::isIncomplete($builtFeatures)) {
+                    continue;
+                }
+                $fallbackTechnical = array_filter(
+                    $this->technicalFeaturesForIndex($stock, $allPrices, $i - 1),
+                    static fn (mixed $value): bool => $value !== null
                 );
+                $nonNullBuilt = array_filter(
+                    $builtFeatures,
+                    static fn (mixed $value): bool => $value !== null
+                );
+                $features = array_merge($builtFeatures, $fallbackTechnical, $nonNullBuilt);
             } catch (\Throwable $e) {
                 continue;
             }
@@ -252,10 +262,7 @@ class BacktestService
             'price_vs_ema20_pct' => $this->priceVsEma($closes, 20),
             'price_vs_ema50' => $this->priceVsEma($closes, 50),
             'rsi_slope_5d' => $this->rsiSlope($closes, 14, 5),
-            'return_5d_cross_section_rank' => 0.5,
             'volume_spike_flag' => $this->volumeSpikeFlag($volumes, 20),
-            'market_regime_bullish' => null,
-            'regime_duration' => null,
             'last_close' => $lastClose,
         ];
     }
@@ -267,6 +274,7 @@ class BacktestService
         }
         $current = (float) $closes->last();
         $previous = (float) $closes[$closes->count() - $lag - 1];
+
         return $previous > 0 ? round(($current / $previous) - 1, 6) : null;
     }
 
@@ -285,6 +293,7 @@ class BacktestService
             );
         }
         $lastClose = (float) $closes->last();
+
         return $lastClose > 0 ? round((array_sum($ranges) / count($ranges)) / $lastClose, 6) : null;
     }
 
@@ -295,6 +304,7 @@ class BacktestService
         }
         $short = $volumes->take(-$shortWindow)->avg();
         $long = $volumes->take(-$longWindow)->avg();
+
         return $long > 0 ? round($short / $long, 6) : null;
     }
 
@@ -304,6 +314,7 @@ class BacktestService
             return null;
         }
         $average = $volumes->take(-$window)->avg();
+
         return $average > 0 ? round(((float) $volumes->last()) / $average, 6) : null;
     }
 
@@ -317,6 +328,7 @@ class BacktestService
         foreach ($closes->slice(1) as $close) {
             $ema = (((float) $close - $ema) * $multiplier) + $ema;
         }
+
         return $ema > 0 ? round(((float) $closes->last() / $ema) - 1, 6) : null;
     }
 
@@ -327,6 +339,7 @@ class BacktestService
         }
         $current = $this->rsiFromCloses($closes, $period, $closes->count() - 1);
         $previous = $this->rsiFromCloses($closes, $period, $closes->count() - 1 - $lag);
+
         return $current !== null && $previous !== null ? round($current - $previous, 6) : null;
     }
 
@@ -351,6 +364,7 @@ class BacktestService
             return 70.0;
         }
         $rs = $avgGain / $avgLoss;
+
         return 100 - (100 / (1 + $rs));
     }
 
@@ -360,6 +374,7 @@ class BacktestService
             return null;
         }
         $average = $volumes->take(-$window)->avg();
+
         return (float) $volumes->last() > ($average * 2) ? 1.0 : 0.0;
     }
 
@@ -381,14 +396,19 @@ class BacktestService
 
     protected function postPrediction(array $features, string $variant): ?array
     {
+        if (ResearchPredictionFeatureService::isIncomplete($features)) {
+            return null;
+        }
+
         $endpoint = (string) config('services.python_prediction.endpoint');
         if ($endpoint === '') {
             return null;
         }
 
         try {
+            $payloadFeatures = ResearchPredictionFeatureService::featuresForVariant($features, $variant);
             $response = Http::timeout((int) config('services.python_prediction.timeout', 5))
-                ->post($endpoint, ['features' => $features, 'model_variant' => $variant]);
+                ->post($endpoint, ['features' => $payloadFeatures, 'model_variant' => $variant]);
 
             return $response->successful() && is_array($response->json()) ? $response->json() : null;
         } catch (\Throwable) {
@@ -519,6 +539,7 @@ class BacktestService
         }
 
         $den = sqrt($denX * $denY);
+
         return $den > 0 ? $num / $den : 0;
     }
 }

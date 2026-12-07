@@ -1,0 +1,528 @@
+{
+  "schema_version": 1,
+  "freeze_date_inclusive": "2026-12-07",
+  "before_exclusive": "2026-12-08",
+  "period": "max",
+  "created_at": "2026-12-07T17:29:19+07:00",
+  "dataset_sha256": "098ceafbf75d2e7b6849b9b5f3ced74be0b1a5b18043c6127503c2f32b80a2ae",
+  "ihsg": {
+    "status": "rebuilt",
+    "rows": 8928,
+    "date_start": "1990-04-06",
+    "date_end": "2026-12-07",
+    "sha256": "ace3bbbf8eeb449b59bc5dce69b5a8cf3629012864538955099f4707614f8b95",
+    "issues": []
+  },
+  "universe": {
+    "requested_tickers": 965,
+    "succeeded_tickers": 918,
+    "failed_tickers": 47,
+    "gap_flagged_tickers": 0,
+    "missing_official10": [],
+    "date_start_min": "2000-03-30",
+    "date_end_max": "2026-12-07",
+    "failure_reasons_summary": {
+      "empty_history": 47
+    }
+  },
+  "daily_jump_audit": {
+    "threshold_pct": 35.0,
+    "policy": "excluded_from_labels_not_hand_repaired",
+    "total_stock_rows_audited": 2945030,
+    "adj_close_jump_count": 1169,
+    "adj_close_affected_tickers": 230,
+    "raw_close_jump_count": 1154,
+    "raw_close_affected_tickers": 223,
+    "top_examples": [
+      {
+        "ticker": "KOPI",
+        "prev_date": "2007-04-19",
+        "date": "2007-04-20",
+        "prev_adj_close": 0.013,
+        "adj_close": 1419.0,
+        "ret_pct": 10915284.39
+      },
+      {
+        "ticker": "KOPI",
+        "prev_date": "2007-05-31",
+        "date": "2007-06-04",
+        "prev_adj_close": 0.02,
+        "adj_close": 44.5,
+        "ret_pct": 222400.0
+      },
+      {
+        "ticker": "KOPI",
+        "prev_date": "2007-01-11",
+        "date": "2007-01-12",
+        "prev_adj_close": 1.03,
+        "adj_close": 1239.0,
+        "ret_pct": 120191.27
+      },
+      {
+        "ticker": "KOPI",
+        "prev_date": "2007-02-22",
+        "date": "2007-02-23",
+        "prev_adj_close": 1.32,
+        "adj_close": 995.0,
+        "ret_pct": 75278.78
+      },
+      {
+        "ticker": "ATIC",
+        "prev_date": "2018-05-02",
+        "date": "2018-05-03",
+        "prev_adj_close": 3.114825,
+        "adj_close": 714.0,
+        "ret_pct": 22822.64
+      },
+      {
+        "ticker": "ASJT",
+        "prev_date": "2017-09-27",
+        "date": "2017-09-28",
+        "prev_adj_close": 7.212079,
+        "adj_close": 383.762024,
+        "ret_pct": 5221.1
+      },
+      {
+        "ticker": "KOPI",
+        "prev_date": "2007-06-11",
+        "date": "2007-06-12",
+        "prev_adj_close": 2.74,
+        "adj_close": 63.849998,
+        "ret_pct": 2230.29
+      },
+      {
+        "ticker": "MAIN",
+        "prev_date": "2014-01-08",
+        "date": "2014-01-09",
+        "prev_adj_close": 155.229141,
+        "adj_close": 2740.514404,
+        "ret_pct": 1665.46
+      },
+      {
+        "ticker": "HMSP",
+        "prev_date": "2007-09-26",
+        "date": "2007-09-27",
+        "prev_adj_close": 12.5592,
+        "adj_close": 194.096664,
+        "ret_pct": 1445.45
+      },
+      {
+        "ticker": "MAIN",
+        "prev_date": "2008-06-10",
+        "date": "2008-06-11",
+        "prev_adj_close": 5.23126,
+        "adj_close": 68.34388,
+        "ret_pct": 1206.45
+      },
+      {
+        "ticker": "MAIN",
+        "prev_date": "2007-02-09",
+        "date": "2007-02-12",
+        "prev_adj_close": 5.753507,
+        "adj_close": 70.50071,
+        "ret_pct": 1125.35
+      },
+      {
+        "ticker": "LTLS",
+        "prev_date": "2008-06-10",
+        "date": "2008-06-11",
+        "prev_adj_close": 22.765444,
+        "adj_close": 273.185333,
+        "ret_pct": 1100.0
+      },
+      {
+        "ticker": "KOPI",
+        "prev_date": "2015-04-30",
+        "date": "2015-05-04",
+        "prev_adj_close": 54.0,
+        "adj_close": 590.0,
+        "ret_pct": 992.59
+      },
+      {
+        "ticker": "KOPI",
+        "prev_date": "2008-07-07",
+        "date": "2008-07-09",
+        "prev_adj_close": 5.12,
+        "adj_close": 54.0,
+        "ret_pct": 954.69
+      },
+      {
+        "ticker": "MAPI",
+        "prev_date": "2018-05-04",
+        "date": "2018-05-07",
+        "prev_adj_close": 77.123268,
+        "adj_close": 776.022949,
+        "ret_pct": 906.21
+      },
+      {
+        "ticker": "MAPI",
+        "prev_date": "2018-05-14",
+        "date": "2018-05-15",
+        "prev_adj_close": 79.278885,
+        "adj_close": 795.184021,
+        "ret_pct": 903.02
+      },
+      {
+        "ticker": "ELTY",
+        "prev_date": "2018-05-01",
+        "date": "2018-05-02",
+        "prev_adj_close": 500.0,
+        "adj_close": 5000.0,
+        "ret_pct": 900.0
+      },
+      {
+        "ticker": "ELTY",
+        "prev_date": "2018-05-03",
+        "date": "2018-05-04",
+        "prev_adj_close": 500.0,
+        "adj_close": 5000.0,
+        "ret_pct": 900.0
+      },
+      {
+        "ticker": "ELTY",
+        "prev_date": "2018-05-11",
+        "date": "2018-05-14",
+        "prev_adj_close": 500.0,
+        "adj_close": 5000.0,
+        "ret_pct": 900.0
+      },
+      {
+        "ticker": "LPLI",
+        "prev_date": "2005-02-21",
+        "date": "2005-02-22",
+        "prev_adj_close": 440.0,
+        "adj_close": 4400.0,
+        "ret_pct": 900.0
+      },
+      {
+        "ticker": "MAPI",
+        "prev_date": "2018-05-02",
+        "date": "2018-05-03",
+        "prev_adj_close": 78.799858,
+        "adj_close": 780.813171,
+        "ret_pct": 890.88
+      },
+      {
+        "ticker": "KOPI",
+        "prev_date": "2007-04-20",
+        "date": "2007-04-23",
+        "prev_adj_close": 1419.0,
+        "adj_close": 13400.0,
+        "ret_pct": 844.33
+      },
+      {
+        "ticker": "KOPI",
+        "prev_date": "2007-05-01",
+        "date": "2007-05-02",
+        "prev_adj_close": 0.15,
+        "adj_close": 1.4,
+        "ret_pct": 833.33
+      },
+      {
+        "ticker": "TMAS",
+        "prev_date": "2007-02-09",
+        "date": "2007-02-12",
+        "prev_adj_close": 0.922227,
+        "adj_close": 7.746708,
+        "ret_pct": 740.0
+      },
+      {
+        "ticker": "KOPI",
+        "prev_date": "2007-02-07",
+        "date": "2007-02-08",
+        "prev_adj_close": 5.0,
+        "adj_close": 38.5,
+        "ret_pct": 670.0
+      }
+    ]
+  },
+  "limitations": [
+    "Bias bertahan hidup (survivorship bias): daftar saham diambil dari idx_daily_summaries tahun 2026, sehingga hanya mencakup emiten yang masih tercatat pada 2026; hasil historis cenderung tampak terlalu bagus.",
+    "Kesalahan aksi korporasi Yahoo Finance: harga harian dari yfinance dapat memiliki lonjakan palsu akibat stock split/right issue/dividen; lonjakan harian > 35% dilaporkan dan dikeluarkan dari label, tidak diperbaiki dengan tangan."
+  ],
+  "failed": [
+    {
+      "ticker": "ARMY",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "BTEL",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "CBMF",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "CNTB",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "CNTX",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "COWL",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "CPRI",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "DUCK",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "ENVY",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "ETWA",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "GAMA",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "GOLL",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "GOTOM",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "HKMU",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "HOME",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "HOTL",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "IIKP",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "JSKY",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "KBRI",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "LCGP",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "LMAS",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "MABA",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "MAGP",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "META",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "MTRA",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "NUSA",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "OCAP",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "PLAS",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "POOL",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "POSA",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "PURE",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "RIMO",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "SBAT",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "SCPI",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "SIMA",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "SKYB",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "SMRU",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "SRIL",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "SUGI",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "TDPM",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "TECH",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "TOYS",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "TRAM",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "TRIL",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "TRIO",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "UNIT",
+      "issues": [
+        "empty_history"
+      ]
+    },
+    {
+      "ticker": "WSKT",
+      "issues": [
+        "empty_history"
+      ]
+    }
+  ],
+  "files_hashed_count": 919
+}

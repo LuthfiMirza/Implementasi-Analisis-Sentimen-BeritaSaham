@@ -305,3 +305,6 @@ Di akhir, ringkas status T1–T7 lalu berhenti.
 - 7 Des 2026: user menyetujui D1 (persentase keyakinan disembunyikan) dan D2 (drawdown maksimal 35%). Tidak ada
   aturan uji yang berubah; tidak ada tugas yang masih menunggu keputusan.
 - 7 Des 2026: user memilih mode berantai (§11): T1–T7 tanpa jeda, audit sekali di akhir, T8 setelah audit.
+- 7 Des 2026: audit T1–T7 (`reports/pred1_audit.md`). T1, T2, T4–T7 lolos dan di-commit. T3 dikembalikan
+  (Dashboard menampilkan "Model: datar" tanpa memanggil model; teks "Bullish Support" masih ada di Analytics).
+  P2 gagal gerbang. T8 boleh dijalankan sekali, tanpa mengubah `p3_ranking.py`.

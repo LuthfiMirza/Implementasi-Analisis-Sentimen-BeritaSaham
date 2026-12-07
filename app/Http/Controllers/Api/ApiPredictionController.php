@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Services\Prediction\BaselinePredictionService;
+use App\Services\Prediction\ResearchPredictionFeatureService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
@@ -66,7 +67,7 @@ class ApiPredictionController extends Controller
         $python = $this->postJson(
             (string) config('services.python_prediction.endpoint'),
             (int) config('services.python_prediction.timeout', 5),
-            ['features' => $features, 'model_variant' => $variant],
+            ['features' => ResearchPredictionFeatureService::featuresForVariant($features, $variant), 'model_variant' => $variant],
         );
 
         if (is_array($python) && (array_key_exists('predicted_direction', $python) || array_key_exists('predicted_regime', $python) || ($python['has_sufficient_sentiment_data'] ?? null) === false)) {

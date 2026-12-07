@@ -21,4 +21,13 @@ return [
         : storage_path('app/weekly_markers')),
     // Batas umur (hari kalender) baris harga terakhir terhadap tanggal acuan; lebih tua = tidak diprediksi.
     'serving_max_stale_days' => (int) env('PREDICTION_SERVING_MAX_STALE_DAYS', 5),
+    // Daftar 10 saham resmi yang dipakai melatih model V6A/V6B.
+    'official_tickers' => ['BBCA', 'BBRI', 'BMRI', 'TLKM', 'ASII', 'GOTO', 'INDF', 'ICBP', 'ADRO', 'UNVR'],
+    // Log append-only tebakan harian (PRED1 P0) dan scorecard evaluasinya.
+    'log_path' => env('PREDICTION_LOG_PATH', env('APP_ENV') === 'testing'
+        ? storage_path('framework/testing/prediction_log/log.jsonl')
+        : storage_path('app/prediction_log/log.jsonl')),
+    'scorecard_path' => env('PREDICTION_SCORECARD_PATH', env('APP_ENV') === 'testing'
+        ? storage_path('framework/testing/prediction_log/scorecard.json')
+        : base_path('output/prediction_log/scorecard.json')),
 ];

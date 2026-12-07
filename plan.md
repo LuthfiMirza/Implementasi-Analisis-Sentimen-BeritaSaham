@@ -739,3 +739,7 @@ Klaim lama (win rate/profit factor tinggi, grade A+ dengan ukuran posisi, traili
 
 ### UI1 F2 — komponen seragam (5 Des 2026)
 Selesai (Antigravity, dicek Claude). Rincian di bagian Log `docs/UI1_PLAN_tampilan_terminal_trading.md`.
+
+### PRED1 T1–T7 diaudit (7 Des 2026)
+Dikerjakan Codex, diaudit Claude: `reports/pred1_audit.md`. Tebakan harian kini dicatat (`storage/app/prediction_log/`), evaluasi resmi setelah 60 hari bursa. Peringatan gejolak (P2) **gagal** gerbang di 2025 dan 2026, tidak dipasang. Akurasi saham non-resmi lulus tipis (6/8 fold, dua terbaru negatif). T3 (tampilan) belum di-commit karena dua temuan. T8 belum dijalankan.
+

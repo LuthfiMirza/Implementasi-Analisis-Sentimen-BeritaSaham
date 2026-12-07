@@ -16,12 +16,22 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
 from train_prediction_models import (
+    MajorityClassModel,
+    RandomBaselineModel,
+    build_folds,
     build_logistic_pipeline,
     build_random_forest_pipeline,
+    evaluate_predictions,
     extract_model_insights,
     infer_class_labels,
+    mean_metrics,
 )
 from run_special_volatile_stock_research import FEATURE_COLUMNS
+
+EVAL_MIN_TRAIN_DAYS = 252
+EVAL_TEST_WINDOW_DAYS = 126
+EVAL_PURGE_DAYS = 5
+EVAL_MAX_FOLDS = 8
 
 JAKARTA_TZ = ZoneInfo("Asia/Jakarta")
 DEFAULT_OUTPUT_DIR = Path("storage/app/prediction")
@@ -164,9 +174,107 @@ def read_research_metrics(path: Path, scenario_name: str) -> dict[str, object] |
     return value if isinstance(value, dict) else None
 
 
-def train_variant(variant: str, output_dir: Path, sample_rows: int | None = None) -> dict[str, object]:
+def evaluate_walk_forward(
+    frame: pd.DataFrame,
+    feature_columns: list[str],
+    label_column: str,
+    algorithm: str,
+    *,
+    min_train_days: int = EVAL_MIN_TRAIN_DAYS,
+    test_window_days: int = EVAL_TEST_WINDOW_DAYS,
+    purge_days: int = EVAL_PURGE_DAYS,
+    max_folds: int = EVAL_MAX_FOLDS,
+) -> dict[str, object]:
+    """Walk-forward evaluation of the exact production estimator vs random & majority baselines."""
+    working = frame.dropna(subset=[label_column]).copy()
+    working["reference_date"] = pd.to_datetime(working["reference_date"])
+    working = working.sort_values("reference_date").reset_index(drop=True)
+
+    unique_dates = list(working["reference_date"].drop_duplicates().sort_values())
+    all_folds = build_folds(
+        unique_dates,
+        min_train_days=min_train_days,
+        test_window_days=test_window_days,
+        purge_days=purge_days,
+    )
+    folds = all_folds[-max_folds:]
+    class_labels = infer_class_labels(working[label_column])
+    positive_label = "move" if set(class_labels) == {"move", "no_move"} else None
+
+    if not folds:
+        return {
+            "label_column": label_column,
+            "fold_count": 0,
+            "purge_days": purge_days,
+            "min_train_days": min_train_days,
+            "test_window_days": test_window_days,
+            "models": [],
+        }
+
+    model_fold_metrics: dict[str, list[dict[str, float]]] = {
+        algorithm: [],
+        "random_baseline": [],
+        "majority_class": [],
+    }
+
+    for fold_id, fold in enumerate(folds, start=1):
+        train_df = working[working["reference_date"] <= fold.train_end]
+        test_df = working[(working["reference_date"] >= fold.test_start) & (working["reference_date"] <= fold.test_end)]
+        if train_df.empty or test_df.empty:
+            continue
+
+        train_probs = (
+            train_df[label_column]
+            .value_counts(normalize=True)
+            .reindex(class_labels, fill_value=0.0)
+            .to_dict()
+        )
+        candidates = {
+            algorithm: build_estimator(algorithm, feature_columns),
+            "random_baseline": RandomBaselineModel(
+                class_probabilities=train_probs,
+                class_labels=class_labels,
+                random_state=42 + fold_id,
+            ),
+            "majority_class": MajorityClassModel(),
+        }
+        for name, candidate in candidates.items():
+            candidate.fit(train_df[feature_columns], train_df[label_column])
+            y_pred = pd.Series(candidate.predict(test_df[feature_columns]), index=test_df.index)
+            metrics = evaluate_predictions(test_df[label_column], y_pred, class_labels, positive_label=positive_label)
+            model_fold_metrics[name].append(metrics)
+
+    models_summary = []
+    for name, fold_metrics in model_fold_metrics.items():
+        if not fold_metrics:
+            continue
+        models_summary.append(
+            {
+                "model_name": name,
+                "fold_metrics": fold_metrics,
+                "mean_metrics": mean_metrics(fold_metrics),
+            }
+        )
+
+    return {
+        "label_column": label_column,
+        "fold_count": len(model_fold_metrics[algorithm]),
+        "purge_days": purge_days,
+        "min_train_days": min_train_days,
+        "test_window_days": test_window_days,
+        "models": models_summary,
+    }
+
+
+def train_variant(
+    variant: str,
+    output_dir: Path,
+    sample_rows: int | None = None,
+    *,
+    dataset_override: Path | None = None,
+) -> dict[str, object]:
     spec = MODEL_SPECS[variant]
-    dataset_path = Path(spec["dataset"])
+    dataset_path = dataset_override if dataset_override is not None else Path(spec["dataset"])
     label_column = str(spec["label_column"])
     feature_columns = list(FEATURE_COLUMNS)
     required_columns = ["ticker", "reference_date", label_column, *feature_columns]
@@ -194,6 +302,16 @@ def train_variant(variant: str, output_dir: Path, sample_rows: int | None = None
     artifact_path = output_dir / str(spec["artifact_name"])
     metadata_path = output_dir / str(spec["metadata_name"])
     joblib.dump(estimator, artifact_path)
+
+    research_metrics_ref = read_research_metrics(Path(spec["research_report_json"]), str(spec["scenario_name"]))
+    if spec["algorithm"] == "gradient_boosting":
+        research_metrics_ref = evaluate_walk_forward(
+            frame,
+            feature_columns,
+            label_column,
+            str(spec["algorithm"]),
+            purge_days=EVAL_PURGE_DAYS,
+        )
 
     label_counts = frame[label_column].value_counts().reindex(class_labels, fill_value=0)
     total = int(label_counts.sum())
@@ -229,7 +347,7 @@ def train_variant(variant: str, output_dir: Path, sample_rows: int | None = None
         "model_type": spec.get("model_type", spec["algorithm"]),
         "upgrade_reason": spec.get("upgrade_reason"),
         "promoted_from_experiment": spec.get("promoted_from_experiment"),
-        "research_metrics_reference": read_research_metrics(Path(spec["research_report_json"]), str(spec["scenario_name"])),
+        "research_metrics_reference": research_metrics_ref,
         "research_summary": spec["research_summary"],
         "research_report_json": str(spec["research_report_json"]),
         "research_report_txt": str(spec["research_report_txt"]),

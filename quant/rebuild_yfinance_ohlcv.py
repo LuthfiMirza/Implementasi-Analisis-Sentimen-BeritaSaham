@@ -30,6 +30,7 @@ if VENDOR_PY.exists():
 
 
 DEFAULT_SOURCE = "yfinance_raw_daily"
+GAP_TOLERABLE_ISSUES = frozenset({"non_daily_gap_detected", "mixed_frequency_contamination_detected"})
 MAX_ALLOWED_GAP_DAYS = 14
 CSV_COLUMNS = [
     "date",
@@ -259,6 +260,7 @@ def rebuild_series(
     period: str = "max",
     fetcher: Callable[[str, str], pd.DataFrame] = fetch_history_from_yfinance,
     prepare: Callable[[pd.DataFrame], pd.DataFrame] | None = None,
+    allow_gaps: bool = False,
 ) -> list[RebuildRecord]:
     output_dir.mkdir(parents=True, exist_ok=True)
     records: list[RebuildRecord] = []
@@ -279,7 +281,12 @@ def rebuild_series(
         issues = validate_daily_frame(normalized)
         target_path = output_dir / f"{name}.csv"
 
-        if issues:
+        blocking_issues = [
+            issue for issue in issues
+            if not (allow_gaps and issue in GAP_TOLERABLE_ISSUES)
+        ]
+
+        if blocking_issues:
             records.append(
                 RebuildRecord(
                     name=name,
@@ -309,7 +316,7 @@ def rebuild_series(
                 rows=int(len(normalized)),
                 date_start=str(normalized.iloc[0]["date"]),
                 date_end=str(normalized.iloc[-1]["date"]),
-                issues=[],
+                issues=list(issues),
             )
         )
 
@@ -391,6 +398,11 @@ def build_argument_parser() -> argparse.ArgumentParser:
     parser.add_argument("--before", default=None, help="Drop rows dated on or after YYYY-MM-DD (unfinished trading day).")
     parser.add_argument("--drop-incomplete-rows", action="store_true", help="Drop rows with a missing price (serving copy only).")
     parser.add_argument("--trim-to-last-gap", action="store_true", help="Keep only history after the last long gap (serving copy only).")
+    parser.add_argument(
+        "--allow-gaps",
+        action="store_true",
+        help="Allow non-daily suspension gaps / sparse interior years without discarding history (research archive only).",
+    )
     return parser
 
 
@@ -417,7 +429,13 @@ def main(argv: Sequence[str] | None = None) -> int:
                     before=args.before,
                 )
 
-        records = rebuild_series(series=series, output_dir=output_dir, period=str(args.period), prepare=prepare)
+        records = rebuild_series(
+            series=series,
+            output_dir=output_dir,
+            period=str(args.period),
+            prepare=prepare,
+            allow_gaps=bool(args.allow_gaps),
+        )
         write_metadata(records, output_dir)
         write_summary(records, output_dir)
     except RebuildCliError as exc:
