@@ -282,14 +282,14 @@ Baca laravel-app/docs/research/PRED1_PLAN_perbaikan_prediksi.md seluruhnya (teru
 WORKFLOW-CODEX.md. Kerjakan tugas T1 sampai T7 berurutan sampai selesai. Anda sudah saya setujui untuk mengedit:
 jangan berhenti menunggu persetujuan per langkah atau per tugas. JANGAN mengerjakan T8.
 
-Sebelum mulai: bila belum ada, simpan keluaran `git status --short` ke reports/pred1_baseline_status.txt; file
-yang sudah berubah di situ bukan milik Anda. Bila reports/pred1_progress.md sudah ada, lanjutkan dari sana dan
+Sebelum mulai: bila belum ada, simpan keluaran `git status --short` ke laravel-app/reports/pred1_baseline_status.txt; file
+yang sudah berubah di situ bukan milik Anda. Bila laravel-app/reports/pred1_progress.md sudah ada, lanjutkan dari sana dan
 lewati tugas yang sudah selesai.
 
 Per tugas: explorer menelusuri kode; implementasi perubahan terkecil; reviewer memeriksa diff dan tester
-menjalankan tes; perbaiki temuannya; tulis reports/pred1_T<n>.md (file yang diubah, perintah yang benar-benar
+menjalankan tes; perbaiki temuannya; tulis laravel-app/reports/pred1_T<n>.md (file yang diubah, perintah yang benar-benar
 dijalankan beserta keluarannya, hasil terhadap "Selesai bila", yang belum diuji); perbarui
-reports/pred1_progress.md. Lalu lanjut ke tugas berikutnya.
+laravel-app/reports/pred1_progress.md. Lalu lanjut ke tugas berikutnya.
 
 Aturan: patuhi §2, tidak ada commit atau push. Aturan terkunci tidak boleh diubah. Hasil uji yang gagal adalah
 hasil yang sah, laporkan apa adanya dan jangan cari setelan lain. Bila sebuah tugas terhalang atau plan
