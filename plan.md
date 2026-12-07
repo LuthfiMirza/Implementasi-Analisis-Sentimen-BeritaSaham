@@ -752,3 +752,6 @@ Uji akhir 2023–2026 (46 periode, 460 posisi, biaya 0,8%): model +75,9% vs univ
 
 ### Panel status pencatat di Dashboard (8 Des 2026)
 `RecorderStatusService` menilai dari data yang ada (bukan "job pernah jalan"): penjadwal, harga harian, arsip intraday 15m/5m, ringkasan IDX resmi, tebakan harian, keranjang, pola, uji stop, berita. Merah bila tertinggal hari bursa, kuning bila bolong atau mungkin libur; hasil disimpan 5 menit. Tidak ada pesan Telegram. Temuan pertama: ringkasan IDX 7 Des gagal diambil (HTTP 403 dari IDX); job susulan `idx:fetch-daily-summary --recover` jalan 08:30, cadangan manual `--file=`.
+
+### HG1 grid backtest 1 jam: TIDAK LOLOS (8 Des 2026)
+Ide user "coba banyak kemungkinan di setiap bar" diuji dengan aturan dikunci: 20 saham likuid, bar 1 jam Yahoo Nov 2023–Des 2026, 360 kombinasi (long/short × 5 pemicu × 4 target × 3 stop × 3 lama pegang), periode A pilih / B uji, biaya 0,8%. Setelah biaya 0/360 positif di A maupun B; terbaik sebelum biaya cuma +0,4%/trade. Satu-satunya pola konsisten: setelah turun ≥2% harga cenderung lanjut turun (short untung kotor, long "beli saat turun" terburuk) — dipakai sebagai rem, bukan sinyal. Rincian `quant/research_hg1/LAPORAN.md`. Jangan ulangi dengan grid lebih besar di data yang sama.
