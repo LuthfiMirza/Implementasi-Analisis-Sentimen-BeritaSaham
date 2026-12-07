@@ -66,11 +66,11 @@ PRED1 yang mengubah Blade (T3, T6) tidak boleh dikerjakan bersamaan dengan tugas
 |---|---|---|---|
 | T1 | P0: pencatat dan penilai tebakan harian | sedang | — **(kerjakan pertama: waktu tidak bisa diulang)** |
 | T2 | P1a + P1b: peringkat lintas saham dan backtest | kecil | — |
-| T3 | P1c + P1d: teks basi, label BUY/SELL, angka keyakinan | kecil | D1 |
+| T3 | P1c + P1d: teks basi, label BUY/SELL, angka keyakinan | kecil | — |
 | T4 | Data beku untuk riset (dipakai T5, T6, T7) | sedang | — |
 | T5 | P1e + P1f: akurasi saham lain, evaluasi ulang model DEWA | sedang | T4 (data) untuk P1e |
 | T6 | P2: uji peringatan gejolak, lalu tampilkan bila lulus | sedang | T4 |
-| T7 | P3a: mesin peringkat + tes kebocoran (belum menjalankan uji akhir) | besar | T4, D2 |
+| T7 | P3a: mesin peringkat + tes kebocoran (belum menjalankan uji akhir) | besar | T4 |
 | T8 | P3b: satu kali uji akhir + laporan | kecil | audit T7 |
 
 ## 4. P0 — Catat tebakan, nilai belakangan (T1)
@@ -238,12 +238,12 @@ keunggulan yang pernah terbukti di proyek ini (keranjang momentum R6) juga berbe
 | Arus asing | `idx_daily_summaries` ≥ 2 tahun (sekarang sejak Mei 2026) |
 | Fundamental | ada data historis per tanggal rilis (sekarang hanya potret terkini) |
 
-## 10. Keputusan user (jawab sebelum tugas terkait)
+## 10. Keputusan user (sudah dijawab 7 Des 2026: pakai saran)
 
-| # | Pertanyaan | Saran Claude | Memblokir |
+| # | Pertanyaan | Keputusan | Berlaku di |
 |---|---|---|---|
-| D1 | Sembunyikan persentase keyakinan model dari halaman? | Ya: aturan proyek melarang angka peluang yang belum lolos uji kejujuran, dan di Fase S4 keyakinan tinggi justru merugi | T3 |
-| D2 | Penurunan modal terdalam yang masih bisa diterima untuk P3? | 35% (R6 ditolak di −54%) | T7 |
+| D1 | Sembunyikan persentase keyakinan model dari halaman? | **Ya, disembunyikan**: aturan proyek melarang angka peluang yang belum lolos uji kejujuran, dan di Fase S4 keyakinan tinggi justru merugi | T3 |
+| D2 | Penurunan modal terdalam yang masih bisa diterima untuk P3? | **Maksimal 35%** (R6 ditolak di −54%) | T7 |
 
 ## 11. Cara kerja dan audit
 
@@ -274,3 +274,5 @@ bertentangan dengan kode, laporkan dulu; jangan menebak. Tunggu persetujuan saya
 ## 12. Log dan amandemen
 
 - 7 Des 2026: plan ditulis (belum ada kode yang berubah).
+- 7 Des 2026: user menyetujui D1 (persentase keyakinan disembunyikan) dan D2 (drawdown maksimal 35%). Tidak ada
+  aturan uji yang berubah; tidak ada tugas yang masih menunggu keputusan.
