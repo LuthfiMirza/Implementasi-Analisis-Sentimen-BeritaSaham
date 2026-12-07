@@ -43,7 +43,11 @@
   `com.luthfimirza.sentimena.scheduler` tiap menit. Plist itu tanpa `AbandonProcessGroup`, sehingga job latar yang
   dimulainya ikut mati dan kuncinya tertinggal. Pada 17:15 keduanya memulai `prediction:log-daily`, hanya satu
   menulis keluaran, dan jalan 18:15 terlewat. Menambah `AbandonProcessGroup` bisa membuat job berjalan dua kali;
-  mematikan salah satu penjadwal lebih aman. Belum diubah (menunggu persetujuan user).
+  mematikan salah satu penjadwal lebih aman.
+  **Diperbaiki 7 Des 21:22 WIB (disetujui user):** LaunchAgent dimatikan, plist disimpan sebagai
+  `com.luthfimirza.sentimena.scheduler.plist.disabled-20261207`; tinggal cron. Lima kunci job yang tertinggal
+  (`scheduler:catch-up`, `refresh-price-history`, `retrain-volatile`, `retrain-production`, `evaluasi:refresh`)
+  dihapus dengan `schedule:clear-cache` saat tidak ada job berjalan.
 - Sesudah P1f, latih ulang mingguan berikutnya kemungkinan **mempromosikan model arah DEWA baru** secara otomatis:
   belum ada skor lama, dan skor baru (macro-F1 0,367) di atas acak (0,264). Gerbang tidak diubah.
 - P1e hanya sampai Juni 2026 (jendela uji penuh terakhir).

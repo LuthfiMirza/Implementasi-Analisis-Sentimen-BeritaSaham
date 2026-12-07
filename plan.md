@@ -743,3 +743,6 @@ Selesai (Antigravity, dicek Claude). Rincian di bagian Log `docs/UI1_PLAN_tampil
 ### PRED1 T1–T7 diaudit (7 Des 2026)
 Dikerjakan Codex, diaudit Claude: `reports/pred1_audit.md`. Tebakan harian kini dicatat (`storage/app/prediction_log/`), evaluasi resmi setelah 60 hari bursa. Peringatan gejolak (P2) **gagal** gerbang di 2025 dan 2026, tidak dipasang. Akurasi saham non-resmi lulus tipis (6/8 fold, dua terbaru negatif). T3 (tampilan) belum di-commit karena dua temuan. T8 belum dijalankan.
 
+
+### Penjadwal ganda dimatikan (7 Des 2026, disetujui user)
+`schedule:run` selama ini dipanggil cron dan LaunchAgent `com.luthfimirza.sentimena.scheduler`; job latar yang dimulai launchd ikut mati dan kuncinya tertinggal. Agent dimatikan (plist disimpan berakhiran `.disabled-20261207`), tinggal cron. Kunci tertinggal dihapus dengan `php artisan schedule:clear-cache`.
