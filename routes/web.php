@@ -19,6 +19,7 @@ use App\Http\Controllers\NewsController;
 use App\Http\Controllers\PatternLabController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RencanaTradeController;
+use App\Http\Controllers\ScreenerController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SentimentValidationController;
 use App\Http\Controllers\StockController;
@@ -35,6 +36,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/universal-search', SearchController::class)->name('search.universal');
     Route::get('/stocks/search', [StockController::class, 'search'])->name('stocks.search');
     Route::get('/stocks/{code}', [StockController::class, 'show'])->name('stocks.show');
+    Route::get('/screener', [ScreenerController::class, 'index'])->name('screener.index');
     Route::get('/watchlist', [WatchlistController::class, 'index'])->name('watchlist.index');
     Route::post('/watchlist', [WatchlistController::class, 'store'])->name('watchlist.store');
     Route::delete('/watchlist/{stock}', [WatchlistController::class, 'destroy'])->name('watchlist.destroy');

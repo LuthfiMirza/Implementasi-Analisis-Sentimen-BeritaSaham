@@ -7,6 +7,7 @@
             ['Market Intelligence', 'market-intelligence.index', 'globe-alt', 'market-intelligence.*'],
         ],
         'Saham' => [
+            ['Screener', 'screener.index', 'funnel'],
             ['Watchlist', 'watchlist.index', 'bookmark'],
             ['Prediksi', 'analytics.index', 'chart-bar'],
         ],
