@@ -25,6 +25,7 @@ class Stock extends Model
         'pbv',
         'per',
         'roe',
+        'screener_sector',
         'roa',
         'der',
         'npm',

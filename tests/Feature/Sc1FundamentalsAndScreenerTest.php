@@ -174,6 +174,8 @@ echo "total=".count($rows);');
 
         $bbca = Stock::where('code', 'BBCA')->firstOrFail();
         $this->assertTrue((bool) $bbca->is_active);
+        $this->assertSame('Perbankan Lama', $bbca->sector);
+        $this->assertSame('Keuangan', $bbca->screener_sector);
         $this->assertNull($bbca->der);
         $this->assertEqualsWithDelta(12.0, (float) $bbca->per, 0.001);
         $this->assertEqualsWithDelta(3.0, (float) $bbca->pbv, 0.001);
@@ -187,6 +189,26 @@ echo "total=".count($rows);');
         $this->assertEqualsWithDelta(18375.0, (float) $adro->fundamentals_fx_rate, 0.01);
         $this->assertEqualsWithDelta(0.8, (float) $adro->pbv, 0.001);
         $this->assertStringContainsString('non_idr_currency:USD', (string) $adro->fundamentals_flags);
+    }
+
+    public function test_sc1_fundamentals_hides_eps_per_roe_when_they_contradict_each_other(): void
+    {
+        Stock::factory()->create(['code' => 'ENRG']);
+        $this->seedIdx('ENRG', '2026-12-08', 500);
+        // EPS -207 / BVPS 455 = -45,6% sedangkan ROE +13,2% -> tidak bisa dipercaya.
+        $script = $this->fakeFetcher([[
+            'code' => 'ENRG', 'financial_currency' => 'USD', 'fetched_at' => '2026-12-08',
+            'eps' => -207.7, 'book_value_per_share' => 455.9, 'roe' => 13.2, 'flags' => [],
+        ]]);
+
+        $this->artisan("stocks:sc1-fundamentals --python=php --script={$script} --cache={$this->tmp}/cache.jsonl --write")
+            ->assertSuccessful();
+
+        $s = Stock::where('code', 'ENRG')->firstOrFail();
+        $this->assertNull($s->eps);
+        $this->assertNull($s->per);
+        $this->assertNull($s->roe);
+        $this->assertStringContainsString('eps_roe_inconsistent', (string) $s->fundamentals_flags);
     }
 
     public function test_screener_requires_authentication(): void
@@ -203,7 +225,7 @@ echo "total=".count($rows);');
             'code' => 'VALA',
             'company_name' => 'Value Alpha Tbk.',
             'is_active' => false,
-            'sector' => 'Energi',
+            'screener_sector' => 'Energi',
             'per' => 6.0,
             'pbv' => 0.8,
             'roe' => 18.0,
@@ -220,7 +242,7 @@ echo "total=".count($rows);');
             'code' => 'HIPE',
             'company_name' => 'High Price Tbk.',
             'is_active' => true,
-            'sector' => 'Teknologi',
+            'screener_sector' => 'Teknologi',
             'per' => 45.0,
             'pbv' => 5.0,
             'roe' => 12.0,
@@ -235,7 +257,7 @@ echo "total=".count($rows);');
             'code' => 'LOSS',
             'company_name' => 'Merugi Tbk.',
             'is_active' => false,
-            'sector' => 'Energi',
+            'screener_sector' => 'Energi',
             'per' => null,
             'pbv' => 0.7,
             'roe' => -15.0,
@@ -247,9 +269,10 @@ echo "total=".count($rows);');
         ]);
 
         // Close 2.000 x 5.000.000.000 lembar = Market cap Rp10 Triliun (10.000 Miliar)
-        // Hari terbaru 2026-12-08 disimulasikan dari yahoo_live_sync (listed_shares = 0/null), fallback ambil 5.000.000.000 dari 2026-12-07
-        $this->seedIdx('VALA', '2026-12-06', 1950, 5_000_000_000, 20_000_000_000);
-        $this->seedIdx('VALA', '2026-12-07', 2000, 0, 20_000_000_000);
+        $this->seedIdx('VALA', '2026-12-07', 2000, 5_000_000_000, 20_000_000_000);
+        // Baris live Yahoo (sesi berjalan) tidak boleh dipakai sebagai harga IDX.
+        $this->seedIdx('VALA', '2026-12-08', 9999, 0, 1);
+        IdxDailySummary::query()->where('close', 9999)->update(['source' => 'yahoo_live_sync']);
         $this->seedIdx('HIPE', '2026-12-07', 1000, 2_000_000_000, 2_000_000_000);
         $this->seedIdx('LOSS', '2026-12-07', 500, 1_000_000_000, 1_000_000_000);
 

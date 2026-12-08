@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\Stocks\StockScreenerService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -22,6 +23,7 @@ class Sc1FundamentalsCommand extends Command
     public const SOURCE = 'yfinance_sc1';
 
     public const SC1_REQUIRED_COLUMNS = [
+        'screener_sector',
         'roa',
         'npm',
         'fundamentals_source',
@@ -117,7 +119,7 @@ class Sc1FundamentalsCommand extends Command
         $rows = $this->readJsonl($cache);
         $idxCloses = $this->latestIdxCloses();
 
-        $metrics = ['per', 'pbv', 'roe', 'roa', 'der', 'npm', 'eps', 'book_value_per_share', 'dividend_yield', 'sector', 'financial_report_date'];
+        $metrics = ['per', 'pbv', 'roe', 'roa', 'der', 'npm', 'eps', 'book_value_per_share', 'dividend_yield', 'screener_sector', 'financial_report_date'];
         $coverage = array_fill_keys($metrics, 0);
         $errorCount = 0;
         $nonIdrCount = 0;
@@ -173,16 +175,30 @@ class Sc1FundamentalsCommand extends Command
                 }
             }
 
+            // EPS/BVPS harus sejalan dengan ROE. Bila bertentangan (trailingEps Yahoo sering salah),
+            // tidak diketahui mana yang benar -> EPS, PER, dan ROE disembunyikan.
+            $roe = $this->numOrNull($r['roe'] ?? null);
+            if ($eps !== null && $bvps !== null && $bvps > 0 && $roe !== null) {
+                $implied = $eps / $bvps * 100;
+                if (max(abs($implied), abs($roe)) >= 3) {
+                    $ratio = $roe != 0.0 ? $implied / $roe : 0.0;
+                    if ($ratio < 0.4 || $ratio > 2.5) {
+                        $flags[] = 'eps_roe_inconsistent:'.round($implied, 1).'_vs_'.round($roe, 1);
+                        $eps = $per = $roe = null;
+                    }
+                }
+            }
+
             $flags = array_values(array_unique($flags));
             if ($flags !== []) {
                 $flaggedCount++;
             }
 
             $payload = [
-                'sector' => (! $hasError && ! empty($r['sector'])) ? (string) $r['sector'] : null,
+                'screener_sector' => (! $hasError && ! empty($r['sector'])) ? (string) $r['sector'] : null,
                 'per' => $hasError ? null : $per,
                 'pbv' => $hasError ? null : $pbv,
-                'roe' => $hasError ? null : $this->numOrNull($r['roe'] ?? null),
+                'roe' => $hasError ? null : $roe,
                 'roa' => $hasError ? null : $this->numOrNull($r['roa'] ?? null),
                 'der' => $hasError ? null : $this->numOrNull($r['der'] ?? null),
                 'npm' => $hasError ? null : $this->numOrNull($r['npm'] ?? null),
@@ -239,8 +255,8 @@ class Sc1FundamentalsCommand extends Command
         $now = now();
         $updated = 0;
         foreach ($prepared as $code => $payload) {
-            // Hanya perbarui kolom fundamental & sektor (TIDAK menyentuh is_active, company_name, listed_shares).
-            // Bila sector baru null, tetap set null sesuai aturan "jangan pertahankan angka lama sebagai pengganti".
+            // Hanya perbarui kolom fundamental & screener_sector (TIDAK menyentuh is_active, company_name, listed_shares).
+            // Kolom `sector` lama tidak disentuh: dipakai penilaian relevansi berita.
             $payload['updated_at'] = $now;
             $updated += DB::table('stocks')->where('code', $code)->update($payload);
         }
@@ -282,9 +298,9 @@ class Sc1FundamentalsCommand extends Command
             return [];
         }
 
-        $rows = DB::table('idx_daily_summaries as d')
+        $rows = StockScreenerService::officialEod('idx_daily_summaries as d', 'd.')
             ->joinSub(
-                DB::table('idx_daily_summaries')
+                StockScreenerService::officialEod()
                     ->selectRaw('stock_code, MAX(trade_date) as max_date')
                     ->groupBy('stock_code'),
                 'm',

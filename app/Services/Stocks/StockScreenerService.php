@@ -115,10 +115,10 @@ class StockScreenerService
         $cols = array_flip(Schema::getColumnListing('stocks'));
         $hasIdxTable = Schema::hasTable('idx_daily_summaries');
 
-        $sc1Cols = ['roa', 'npm', 'fundamentals_source', 'financial_report_date', 'financial_currency', 'fundamentals_flags'];
+        $sc1Cols = ['screener_sector', 'roa', 'npm', 'fundamentals_source', 'financial_report_date', 'financial_currency', 'fundamentals_flags'];
         $missingCols = array_values(array_filter($sc1Cols, fn (string $c) => ! isset($cols[$c])));
 
-        $latestIdxDate = $hasIdxTable ? DB::table('idx_daily_summaries')->max('trade_date') : null;
+        $latestIdxDate = $hasIdxTable ? self::officialEod()->max('trade_date') : null;
         $latestIdxDateStr = $latestIdxDate ? substr((string) $latestIdxDate, 0, 10) : null;
 
         $latestFundDate = isset($cols['fundamentals_updated_at'])
@@ -127,7 +127,7 @@ class StockScreenerService
         $latestFundDateStr = $latestFundDate ? substr((string) $latestFundDate, 0, 10) : null;
 
         $last20Dates = $hasIdxTable
-            ? DB::table('idx_daily_summaries')
+            ? self::officialEod()
                 ->selectRaw('DATE(trade_date) as d')
                 ->distinct()
                 ->orderByDesc('d')
@@ -197,13 +197,13 @@ class StockScreenerService
 
         $paginator = $baseQuery->paginate(max(10, min(100, $perPage)))->withQueryString();
 
-        $sectors = isset($cols['sector'])
+        $sectors = isset($cols['screener_sector'])
             ? DB::table('stocks')
-                ->whereNotNull('sector')
-                ->where('sector', '<>', '')
+                ->whereNotNull('screener_sector')
+                ->where('screener_sector', '<>', '')
                 ->distinct()
-                ->orderBy('sector')
-                ->pluck('sector')
+                ->orderBy('screener_sector')
+                ->pluck('screener_sector')
                 ->map(fn ($s) => (string) $s)
                 ->values()
                 ->all()
@@ -230,6 +230,14 @@ class StockScreenerService
         ];
     }
 
+    /** Hanya akhir hari resmi: baris live Yahoo (sesi berjalan) tidak boleh dilabeli harga IDX. */
+    public static function officialEod(string $table = 'idx_daily_summaries', string $prefix = ''): Builder
+    {
+        return DB::table($table)->where(fn (Builder $w) => $w
+            ->whereNull($prefix.'source')
+            ->orWhere($prefix.'source', '<>', 'yahoo_live_sync'));
+    }
+
     /**
      * @param  array<string, int>  $cols
      * @param  list<string>  $last20Dates
@@ -239,15 +247,9 @@ class StockScreenerService
         $q = DB::table('stocks as s');
 
         if ($hasIdxTable && $latestIdxDateStr !== null) {
-            // Baris IDX terbaru pada tanggal bursa terakhir (atau tanggal terakhir masing-masing saham).
-            $latestPerCode = DB::table('idx_daily_summaries as d')
-                ->joinSub(
-                    DB::table('idx_daily_summaries')
-                        ->selectRaw('stock_code, MAX(trade_date) as max_date')
-                        ->groupBy('stock_code'),
-                    'mx',
-                    fn ($j) => $j->on('d.stock_code', '=', 'mx.stock_code')->on('d.trade_date', '=', 'mx.max_date')
-                )
+            // Satu tanggal bursa terakhir (memakai index). Saham tanpa baris di tanggal itu tampil tanpa harga.
+            $latestPerCode = self::officialEod('idx_daily_summaries as d', 'd.')
+                ->where('d.trade_date', self::officialEod()->max('trade_date'))
                 ->select([
                     'd.stock_code',
                     'd.trade_date as idx_trade_date',
@@ -258,28 +260,11 @@ class StockScreenerService
                     'd.listed_shares as idx_listed_shares',
                 ]);
 
-            // Fallback saham beredar dari baris IDX terbaru yang memiliki listed_shares > 0
-            // (baris hari berjalan yahoo_live_sync biasanya memiliki listed_shares = NULL).
-            $latestSharesPerCode = DB::table('idx_daily_summaries as ds')
-                ->joinSub(
-                    DB::table('idx_daily_summaries')
-                        ->where('listed_shares', '>', 0)
-                        ->selectRaw('stock_code, MAX(trade_date) as max_shares_date')
-                        ->groupBy('stock_code'),
-                    'mxs',
-                    fn ($j) => $j->on('ds.stock_code', '=', 'mxs.stock_code')->on('ds.trade_date', '=', 'mxs.max_shares_date')
-                )
-                ->select([
-                    'ds.stock_code',
-                    'ds.listed_shares as fallback_idx_shares',
-                ]);
-
             $q->leftJoinSub($latestPerCode, 'idx', fn ($j) => $j->on('idx.stock_code', '=', 's.code'));
-            $q->leftJoinSub($latestSharesPerCode, 'idxs', fn ($j) => $j->on('idxs.stock_code', '=', 's.code'));
 
             if ($last20Dates !== []) {
-                $liqSub = DB::table('idx_daily_summaries')
-                    ->whereIn(DB::raw('DATE(trade_date)'), $last20Dates)
+                $liqSub = self::officialEod()
+                    ->where('trade_date', '>=', min($last20Dates))
                     ->groupBy('stock_code')
                     ->selectRaw('stock_code, AVG(value) as avg_value_20d');
                 $q->leftJoinSub($liqSub, 'liq', fn ($j) => $j->on('liq.stock_code', '=', 's.code'));
@@ -295,7 +280,7 @@ class StockScreenerService
             's.code',
             's.company_name',
             's.is_active',
-            isset($cols['sector']) ? 's.sector' : DB::raw('NULL as sector'),
+            isset($cols['screener_sector']) ? 's.screener_sector as sector' : DB::raw('NULL as sector'),
             isset($cols['per']) ? 's.per' : DB::raw('NULL as per'),
             isset($cols['pbv']) ? 's.pbv' : DB::raw('NULL as pbv'),
             isset($cols['roe']) ? 's.roe' : DB::raw('NULL as roe'),
@@ -340,10 +325,10 @@ class StockScreenerService
     {
         $hasStockShares = isset($cols['listed_shares']);
         if ($joinedIdx && $hasStockShares) {
-            return 'COALESCE(NULLIF(idx.idx_listed_shares, 0), NULLIF(idxs.fallback_idx_shares, 0), NULLIF(s.listed_shares, 0))';
+            return 'COALESCE(NULLIF(idx.idx_listed_shares, 0), NULLIF(s.listed_shares, 0))';
         }
         if ($joinedIdx) {
-            return 'COALESCE(NULLIF(idx.idx_listed_shares, 0), NULLIF(idxs.fallback_idx_shares, 0))';
+            return 'NULLIF(idx.idx_listed_shares, 0)';
         }
         if ($hasStockShares) {
             return 'NULLIF(s.listed_shares, 0)';
@@ -418,8 +403,8 @@ class StockScreenerService
         }
 
         if ($filters['sector'] !== '') {
-            if (Schema::hasColumn('stocks', 'sector')) {
-                $q->where('s.sector', $filters['sector']);
+            if (Schema::hasColumn('stocks', 'screener_sector')) {
+                $q->where('s.screener_sector', $filters['sector']);
             } else {
                 $q->whereRaw('1 = 0');
             }

@@ -13,6 +13,8 @@ return new class extends Migration
     public function up(): void
     {
         $toAdd = [
+            // Terpisah dari `sector` lama yang dipakai penilaian relevansi berita.
+            'screener_sector' => fn (Blueprint $table) => $table->string('screener_sector', 60)->nullable()->after('sector'),
             'roa' => fn (Blueprint $table) => $table->float('roa')->nullable()->after('roe'),
             'npm' => fn (Blueprint $table) => $table->float('npm')->nullable()->after('der'),
             'fundamentals_source' => fn (Blueprint $table) => $table->string('fundamentals_source', 40)->nullable()->after('fundamentals_updated_at'),
