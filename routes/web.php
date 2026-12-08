@@ -13,6 +13,7 @@ use App\Http\Controllers\BsjpTradeController;
 use App\Http\Controllers\ChartAnnotationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EvaluasiController;
+use App\Http\Controllers\FootprintController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\MarketAlertController;
 use App\Http\Controllers\MarketIntelligenceController;
@@ -42,6 +43,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/screener', [ScreenerController::class, 'index'])->name('screener.index');
     Route::get('/berita-efek', [NewsEffectController::class, 'index'])->name('berita-efek.index');
     Route::get('/radar-ara', [AraRadarController::class, 'index'])->name('radar-ara.index');
+    Route::get('/jejak-dana', [FootprintController::class, 'index'])->name('jejak-dana.index');
     Route::get('/rapor', [RaporController::class, 'index'])->name('rapor.index');
     Route::get('/watchlist', [WatchlistController::class, 'index'])->name('watchlist.index');
     Route::post('/watchlist', [WatchlistController::class, 'store'])->name('watchlist.store');

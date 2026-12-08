@@ -18,9 +18,9 @@ class AraRadarService
         'volume' => 'Volume ≥3× rata-rata 20 hari',
     ];
 
-    private const BOARDS = ['1', '2', '5'];
+    protected const BOARDS = ['1', '2', '5'];
 
-    private const MIN_VALUE = 1_000_000_000;
+    protected const MIN_VALUE = 1_000_000_000;
 
     private const FEE_PCT = 0.8;
 
@@ -108,7 +108,7 @@ class AraRadarService
         }
 
         $results = [];
-        foreach (self::CATEGORIES as $key => $label) {
+        foreach (static::CATEGORIES as $key => $label) {
             $results[$key] = ['label' => $label] + $this->summarize($days, $key);
         }
 
@@ -242,7 +242,7 @@ class AraRadarService
     /**
      * Sinyal pada hari ke-$i; null bila saham di luar semesta hari itu. Hanya memakai data ≤ D.
      */
-    private function signal(array $series, array $dates, int $i): ?array
+    protected function signal(array $series, array $dates, int $i): ?array
     {
         $b = $series[$dates[$i]] ?? null;
         if ($b === null || ! in_array($b['board'], self::BOARDS, true) || $b['previous'] <= 10
@@ -358,7 +358,7 @@ class AraRadarService
         }
 
         $out = [];
-        foreach ($q->select(['stock_code', 'trade_date', 'remarks', 'previous', 'open', 'high', 'low', 'close', 'volume', 'value'])->cursor() as $r) {
+        foreach ($q->select(['stock_code', 'trade_date', 'remarks', 'previous', 'open', 'high', 'low', 'close', 'volume', 'value', 'frequency', 'foreign_net'])->cursor() as $r) {
             $out[strtoupper(trim((string) $r->stock_code))][substr((string) $r->trade_date, 0, 10)] = [
                 'board' => substr((string) $r->remarks, 4, 1),
                 'previous' => (int) $r->previous,
@@ -368,6 +368,8 @@ class AraRadarService
                 'close' => (int) $r->close,
                 'volume' => (int) $r->volume,
                 'value' => (float) $r->value,
+                'frequency' => (int) $r->frequency,
+                'foreign_net' => (int) $r->foreign_net,
             ];
         }
         if ($to === null) {
