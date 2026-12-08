@@ -529,3 +529,12 @@ Schedule::command('radar:sc4-ara')
     ->timezone('Asia/Jakarta')
     ->withoutOverlapping()
     ->appendOutputTo(storage_path('logs/scheduler.log'));
+
+// JEJAK DANA BESAR (SC5, 2026-12-08): hitung ulang angka masa lalu di /jejak-dana seminggu sekali. Hanya membaca
+// DB, hasil ke storage/app/sc5/. Daftar harian dihitung saat halaman dibuka. Aturan: docs/research/SC5_PROTOCOL.md.
+Schedule::command('radar:sc5-jejak')
+    ->saturdays()
+    ->at('09:30')
+    ->timezone('Asia/Jakarta')
+    ->withoutOverlapping()
+    ->appendOutputTo(storage_path('logs/scheduler.log'));
