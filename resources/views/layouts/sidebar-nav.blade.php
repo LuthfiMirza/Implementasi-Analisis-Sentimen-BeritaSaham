@@ -9,6 +9,7 @@
         ],
         'Saham' => [
             ['Screener', 'screener.index', 'funnel'],
+            ['Skor Saham', 'skor-saham.index', 'trophy'],
             ['Radar ARA', 'radar-ara.index', 'signal'],
             ['Jejak Dana Besar', 'jejak-dana.index', 'banknotes'],
             ['Rapor Akurasi', 'rapor.index', 'shield-check'],
