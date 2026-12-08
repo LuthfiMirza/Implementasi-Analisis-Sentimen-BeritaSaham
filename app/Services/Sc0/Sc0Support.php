@@ -156,6 +156,76 @@ class Sc0Support
         return json_decode((string) file_get_contents($f), true) ?: [];
     }
 
+    /**
+     * Baca split per kode dari <cache>.splits.json (ditulis skrip python).
+     *
+     * @return array<string, list<array{date:string,ratio:float}>>
+     */
+    public static function readSplits(string $file): array
+    {
+        if (! is_file($file)) {
+            return [];
+        }
+        $raw = json_decode((string) file_get_contents($file), true);
+        if (! is_array($raw)) {
+            return [];
+        }
+        unset($raw['_errors']);
+        $out = [];
+        foreach ($raw as $code => $items) {
+            foreach ((array) $items as $it) {
+                if (isset($it['date'], $it['ratio']) && (float) $it['ratio'] > 0) {
+                    $out[strtoupper((string) $code)][] = ['date' => (string) $it['date'], 'ratio' => (float) $it['ratio']];
+                }
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * Faktor pembagi untuk menyesuaikan close mentah (IDX) pada $date ke basis "disesuaikan split":
+     * hasil kali ratio semua split yang tanggalnya SETELAH $date. close_adj = close_mentah / faktor.
+     * Split pada tanggal yang sama dengan $date tidak ikut (harga hari itu sudah memakai harga baru).
+     *
+     * @param  list<array{date:string,ratio:float}>  $splits
+     */
+    public static function splitFactor(array $splits, string $date): float
+    {
+        $f = 1.0;
+        foreach ($splits as $s) {
+            if ($s['date'] > $date) {
+                $f *= $s['ratio'];
+            }
+        }
+
+        return $f;
+    }
+
+    public static function quarantinePath(): string
+    {
+        return storage_path('app/sc0/quarantine.json');
+    }
+
+    /**
+     * Daftar karantina; null bila file belum ada (verify belum pernah dijalankan).
+     *
+     * @return array<string, mixed>|null kode => detail
+     */
+    public static function readQuarantine(?string $file = null): ?array
+    {
+        $file ??= self::quarantinePath();
+        if (! is_file($file)) {
+            return null;
+        }
+        $raw = json_decode((string) file_get_contents($file), true);
+        if (! is_array($raw) || ! isset($raw['codes']) || ! is_array($raw['codes'])) {
+            return null;
+        }
+
+        return array_change_key_case($raw['codes'], CASE_UPPER);
+    }
+
     /** @param list<int|float> $v */
     public static function median(array $v): float
     {

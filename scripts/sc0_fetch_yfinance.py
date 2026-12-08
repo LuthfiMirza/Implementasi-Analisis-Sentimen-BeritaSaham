@@ -9,7 +9,11 @@ Pakai:
 Keluaran:
     out.jsonl         satu baris per bar: {"code","date","open","high","low","close","volume"}
     out.jsonl.failed  JSON {"KODE": "alasan"} untuk kode yang tidak menghasilkan bar
-Close yang dipakai adalah close mentah (auto_adjust=False) agar bisa dibandingkan dengan IDX.
+    out.jsonl.splits.json  JSON {"KODE": [{"date":"YYYY-MM-DD","ratio":5.0}, ...]} dari yf.Ticker(...).splits
+Catatan: walau auto_adjust=False, close Yahoo untuk IDX sudah DISESUAIKAN SPLIT (sama dengan data
+lama yahoo_history_incremental di DB; konvensi DB tidak diubah). Close IDX mentah, jadi verify harus
+menyesuaikan close IDX dengan faktor split yang terjadi setelah tanggal bar (lihat file .splits.json).
+ratio Yahoo: 5.0 = pecah 1:5 (harga turun 5x pada tanggal tsb).
 """
 import argparse
 import json
@@ -35,6 +39,35 @@ def num(v):
     return None if math.isnan(f) or math.isinf(f) else f
 
 
+def fetch_splits(codes_with_bars):
+    """Ambil split per kode (satu panggilan per kode, paralel). Gagal -> kode dicatat di _errors."""
+    import yfinance as yf
+    from concurrent.futures import ThreadPoolExecutor
+
+    def one(code):
+        try:
+            sp = yf.Ticker(code + ".JK").splits
+            items = []
+            for idx, ratio in sp.items():
+                r = num(ratio)
+                if r is not None and r > 0:
+                    items.append({"date": idx.strftime("%Y-%m-%d"), "ratio": r})
+            return code, items, None
+        except Exception as exc:
+            return code, [], str(exc)[:200]
+
+    result, errors = {}, {}
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        for code, items, err in ex.map(one, codes_with_bars):
+            if err:
+                errors[code] = err
+            elif items:
+                result[code] = items
+    if errors:
+        result["_errors"] = errors
+    return result
+
+
 def main():
     args = parse_args()
     try:
@@ -48,6 +81,7 @@ def main():
 
     start = (date.today() - timedelta(days=int(args.years * 366) + 7)).isoformat()
     failed = {}
+    with_bars = []
     written = 0
 
     with open(args.out, "w") as out:
@@ -91,11 +125,17 @@ def main():
                 written += n
                 if n == 0:
                     failed[c] = "kosong"
+                else:
+                    with_bars.append(c)
             out.flush()
 
     with open(args.out + ".failed", "w") as fh:
         json.dump(failed, fh)
-    print(f"bar={written} gagal={len(failed)}")
+    splits = fetch_splits(with_bars)
+    with open(args.out + ".splits.json", "w") as fh:
+        json.dump(splits, fh)
+    n_err = len(splits.get("_errors", {}))
+    print(f"bar={written} gagal={len(failed)} kode_dengan_split={len(splits) - (1 if n_err else 0)} split_error={n_err}")
     return 0
 
 
