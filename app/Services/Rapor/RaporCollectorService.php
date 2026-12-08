@@ -3,6 +3,7 @@
 namespace App\Services\Rapor;
 
 use App\Models\RaporPickLog;
+use App\Services\Radar\AraRadarService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -15,6 +16,7 @@ use Illuminate\Support\Facades\Schema;
  * 2. storage/app/forward_patterns/log.jsonl (`forward_patterns`)
  * 3. tabel self_radar_signal_logs (`self_radar`)
  * 4. tabel bsjp_trade_logs (`bsjp`)
+ * 5. Radar ARA SC4 atas idx_daily_summaries, hanya hari data terbaru (`radar_ara`, `radar_dekat_ara`, `radar_volume`)
  *
  * Aturan verifikasi forward:
  * - Hari masuk (`entry_date`) adalah hari bursa pertama SETELAH `signal_date`.
@@ -33,6 +35,9 @@ class RaporCollectorService
     public const SOURCE_SELF_RADAR = 'self_radar';
 
     public const SOURCE_BSJP = 'bsjp';
+
+    /** Kategori radar SC4 => sumber rapor. */
+    public const RADAR_SOURCES = ['ara' => 'radar_ara', 'dekat_ara' => 'radar_dekat_ara', 'volume' => 'radar_volume'];
 
     /**
      * Metadata tampilan per sumber.
@@ -62,11 +67,26 @@ class RaporCollectorService
                 'origin' => 'tabel bsjp_trade_logs',
                 'verify_note' => 'Memakai created_at baris DB (bukan entry_at yang bisa diisi surut). Sebagian besar baris lama diimpor/diisi massal beberapa hari/minggu setelah signal_date sehingga otomatis ditandai "tidak terverifikasi" dan dipisahkan dari angka utama.',
             ],
+            'radar_ara' => [
+                'label' => 'Radar ARA: tutup di ARA',
+                'origin' => 'Radar ARA (idx_daily_summaries)',
+                'verify_note' => 'Dihitung dari data harian IDX terbaru saat rapor:collect berjalan; riwayat tidak diisi surut. Data IDX yang terlambat dimasukkan membuat baris ditandai tidak terverifikasi.',
+            ],
+            'radar_dekat_ara' => [
+                'label' => 'Radar ARA: dekat ARA',
+                'origin' => 'Radar ARA (idx_daily_summaries)',
+                'verify_note' => 'Dihitung dari data harian IDX terbaru saat rapor:collect berjalan; riwayat tidak diisi surut. Data IDX yang terlambat dimasukkan membuat baris ditandai tidak terverifikasi.',
+            ],
+            'radar_volume' => [
+                'label' => 'Radar ARA: lonjakan volume',
+                'origin' => 'Radar ARA (idx_daily_summaries)',
+                'verify_note' => 'Dihitung dari data harian IDX terbaru saat rapor:collect berjalan; riwayat tidak diisi surut. Data IDX yang terlambat dimasukkan membuat baris ditandai tidak terverifikasi.',
+            ],
         ];
     }
 
     /**
-     * Kumpulkan semua kandidat pick dari keempat sumber (tanpa menulis ke DB).
+     * Kumpulkan semua kandidat pick dari semua sumber (tanpa menulis ke DB).
      *
      * @param  array{
      *     forward_basket_path?: string,
@@ -91,7 +111,9 @@ class RaporCollectorService
         $radarRows = $this->readSelfRadar($tradingDates);
         $bsjpRows = $this->readBsjp($tradingDates);
 
-        $allRaw = array_merge($basketRows, $patternRows, $radarRows, $bsjpRows);
+        $araRows = $this->readAraRadar($tradingDates);
+
+        $allRaw = array_merge($basketRows, $patternRows, $radarRows, $bsjpRows, $araRows);
 
         // Urutkan deterministik berdasarkan recorded_at lalu source, signal_date, ticker.
         usort($allRaw, function (array $a, array $b): int {
@@ -182,6 +204,42 @@ class RaporCollectorService
         }
 
         return $written;
+    }
+
+    /**
+     * Radar ARA SC4 pada hari data resmi terbaru (waktu catat = saat dikumpulkan).
+     *
+     * @param  list<string>  $tradingDates
+     * @return list<array<string, mixed>>
+     */
+    private function readAraRadar(array $tradingDates): array
+    {
+        if ($tradingDates === []) {
+            return [];
+        }
+
+        $radar = app(AraRadarService::class)->radarFor();
+        $recordedWib = Carbon::now('Asia/Jakarta');
+        $picks = [];
+        foreach ($radar['items'] as $item) {
+            $ver = $this->classifyTimestamp($radar['date'], $recordedWib, $tradingDates, 'waktu rapor:collect');
+            foreach (array_intersect_key(self::RADAR_SOURCES, array_flip($item['categories'])) as $cat => $source) {
+                $picks[] = [
+                    'source' => $source,
+                    'ticker' => $item['code'],
+                    'signal_date' => $radar['date'],
+                    'recorded_at' => $recordedWib->format('Y-m-d H:i:s'),
+                    'rule_version' => "sc4_v1:{$cat}",
+                    'reference_price' => (float) $item['close'],
+                    'verification_status' => $ver['status'],
+                    'verification_reason' => $ver['reason'],
+                    'intended_entry_date' => $ver['intended_entry_date'],
+                    'source_record_key' => "{$source}:{$radar['date']}:{$item['code']}",
+                ];
+            }
+        }
+
+        return $picks;
     }
 
     /**
