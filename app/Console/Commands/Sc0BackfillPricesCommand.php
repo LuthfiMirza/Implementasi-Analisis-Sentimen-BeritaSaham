@@ -93,6 +93,10 @@ class Sc0BackfillPricesCommand extends Command
                 $noStock[] = $code;
             }
             foreach ($rows as $date => $r) {
+                // Bar hari ini (WIB) belum final selama sesi berjalan.
+                if ($date >= now('Asia/Jakarta')->toDateString()) {
+                    continue;
+                }
                 if (isset($existing[$code][$date])) {
                     $skipped++;
 

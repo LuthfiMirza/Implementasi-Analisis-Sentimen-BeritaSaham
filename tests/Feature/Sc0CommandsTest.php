@@ -84,6 +84,7 @@ echo "ok";');
         $this->idx('NEWA', '2026-12-07', 100, 'New A Tbk.', 5000);
 
         $this->artisan('stocks:sc0-sync-master --write')->assertSuccessful();
+        $this->assertDatabaseHas('stocks', ['code' => 'NEWA', 'is_active' => false]);
 
         $this->assertSame(2, Stock::count());
         $this->assertSame('Lama', Stock::where('code', 'BBCA')->value('company_name'));
@@ -124,6 +125,18 @@ echo "ok";');
         $this->assertSame('1d', $row->interval_type);
         // Baris lama tidak berubah.
         $this->assertEquals(99, DB::table('stock_prices')->where('source', 'yahoo_history_incremental')->value('close'));
+    }
+
+    public function test_backfill_write_skips_unfinished_bar_of_today(): void
+    {
+        Stock::factory()->create(['code' => 'AAAA']);
+        $this->idx('AAAA', '2026-12-07', 100);
+        $today = now('Asia/Jakarta')->toDateString();
+        $script = $this->fakeFetcher([['code' => 'AAAA', 'date' => $today, 'close' => 100, 'volume' => 1]]);
+
+        $this->artisan("prices:sc0-backfill --python=php --script=$script --cache={$this->tmp}/c.jsonl --quarantine-file={$this->emptyQuarantine()} --write")
+            ->assertSuccessful();
+        $this->assertDatabaseCount('stock_prices', 0);
     }
 
     public function test_backfill_write_skips_codes_not_in_stocks(): void

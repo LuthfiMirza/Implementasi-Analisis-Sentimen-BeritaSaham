@@ -63,7 +63,8 @@ class Sc0SyncMasterCommand extends Command
                 'company_name' => $r['name'] ?: $r['code'],
                 'exchange' => 'IDX',
                 'yahoo_symbol' => $r['code'].'.JK',
-                'is_active' => true,
+                // Nonaktif: jadwal berita/harga/radar hanya memproses saham is_active.
+                'is_active' => false,
                 'listed_shares' => $r['listed_shares'],
                 'created_at' => $now,
                 'updated_at' => $now,
