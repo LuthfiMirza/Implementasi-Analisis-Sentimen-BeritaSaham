@@ -11,7 +11,7 @@ class SidebarNavigationTest extends TestCase
     public function test_both_sidebars_preserve_grouped_links_and_role_visibility(): void
     {
         $groups = [
-            'Pasar' => ['dashboard', 'news.index', 'market-alerts.index', 'market-intelligence.index'],
+            'Pasar' => ['dashboard', 'news.index', 'berita-efek.index', 'market-alerts.index', 'market-intelligence.index'],
             'Saham' => ['screener.index', 'rapor.index', 'watchlist.index', 'analytics.index'],
             'Trading' => ['rencana-trade.index', 'trades.index', 'trades.live', 'trades.radar', 'trades.radar-log', 'trades.bsjp-tracker'],
             'Riset' => ['pola.index', 'backtest.index', 'evaluasi.index', 'evaluasi.sentimen'],

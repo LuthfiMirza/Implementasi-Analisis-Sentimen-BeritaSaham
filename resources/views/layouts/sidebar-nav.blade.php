@@ -3,6 +3,7 @@
         'Pasar' => [
             ['Dashboard', 'dashboard', 'home'],
             ['Berita', 'news.index', 'newspaper'],
+            ['Efek Berita', 'berita-efek.index', 'presentation-chart-line'],
             ['Market Alerts', 'market-alerts.index', 'bell', 'market-alerts.*'],
             ['Market Intelligence', 'market-intelligence.index', 'globe-alt', 'market-intelligence.*'],
         ],

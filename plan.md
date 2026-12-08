@@ -780,3 +780,7 @@ Sejak ±7 Des seluruh idx.co.id (termasuk beranda) membalas 403 `cf-mitigated: c
 - 162 pick tercatat (104 forward, 58 BSJP tidak terverifikasi), rantai hash valid. Jadwal: collect 08:45 & 19:00, evaluate 19:15.
 - Awal (5 hari, net 0,8%): self_radar -6,41% (vs acak -0,43 pp, n=69); BSJP forward n=6; pola A/B menunggu. Radar tidak lebih baik dari acak.
 - Batasan: aturan ukur seragam (bukan aturan keluar asli); hapus baris paling akhir tidak terdeteksi rantai hash.
+
+## SC3 — Efek berita /berita-efek (2026-12-08)
+- Event study 3.632 kejadian: 0 efek pasca-berita terbukti; hasil sesudah berita positif tidak lebih baik dari tanggal acak. Harga cenderung sudah naik 3 hari sebelum berita positif (+1,44%, belum diuji dengan placebo).
+- Bug bootstrap (selang lebar 0) diperbaiki sebelum dilaporkan. Jadwal mingguan belum dipasang.

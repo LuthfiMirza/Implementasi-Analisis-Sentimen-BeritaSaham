@@ -16,6 +16,7 @@ use App\Http\Controllers\HealthController;
 use App\Http\Controllers\MarketAlertController;
 use App\Http\Controllers\MarketIntelligenceController;
 use App\Http\Controllers\NewsController;
+use App\Http\Controllers\NewsEffectController;
 use App\Http\Controllers\PatternLabController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RaporController;
@@ -38,6 +39,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/stocks/search', [StockController::class, 'search'])->name('stocks.search');
     Route::get('/stocks/{code}', [StockController::class, 'show'])->name('stocks.show');
     Route::get('/screener', [ScreenerController::class, 'index'])->name('screener.index');
+    Route::get('/berita-efek', [NewsEffectController::class, 'index'])->name('berita-efek.index');
     Route::get('/rapor', [RaporController::class, 'index'])->name('rapor.index');
     Route::get('/watchlist', [WatchlistController::class, 'index'])->name('watchlist.index');
     Route::post('/watchlist', [WatchlistController::class, 'store'])->name('watchlist.store');
