@@ -511,3 +511,12 @@ Schedule::command('rapor:evaluate --write')
     ->timezone('Asia/Jakarta')
     ->withoutOverlapping()
     ->appendOutputTo(storage_path('logs/scheduler.log'));
+
+// EFEK BERITA (SC3, 2026-12-08): hitung ulang /berita-efek seminggu sekali. Hanya membaca DB,
+// hasil ke storage/app/sc3/. Aturan studi: docs/research/SC3_PROTOCOL.md.
+Schedule::command('news:sc3-effect')
+    ->saturdays()
+    ->at('09:00')
+    ->timezone('Asia/Jakarta')
+    ->withoutOverlapping()
+    ->appendOutputTo(storage_path('logs/scheduler.log'));
