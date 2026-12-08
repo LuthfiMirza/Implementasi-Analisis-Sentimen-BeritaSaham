@@ -8,6 +8,7 @@ use App\Models\RaporPickEvaluation;
 use App\Models\RaporPickLog;
 use App\Models\SelfRadarSignalLog;
 use App\Models\Stock;
+use App\Services\Rapor\RaporEvaluatorService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -361,6 +362,28 @@ class Sc2RaporTest extends TestCase
 
         $susp3 = RaporPickEvaluation::where('pick_id', $pSusp->id)->where('horizon_days', 3)->firstOrFail();
         $this->assertSame(RaporPickEvaluation::STATUS_MISSING_DATA, $susp3->status);
+    }
+
+    public function test_evaluate_fills_missing_idx_open_from_yahoo_ratio_when_stock_traded(): void
+    {
+        $stock = Stock::factory()->create(['code' => 'NOPO']);
+        $this->seedIdx('NOPO', '2026-12-02', 100, 0, 110);
+        // Yahoo sudah disesuaikan split 1:2; yang dipakai hanya rasionya (50/55).
+        DB::table('stock_prices')->insert([
+            'stock_id' => $stock->id, 'price_date' => '2026-12-02 00:00:00', 'open' => 50, 'high' => 55,
+            'low' => 50, 'close' => 55, 'volume' => 1, 'source' => 'yahoo_history_incremental', 'interval_type' => '1d',
+        ]);
+
+        $ev = app(RaporEvaluatorService::class)->evaluatePicks(
+            [['source' => 'self_radar', 'ticker' => 'NOPO', 'signal_date' => '2026-12-01', 'source_record_key' => 'x']],
+            [1],
+            []
+        )['evaluations'][0];
+
+        $this->assertSame(RaporPickEvaluation::STATUS_COMPLETED, $ev['status']);
+        $this->assertEqualsWithDelta(100.0, $ev['entry_open'], 0.001);
+        $this->assertEqualsWithDelta(9.2, $ev['net_return_pct'], 0.001);
+        $this->assertStringContainsString('Yahoo', $ev['notes']);
     }
 
     public function test_rapor_page_hides_win_rate_when_sample_under_30_excludes_unverified_and_handles_unmigrated_tables(): void

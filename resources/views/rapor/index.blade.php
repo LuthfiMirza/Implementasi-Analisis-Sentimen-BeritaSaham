@@ -68,7 +68,8 @@
                 </button>
             </div>
             <div x-show="openHelp" x-cloak class="mt-3 pt-3 border-t border-ui-border/70 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs text-slate-400">
-                <div><strong class="text-slate-200">Harga Masuk & Keluar:</strong> Masuk pada harga pembukaan (<em>open</em>) hari bursa pertama setelah tanggal sinyal, dan keluar pada penutupan (<em>close</em>) hari bursa ke-1, ke-3, ke-5, atau ke-10. Bila <em>open</em> = 0, dicatat "tidak terisi".</div>
+                <div><strong class="text-slate-200">Harga Masuk & Keluar:</strong> Masuk pada harga pembukaan (<em>open</em>) hari bursa pertama setelah tanggal sinyal, dan keluar pada penutupan (<em>close</em>) hari bursa ke-1, ke-3, ke-5, atau ke-10. Bila IDX menulis <em>open</em> kosong padahal ada transaksi, dipakai rasio harga buka Yahoo; tanpa transaksi dicatat "tidak terisi".</div>
+                <div><strong class="text-slate-200">Aturan Seragam:</strong> Semua sumber diukur dengan cara yang sama (beli di pembukaan besoknya, jual setelah sekian hari). Ini bukan hasil aturan jual-beli asli tiap strategi: BSJP misalnya aslinya beli sore dan jual besok pagi. Pick saham yang sama pada hari berdekatan saling tumpang tindih, jadi rentang keyakinan sebenarnya lebih lebar.</div>
                 <div><strong class="text-slate-200">Biaya & Stock Split:</strong> Setiap hasil sudah dipotong biaya transaksi pulang-pergi <strong>0,8%</strong>. Return dihitung berantai (<em>close / previous</em> resmi IDX) agar pemecahan saham (<em>split</em>) tidak merusak angka.</div>
                 <div><strong class="text-slate-200">Batas Sampel & Pembanding:</strong> Bila sampel selesai di bawah <strong>30 kejadian</strong>, tingkat menang disembunyikan dan ditulis "sampel belum cukup" agar angka kebetulan tidak tampak meyakinkan. Hasil selalu diadu dengan rata-rata saham likuid acak di hari yang sama.</div>
             </div>

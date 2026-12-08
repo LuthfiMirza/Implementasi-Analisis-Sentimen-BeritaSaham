@@ -225,7 +225,12 @@ class RaporCollectorService
         }
 
         if ($nextTradingDate !== null) {
-            $cutoff = Carbon::parse($nextTradingDate.' 09:00:00', 'Asia/Jakarta');
+            // Diambil yang lebih awal: bila satu hari bursa belum diimpor, batas tidak ikut longgar.
+            $weekday = Carbon::parse($signalDate, 'Asia/Jakarta')->addDay();
+            while ($weekday->isWeekend()) {
+                $weekday->addDay();
+            }
+            $cutoff = Carbon::parse(min($nextTradingDate, $weekday->toDateString()).' 09:00:00', 'Asia/Jakarta');
             if ($recordedWib->lt($cutoff)) {
                 return [
                     'status' => RaporPickLog::STATUS_FORWARD,

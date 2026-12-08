@@ -512,7 +512,10 @@ class RaporEvaluatorService
             'exit_close' => round($exitClose, 4),
             'gross_return_pct' => round($grossPct, 4),
             'net_return_pct' => round($netPct, 4),
-            'notes' => $splitNotes !== [] ? implode('; ', $splitNotes) : null,
+            'notes' => implode('; ', array_merge(
+                empty($entryBar['open_filled']) ? [] : ['open IDX kosong, memakai rasio open/close Yahoo'],
+                $splitNotes
+            )) ?: null,
             'chain_steps' => $steps,
         ];
     }
@@ -703,7 +706,41 @@ class RaporEvaluatorService
             ];
         }
 
+        $this->fillMissingOpens($out, $minDate);
+
         return $out;
+    }
+
+    /**
+     * IDX menulis open = 0 bila tidak ada transaksi pre-opening, walau saham diperdagangkan.
+     * Open diisi dari rasio open/close Yahoo (tahan split); tanpa data Yahoo tetap 0 (tidak terisi).
+     *
+     * @param  array<string, array<string, array<string, mixed>>>  $bars
+     */
+    private function fillMissingOpens(array &$bars, string $minDate): void
+    {
+        if (! Schema::hasTable('stock_prices') || ! Schema::hasTable('stocks')) {
+            return;
+        }
+
+        $rows = DB::table('stock_prices as p')
+            ->join('stocks as s', 's.id', '=', 'p.stock_id')
+            ->where('p.price_date', '>=', $minDate)
+            ->where('p.open', '>', 0)
+            ->where('p.close', '>', 0)
+            ->where(fn ($q) => $q->whereNull('p.source')->orWhereNotIn('p.source', ['seed', 'command']))
+            ->get(['s.code', 'p.price_date', 'p.open', 'p.close']);
+
+        foreach ($rows as $r) {
+            $code = strtoupper((string) $r->code);
+            $date = substr((string) $r->price_date, 0, 10);
+            $bar = $bars[$code][$date] ?? null;
+            if ($bar === null || $bar['open'] > 0 || $bar['volume'] <= 0 || $bar['close'] <= 0) {
+                continue;
+            }
+            $bars[$code][$date]['open'] = $bar['close'] * ((float) $r->open / (float) $r->close);
+            $bars[$code][$date]['open_filled'] = true;
+        }
     }
 
     /**
@@ -730,7 +767,7 @@ class RaporEvaluatorService
             if (! $fh) {
                 continue;
             }
-            $header = fgetcsv($fh);
+            $header = fgetcsv($fh, escape: '\\');
             if (! is_array($header)) {
                 fclose($fh);
 
@@ -746,7 +783,7 @@ class RaporEvaluatorService
                 continue;
             }
 
-            while (($row = fgetcsv($fh)) !== false) {
+            while (($row = fgetcsv($fh, escape: '\\')) !== false) {
                 $d = substr(trim((string) ($row[$colMap['date']] ?? '')), 0, 10);
                 $o = $row[$colMap['open']] ?? null;
                 $c = $row[$colMap['close']] ?? null;
