@@ -23,6 +23,11 @@
     </a>
   </div>
 
+  <x-ui.page-explainer :sources="['yahoo_daily', 'manual']">
+      <p>Catatan sinyal Signal Radar (eksperimen SELF_RADAR_V1): apakah dibeli, dilewati, dan bagaimana hasilnya.</p>
+      <p>Di rapor, sinyal ini rata-rata kalah dari saham acak setelah biaya. Jangan dibaca sebagai daftar saham bagus.</p>
+  </x-ui.page-explainer>
+
   {{-- ── FLASH STATUS ── --}}
   @if(session('status'))
     <div class="glass-card border border-emerald-500/40 bg-emerald-500/[0.06] rounded-2xl px-4 py-3 text-sm text-emerald-300 flex items-center gap-2">
@@ -118,19 +123,18 @@
     <div class="glass-card rounded-2xl border border-emerald-500/30 bg-emerald-500/[0.02] p-4 space-y-3">
       <div class="flex items-center justify-between">
         <h2 class="text-sm font-bold text-slate-100 flex items-center gap-2">
-          <span>🏆</span> Top 5 Emiten Pencetak Cuan Terbesar (SELF_RADAR_V1)
+          <x-heroicon-o-trophy class="w-4 h-4 text-amber-400" /> Top 5 Emiten Pencetak Cuan Terbesar (SELF_RADAR_V1)
         </h2>
         <span class="text-[11px] text-slate-400">Modal Sizing Rp 10 Jt / Trade</span>
       </div>
       <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
         @foreach($topPerformers as $idx => $tp)
           @php
-            $medals = ['🥇', '🥈', '🥉', '⭐', '⭐'];
-            $medal = $medals[$idx] ?? '⭐';
+            $medal = '#'.($idx + 1);
           @endphp
           <div class="rounded-xl p-3 bg-slate-900/70 border border-slate-800 text-center">
             <div class="flex items-center justify-center gap-1 mb-1">
-              <span>{{ $medal }}</span>
+              <span class="text-[11px] text-slate-500">{{ $medal }}</span>
               <span class="font-bold text-slate-100 text-sm">#{{ $tp['ticker'] }}</span>
             </div>
             <p class="text-xs font-mono font-bold text-emerald-400">
@@ -161,17 +165,17 @@
         <button type="button" @click="activeFilter = 'win'"
                 :class="activeFilter === 'win' ? 'bg-emerald-600 text-white shadow' : 'text-emerald-400 hover:text-emerald-300'"
                 class="px-3 py-1 text-xs font-semibold rounded-lg transition flex items-center gap-1">
-          <span>🟢</span> Cuan Saja ({{ $stats['win'] }})
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Cuan Saja ({{ $stats['win'] }})
         </button>
         <button type="button" @click="activeFilter = 'loss'"
                 :class="activeFilter === 'loss' ? 'bg-rose-600 text-white shadow' : 'text-rose-400 hover:text-rose-300'"
                 class="px-3 py-1 text-xs font-semibold rounded-lg transition flex items-center gap-1">
-          <span>🔴</span> Loss Saja ({{ $stats['loss'] }})
+          <span class="w-2 h-2 rounded-full bg-rose-400"></span> Loss Saja ({{ $stats['loss'] }})
         </button>
         <button type="button" @click="activeFilter = 'open'"
                 :class="activeFilter === 'open' ? 'bg-sky-600 text-white shadow' : 'text-sky-400 hover:text-sky-300'"
                 class="px-3 py-1 text-xs font-semibold rounded-lg transition flex items-center gap-1">
-          <span>🔵</span> Open Saja ({{ $stats['open'] }})
+          <span class="w-2 h-2 rounded-full bg-sky-400"></span> Open Saja ({{ $stats['open'] }})
         </button>
       </div>
     </div>
@@ -234,11 +238,11 @@
                 @elseif($isFilled && !$isExited) bg-sky-500/20 text-sky-300 border border-sky-500/40
                 @else bg-emerald-500/20 text-emerald-300 border border-emerald-500/40
                 @endif">
-                @if($isWin) 🟢 WIN
-                @elseif($isLoss) 🔴 LOSS
-                @elseif($isSkipped) ⏭️ SKIP
-                @elseif($isFilled && !$isExited) 🔵 OPEN
-                @else ⏳ BELUM DIISI
+                @if($isWin) WIN
+                @elseif($isLoss) LOSS
+                @elseif($isSkipped) SKIP
+                @elseif($isFilled && !$isExited) OPEN
+                @else BELUM DIISI
                 @endif
               </span>
             </div>
@@ -249,7 +253,7 @@
             @endphp
             @if($isSuspensionRisk)
               <div class="mb-3 px-2.5 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-[11px] text-rose-300 font-semibold flex items-center gap-1.5 shadow-sm shadow-rose-950/40">
-                <span class="text-sm shrink-0">⚠️</span>
+                <x-heroicon-o-exclamation-triangle class="w-4 h-4 shrink-0" />
                 <div>
                   <span class="block text-rose-200 uppercase tracking-wider text-[10px] font-bold">HIGH VOLATILITY / RISIKO SUSPENSI</span>
                   <span class="text-[10px] text-rose-300 font-normal">Wajib <strong>Same-Day Exit</strong> (Jual sebelum 15:50 WIB, dilarang inapkan).</span>
@@ -331,7 +335,7 @@
               <div class="rounded-xl border p-2.5 mb-3 text-[11px] space-y-1.5 {{ $isSuspensionRisk ? 'bg-rose-500/10 border-rose-500/30 text-rose-200' : 'bg-sky-500/10 border-sky-500/30 text-sky-200' }}">
                 <div class="flex items-center justify-between font-bold">
                   <span class="flex items-center gap-1">
-                    <span>🎯</span> Panduan Rencana Exit:
+                    <x-heroicon-o-flag class="w-3.5 h-3.5" /> Panduan Rencana Exit:
                   </span>
                   @if($isSuspensionRisk)
                     <span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/30 text-rose-200 uppercase font-mono">Wajib Hari Ini</span>
@@ -343,7 +347,7 @@
                 <div class="space-y-1 text-[10px] text-slate-300">
                   @if($isSuspensionRisk)
                     <p class="text-rose-300 font-medium">
-                      ⚠️ <strong>Lonjakan ekstrem terdeteksi.</strong> Wajib Take Profit sebelum penutupan sesi 2 (15:40–15:50 WIB) untuk hindari gembok suspensi BEI.
+                      <strong>Lonjakan ekstrem terdeteksi.</strong> Wajib Take Profit sebelum penutupan sesi 2 (15:40–15:50 WIB) untuk hindari gembok suspensi BEI.
                     </p>
                   @else
                     <div class="flex justify-between">
@@ -404,7 +408,7 @@
                       </div>
                       <div class="flex gap-2">
                         <button type="submit" class="flex-1 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-bold transition">
-                          ✅ Simpan Fill
+                          Simpan Fill
                         </button>
                         <button type="button" @click="showFill = false" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-300 text-xs transition">
                           Batal
@@ -447,7 +451,7 @@
                              class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-sky-500">
                       <div class="flex gap-2">
                         <button type="submit" class="flex-1 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-white text-xs font-bold transition">
-                          💾 Simpan Exit
+                          Simpan Exit
                         </button>
                         <button type="button" @click="showExit = false" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-300 text-xs transition">
                           Batal

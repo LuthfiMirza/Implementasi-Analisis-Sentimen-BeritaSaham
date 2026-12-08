@@ -16,6 +16,11 @@
         <p class="text-sm text-slate-400 mt-1">Hitung jumlah lot dari rugi yang sanggup ditanggung, titik impas, dan riwayat rencana yang sama.</p>
     </div>
 
+    <x-ui.page-explainer :sources="['yahoo_daily', 'manual']">
+        <p>Isi harga beli, batas rugi, dan modal; halaman menghitung jumlah lot supaya rugi terburuk tetap sesuai yang kamu tetapkan, plus titik impas setelah <x-ui.term k="biaya">biaya</x-ui.term>.</p>
+        <p>Rencana disimpan dan hasilnya dicek otomatis dari harga harian.</p>
+    </x-ui.page-explainer>
+
     <div class="glass-card border border-amber-500/30 bg-amber-500/[0.04] rounded-2xl p-4">
         <p class="text-sm text-amber-300 flex items-start gap-2">
             <x-heroicon-o-exclamation-triangle class="w-4 h-4 shrink-0 mt-0.5" />

@@ -28,10 +28,11 @@
                 <x-heroicon-o-information-circle class="w-5 h-5 text-sky-400 shrink-0 mt-0.5" />
                 <div class="space-y-1">
                     <p class="font-semibold text-slate-100">Apa artinya halaman ini?</p>
-                    <p><strong>ARA</strong> adalah kenaikan maksimal satu hari yang diizinkan bursa: 35% (harga Rp11–200), 25% (di atas Rp200 sampai Rp5.000), 20% (di atas Rp5.000).</p>
+                    <p><strong><x-ui.term k="ara">ARA</x-ui.term></strong> adalah kenaikan maksimal satu hari yang diizinkan bursa: 35% (harga Rp11–200), 25% (di atas Rp200 sampai Rp5.000), 20% (di atas Rp5.000).</p>
                     <p>Daftar di bawah hanya <strong>catatan apa yang sudah terjadi</strong>, bukan saran beli.</p>
                     <p>Saham yang baru ARA memang lebih sering ARA lagi daripada saham rata-rata, tetapi <strong>itu tidak sama dengan untung</strong>: lihat kolom hasil bila dibeli besok paginya.</p>
                     <p>Hanya saham papan reguler dengan transaksi minimal Rp1 miliar. Papan akselerasi dan pemantauan khusus tidak dimasukkan (pembagian papan disimpulkan dari data harian IDX).</p>
+                    <x-ui.data-source :types="['idx_eod', 'research']" class="pt-1" />
                 </div>
             </div>
         </x-ui.card>
@@ -50,7 +51,7 @@
                                 <th class="py-1">Kategori</th>
                                 <th class="text-right">Kejadian</th>
                                 <th class="text-right">Besok tutup ARA</th>
-                                <th class="text-right">Semua saham</th>
+                                <th class="text-right"><x-ui.term k="tingkat_dasar">Semua saham</x-ui.term></th>
                                 <th class="text-right">Beli buka besok, jual sore</th>
                                 <th class="text-right">Jual hari ke-5</th>
                                 <th class="pl-3">Layak ditradingkan?</th>

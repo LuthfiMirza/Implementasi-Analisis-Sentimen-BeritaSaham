@@ -26,6 +26,11 @@
       'pantul-jatuh-tajam' => 'text-cyan-300', 'retest-setelah-tembus' => 'text-sky-300', 'jebol-support' => 'text-rose-300', 'lainnya' => 'text-slate-500'];
     $fmtPct = fn ($x) => ($x >= 0 ? '+' : '−').number_format(abs($x), 1, ',', '.').'%';
   @endphp
+  <x-ui.page-explainer :sources="['yahoo_daily', 'manual']">
+      <p>Tempat membuka grafik saham mana pun, memberi tanda beli/jual sendiri, dan melihat bentuk pola yang dikenali otomatis.</p>
+      <p>Uji sebelumnya: label pola otomatis tidak lebih baik daripada beli acak. Anggap sebagai keterangan, bukan sinyal.</p>
+  </x-ui.page-explainer>
+
   <div class="glass-card rounded-2xl p-4 border border-slate-800">
     <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
       <h2 class="text-sm font-bold text-slate-200 flex items-center gap-2"><x-heroicon-o-signal class="w-4 h-4 text-cyan-300" /> Radar hari ini</h2>

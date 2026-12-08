@@ -9,6 +9,11 @@
             <a href="{{ route('backtest.all') }}" class="text-xs text-sky-400 hover:underline">Lihat semua saham →</a>
         </div>
 
+        <x-ui.page-explainer :sources="['yahoo_daily', 'research']">
+            <p>Membandingkan prediksi arah model dulu dengan harga yang benar-benar terjadi beberapa hari kemudian.</p>
+            <p>Akurasi arah tidak sama dengan untung: tebakan yang sering benar tetap bisa rugi setelah biaya bila salahnya besar.</p>
+        </x-ui.page-explainer>
+
         <form method="GET" class="glass-card border border-slate-800 rounded-2xl p-4 grid grid-cols-1 md:grid-cols-6 gap-4 text-sm">
             <div>
                 <label class="text-xs text-slate-400">Saham</label>

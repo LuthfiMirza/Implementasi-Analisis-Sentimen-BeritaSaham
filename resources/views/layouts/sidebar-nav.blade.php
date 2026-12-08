@@ -30,6 +30,9 @@
             ['Evaluasi Model', 'evaluasi.index', 'scale', ['evaluasi.index', 'evaluasi.show']],
             ['Audit Sentimen', 'evaluasi.sentimen', 'magnifying-glass-circle'],
         ],
+        'Bantuan' => [
+            ['Glosarium', 'glosarium.index', 'academic-cap'],
+        ],
     ];
     if (auth()->user()?->isAdmin()) {
         $groups['Admin'] = [

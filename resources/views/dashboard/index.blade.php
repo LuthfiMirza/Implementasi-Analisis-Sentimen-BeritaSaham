@@ -38,6 +38,11 @@
             </div>
         @endif
 
+        <x-ui.page-explainer :sources="['yahoo_delayed', 'yahoo_daily', 'news']">
+            <p>Ringkasan satu saham: kondisi pasar dari IHSG, harga terakhir, grafik harga, dan suasana berita.</p>
+            <p>Harga selama jam bursa diambil dari Yahoo dan tertunda sekitar 15 menit. Status pasar dan label berita adalah gambaran, <strong>bukan saran beli atau jual</strong>.</p>
+        </x-ui.page-explainer>
+
         {{-- Status pasar: dihitung otomatis dari penutupan IHSG (MarketStatusService), bukan teks tetap --}}
         @php
             $ms = $marketStatus ?? ['available' => false, 'severity' => 'amber', 'status' => 'DATA BELUM ADA', 'headline' => '', 'description' => ''];
@@ -102,7 +107,7 @@
                         <x-ui.badge variant="info">NEW: TINS Bottom-to-Top</x-ui.badge>
                     </div>
                     <p class="text-xs text-slate-400 mt-0.5">
-                        Pantau radar sinyal live: strategi TINS Bottom-to-Top Swing, GABUNGAN Mean-Reversion, dan MOMENTUM secara real-time.
+                        Pantau radar sinyal live: strategi TINS Bottom-to-Top Swing, GABUNGAN Mean-Reversion, dan MOMENTUM dengan harga tertunda ±15 menit.
                     </p>
                 </div>
             </div>

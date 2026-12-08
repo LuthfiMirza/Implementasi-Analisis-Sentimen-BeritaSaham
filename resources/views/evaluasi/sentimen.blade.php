@@ -13,6 +13,11 @@
             </div>
         </div>
 
+        <x-ui.page-explainer :sources="['news']">
+            <p>Memeriksa seberapa sering label <x-ui.term k="sentimen">sentimen</x-ui.term> dari model IndoBERT sejalan dengan aturan kata kunci sederhana.</p>
+            <p>Sejalan belum tentu benar. Halaman ini mengukur konsistensi, bukan apakah berita itu menggerakkan harga.</p>
+        </x-ui.page-explainer>
+
         @if(!empty($empty))
             <x-panel class="p-6 text-center text-slate-300">
                 Belum ada artikel dengan label IndoBERT dan baseline audit. Jalankan <code class="bg-slate-800 px-2 py-1 rounded border border-slate-700">php artisan sentiment:reanalyze --limit=20</code> setelah konfigurasi IndoBERT aktif.

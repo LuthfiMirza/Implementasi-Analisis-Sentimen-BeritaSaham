@@ -29,6 +29,11 @@
     </div>
   </div>
 
+  <x-ui.page-explainer :sources="['idx_eod', 'news']">
+      <p>Saham yang hari terakhir bergerak tidak biasa: <x-ui.term k="volume">volume</x-ui.term> jauh di atas rata-rata, harga loncat dari penutupan kemarin, atau <x-ui.term k="net_asing">dibeli/dijual besar oleh asing</x-ui.term>.</p>
+      <p>Gunanya untuk tahu apa yang sedang ramai. Uji sebelumnya: mengikuti net beli asing tidak menghasilkan untung.</p>
+  </x-ui.page-explainer>
+
   {{-- ── DISCLAIMER (WAJIB, jangan dihapus/dilemahkan) ── --}}
   <div class="glass-card border border-amber-500/30 bg-amber-500/[0.04] rounded-2xl p-4">
     <p class="text-sm text-amber-300 font-medium flex items-start gap-2">

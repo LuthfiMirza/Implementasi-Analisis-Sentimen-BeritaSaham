@@ -1,4 +1,11 @@
 <x-app-layout>
+    <div class="mb-4">
+        <x-ui.page-explainer :sources="['yahoo_daily', 'news']">
+            <p>Daftar saham pilihanmu sendiri untuk dipantau. Menambah saham ke sini tidak mengubah perhitungan apa pun.</p>
+            <p>Dashboard akan memberi tanda bila saham di sini mendapat banyak berita negatif dalam 24 jam.</p>
+        </x-ui.page-explainer>
+
+    </div>
     <x-panel padding="p-6">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
             <div>
