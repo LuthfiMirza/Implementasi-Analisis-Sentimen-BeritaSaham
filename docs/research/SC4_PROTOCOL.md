@@ -68,7 +68,9 @@ Hari pasar yang datanya bolong untuk satu saham tidak dilompati: kejadian itu di
 - Angka ditulis sebagai **frekuensi masa lalu** (M dari N kejadian) berdampingan dengan tingkat dasar,
   per kategori. Tidak ditempelkan sebagai peluang pada saham tertentu.
 - Daftar radar bukan saran beli.
-- Pick `ara`, `dekat_ara`, `volume` dicatat ke rapor SC2 (sumber `radar_ara`) **hanya untuk hari data
+- Pick `ara`, `dekat_ara`, `volume` dicatat ke rapor SC2 (sumber `radar_ara`, `radar_dekat_ara`,
+  `radar_volume`; dipisah saat implementasi agar volume yang jumlahnya jauh lebih banyak tidak
+  menenggelamkan yang lain; aturan studi tidak berubah) **hanya untuk hari data
   terbaru**; riwayat tidak diisi surut. Itu uji majunya.
 
 Perubahan aturan setelah hasil dilihat harus ditulis di sini beserta hasil versi lama.

@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\StockController as AdminStockController;
 use App\Http\Controllers\Admin\SystemController as AdminSystemController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\AnalyticsController;
+use App\Http\Controllers\AraRadarController;
 use App\Http\Controllers\BacktestController;
 use App\Http\Controllers\BsjpTradeController;
 use App\Http\Controllers\ChartAnnotationController;
@@ -40,6 +41,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/stocks/{code}', [StockController::class, 'show'])->name('stocks.show');
     Route::get('/screener', [ScreenerController::class, 'index'])->name('screener.index');
     Route::get('/berita-efek', [NewsEffectController::class, 'index'])->name('berita-efek.index');
+    Route::get('/radar-ara', [AraRadarController::class, 'index'])->name('radar-ara.index');
     Route::get('/rapor', [RaporController::class, 'index'])->name('rapor.index');
     Route::get('/watchlist', [WatchlistController::class, 'index'])->name('watchlist.index');
     Route::post('/watchlist', [WatchlistController::class, 'store'])->name('watchlist.store');

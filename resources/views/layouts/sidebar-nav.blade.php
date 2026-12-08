@@ -9,6 +9,7 @@
         ],
         'Saham' => [
             ['Screener', 'screener.index', 'funnel'],
+            ['Radar ARA', 'radar-ara.index', 'signal'],
             ['Rapor Akurasi', 'rapor.index', 'shield-check'],
             ['Watchlist', 'watchlist.index', 'bookmark'],
             ['Prediksi', 'analytics.index', 'chart-bar'],
