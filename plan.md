@@ -768,3 +768,10 @@ Sejak ±7 Des seluruh idx.co.id (termasuk beranda) membalas 403 `cf-mitigated: c
 - Tidak ditulis: 14 kode karantina (AHAP AMFG BMAS BNBR BUVA COCO ELPI ENRG FORU PADI PEGE PPGL SINI VKTR) dan 47 kode tanpa data Yahoo.
 - Saham nonaktif belum diperbarui harian; SC1 harus memakai `idx_daily_summaries` atau menambah pembaruan EOD.
 - Backup pra-tulis: `storage/app/sc0/backup_pre_sc0_20261208.sql.gz`. Batalkan: hapus baris `source='sc0_backfill'` dan stocks nonaktif baru.
+
+## SC1 — Screener fundamental (2026-12-08, ditulis ke DB)
+- Halaman `/screener`; fundamental 967 saham dari yfinance (PER 521, PBV 870, ROE 751, DER 759 terisi; sisanya NULL).
+- EPS/PER/ROE yang saling bertentangan disembunyikan (`eps_roe_inconsistent`). `sector` lama tidak diubah (pakai `screener_sector`).
+- Dicocokkan user: BBCA, TLKM, ASII, ADRO, BUMI. Gerbang "20 saham vs laporan resmi" baru terpenuhi sebagian (5).
+- Belum diperbaiki: `stocks:sync-fundamentals` menyimpan book_value_per_share emiten USD dalam dolar; fundamental SC1 belum terjadwal.
+- Backup: `storage/app/sc1/backup_pre_sc1_20261208.sql.gz`.
