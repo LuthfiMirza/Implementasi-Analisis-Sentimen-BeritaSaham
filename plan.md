@@ -775,3 +775,8 @@ Sejak ±7 Des seluruh idx.co.id (termasuk beranda) membalas 403 `cf-mitigated: c
 - Dicocokkan user: BBCA, TLKM, ASII, ADRO, BUMI. Gerbang "20 saham vs laporan resmi" baru terpenuhi sebagian (5).
 - Belum diperbaiki: `stocks:sync-fundamentals` menyimpan book_value_per_share emiten USD dalam dolar; fundamental SC1 belum terjadwal.
 - Backup: `storage/app/sc1/backup_pre_sc1_20261208.sql.gz`.
+
+## SC2 — Rapor Akurasi /rapor (2026-12-08, ditulis & dijadwalkan)
+- 162 pick tercatat (104 forward, 58 BSJP tidak terverifikasi), rantai hash valid. Jadwal: collect 08:45 & 19:00, evaluate 19:15.
+- Awal (5 hari, net 0,8%): self_radar -6,41% (vs acak -0,43 pp, n=69); BSJP forward n=6; pola A/B menunggu. Radar tidak lebih baik dari acak.
+- Batasan: aturan ukur seragam (bukan aturan keluar asli); hapus baris paling akhir tidak terdeteksi rantai hash.

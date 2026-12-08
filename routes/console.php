@@ -492,3 +492,22 @@ Schedule::command('evaluasi:refresh')
     ->runInBackground()
     ->withoutOverlapping(30)
     ->appendOutputTo(storage_path('logs/scheduler.log'));
+
+// RAPOR AKURASI (SC2, 2026-12-08): catat pick ke log append-only /rapor. 19.00 setelah forward-basket 18.30;
+// 08.45 sapuan cadangan sebelum batas 09.00 (Mac sering tidur sore). Idempoten, sumber hanya dibaca.
+foreach (['08:45', '19:00'] as $raporAt) {
+    Schedule::command('rapor:collect --write')
+        ->weekdays()
+        ->dailyAt($raporAt)
+        ->timezone('Asia/Jakarta')
+        ->withoutOverlapping()
+        ->appendOutputTo(storage_path('logs/scheduler.log'));
+}
+
+// Hasil 1/3/5/10 hari; data IDX harian masuk manual, jadi yang telat terisi di run berikutnya.
+Schedule::command('rapor:evaluate --write')
+    ->weekdays()
+    ->dailyAt('19:15')
+    ->timezone('Asia/Jakarta')
+    ->withoutOverlapping()
+    ->appendOutputTo(storage_path('logs/scheduler.log'));
