@@ -761,3 +761,10 @@ Tidak ada sumber gratis broker summary historis per saham yang bisa diunduh (Sto
 
 ### IDX 403 = tantangan Cloudflare; jalur manual lewat inbox (8 Des 2026)
 Sejak ±7 Des seluruh idx.co.id (termasuk beranda) membalas 403 `cf-mitigated: challenge` ("Just a moment...") ke klien otomatis; impersonasi curl_cffi tidak lagi lolos. Sengaja TIDAK dibuat pembobol tantangan. Perbaikan: scraper langsung berhenti dengan pesan jelas; `idx:fetch-daily-summary` (termasuk job 08:30 --recover) kini memuat semua `storage/app/idx_inbox/*.json` lalu memindahkannya ke processed/ (atau failed/); `--file` menerima folder; saat gagal, command mencetak tautan JSON per tanggal yang hilang. User membuka tautan di browser, simpan sebagai YYYYMMDD.json ke inbox. 7 Des masih bolong (hanya yahoo_live_sync, tanpa data asing).
+
+## SC0 — Fondasi 950+ saham (2026-12-08, SELESAI & ditulis ke DB)
+- stocks 132 → 967 (835 baru, `is_active=false`); stock_prices +378.877 bar `source='sc0_backfill'` (harga disesuaikan split); duplikat 0.
+- Gerbang di DB: 1a (965 kode) 93,26% GAGAL; 1b (aktif 60 hari & tercatat ≥1 tahun, disetujui user) 99,16% lulus; selisih close setelah split 99,87% lulus.
+- Tidak ditulis: 14 kode karantina (AHAP AMFG BMAS BNBR BUVA COCO ELPI ENRG FORU PADI PEGE PPGL SINI VKTR) dan 47 kode tanpa data Yahoo.
+- Saham nonaktif belum diperbarui harian; SC1 harus memakai `idx_daily_summaries` atau menambah pembaruan EOD.
+- Backup pra-tulis: `storage/app/sc0/backup_pre_sc0_20261208.sql.gz`. Batalkan: hapus baris `source='sc0_backfill'` dan stocks nonaktif baru.
