@@ -15,6 +15,7 @@ class SidebarNavigationTest extends TestCase
             'Saham' => ['screener.index', 'skor-saham.index', 'radar-ara.index', 'jejak-dana.index', 'rapor.index', 'watchlist.index', 'analytics.index'],
             'Trading' => ['rencana-trade.index', 'trades.index', 'trades.live', 'trades.radar', 'trades.radar-log', 'trades.bsjp-tracker'],
             'Riset' => ['pola.index', 'backtest.index', 'evaluasi.index', 'evaluasi.sentimen'],
+            'Bantuan' => ['glosarium.index'],
         ];
         foreach (['/news', '/pola', '/admin/stocks'] as $uri) {
             if ($uri === '/admin/stocks') {

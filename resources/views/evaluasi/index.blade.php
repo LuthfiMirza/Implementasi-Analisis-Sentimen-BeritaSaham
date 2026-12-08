@@ -26,6 +26,11 @@
              39.6% akurasi arah vs 33.3% baseline acak), tapi kolom Score/bobot di bawah masih
              metrik LAMA yang dipertahankan cuma untuk tampilan -- jangan dipakai jadi dasar
              keputusan. Lihat plan.md untuk detail audit. --}}
+        <x-ui.page-explainer :sources="['yahoo_daily', 'news', 'fundamental_weekly', 'research']">
+            <p>Rangkuman status dan prediksi model untuk semua saham yang dipantau, serta cara skornya dihitung.</p>
+            <p>Kolom yang ditandai segitiga adalah metrik lama yang terbukti tidak berhubungan dengan return; jangan dipakai untuk memutuskan.</p>
+        </x-ui.page-explainer>
+
         <div class="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm text-amber-200">
             <p class="font-semibold text-amber-400 flex items-center gap-1.5">
                 <x-heroicon-o-exclamation-triangle class="w-4 h-4 shrink-0" /> Kolom "Score" & panel "Metodologi Bobot" di bawah adalah metrik LAMA

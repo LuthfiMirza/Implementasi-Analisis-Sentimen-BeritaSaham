@@ -33,6 +33,7 @@
                     <p>Bandingkan juga kolom "3 hari sebelum" dan "Hari berita": bila harga sudah bergerak di situ, berita kemungkinan mengikuti harga.</p>
                     <p><strong>Nol bukan titik netral.</strong> Rata-rata dibanding median cenderung positif walau tanpa berita, jadi bandingkan dengan kolom "Tanggal acak" (saham yang sama pada hari tanpa berita).</p>
                     <p>Batasan: label positif/negatif berasal dari model dan bisa salah, jam terbit sebagian berita tidak diketahui, dan periode datanya masih pendek.</p>
+                    <x-ui.data-source :types="['idx_eod', 'news', 'research']" class="pt-1" />
                 </div>
             </div>
         </x-ui.card>

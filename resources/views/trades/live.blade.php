@@ -39,6 +39,11 @@
     </div>
   </div>
 
+  <x-ui.page-explainer :sources="['yahoo_delayed', 'manual']">
+      <p>Posisi trade yang masih terbuka, jarak harga sekarang ke <x-ui.term k="trailing_stop">trailing stop</x-ui.term>, dan sisa hari sampai batas waktu.</p>
+      <p>"Live" di sini berarti harga Yahoo yang tertunda sekitar 15 menit, bukan harga bursa saat ini. Keputusan jual tetap di tanganmu.</p>
+  </x-ui.page-explainer>
+
   {{-- ── RINGKASAN CEPAT ── --}}
   <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
     <div class="glass-card rounded-2xl p-4 border border-slate-800/80">

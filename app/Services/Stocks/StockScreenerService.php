@@ -138,12 +138,15 @@ class StockScreenerService
                 ->all()
             : [];
 
+        // Kolom idx.* hanya ada bila tabel harian punya isi; tanpa itu sort/filter harga tidak boleh merujuknya.
+        $hasIdxData = $hasIdxTable && $latestIdxDateStr !== null;
+
         $baseQuery = $this->buildBaseQuery($cols, $hasIdxTable, $latestIdxDateStr, $last20Dates);
 
         // Terapkan filter pencarian teks & sektor dulu sebelum menghitung berapa yang gugur karena data angka kosong.
         $this->applyTextAndSectorFilters($baseQuery, $filters);
 
-        $numericRules = $this->activeNumericRules($filters, $cols, $hasIdxTable);
+        $numericRules = $this->activeNumericRules($filters, $cols, $hasIdxData);
         $excludedNullCount = 0;
         $excludedByMetric = [];
 
@@ -177,7 +180,7 @@ class StockScreenerService
             }
         }
 
-        $sortable = $this->sortableExpressions($cols, $hasIdxTable);
+        $sortable = $this->sortableExpressions($cols, $hasIdxData);
         $defaultSort = $activePreset ? $presets[$activePreset]['sort'] : 'market_cap';
         $sort = isset($input['sort']) && is_string($input['sort']) && isset($sortable[$input['sort']])
             ? $input['sort']

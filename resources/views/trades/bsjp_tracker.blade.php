@@ -93,6 +93,11 @@
     </div>
   </div>
 
+  <x-ui.page-explainer :sources="['yahoo_delayed', 'manual']">
+      <p>Catatan trade <x-ui.term k="bsjp">BSJP</x-ui.term> yang kamu isi sendiri: beli menjelang tutup, jual saat pembukaan besok.</p>
+      <p>Rapor hanya menghitung catatan yang dibuat sebelum 09:00 hari jualnya; sejauh ini sampelnya masih terlalu sedikit untuk disimpulkan.</p>
+  </x-ui.page-explainer>
+
   {{-- ── FLASH STATUS ── --}}
   @if(session('status'))
     <div class="glass-card border border-emerald-500/40 bg-emerald-500/[0.06] rounded-2xl px-4 py-3 text-sm text-emerald-300 flex items-center gap-2 shadow-sm">
@@ -210,7 +215,7 @@
                 <span class="text-xs font-bold text-emerald-400">+{{ number_format($c['return_pct'], 1) }}%</span>
               </div>
               <span class="text-[9px] px-2 py-0.5 rounded-full font-bold border {{ $c['category_badge'] ?? ($c['category'] === 'rocket' ? 'bg-rose-500/20 text-rose-300 border-rose-500/30' : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30') }}">
-                {{ $c['category_label'] ?? ($c['category'] === 'rocket' ? '🚀 Super Rocket' : '🎯 Sweetspot') }}
+                {{ $c['category_label'] ?? ($c['category'] === 'rocket' ? 'Super Rocket' : 'Sweetspot') }}
               </span>
             </div>
 
@@ -305,7 +310,7 @@
                   <div class="flex items-center gap-2">
                     <span class="font-bold text-sm text-slate-100">{{ $pos->ticker }}</span>
                     <span class="text-[9px] px-1.5 py-0.5 rounded border {{ $pos->category === 'rocket' ? 'bg-rose-500/20 text-rose-300 border-rose-500/30' : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' }}">
-                      {{ $pos->category === 'rocket' ? '🚀 Rocket' : '🎯 Sweetspot' }}
+                      {{ $pos->category === 'rocket' ? 'Rocket' : 'Sweetspot' }}
                     </span>
                   </div>
                   <p class="text-[11px] text-slate-400 truncate max-w-[180px]">{{ $pos->stock_name }}</p>
@@ -496,8 +501,8 @@
             <select name="category" x-model="buyCategory"
                     class="w-full rounded-xl border border-slate-700 px-3 py-2.5 text-xs text-slate-100 focus:ring-2 focus:ring-emerald-500 focus:outline-none"
                     style="background-color: #0f172a !important; color: #f8fafc !important;">
-              <option value="sweetspot">🎯 Sweetspot (4% - 15%)</option>
-              <option value="rocket">🚀 Super Rocket (≥15%)</option>
+              <option value="sweetspot">Sweetspot (4% - 15%)</option>
+              <option value="rocket">Super Rocket (≥15%)</option>
             </select>
           </div>
           <div>

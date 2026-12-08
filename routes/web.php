@@ -14,6 +14,7 @@ use App\Http\Controllers\ChartAnnotationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EvaluasiController;
 use App\Http\Controllers\FootprintController;
+use App\Http\Controllers\GlossaryController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\MarketAlertController;
 use App\Http\Controllers\MarketIntelligenceController;
@@ -46,6 +47,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/radar-ara', [AraRadarController::class, 'index'])->name('radar-ara.index');
     Route::get('/jejak-dana', [FootprintController::class, 'index'])->name('jejak-dana.index');
     Route::get('/skor-saham', [StockScoreController::class, 'index'])->name('skor-saham.index');
+    Route::get('/glosarium', [GlossaryController::class, 'index'])->name('glosarium.index');
     Route::get('/rapor', [RaporController::class, 'index'])->name('rapor.index');
     Route::get('/watchlist', [WatchlistController::class, 'index'])->name('watchlist.index');
     Route::post('/watchlist', [WatchlistController::class, 'store'])->name('watchlist.store');

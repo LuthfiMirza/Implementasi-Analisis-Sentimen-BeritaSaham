@@ -35,6 +35,7 @@
                     <p>Ini rumus biasa, bukan kecerdasan buatan, dan <strong>bukan saran beli</strong>. Belum bisa diuji ke masa lalu karena data fundamental hanya ada versi hari ini, jadi 10 teratas dicatat tiap minggu ke
                         <a href="{{ route('rapor.index') }}" class="text-sky-400 hover:underline">Rapor Akurasi</a> dan baru dinilai paling cepat Juni 2027.</p>
                     <p>Strategi sejenis (keranjang momentum R6) pernah turun hampir 54% dari puncaknya.</p>
+                    <x-ui.data-source :types="['idx_eod', 'fundamental_weekly', 'news']" class="pt-1" />
                 </div>
             </div>
         </x-ui.card>
@@ -43,7 +44,7 @@
             <div class="flex items-start gap-2.5">
                 <x-heroicon-o-funnel class="w-5 h-5 text-slate-400 shrink-0 mt-0.5" />
                 <div class="text-xs text-slate-300 space-y-1">
-                    <p class="text-sm font-semibold text-slate-100">Smart Pick: 10 teratas saat tren IHSG naik</p>
+                    <p class="text-sm font-semibold text-slate-100">Smart Pick: 10 teratas saat <x-ui.term k="sma">tren IHSG naik</x-ui.term></p>
                     @if($ihsg['on'] === true)
                         <p>Rata-rata 50 hari IHSG ({{ $num($ihsg['sma50'], 0) }}) di atas rata-rata 200 hari ({{ $num($ihsg['sma200'], 0) }}): tren naik, Smart Pick = 10 teratas di tabel bawah.</p>
                     @elseif($ihsg['on'] === false)
@@ -74,7 +75,7 @@
                             <tr>
                                 <th class="py-1">#</th><th>Saham</th><th class="text-right">Skor</th>
                                 @foreach($labels as $label)<th class="text-right">{{ $label }}</th>@endforeach
-                                <th class="text-right">Naik 6 bln</th><th class="text-right">ROE</th><th class="text-right">PER</th><th class="text-right">PBV</th><th class="text-right">Berita</th>
+                                <th class="text-right">Naik 6 bln</th><th class="text-right"><x-ui.term k="roe">ROE</x-ui.term></th><th class="text-right"><x-ui.term k="per">PER</x-ui.term></th><th class="text-right"><x-ui.term k="pbv">PBV</x-ui.term></th><th class="text-right">Berita</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-ui-border/60 text-slate-300 tabular-nums">

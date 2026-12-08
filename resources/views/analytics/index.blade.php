@@ -7,6 +7,12 @@
     @endphp
 
     <div class="flex flex-col gap-6">
+        <x-ui.page-explainer :sources="['yahoo_delayed', 'yahoo_daily', 'news', 'research']">
+            <p>Prediksi arah harga dari model (teknikal dan sentimen berita), beserta riwayat dan uji akurasinya.</p>
+            <p>Model hanya sedikit lebih baik dari tebakan acak dan belum terbukti menghasilkan untung setelah <x-ui.term k="biaya">biaya</x-ui.term>. Prediksi adalah <strong>bukan saran beli atau jual</strong>.</p>
+        </x-ui.page-explainer>
+
+
         <x-panel padding="p-6">
             <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                 <div class="space-y-2">

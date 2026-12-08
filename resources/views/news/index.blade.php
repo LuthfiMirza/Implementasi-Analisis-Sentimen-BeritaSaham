@@ -1,5 +1,10 @@
 <x-app-layout>
     <div class="flex flex-col gap-4">
+        <x-ui.page-explainer :sources="['news']">
+            <p>Kumpulan berita saham dari beberapa portal. Setiap berita diberi label <x-ui.term k="sentimen">positif, netral, atau negatif</x-ui.term> oleh model, dan labelnya bisa salah.</p>
+            <p>Uji efek berita (halaman Efek Berita) belum menemukan berita yang terbukti menggerakkan harga cukup besar untuk ditradingkan.</p>
+        </x-ui.page-explainer>
+
         <x-panel padding="p-6">
             <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                 <div>

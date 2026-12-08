@@ -69,6 +69,7 @@
                             Screener ini hanyalah <strong>alat penyaring data keuangan dan transaksi</strong>, <strong>bukan saran beli atau jual</strong>, serta tidak memuat skor maupun peringkat rekomendasi.
                             Saham dengan rasio murah bisa saja sedang mengalami penurunan bisnis, dan saham dengan data kosong otomatis tidak diikutkan pada filter angka yang Anda pilih.
                         </p>
+                        <x-ui.data-source :types="['idx_eod', 'fundamental_weekly']" class="pt-1" />
                     </div>
                 </div>
                 <button type="button" @click="openHelp = !openHelp" class="shrink-0 inline-flex items-center gap-1 text-xs font-medium text-sky-400 hover:text-sky-300">
@@ -239,7 +240,7 @@
                             ];
                         @endphp
                         @foreach($columns as [$colKey, $colLabel, $isNum])
-                            <th @if($isNum) data-numeric @endif>
+                            <th @if($isNum) data-numeric @endif @if($tip = \App\Support\Glossary::text($colKey === 'avg_value_20d' ? 'likuiditas' : $colKey)) title="{{ $tip }}" class="cursor-help" @endif>
                                 @if(! in_array($colKey, ['sector', 'report'], true))
                                     <a href="{{ $sortUrl($colKey) }}" class="inline-flex items-center gap-1 hover:text-slate-100 {{ $sort === $colKey ? 'text-sky-400' : '' }}">
                                         <span>{{ $colLabel }}</span>

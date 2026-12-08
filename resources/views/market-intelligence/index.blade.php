@@ -75,6 +75,11 @@
             </div>
         </div>
 
+        <x-ui.page-explainer :sources="['yahoo_daily', 'news', 'research']">
+            <p>Kumpulan laporan riset tentang kondisi pasar: tren IHSG, indikator teknikal, dan suasana berita.</p>
+            <p>Isinya analisis dan skenario, <strong>bukan saran beli atau jual</strong>. Angka IHSG harian dari Yahoo; hari berjalan tertunda sekitar 15 menit.</p>
+        </x-ui.page-explainer>
+
         {{-- Live Market Regime Alert Hero Card --}}
         @php
             $severity = $latestRegime['severity'] ?? 'rose';
@@ -302,8 +307,8 @@
                         </div>
 
                         <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 text-xs text-slate-400 space-y-1">
-                            <div class="font-semibold text-slate-300">💡 Alur Otomatis yang Dijalankan AI:</div>
-                            <div>1. Mengambil data real-time IHSG, RSI, deviasi MA20/50/200, dan market breadth.</div>
+                            <div class="font-semibold text-slate-300 flex items-center gap-1.5"><x-heroicon-o-light-bulb class="w-4 h-4 text-amber-400" /> Alur Otomatis yang Dijalankan AI:</div>
+                            <div>1. Mengambil data IHSG harian (tertunda ±15 menit), RSI, deviasi MA20/50/200, dan market breadth.</div>
                             <div>2. Mengaudit kepatuhan 3 Kunci Rebound sesuai <code class="text-rose-400 font-mono">GEMINI.md</code>.</div>
                             <div>3. Menyimpan laporan baru di <code class="text-cyan-400 font-mono">reports/</code> dan memperbarui log harian.</div>
                             <div>4. Melakukan commit & push secara atomik ke GitHub.</div>

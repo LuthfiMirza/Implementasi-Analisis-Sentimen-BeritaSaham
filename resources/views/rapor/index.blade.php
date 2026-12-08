@@ -60,6 +60,7 @@
                             Halaman ini adalah <strong>rapor pencatatan otomatis yang tidak bisa diedit atau dihapus belakangan</strong>, <strong>bukan saran beli atau jual</strong>.
                             Sebuah sinyal hanya diakui <strong>Forward</strong> bila tercatat di sistem sebelum jam <strong>09:00 WIB</strong> pada hari bursa masuk; catatan susulan dipisahkan sebagai <strong>Tidak terverifikasi</strong> dan tidak dihitung di angka utama.
                         </p>
+                        <x-ui.data-source :types="['idx_eod', 'research']" class="pt-1" />
                     </div>
                 </div>
                 <button type="button" @click="openHelp = !openHelp" class="shrink-0 inline-flex items-center gap-1 text-xs font-medium text-sky-400 hover:text-sky-300">

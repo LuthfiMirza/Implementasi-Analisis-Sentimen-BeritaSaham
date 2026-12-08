@@ -29,9 +29,10 @@
                 <x-heroicon-o-information-circle class="w-5 h-5 text-sky-400 shrink-0 mt-0.5" />
                 <div class="space-y-1">
                     <p class="font-semibold text-slate-100">Apa artinya halaman ini?</p>
-                    <p><strong>Asing beli/jual besar</strong>: selisih beli dan jual investor asing minimal 10% dari volume dan minimal Rp1 miliar. Nilai rupiahnya perkiraan (lembar × harga tutup).</p>
+                    <p><strong><x-ui.term k="net_asing">Asing beli/jual besar</x-ui.term></strong>: selisih beli dan jual investor asing minimal 10% dari volume dan minimal Rp1 miliar. Nilai rupiahnya perkiraan (lembar × harga tutup).</p>
                     <p><strong>Transaksi rata-rata besar</strong>: nilai per transaksi jauh di atas kebiasaan saham itu, tanda ada pihak bermodal besar. Siapa orangnya tidak diketahui.</p>
                     <p>Ini <strong>bukan bandarmology</strong> (kami tidak punya data broker) dan <strong>bukan saran beli</strong>. Uji sebelumnya: mengikuti net beli asing tidak menghasilkan untung setelah biaya.</p>
+                    <x-ui.data-source :types="['idx_eod', 'research']" class="pt-1" />
                 </div>
             </div>
         </x-ui.card>
@@ -76,7 +77,7 @@
                     <div class="overflow-x-auto">
                         <table class="w-full min-w-[720px] text-xs">
                             <thead class="text-slate-500 text-left">
-                                <tr><th class="py-1">Saham</th><th class="text-right">Tutup</th><th class="text-right">Perubahan</th><th class="text-right">Net asing (miliar)</th><th class="text-right">% volume</th><th class="text-right">Hari beli beruntun</th><th class="text-right">Per transaksi (juta)</th><th class="text-right">vs biasanya</th><th class="text-right">Volume vs 20 hari</th></tr>
+                                <tr><th class="py-1">Saham</th><th class="text-right">Tutup</th><th class="text-right">Perubahan</th><th class="text-right"><x-ui.term k="net_asing">Net asing</x-ui.term> (miliar)</th><th class="text-right">% volume</th><th class="text-right">Hari beli beruntun</th><th class="text-right">Per transaksi (juta)</th><th class="text-right">vs biasanya</th><th class="text-right">Volume vs 20 hari</th></tr>
                             </thead>
                             <tbody class="divide-y divide-ui-border/60 text-slate-300 tabular-nums">
                                 @foreach($section['items'] as $item)
