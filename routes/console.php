@@ -520,3 +520,12 @@ Schedule::command('news:sc3-effect')
     ->timezone('Asia/Jakarta')
     ->withoutOverlapping()
     ->appendOutputTo(storage_path('logs/scheduler.log'));
+
+// RADAR ARA (SC4, 2026-12-08): hitung ulang angka masa lalu di /radar-ara seminggu sekali. Hanya membaca DB,
+// hasil ke storage/app/sc4/. Daftar radar harian dihitung saat halaman dibuka. Aturan: docs/research/SC4_PROTOCOL.md.
+Schedule::command('radar:sc4-ara')
+    ->saturdays()
+    ->at('09:15')
+    ->timezone('Asia/Jakarta')
+    ->withoutOverlapping()
+    ->appendOutputTo(storage_path('logs/scheduler.log'));
