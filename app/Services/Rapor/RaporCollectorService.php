@@ -4,6 +4,7 @@ namespace App\Services\Rapor;
 
 use App\Models\RaporPickLog;
 use App\Services\Radar\AraRadarService;
+use App\Services\Stocks\StockScoreService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -16,6 +17,7 @@ use Illuminate\Support\Facades\Schema;
  * 2. storage/app/forward_patterns/log.jsonl (`forward_patterns`)
  * 3. tabel self_radar_signal_logs (`self_radar`)
  * 4. tabel bsjp_trade_logs (`bsjp`)
+ * 6. Skor saham SC6, sekali per minggu (`skor_top10`, `smart_pick`)
  * 5. Radar ARA SC4 atas idx_daily_summaries, hanya hari data terbaru (`radar_ara`, `radar_dekat_ara`, `radar_volume`)
  *
  * Aturan verifikasi forward:
@@ -35,6 +37,10 @@ class RaporCollectorService
     public const SOURCE_SELF_RADAR = 'self_radar';
 
     public const SOURCE_BSJP = 'bsjp';
+
+    public const SOURCE_SCORE_TOP = 'skor_top10';
+
+    public const SOURCE_SMART_PICK = 'smart_pick';
 
     /** Kategori radar SC4 => sumber rapor. */
     public const RADAR_SOURCES = ['ara' => 'radar_ara', 'dekat_ara' => 'radar_dekat_ara', 'volume' => 'radar_volume'];
@@ -82,6 +88,16 @@ class RaporCollectorService
                 'origin' => 'Radar ARA (idx_daily_summaries)',
                 'verify_note' => 'Dihitung dari data harian IDX terbaru saat rapor:collect berjalan; riwayat tidak diisi surut. Data IDX yang terlambat dimasukkan membuat baris ditandai tidak terverifikasi.',
             ],
+            self::SOURCE_SCORE_TOP => [
+                'label' => 'Skor Saham: 10 teratas',
+                'origin' => 'Skor Saham SC6 (rumus tetap)',
+                'verify_note' => 'Sekali per minggu, hari data resmi pertama yang tercatat sebelum 09:00 hari bursa berikutnya. Yang terlambat tidak dicatat; tidak ada pengisian surut.',
+            ],
+            self::SOURCE_SMART_PICK => [
+                'label' => 'Smart Pick (10 teratas + rem IHSG)',
+                'origin' => 'Skor Saham SC6 (rumus tetap)',
+                'verify_note' => 'Sama dengan 10 teratas, tetapi hanya dicatat bila IHSG SMA50 > SMA200 pada hari itu.',
+            ],
         ];
     }
 
@@ -112,8 +128,9 @@ class RaporCollectorService
         $bsjpRows = $this->readBsjp($tradingDates);
 
         $araRows = $this->readAraRadar($tradingDates);
+        $scoreRows = $this->readWeeklyScore($tradingDates);
 
-        $allRaw = array_merge($basketRows, $patternRows, $radarRows, $bsjpRows, $araRows);
+        $allRaw = array_merge($basketRows, $patternRows, $radarRows, $bsjpRows, $araRows, $scoreRows);
 
         // Urutkan deterministik berdasarkan recorded_at lalu source, signal_date, ticker.
         usort($allRaw, function (array $a, array $b): int {
@@ -235,6 +252,60 @@ class RaporCollectorService
                     'verification_reason' => $ver['reason'],
                     'intended_entry_date' => $ver['intended_entry_date'],
                     'source_record_key' => "{$source}:{$radar['date']}:{$item['code']}",
+                ];
+            }
+        }
+
+        return $picks;
+    }
+
+    /**
+     * Skor SC6: 10 teratas pada hari data terbaru, hanya bila minggu itu belum tercatat dan masih tepat waktu.
+     *
+     * @param  list<string>  $tradingDates
+     * @return list<array<string, mixed>>
+     */
+    private function readWeeklyScore(array $tradingDates): array
+    {
+        if ($tradingDates === []) {
+            return [];
+        }
+
+        $ranking = app(StockScoreService::class)->rank();
+        $date = $ranking['date'];
+        if ($date === null || $ranking['items'] === []) {
+            return [];
+        }
+
+        $recordedWib = Carbon::now('Asia/Jakarta');
+        $ver = $this->classifyTimestamp($date, $recordedWib, $tradingDates, 'waktu rapor:collect');
+        if ($ver['status'] !== RaporPickLog::STATUS_FORWARD) {
+            return [];
+        }
+
+        $week = Carbon::parse($date)->format('o-W');
+        $sources = [self::SOURCE_SCORE_TOP => true, self::SOURCE_SMART_PICK => $ranking['ihsg']['on'] === true];
+        $picks = [];
+        foreach ($sources as $source => $enabled) {
+            $already = Schema::hasTable('rapor_pick_logs') && DB::table('rapor_pick_logs')
+                ->where('source', $source)
+                ->pluck('signal_date')
+                ->contains(fn ($d) => Carbon::parse((string) $d)->format('o-W') === $week);
+            if (! $enabled || $already) {
+                continue;
+            }
+            foreach (array_slice($ranking['items'], 0, StockScoreService::TOP) as $rank => $item) {
+                $picks[] = [
+                    'source' => $source,
+                    'ticker' => $item['code'],
+                    'signal_date' => $date,
+                    'recorded_at' => $recordedWib->format('Y-m-d H:i:s'),
+                    'rule_version' => 'sc6_v1:rank_'.($rank + 1),
+                    'reference_price' => (float) $item['close'],
+                    'verification_status' => $ver['status'],
+                    'verification_reason' => $ver['reason'],
+                    'intended_entry_date' => $ver['intended_entry_date'],
+                    'source_record_key' => "{$source}:{$date}:{$item['code']}",
                 ];
             }
         }

@@ -27,6 +27,7 @@ use App\Http\Controllers\ScreenerController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SentimentValidationController;
 use App\Http\Controllers\StockController;
+use App\Http\Controllers\StockScoreController;
 use App\Http\Controllers\TradeController;
 use App\Http\Controllers\TradeJournalController;
 use App\Http\Controllers\WatchlistController;
@@ -44,6 +45,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/berita-efek', [NewsEffectController::class, 'index'])->name('berita-efek.index');
     Route::get('/radar-ara', [AraRadarController::class, 'index'])->name('radar-ara.index');
     Route::get('/jejak-dana', [FootprintController::class, 'index'])->name('jejak-dana.index');
+    Route::get('/skor-saham', [StockScoreController::class, 'index'])->name('skor-saham.index');
     Route::get('/rapor', [RaporController::class, 'index'])->name('rapor.index');
     Route::get('/watchlist', [WatchlistController::class, 'index'])->name('watchlist.index');
     Route::post('/watchlist', [WatchlistController::class, 'store'])->name('watchlist.store');

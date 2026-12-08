@@ -538,3 +538,13 @@ Schedule::command('radar:sc5-jejak')
     ->timezone('Asia/Jakarta')
     ->withoutOverlapping()
     ->appendOutputTo(storage_path('logs/scheduler.log'));
+
+// FUNDAMENTAL SC1 (2026-12-08, untuk /screener dan /skor-saham): mingguan, SETELAH stocks:sync-fundamentals
+// 06:00 agar angka SC1 (yang dicek konsistensinya) yang berlaku. Batal menulis bila >20% kode gagal diambil.
+Schedule::command('stocks:sc1-fundamentals --write')
+    ->mondays()
+    ->at('07:00')
+    ->timezone('Asia/Jakarta')
+    ->runInBackground()
+    ->withoutOverlapping(120)
+    ->appendOutputTo(storage_path('logs/scheduler.log'));

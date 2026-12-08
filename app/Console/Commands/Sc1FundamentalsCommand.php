@@ -44,7 +44,8 @@ class Sc1FundamentalsCommand extends Command
         {--use-cache : Pakai cache JSONL yang sudah ada tanpa memanggil Yahoo ulang}
         {--python= : Interpreter Python (default env PYTHON_BINARY / python3)}
         {--script= : Skrip pengambil (default scripts/sc1_fetch_fundamentals.py)}
-        {--timeout=3600 : Batas waktu proses Python (detik)}';
+        {--timeout=3600 : Batas waktu proses Python (detik)}
+        {--max-error-pct=20 : Batalkan --write bila persentase kode gagal diambil melebihi ini}';
 
     protected $description = 'SC1: ambil fundamental semua saham dari yfinance (default dry-run ke storage/app/sc1/)';
 
@@ -244,6 +245,13 @@ class Sc1FundamentalsCommand extends Command
             }
 
             return self::SUCCESS;
+        }
+
+        $maxErrorPct = (float) $this->option('max-error-pct');
+        if ($total > 0 && $errorCount * 100 / $total > $maxErrorPct) {
+            $this->error("{$errorCount} dari {$total} kode gagal diambil (> {$maxErrorPct}%). Database tidak diubah agar angka lama tidak tertimpa kosong.");
+
+            return self::FAILURE;
         }
 
         if ($missingCols !== []) {
