@@ -7,9 +7,54 @@ dipakai**. Dibangun dengan Laravel, dengan komponen model di Python.
 > **Bukan saran investasi.** Per Desember 2026 belum ada satu pun strategi di proyek ini yang terbukti
 > menguntungkan setelah biaya dan aman dipakai dengan uang asli. Tidak ada order otomatis ke broker.
 
-**Daftar isi:** [Prinsip](#prinsip-kerja) · [Fitur](#fitur) · [Status bukti](#status-bukti) ·
-[Arsitektur](#arsitektur) · [Data dan jadwal](#data-dan-jadwal) · [Menjalankan](#menjalankan-secara-lokal) ·
-[Operasional](#operasional) · [Pengembangan](#pengembangan)
+![Halaman Skor Saham](docs/screenshots/skor-saham.png)
+
+**Daftar isi:** [Mulai cepat](#mulai-cepat) · [Tampilan](#tampilan) · [Fitur](#fitur) ·
+[Status bukti](#status-bukti) · [Arsitektur](#arsitektur) · [Data dan jadwal](#data-dan-jadwal) ·
+[Menjalankan](#menjalankan-secara-lokal) · [Operasional](#operasional) · [Pengembangan](#pengembangan)
+
+## Mulai cepat
+
+Butuh PHP 8.3+, Composer, MySQL/MariaDB, dan Node 18+. Buat database kosong bernama
+`sentimena_dashboard`, lalu:
+
+```bash
+git clone https://github.com/LuthfiMirza/Implementasi-Analisis-Sentimen-BeritaSaham.git keysignal
+cd keysignal
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+npm install && npm run build
+php artisan serve
+```
+
+Buka `http://127.0.0.1:8000` dan masuk dengan `user@sentimena.test`, kata sandi `password`. Aplikasi
+sudah bisa dijelajahi dengan **data contoh**; untuk data pasar asli lihat
+[Menjalankan secara lokal](#menjalankan-secara-lokal).
+
+## Tampilan
+
+Diambil dari data 10 Desember 2026.
+
+**Rapor Akurasi.** Setiap pilihan dicatat sebelum bursa buka, lalu hasilnya dihitung otomatis, termasuk
+yang rugi. (Baris catatan trade pribadi disembunyikan dari gambar.)
+
+![Rapor Akurasi](docs/screenshots/rapor.png)
+
+**Screener.** Saring 900+ saham berdasarkan rasio keuangan dan likuiditas.
+
+![Screener](docs/screenshots/screener.png)
+
+**Radar ARA.** Daftar saham di batas atas, berikut apa yang dulu terjadi bila dikejar besok paginya.
+
+![Radar ARA](docs/screenshots/radar-ara.png)
+
+**Jejak Dana Besar** dan **Efek Berita.** Keduanya menampilkan hasil uji di halaman yang sama.
+
+![Jejak Dana Besar](docs/screenshots/jejak-dana.png)
+
+![Efek Berita](docs/screenshots/berita-efek.png)
 
 ## Prinsip kerja
 
@@ -121,18 +166,7 @@ Semua jadwal ada di [`routes/console.php`](routes/console.php). Yang paling pent
 
 ## Menjalankan secara lokal
 
-**Kebutuhan:** PHP 8.3+, Composer, MySQL/MariaDB, Node 18+, Python 3.9+.
-
-```bash
-composer install
-cp .env.example .env
-php artisan key:generate
-php artisan migrate --seed
-npm install && npm run build
-php artisan serve
-```
-
-Buat database `sentimena_dashboard` sebelum migrasi (nama lama proyek, masih dipakai).
+Setelah langkah [Mulai cepat](#mulai-cepat). Skrip Python membutuhkan Python 3.9+.
 
 **Akun contoh** dari seeder: `admin@sentimena.test` dan `user@sentimena.test`, kata sandi `password`.
 Ganti sebelum aplikasi bisa diakses orang lain.
@@ -223,9 +257,13 @@ plan.md                 catatan berjalan temuan dan perbaikan
 tests/                  PHPUnit
 ```
 
+Berkas data besar (CSV hasil riset, tabel indikator) tidak disertakan di repo; dibuat ulang lewat skrip
+di `quant/`.
+
 ## Latar belakang
 
 Berawal sebagai skripsi Sistem Informasi tentang analisis sentimen berita saham (nama lama:
 Sentimena), dibuat oleh Luthfi dan Keysha. Skripsinya sudah selesai; proyek dilanjutkan sebagai
-KeySignal untuk riset trading. Dokumen masa skripsi, termasuk tangkapan layar lama, ada di
-[docs/skripsi.md](docs/skripsi.md).
+KeySignal untuk riset trading. Dokumen masa skripsi ada di [docs/skripsi.md](docs/skripsi.md).
+
+Lisensi: [MIT](LICENSE).

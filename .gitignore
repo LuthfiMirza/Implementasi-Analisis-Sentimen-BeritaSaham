@@ -65,3 +65,26 @@ quant/drawdown_bounce_tracker/tracker.db
 # dibuat ulang tiap prediction:retrain-production
 /output/prediction_research/dataset_v6_retrain.csv
 /output/prediction_research/tickers_v6_retrain/
+
+# Catatan asisten AI & skrip khusus komputer pemilik (tetap ada lokal, tidak dipublikasikan)
+/.claude/
+/.claudeignore
+/CLAUDE.md
+/GEMINI.md
+/DEMO_GUIDE.md
+/ops/
+/termux/
+/research/
+/var/
+/start.sh
+/start_sentimena.sh
+/stop_sentimena.sh
+/dev-start.sh
+/dev-stop.sh
+
+# Data besar hasil generate; dibuat ulang lewat skrip
+/output/**/*.csv
+/output/bsjp_*/
+/data/indicator_master/*.csv
+/data/stock_prices_recent.csv
+/quant/drawdown_bounce_tracker/ptb_backtest_prices*.json

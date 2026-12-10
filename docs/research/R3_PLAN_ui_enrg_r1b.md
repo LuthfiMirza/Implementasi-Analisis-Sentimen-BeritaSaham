@@ -99,7 +99,7 @@ Episode independen: kalau dihitung ulang, pakai `groupIntoEpisodes()` yang sama 
 - `vendor/bin/pint` untuk file PHP yang diubah, `npm run build` kalau ada perubahan JS/CSS.
 - `php artisan test` (suite penuh) harus hijau.
 - Verifikasi di browser: jalankan server (`php artisan serve` atau preview), login akun utama
-  `luthfimirza2004@gmail.com` (user akan memberi password sendiri; **jangan menyimpan password
+  `[email pemilik]` (user akan memberi password sendiri; **jangan menyimpan password
   di file mana pun**), buka `/trades/laporan` dan `/trades/laporan?scope=all`. Cek ketiga lebar
   layar di 1.1, dan pastikan tidak ada error di console.
 - Commit: `fix(laporan): honest equity card, label legacy stats, fix banner overflow`.

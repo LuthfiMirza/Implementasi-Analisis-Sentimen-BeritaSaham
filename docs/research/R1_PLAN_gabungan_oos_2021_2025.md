@@ -6,7 +6,7 @@
 >
 > **Konteks keputusan user (30 Nov 2026)**:
 > - Challenge modal riil **Rp18.000.000** mulai **1 Desember 2026** di akun
->   `luthfimirza2004@gmail.com` (riil vs paper dibedakan kolom `trades.is_real`).
+>   `[email pemilik]` (riil vs paper dibedakan kolom `trades.is_real`).
 > - Posisi riil AMMN & GULA di Stockbit **diselesaikan dulu** (opsi b) — challenge mulai dari kas
 >   bersih Rp18 jt. Tidak ada urusannya dengan R1.
 > - **R1 dikerjakan DULU sebelum uang riil masuk.** Kalau GABUNGAN gagal di 2021–2025, user harus

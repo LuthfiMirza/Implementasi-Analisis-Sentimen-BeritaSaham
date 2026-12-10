@@ -190,8 +190,8 @@ class IdxForeignFlowService
         $candidates = array_filter([
             config('services.idx_cli.binary'),
             env('IDX_CLI_BINARY'),
-            (getenv('HOME') ?: '/Users/mac') . '/.local/bin/idx',
-            '/Users/mac/.local/bin/idx',
+            // HOME bisa kosong di bawah server web; ambil dari akun yang menjalankan proses.
+            (getenv('HOME') ?: (function_exists('posix_getpwuid') ? (posix_getpwuid(posix_geteuid())['dir'] ?? '') : '')).'/.local/bin/idx',
             '/usr/local/bin/idx',
             '/opt/homebrew/bin/idx',
         ]);

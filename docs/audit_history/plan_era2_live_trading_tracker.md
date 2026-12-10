@@ -811,7 +811,7 @@ proteksi keamanan (`chat.id == TELEGRAM_CHAT_ID`), bukan bug. User minta ditamba
   tanpa error -- signature `send_telegram_alert` backward-compatible (`chat_id=None` default).
 - `php artisan research:check-telegram-commands` dijalankan real, tidak error.
 - Pesan konfirmasi beneran dikirim ke chat_id akun kedua (8870402966) via `send_telegram_alert(
-  ..., chat_id='8870402966')` -- membuktikan jalur kirim-ke-chat_id-tertentu bekerja.
+  ..., chat_id='[disamarkan]')` -- membuktikan jalur kirim-ke-chat_id-tertentu bekerja.
 - `php artisan test`: 484 passed (tidak ada perubahan PHP di luar `.env.example`).
 
 ### Status: SELESAI. Kedua akun Telegram sekarang bisa kirim /status, /open, /close, /history,
@@ -5167,7 +5167,7 @@ tidak berubah). 35 baru masuk (1 duplikat sudah ada), total watchlist user jadi 
 ### Insiden operasional (ditemukan & diselesaikan saat verifikasi)
 Verifikasi via browser gagal login -- ternyata akun `user@sentimena.test` (email demo yang
 dipakai sepanjang sesi ini) SUDAH TIDAK ADA. User_id=2 sekarang emailnya email asli user
-(`luthfimirza2004@gmail.com`) -- kemungkinan diubah lewat `/profile` di suatu titik (di luar
+(`[email pemilik]`) -- kemungkinan diubah lewat `/profile` di suatu titik (di luar
 sesi ini, tidak terdokumentasi). Data (400 Trade, 111 Stock) tetap utuh dan konsisten dgn kerjaan
 sesi ini -- BUKAN data hilang/corrupt, cuma email akun berubah. **Tidak dicoba tebak password
 akun asli user** (di luar wewenang) -- verifikasi watchlist dilakukan lewat query database
