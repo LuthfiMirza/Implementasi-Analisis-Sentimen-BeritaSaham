@@ -192,7 +192,15 @@ php artisan stocks:sc1-fundamentals
 | `PREDICTION_ENGINE`, `PYTHON_PREDICTION_ENDPOINT` | `baseline` atau `python` |
 | `PYTHON_BINARY` | interpreter untuk skrip Python |
 
-**Layanan model (opsional).** Paket Python: `fastapi`, `uvicorn`, `pandas`, `scikit-learn`, `joblib`,
+**Lingkungan Python untuk data harga** (dipakai pembaruan riwayat harga dan beberapa test):
+
+```bash
+python3 -m venv quant/.venv-fundamentals
+quant/.venv-fundamentals/bin/pip install yfinance pandas
+```
+
+**Layanan model (opsional).** Berkas model tidak ikut repo dan perlu dilatih sendiri
+(`php artisan prediction:retrain-production`). Paket Python: `fastapi`, `uvicorn`, `pandas`, `scikit-learn`, `joblib`,
 `yfinance`, `torch`, `transformers`.
 
 ```bash
@@ -237,6 +245,9 @@ Rincian pengaturan berita, OJK, evaluasi, dan paper trading: [docs/operasional.m
 php artisan test
 vendor/bin/pint
 ```
+
+Pada clone baru (setelah lingkungan Python di atas dibuat), sekitar 15 dari 829 test masih gagal karena
+membutuhkan data harga, berkas model, atau pengaturan lokal yang tidak ikut repo.
 
 Aturan repo:
 
