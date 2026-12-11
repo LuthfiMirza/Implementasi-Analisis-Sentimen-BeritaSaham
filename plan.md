@@ -787,3 +787,6 @@ Sejak ±7 Des seluruh idx.co.id (termasuk beranda) membalas 403 `cf-mitigated: c
 
 ### OD1 — dibanting saat buka lalu jual sore (11 Des 2026): TIDAK LAYAK
 6 varian dikunci dulu, data 1/5 menit dan harian 5 tahun. Antre -2%/-3% dari harga buka rugi bahkan sebelum biaya (BUMI -2%: 454 kejadian, -0,78% kotor, menang 22%). Rincian: `quant/research_od1/LAPORAN.md`.
+
+### OD2 — time machine titik termurah/termahal harian (11 Des 2026): TIDAK LOLOS
+108 aturan (RSI/VWAP/volume, jual tutup/+3%/+5%) dipilih di 9 Sep–22 Okt, diuji 23 Okt–10 Des. Terbaik +0,61% -> -0,63%/trade. Rentang BUMI >=5% pada 49% hari, tapi naik >=5% dari buka cuma 16%. Rincian `quant/research_od2/LAPORAN.md`.

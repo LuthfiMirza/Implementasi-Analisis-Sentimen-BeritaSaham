@@ -1,0 +1,58 @@
+== 1a. BUMI harian 2021-09-02 - 2026-12-10 n = 1270
+  rentang high-low       median +4.9%  rata +5.9%  p25 +3.6%  p75 +7.1%
+  naik maks dari buka    median +1.9%  rata +3.0%  p25 +0.9%  p75 +3.7%
+  turun maks dari buka   median -2.1%  rata -2.7%  p25 -3.9%  p75 -1.0%
+  buka->tutup            median -0.7%  rata -0.2%  p25 -2.5%  p75 +1.4%
+  hari rentang >=5%: 49% | naik >=5% dari buka: 16% | tutup >=5% di atas buka: 8% | tutup di bawah buka: 51%
+  2021: n 85 rentang median 4.6%  hari >=5% 39%
+  2022: n 246 rentang median 5.9%  hari >=5% 64%
+  2023: n 239 rentang median 3.9%  hari >=5% 32%
+  2024: n 237 rentang median 4.4%  hari >=5% 39%
+  2025: n 236 rentang median 5.0%  hari >=5% 50%
+  2026: n 227 rentang median 6.0%  hari >=5% 65%
+
+== 1b. BUMI: 54 saham-hari 5 menit (2026-09-09 - 2026-12-10)
+  jam terjadinya   09:00-05  09:05-30  09:30-10  10-11:30  11:30-14  14-15  15-15:50
+  LOW harian  %          24        15         6        11        11        15        19
+  HIGH harian %          41        19        17        13         2         4         6
+  low terjadi sebelum high: 35% hari
+  rentang hari median 5.4% (>=5%: 61%) | dari LOW ke tutup median 1.7% (hindsight)
+  indikator (median)        di bar LOW di bar HIGH   bar lain  LOW ≤ ini (p75)
+  RSI14 5m                       35.30       65.93      48.23            39.33
+  jarak VWAP %                   -1.80        1.59      -0.31            -1.28
+  jarak dari buka %              -3.34        2.31      -0.55            -2.38
+  volume relatif x                5.05        3.49       0.53             7.44
+  posisi rentang 0-1              0.11        0.87       0.40             0.19
+  turun dari tertinggi %         -4.55       -0.67      -2.26            -3.66
+  bar dengan RSI<=30 & VWAP<=-2%: 49 bar di 11 saham-hari; yang benar-benar LOW hari itu 14%; harga tutup hari itu di atas close bar tsb 22%
+
+== 1b. likuid: 3065 saham-hari 5 menit (2026-09-09 - 2026-12-10)
+  jam terjadinya   09:00-05  09:05-30  09:30-10  10-11:30  11:30-14  14-15  15-15:50
+  LOW harian  %          27        15         7        12         8        13        18
+  HIGH harian %          41        19         8        11         6         5        10
+  low terjadi sebelum high: 38% hari
+  rentang hari median 4.9% (>=5%: 49%) | dari LOW ke tutup median 1.6% (hindsight)
+  indikator (median)        di bar LOW di bar HIGH   bar lain  LOW ≤ ini (p75)
+  RSI14 5m                       34.66       66.42      48.09            39.75
+  jarak VWAP %                   -1.53        1.29      -0.22            -0.85
+  jarak dari buka %              -2.73        2.24      -0.45            -1.46
+  volume relatif x                3.27        2.96       0.55             5.62
+  posisi rentang 0-1              0.10        0.88       0.40             0.17
+  turun dari tertinggi %         -3.96       -0.52      -1.93            -2.56
+  bar dengan RSI<=30 & VWAP<=-2%: 2931 bar di 546 saham-hari; yang benar-benar LOW hari itu 11%; harga tutup hari itu di atas close bar tsb 34%
+
+== 2. Time machine: 108 aturan dicoba di paruh A (< 2026-10-23)
+  aturan net>0 di A: 11 dari 108 | rata semua aturan A -0.43%
+  5 terbaik di A:
+ rsi  vwap  volx  jual   n  net  acak  menang     t
+  20 -0.01   3.0 tutup  61 0.61 -0.69   50.82  0.21
+  20 -0.01   1.5 tutup  75 0.36 -0.71   46.67 -0.15
+  20 -0.02   3.0 tutup  42 0.30 -0.59   47.62 -0.11
+  25 -0.01   3.0 tutup 136 0.26 -0.79   43.38 -0.44
+  20 -0.01   3.0  0.05  61 0.24 -0.87   50.82  0.19
+
+  ATURAN TERPILIH: RSI<=20, VWAP<=-1%, volx>=3, jual tutup
+  paruh A: n 61 net +0.61% acak -0.69% t 0.21
+  paruh B: n 42 net -0.63% acak -1.24% menang 19% t -2.07 | BUMI n 1 net +5.03%
+  VONIS: TIDAK LOLOS
+  info: di paruh B, aturan net>0: 6 dari 105; rata semua -0.71%
