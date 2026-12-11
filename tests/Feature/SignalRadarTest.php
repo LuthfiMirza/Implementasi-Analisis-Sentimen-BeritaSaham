@@ -7,6 +7,7 @@ use App\Services\MarketData\LiveMarketDataService;
 use App\Services\MarketData\MarketDataProviderInterface;
 use App\Services\Stocks\PriceSeriesService;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -140,7 +141,15 @@ class SignalRadarTest extends TestCase
         $this->actingAs($user)->get('/trades/radar')
             ->assertOk()
             ->assertSee('Signal Radar')
-            ->assertSee('ESTIMASI LIVE', false);
+            ->assertSee('ESTIMASI LIVE', false)
+            ->assertSeeText('skor lama, bukan bukti untung')
+            ->assertDontSee('WR 72')
+            ->assertDontSee('PF 7')
+            ->assertDontSee('Beli Penuh')
+            ->assertDontSee('100% Porsi')
+            ->assertDontSee('Backtest Terbukti')
+            ->assertDontSee('453.83%')
+            ->assertDontSee('Catat Beli Rp 20 Jt');
     }
 
     public function test_radar_data_gracefully_returns_empty_when_yahoo_unavailable(): void
@@ -186,6 +195,8 @@ class SignalRadarTest extends TestCase
         $this->assertLessThanOrEqual(-5.0, $smgrRows['ret_2d_pct']);
         // SMGR TIDAK termasuk DRAWDOWN_LEG_TICKERS -- dd_20d_distance_pp harus null.
         $this->assertNull($smgrRows['dd_20d_distance_pp']);
+        $this->assertNull($smgrRows['quality']['action_advice']);
+        $response->assertDontSee('WR 72')->assertDontSee('Beli Penuh')->assertDontSee('Eksekusi penuh');
     }
 
     // Fase DU: INET ditambahkan ke GABUNGAN_TICKERS (screening lanjutan pick "Paper To Billion",
@@ -239,6 +250,7 @@ class SignalRadarTest extends TestCase
         $this->assertTrue($dssaRow['triggered'], 'DSSA harus triggered=true saat RSI jauh di atas 60');
         $this->assertGreaterThan(60, $dssaRow['rsi14_now']);
         $this->assertLessThan(0, $dssaRow['distance_pp']);
+        $this->assertNull($dssaRow['quality']['action_advice']);
     }
 
     public function test_bottom_rebound_detects_fresh_cross_vs_already_in_zone(): void
@@ -300,7 +312,12 @@ class SignalRadarTest extends TestCase
         $this->assertSame('TINS', $tins['ticker']);
         $this->assertSame('BOTTOM_TO_TOP', $tins['strategy']);
         $this->assertTrue($tins['triggered']);
-        $this->assertSame('BUY SEKARANG (BOTTOM REBOUND)', $tins['status']);
+        $this->assertSame('Kriteria pantulan terpenuhi', $tins['status']);
+        $this->assertNull($tins['notes']);
+        $this->assertNull($tins['quality']['action_advice']);
+        $this->assertSame('A+', $tins['quality']['grade']);
+        $this->assertSame(88, $tins['quality']['score']);
+        $this->assertSame(100, $tins['quality']['recommended_sizing_pct']);
         $this->assertTrue($tins['is_green']);
         $this->assertEquals(round(135.0 * 0.97, 0), $tins['sl_price']);
     }
@@ -327,7 +344,7 @@ class SignalRadarTest extends TestCase
         $tins = $response->json('tins_bottom_to_top');
         $this->assertNotNull($tins);
         $this->assertFalse($tins['triggered']);
-        $this->assertSame('OVERBOUGHT (AREA PUCUK - JANGAN FOMO)', $tins['status']);
+        $this->assertSame('OVERBOUGHT · di atas ambang indikator', $tins['status']);
     }
 
     public function test_bsjp_momentum_section_present_in_radar_data(): void
@@ -338,7 +355,7 @@ class SignalRadarTest extends TestCase
         $prevDate = '2026-09-18';
         $targetDate = '2026-09-21';
 
-        \Illuminate\Support\Facades\DB::table('idx_daily_summaries')->insert([
+        DB::table('idx_daily_summaries')->insert([
             [
                 'trade_date' => $prevDate,
                 'stock_code' => 'ROCK',
@@ -415,7 +432,10 @@ class SignalRadarTest extends TestCase
         $bsjp = $response->json('bsjp_momentum');
         $this->assertNotNull($bsjp, 'bsjp_momentum harus ada di response radar-data');
         $this->assertArrayHasKey('stage', $bsjp);
-        $this->assertArrayHasKey('stage_label', $bsjp);
+        $this->assertSame(
+            $bsjp['stage'] === 'early' ? 'Radar Pantau Dini (15:00 WIB)' : 'Pemindaian akhir (15:35 WIB)',
+            $bsjp['stage_label'],
+        );
         $this->assertArrayHasKey('candidates', $bsjp);
         $this->assertIsArray($bsjp['candidates']);
         $this->assertCount(2, $bsjp['candidates']);
@@ -429,6 +449,8 @@ class SignalRadarTest extends TestCase
         $this->assertTrue($candidatesByTicker->has('SWET'));
         $this->assertSame('sweetspot', $candidatesByTicker['SWET']['category']);
         $this->assertSame('🎯 Sweetspot', $candidatesByTicker['SWET']['category_label']);
+        $this->assertNull($candidatesByTicker['ROCK']['quality']['action_advice']);
+        $this->assertNull($candidatesByTicker['SWET']['quality']['action_advice']);
     }
 
     public function test_user_can_trigger_radar_sync_endpoint(): void
@@ -464,5 +486,3 @@ class SignalRadarTest extends TestCase
         $response->assertSessionHas('status');
     }
 }
-
-

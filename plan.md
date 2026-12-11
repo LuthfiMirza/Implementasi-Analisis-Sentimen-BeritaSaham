@@ -790,3 +790,6 @@ Sejak ±7 Des seluruh idx.co.id (termasuk beranda) membalas 403 `cf-mitigated: c
 
 ### OD2 — time machine titik termurah/termahal harian (11 Des 2026): TIDAK LOLOS
 108 aturan (RSI/VWAP/volume, jual tutup/+3%/+5%) dipilih di 9 Sep–22 Okt, diuji 23 Okt–10 Des. Terbaik +0,61% -> -0,63%/trade. Rentang BUMI >=5% pada 49% hari, tapi naik >=5% dari buka cuma 16%. Rincian `quant/research_od2/LAPORAN.md`.
+
+### UI1 F2b — klaim lama dan ajakan beli dibersihkan (11 Des 2026)
+Selesai (Codex, dicek Claude). Rincian di bagian Log `docs/UI1_PLAN_tampilan_terminal_trading.md`.

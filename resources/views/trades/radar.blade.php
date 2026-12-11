@@ -56,7 +56,7 @@
         sebagai hipotetis closing hari ini -- bisa berubah kapan saja sampai closing final
         <strong>15:15 WIB</strong>. Sinyal resmi (yang benar-benar masuk Trade Journal + kirim
         Telegram) cuma lahir dari <code class="text-amber-200">research:detect-drawdown-bounce-signal</code>
-        jam <strong>15:18 WIB</strong>. Jangan jadikan angka di halaman ini sebagai instruksi beli.
+        jam <strong>15:18 WIB</strong>. Uji coba tanpa uang, bukan saran beli.
       </span>
     </p>
   </div>
@@ -99,7 +99,7 @@
           </template>
         </div>
       </div>
-      <p class="text-xs text-slate-300 mt-2 leading-relaxed" x-text="radar.market_regime.advice"></p>
+      <p x-show="radar.market_regime.advice" class="text-xs text-slate-300 mt-2 leading-relaxed" x-text="radar.market_regime.advice"></p>
     </div>
   </template>
 
@@ -107,7 +107,7 @@
   <div class="glass-card border border-slate-800/80 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3 bg-slate-900/60 shadow-lg">
     <div class="flex flex-wrap items-center gap-2">
       <span class="text-xs font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-1.5 mr-1">
-        <x-heroicon-o-funnel class="w-4 h-4 text-sky-400" /> Filter Kualitas:
+        <x-heroicon-o-funnel class="w-4 h-4 text-sky-400" /> Filter Grade
       </span>
       <div class="inline-flex flex-wrap gap-1.5">
         <button type="button" @click="gradeFilter = 'all'"
@@ -116,34 +116,28 @@
           Semua Grade
         </button>
         <button type="button" @click="gradeFilter = 'A+'"
-                :class="gradeFilter === 'A+' ? 'bg-emerald-500 text-slate-950 font-bold shadow-md shadow-emerald-500/20' : 'bg-slate-800/80 text-slate-400 hover:text-slate-200'"
+                :class="gradeFilter === 'A+' ? 'bg-sky-500 text-slate-950 font-bold shadow-md shadow-sky-500/20' : 'bg-slate-800/80 text-slate-400 hover:text-slate-200'"
                 class="px-3 py-1 rounded-lg text-xs font-medium transition inline-flex items-center gap-1">
-          <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Grade A+ (100% Porsi)
+          Grade A+
         </button>
         <button type="button" @click="gradeFilter = 'A'"
-                :class="gradeFilter === 'A' ? 'bg-blue-500 text-slate-950 font-bold shadow-md shadow-blue-500/20' : 'bg-slate-800/80 text-slate-400 hover:text-slate-200'"
+                :class="gradeFilter === 'A' ? 'bg-sky-500 text-slate-950 font-bold shadow-md shadow-sky-500/20' : 'bg-slate-800/80 text-slate-400 hover:text-slate-200'"
                 class="px-3 py-1 rounded-lg text-xs font-medium transition inline-flex items-center gap-1">
-          <span class="w-2 h-2 rounded-full bg-blue-400"></span> Grade A (Standar)
+          Grade A
         </button>
         <button type="button" @click="gradeFilter = 'B'"
-                :class="gradeFilter === 'B' ? 'bg-amber-500 text-slate-950 font-bold shadow-md shadow-amber-500/20' : 'bg-slate-800/80 text-slate-400 hover:text-slate-200'"
+                :class="gradeFilter === 'B' ? 'bg-sky-500 text-slate-950 font-bold shadow-md shadow-sky-500/20' : 'bg-slate-800/80 text-slate-400 hover:text-slate-200'"
                 class="px-3 py-1 rounded-lg text-xs font-medium transition inline-flex items-center gap-1">
-          <span class="w-2 h-2 rounded-full bg-amber-400"></span> Grade B (Porsi 50%)
+          Grade B
         </button>
         <button type="button" @click="gradeFilter = 'C'"
-                :class="gradeFilter === 'C' ? 'bg-rose-500 text-slate-950 font-bold shadow-md shadow-rose-500/20' : 'bg-slate-800/80 text-slate-400 hover:text-slate-200'"
+                :class="gradeFilter === 'C' ? 'bg-sky-500 text-slate-950 font-bold shadow-md shadow-sky-500/20' : 'bg-slate-800/80 text-slate-400 hover:text-slate-200'"
                 class="px-3 py-1 rounded-lg text-xs font-medium transition inline-flex items-center gap-1">
-          <span class="w-2 h-2 rounded-full bg-rose-400"></span> Grade C (Tunda/Day-2)
+          Grade C
         </button>
       </div>
     </div>
-    <div class="text-[11px] text-slate-400 hidden xl:flex items-center gap-2">
-      <span class="inline-flex items-center gap-1 text-emerald-400 font-semibold">Grade A+ (WR 72.6% • PF 7.57)</span>
-      <span>•</span>
-      <span class="inline-flex items-center gap-1 text-blue-400">Grade A (WR 59.7%)</span>
-      <span>•</span>
-      <span class="inline-flex items-center gap-1 text-rose-400">Grade C (Wajib Tunda Hari-1)</span>
-    </div>
+    <p class="text-[11px] text-slate-400">skor lama, bukan bukti untung</p>
   </div>
 
   {{-- ── SEKSI GABUNGAN ── --}}
@@ -151,7 +145,7 @@
     <h2 class="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-1 flex items-center gap-2">
       <x-heroicon-o-arrow-trending-down class="w-4 h-4 text-rose-400" /> GABUNGAN <span class="text-[10px] text-slate-500 font-normal normal-case">(ret_2d &le; -5% atau drawdown_20d &le; -20%)</span>
     </h2>
-    <p class="text-[11px] text-slate-500 mb-3">Mean-reversion: beli saat harga sudah jatuh, taruhan rebound.</p>
+    <p class="text-[11px] text-slate-500 mb-3">Memantau penurunan harga dan kondisi pantulan.</p>
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
       <template x-for="row in radar.gabungan" :key="row.ticker + '-gabungan'">
         <div x-show="matchesGrade(row)"
@@ -162,8 +156,7 @@
               <div class="flex items-center gap-2">
                 <span class="font-bold text-slate-100 text-base" x-text="row.ticker"></span>
                 <template x-if="row.quality">
-                  <span class="text-[10px] px-2 py-0.5 rounded-full border font-bold font-mono inline-flex items-center gap-1"
-                        :class="gradeBadgeClass(row.quality.grade)">
+                  <span class="text-[10px] px-2 py-0.5 rounded-full border font-bold font-mono inline-flex items-center gap-1 bg-slate-800 text-slate-300 border-slate-700">
                     <span x-text="'Grade ' + row.quality.grade"></span>
                     <span class="opacity-75" x-text="'(' + row.quality.score + ')'"></span>
                   </span>
@@ -244,14 +237,6 @@
             </div>
           </template>
 
-          {{-- Action Recommendation Pill --}}
-          <template x-if="row.quality?.action_advice">
-            <div class="mt-3 pt-2.5 border-t border-slate-800/80 text-[10.5px]">
-              <div class="px-2.5 py-1.5 rounded-lg border leading-snug font-medium"
-                   :class="row.quality.grade === 'A+' ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30' : (row.quality.grade === 'A' ? 'bg-blue-500/10 text-blue-300 border-blue-500/30' : (row.quality.grade === 'B' ? 'bg-amber-500/10 text-amber-300 border-amber-500/30' : 'bg-rose-500/10 text-rose-300 border-rose-500/30'))"
-                   x-text="row.quality.action_advice"></div>
-            </div>
-          </template>
         </div>
       </template>
     </div>
@@ -262,7 +247,7 @@
     <h2 class="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-1 flex items-center gap-2">
       <x-heroicon-o-arrow-trending-up class="w-4 h-4 text-amber-400" /> MOMENTUM <span class="text-[10px] text-amber-400 font-normal normal-case">(RSI14 &gt; 60 -- EXPLORATORY, regime-dependent)</span>
     </h2>
-    <p class="text-[11px] text-slate-500 mb-3">Trend-following: beli saat momentum sudah naik kencang.</p>
+    <p class="text-[11px] text-slate-500 mb-3">Memantau penguatan momentum harga.</p>
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
       <template x-for="row in radar.momentum" :key="row.ticker + '-momentum'">
         <div x-show="matchesGrade(row)"
@@ -273,8 +258,7 @@
               <div class="flex items-center gap-2">
                 <span class="font-bold text-slate-100 text-base" x-text="row.ticker"></span>
                 <template x-if="row.quality">
-                  <span class="text-[10px] px-2 py-0.5 rounded-full border font-bold font-mono inline-flex items-center gap-1"
-                        :class="gradeBadgeClass(row.quality.grade)">
+                  <span class="text-[10px] px-2 py-0.5 rounded-full border font-bold font-mono inline-flex items-center gap-1 bg-slate-800 text-slate-300 border-slate-700">
                     <span x-text="'Grade ' + row.quality.grade"></span>
                     <span class="opacity-75" x-text="'(' + row.quality.score + ')'"></span>
                   </span>
@@ -322,14 +306,6 @@
             </div>
           </template>
 
-          {{-- Action Recommendation Pill --}}
-          <template x-if="row.quality?.action_advice">
-            <div class="mt-3 pt-2.5 border-t border-slate-800/80 text-[10.5px]">
-              <div class="px-2.5 py-1.5 rounded-lg border leading-snug font-medium"
-                   :class="row.quality.grade === 'A+' ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30' : (row.quality.grade === 'A' ? 'bg-blue-500/10 text-blue-300 border-blue-500/30' : (row.quality.grade === 'B' ? 'bg-amber-500/10 text-amber-300 border-amber-500/30' : 'bg-rose-500/10 text-rose-300 border-rose-500/30'))"
-                   x-text="row.quality.action_advice"></div>
-            </div>
-          </template>
         </div>
       </template>
     </div>
@@ -340,7 +316,7 @@
     <h2 class="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-1 flex items-center gap-2">
       <x-heroicon-o-bolt class="w-4 h-4 text-emerald-400" /> SELF_RADAR_V1 <span class="text-[10px] text-emerald-400 font-normal normal-case">(experimental fallback: RSI14 ≥ 60, ret_5d ≥ 5%, dd_20d ≥ -5%)</span>
     </h2>
-    <p class="text-[11px] text-slate-500 mb-3">Overnight continuation: tanggal entry dan mulai trailing stop ditulis di tiap kartu. Bukan sinyal resmi.</p>
+    <p class="text-[11px] text-slate-500 mb-3">Tanggal observasi dan awal trailing stop simulasi tercantum di tiap kartu. Uji coba tanpa uang, bukan saran beli.</p>
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
       <template x-for="row in radar.self_radar || []" :key="row.ticker + '-selfradar'">
         <div x-show="matchesGrade(row)"
@@ -351,8 +327,7 @@
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="font-bold text-slate-100" x-text="row.ticker"></span>
                 <template x-if="row.quality">
-                  <span class="text-[9px] px-1.5 py-0.5 rounded-full border font-bold font-mono"
-                        :class="gradeBadgeClass(row.quality.grade)"
+                  <span class="text-[9px] px-1.5 py-0.5 rounded-full border font-bold font-mono bg-slate-800 text-slate-300 border-slate-700"
                         x-text="'Grade ' + row.quality.grade"></span>
                 </template>
               </div>
@@ -364,10 +339,9 @@
             {{-- Peringatan Risiko Suspensi / High Volatility --}}
             <template x-if="row.ret_5d_pct >= 20 && row.rsi14_now >= 75">
               <div class="mb-2.5 px-2 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-[10px] text-rose-300 font-semibold flex items-center gap-1.5 shadow-sm shadow-rose-950/40">
-                <span class="text-xs shrink-0">⚠️</span>
+                <x-heroicon-o-exclamation-triangle class="w-3.5 h-3.5 shrink-0" />
                 <div>
                   <span class="block text-rose-200 uppercase font-bold tracking-wider text-[9px]">RISIKO SUSPENSI BEI</span>
-                  <span class="text-[9px] text-rose-300 font-normal">Wajib <strong>Same-Day Exit</strong>.</span>
                 </div>
               </div>
             </template>
@@ -406,14 +380,6 @@
             </div>
           </template>
 
-          {{-- Action Recommendation Pill --}}
-          <template x-if="row.quality?.action_advice">
-            <div class="mt-2.5 pt-2 border-t border-slate-800/80 text-[10px]">
-              <div class="px-2 py-1 rounded-md border leading-tight font-medium"
-                   :class="row.quality.grade === 'A+' ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30' : (row.quality.grade === 'A' ? 'bg-blue-500/10 text-blue-300 border-blue-500/30' : 'bg-slate-800/60 text-slate-400 border-slate-700')"
-                   x-text="row.quality.action_advice"></div>
-            </div>
-          </template>
         </div>
       </template>
     </div>
@@ -424,7 +390,7 @@
     <h2 class="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-1 flex items-center gap-2">
       <x-heroicon-o-arrow-uturn-up class="w-4 h-4 text-sky-400" /> BOTTOM_REBOUND <span class="text-[10px] text-slate-500 font-normal normal-case">(cross pertama &gt; bottom_10d &times; 1,05)</span>
     </h2>
-    <p class="text-[11px] text-slate-500 mb-3">Tunggu titik bawah 10 hari terkonfirmasi rebound, baru masuk.</p>
+    <p class="text-[11px] text-slate-500 mb-3">Memantau persilangan pertama di atas 105% titik terendah 10 hari.</p>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
       <template x-for="row in radar.bottom_rebound" :key="row.ticker + '-bottomrebound'">
         <div x-show="matchesGrade(row)"
@@ -435,8 +401,7 @@
               <div class="flex items-center gap-2">
                 <span class="font-bold text-slate-100 text-base" x-text="row.ticker"></span>
                 <template x-if="row.quality">
-                  <span class="text-[10px] px-2 py-0.5 rounded-full border font-bold font-mono inline-flex items-center gap-1"
-                        :class="gradeBadgeClass(row.quality.grade)">
+                  <span class="text-[10px] px-2 py-0.5 rounded-full border font-bold font-mono inline-flex items-center gap-1 bg-slate-800 text-slate-300 border-slate-700">
                     <span x-text="'Grade ' + row.quality.grade"></span>
                     <span class="opacity-75" x-text="'(' + row.quality.score + ')'"></span>
                   </span>
@@ -487,14 +452,8 @@
             </div>
           </template>
 
-          {{-- Action Recommendation Pill --}}
-          <template x-if="row.quality?.action_advice">
-            <div class="mt-3 pt-2.5 border-t border-slate-800/80 text-[10.5px]">
-              <div class="px-2.5 py-1.5 rounded-lg border leading-snug font-medium"
-                   :class="row.triggered_today ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30' : 'bg-slate-800/60 text-slate-400 border-slate-700'"
-                   x-text="row.quality.action_advice"></div>
-            </div>
-          </template>
+          <p x-show="row.quality?.action_advice" class="mt-3 text-[11px] text-slate-400"
+             x-text="row.quality?.action_advice"></p>
         </div>
       </template>
     </div>
@@ -505,14 +464,11 @@
     <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
       <h2 class="text-sm font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-2">
         <x-heroicon-o-chart-bar-square class="w-4 h-4 text-cyan-400" /> TINS BOTTOM-TO-TOP SWING
-        <span class="text-[10px] text-cyan-400 font-normal normal-case">(Ambil di Dasar Diskon &times; Jual di Pucuk Reli)</span>
+        <span class="text-[10px] text-cyan-400 font-normal normal-case">(Observasi pantulan TINS)</span>
       </h2>
-      <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 font-medium">
-        Backtest Terbukti: WR 66.7% (+84.66%)
-      </span>
     </div>
     <p class="text-[11px] text-slate-500 mb-3">
-      Radar siklus khusus TINS: deteksi titik diskon ekstrem (Stoch &lt; 30 / BB %B &lt; 0.25 / RSI &lt; 45) terkonfirmasi lilin hijau. Auto SL -3.0%, trailing lock 2.5%.
+      Radar siklus khusus TINS: deteksi titik diskon ekstrem (Stoch &lt; 30 / BB %B &lt; 0.25 / RSI &lt; 45) terkonfirmasi lilin hijau.
     </p>
 
     <div class="glass-card rounded-2xl p-5 border-2 transition-colors max-w-2xl"
@@ -523,8 +479,7 @@
           <span class="text-lg font-bold text-slate-100 tracking-wide">TINS</span>
           <span class="text-xs text-slate-400 font-mono">PT Timah Tbk</span>
           <template x-if="radar.tins_bottom_to_top?.quality">
-            <span class="text-[10px] px-2 py-0.5 rounded-full border font-bold font-mono inline-flex items-center gap-1"
-                  :class="gradeBadgeClass(radar.tins_bottom_to_top.quality.grade)">
+            <span class="text-[10px] px-2 py-0.5 rounded-full border font-bold font-mono inline-flex items-center gap-1 bg-slate-800 text-slate-300 border-slate-700">
               <span x-text="'Grade ' + radar.tins_bottom_to_top.quality.grade"></span>
               <span class="opacity-75" x-text="'(' + radar.tins_bottom_to_top.quality.score + ')'"></span>
             </span>
@@ -559,11 +514,11 @@
           </span>
         </div>
         <div>
-          <span class="text-[10px] text-slate-500 block uppercase">Stop Loss Ketat</span>
+          <span class="text-[10px] text-slate-500 block uppercase">Stop loss simulasi</span>
           <span class="text-xs font-mono font-bold text-rose-400 mt-1 block" x-text="'Rp' + fmtNum(radar.tins_bottom_to_top?.sl_price, 0) + ' (-3%)'"></span>
         </div>
         <div>
-          <span class="text-[10px] text-slate-500 block uppercase">Trailing Profit</span>
+          <span class="text-[10px] text-slate-500 block uppercase">Trailing stop simulasi</span>
           <span class="text-xs font-mono font-bold text-emerald-400 mt-1 block">2.5% dari Puncak</span>
         </div>
       </div>
@@ -595,20 +550,19 @@
         </div>
       </div>
 
-      <div class="mt-3 text-[10px] text-slate-500 bg-slate-950/40 rounded-lg p-2.5 border border-slate-800/60" x-text="radar.tins_bottom_to_top?.notes"></div>
     </div>
   </div>
 
-  {{-- ── SEKSI RADAR BSJP MOMENTUM (BELI SORE JUAL PAGI) ── --}}
+  {{-- ── SEKSI RADAR BSJP MOMENTUM ── --}}
   <div x-show="radar.bsjp_momentum" x-cloak class="space-y-3 pt-2">
     <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
       <div>
         <h2 class="text-sm font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-2">
-          <x-heroicon-o-bolt class="w-4 h-4 text-amber-400" /> RADAR BSJP MOMENTUM (BELI SORE JUAL PAGI)
-          <span class="text-[10px] text-amber-300 font-normal normal-case">(Skema 2-Tahap: 15:00 Early Warning &rarr; 15:35 Final Call)</span>
+          <x-heroicon-o-bolt class="w-4 h-4 text-amber-400" /> Radar BSJP Momentum
+          <span class="text-[10px] text-amber-300 font-normal normal-case">(Pantauan awal 15:00 / pemindaian akhir 15:35 WIB)</span>
         </h2>
         <p class="text-[11px] text-slate-500 mt-0.5">
-          Deteksi lonjakan volume & lilin hijau solid menjelang penutupan sesi 2. Beli di Pre-Closing (15:50 WIB) &times; Take Profit di Open (09:00 WIB).
+          Memantau lonjakan volume dan candle hijau menjelang penutupan sesi 2. Uji coba tanpa uang, bukan saran beli.
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
@@ -639,13 +593,10 @@
           </button>
         </form>
 
-        <span class="text-[10px] px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-medium">
-          Backtest: +453.83% (WR 50% | H+1 High 82.8%)
-        </span>
         <a href="{{ route('trades.bsjp-tracker') }}"
            class="text-[10px] px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30 transition flex items-center gap-1 font-semibold">
           <x-heroicon-o-bolt class="w-3.5 h-3.5 text-amber-400" />
-          Live Tracker (Rp 20 Jt) &rarr;
+          Buka Tracker BSJP
         </a>
       </div>
     </div>
@@ -701,8 +652,7 @@
                     :class="item.category_badge || (item.category === 'rocket' ? 'bg-rose-500/20 text-rose-300 border-rose-500/30' : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30')"
                     x-text="item.category_label || (item.category === 'rocket' ? '🚀 Super Rocket' : '🎯 Sweetspot')"></span>
               <template x-if="item.quality">
-                <span class="text-[9px] px-1.5 py-0.5 rounded-full border font-bold font-mono"
-                      :class="gradeBadgeClass(item.quality.grade)"
+                <span class="text-[9px] px-1.5 py-0.5 rounded-full border font-bold font-mono bg-slate-800 text-slate-300 border-slate-700"
                       x-text="'Grade ' + item.quality.grade"></span>
               </template>
             </div>
@@ -712,12 +662,6 @@
 
           <p class="text-xs text-slate-400 truncate mb-2" x-text="item.name"></p>
 
-          {{-- Action Advice Pill --}}
-          <template x-if="item.quality?.action_advice">
-            <div class="px-2.5 py-1.5 rounded-lg border text-[10px] font-medium mb-2.5 leading-snug"
-                 :class="item.quality.grade === 'A+' ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30' : (item.quality.grade === 'A' ? 'bg-blue-500/10 text-blue-300 border-blue-500/30' : 'bg-amber-500/10 text-amber-300 border-amber-500/30')"
-                 x-text="item.quality.action_advice"></div>
-          </template>
 
           <div class="grid grid-cols-2 gap-2 py-2 border-y border-slate-800/80 text-[11px] mb-3">
             <div>
@@ -729,20 +673,20 @@
               <span class="font-mono font-bold text-slate-300" x-text="'Rp' + fmtNum(item.value / 1000000000, 2) + ' M'"></span>
             </div>
             <div>
-              <span class="text-slate-500 block text-[10px]">Target Jual (09:00 WIB)</span>
+              <span class="text-slate-500 block text-[10px]">Target simulasi (09:00 WIB)</span>
               <span class="font-mono font-bold text-emerald-400" x-text="'Rp' + fmtNum(item.target_tp, 0) + ' (+2.5%)'"></span>
             </div>
             <div>
-              <span class="text-slate-500 block text-[10px]">Stop Loss</span>
+              <span class="text-slate-500 block text-[10px]">Stop loss simulasi</span>
               <span class="font-mono font-bold text-rose-400" x-text="'Rp' + fmtNum(item.stop_loss, 0) + ' (-3%)'"></span>
             </div>
           </div>
 
           <div class="flex items-center justify-between text-[10px] text-slate-400 pt-1 pb-2">
             <span class="inline-flex items-center gap-1">
-              <x-heroicon-o-clock class="w-3.5 h-3.5 text-slate-500" /> Beli: Pre-Closing (15:50 WIB)
+              <x-heroicon-o-clock class="w-3.5 h-3.5 text-slate-500" /> Awal simulasi 15:50 WIB
             </span>
-            <span class="text-emerald-400 font-medium">Jual: Open Besok</span>
+            <span class="text-emerald-400 font-medium">Evaluasi pada pembukaan berikutnya</span>
           </div>
 
           {{-- Quick Action Button --}}
@@ -757,9 +701,9 @@
               <input type="hidden" name="stop_loss" :value="item.stop_loss">
               <input type="hidden" name="capital" value="20000000">
               <button type="submit"
-                      class="w-full py-1.5 px-3 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 text-white font-bold text-xs shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-1.5">
-                <x-heroicon-o-shopping-cart class="w-3.5 h-3.5" />
-                Catat Beli Rp 20 Jt
+                      class="w-full py-1.5 px-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-100 font-bold text-xs transition flex items-center justify-center gap-1.5">
+                <x-heroicon-o-pencil-square class="w-3.5 h-3.5" />
+                Catat ke Tracker BSJP
               </button>
             </form>
           </div>

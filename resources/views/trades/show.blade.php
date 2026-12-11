@@ -18,14 +18,6 @@
     default                 => ['bg-slate-800 text-slate-400 border-slate-700', strtoupper((string) ($trade->strategy_label ?? 'TRADE'))],
   };
 
-  $gradeBadge = match(strtoupper(trim((string) $trade->signal_quality))) {
-    'A+' => 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
-    'A'  => 'bg-sky-500/20 text-sky-300 border-sky-500/40',
-    'B'  => 'bg-amber-500/20 text-amber-300 border-amber-500/40',
-    'C'  => 'bg-rose-500/20 text-rose-300 border-rose-500/40',
-    default => 'bg-slate-800 text-slate-400 border-slate-700',
-  };
-
   $snapshot = is_array($trade->indicators_snapshot) ? $trade->indicators_snapshot : [];
   $ticker = strtoupper((string) ($trade->stock?->code ?? $trade->ticker));
   $isOpen = $trade->status === 'open';
@@ -68,9 +60,8 @@
               {{ $strategyConfig[1] }}
             </span>
             @if($trade->signal_quality)
-              <span class="px-2 py-0.5 text-[11px] font-bold rounded-md border {{ $gradeBadge }}">
-                GRADE {{ strtoupper((string) $trade->signal_quality) }}
-              </span>
+              <x-ui.badge size="sm" :pill="false">GRADE {{ strtoupper((string) $trade->signal_quality) }}</x-ui.badge>
+              <span class="text-[11px] text-slate-400">skor lama, bukan bukti untung</span>
             @endif
             @if($isOpen)
               <span class="inline-flex items-center gap-1.5 px-2 py-0.5 text-[11px] font-semibold rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">

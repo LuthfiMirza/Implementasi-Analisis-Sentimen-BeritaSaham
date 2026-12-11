@@ -32,48 +32,78 @@
     </x-slot:actions>
   </x-ui.section-header>
 
-  {{-- ── PREVIEW RINGKAS + LINK KE LAPORAN LENGKAP ── --}}
-  {{-- Fase CN/CO: halaman ini dulu berisi SEMUA (stats, episode per bulan, strategi lain,
-       riwayat 374 baris) jadi terlalu panjang untuk kebutuhan harian (buka/tutup posisi, catat
-       manual). Dipisah: /trades fokus operasional, /trades/laporan untuk analisis lengkap.
-       Preview di sini SELALU GABUNGAN resmi (tidak ada toggle scope -- itu ada di laporan).
-       Fase CO: 3 kartu terpisah (bukan bar datar) + "Trade Closed" (292, angka paling tidak
-       bercerita) diganti Episode Independen -- lebih jujur menggambarkan performa. --}}
   @php
-    $previewPnlTone = $preview['total_pnl'] > 0 ? 'up' : ($preview['total_pnl'] < 0 ? 'down' : 'neutral');
+    $hasHonest = $honestCardSummary['has_honest'];
+    $honestPnl = $honestCardSummary['total_pnl_net'] ?? null;
+    $number = \App\Support\IndonesianNumber::class;
   @endphp
-  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-    <x-ui.stat
-      label="Total PnL (GABUNGAN)"
-      :tone="$previewPnlTone"
-      :value="($preview['total_pnl'] >= 0 ? '+' : '').'Rp'.number_format($preview['total_pnl'], 0, ',', '.')"
-      :hint="'Realized • '.$preview['closed'].' trade'"
-    >
-      <x-slot:icon><x-heroicon-o-banknotes class="w-3 h-3" /></x-slot:icon>
-    </x-ui.stat>
+  <section class="space-y-2" aria-label="Ringkasan forward paper GABUNGAN">
+    @if($hasHonest)
+      <p class="text-xs text-slate-400 tabular-nums">
+        forward paper, jujur, setelah biaya {{ $number::format($honestCardSummary['fee_pct'], 2, true) }}%,
+        n = {{ $number::format($honestCardSummary['n_restated'], 0) }}
+      </p>
+    @endif
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <x-ui.stat label="Total PnL (GABUNGAN)" :tone="$number::direction($honestPnl, 0)" align="right">
+        <x-slot:icon><x-heroicon-o-banknotes class="w-3 h-3" /></x-slot:icon>
+        <x-slot:valueSlot>
+          @if($hasHonest)
+            {{ $number::signedChange($honestPnl, 0, prefix: 'Rp', suffix: '') }}
+          @else
+            <span class="text-sm whitespace-normal">belum ada hitungan jujur</span>
+          @endif
+        </x-slot:valueSlot>
+        @if($hasHonest)
+          <x-slot:footer>
+            <span class="tabular-nums">hitungan lama (menggelembung): {{ $number::signedChange($honestCardSummary['old_total_pnl'], 0, prefix: 'Rp', suffix: '') }}</span>
+          </x-slot:footer>
+        @endif
+      </x-ui.stat>
 
-    <x-ui.stat
-      label="Win Rate"
-      tone="default"
-      :value="$preview['win_rate'].'%'"
-    >
-      <x-slot:icon><x-heroicon-o-check-badge class="w-3 h-3" /></x-slot:icon>
-      <x-slot:footer>
-        <span class="text-ui-up">{{ $preview['win'] }}W</span>
-        <span class="text-slate-600">·</span>
-        <span class="text-ui-down">{{ $preview['loss'] }}L</span>
-      </x-slot:footer>
-    </x-ui.stat>
+      <x-ui.stat label="Win Rate" align="right">
+        <x-slot:icon><x-heroicon-o-check-badge class="w-3 h-3" /></x-slot:icon>
+        <x-slot:valueSlot>
+          @if($hasHonest)
+            {{ $number::format($honestCardSummary['win_rate'], 1, true) }}%
+          @else
+            <span class="text-sm whitespace-normal">belum ada hitungan jujur</span>
+          @endif
+        </x-slot:valueSlot>
+        @if($hasHonest)
+          <x-slot:footer>
+            <p class="tabular-nums">
+              <span class="text-ui-up">{{ $number::format($honestCardSummary['win'], 0) }}W</span>
+              <span class="text-slate-600">·</span>
+              <span class="text-ui-down">{{ $number::format($honestCardSummary['loss'], 0) }}L</span>
+            </p>
+            <p class="tabular-nums">hitungan lama (menggelembung): {{ $number::format($honestCardSummary['old_win_rate'], 1, true) }}%</p>
+          </x-slot:footer>
+        @endif
+      </x-ui.stat>
 
-    <x-ui.stat
-      label="Episode Independen"
-      tone="info"
-      :value="$preview['episode_count']"
-      :hint="$preview['episode_win_rate'].'% WR • dari '.$preview['closed'].' trade mentah'"
-    >
-      <x-slot:icon><x-heroicon-o-chart-bar class="w-3 h-3" /></x-slot:icon>
-    </x-ui.stat>
-  </div>
+      <x-ui.stat label="Episode Independen" tone="info" align="right">
+        <x-slot:icon><x-heroicon-o-chart-bar class="w-3 h-3" /></x-slot:icon>
+        <x-slot:valueSlot>
+          @if($hasHonest)
+            {{ $number::format($honestCardSummary['episode_count'], 0) }}
+          @else
+            <span class="text-sm whitespace-normal">belum ada hitungan jujur</span>
+          @endif
+        </x-slot:valueSlot>
+        @if($hasHonest)
+          <x-slot:footer>
+            <p class="tabular-nums">WR episode {{ $number::format($honestCardSummary['episode_win_rate'], 1, true) }}%</p>
+            <p class="tabular-nums">hitungan lama (menggelembung): WR episode {{ $number::format($oldEpisodeWinRate, 1, true) }}%</p>
+          </x-slot:footer>
+        @endif
+      </x-ui.stat>
+    </div>
+    <p class="text-xs text-slate-400 tabular-nums">
+      SIMULASI backtest tidak dihitung: {{ $number::format($simulatedCount, 0) }} ·
+      Forward paper belum punya hitungan jujur: {{ $number::format($unrestatedCount, 0) }}
+    </p>
+  </section>
 
   {{-- Fase DP: transaksi RIIL (is_real) dipisah dari angka paper/backtest di atas. --}}
   @php
@@ -356,19 +386,11 @@
               <p class="text-[10px] text-slate-500">P&amp;L belum bisa dihitung</p>
             </div>
             @php
-              $gradeColor = match(strtoupper(trim((string)$trade->signal_quality))) {
-                'A+'    => 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 font-bold',
-                'A'     => 'bg-sky-500/20 text-sky-300 border-sky-500/40 font-bold',
-                'B'     => 'bg-amber-500/20 text-amber-300 border-amber-500/40',
-                'C'     => 'bg-rose-500/20 text-rose-300 border-rose-500/40',
-                default => 'bg-slate-800 text-slate-400 border-slate-700',
-              };
               $snap = is_array($trade->indicators_snapshot) ? $trade->indicators_snapshot : [];
             @endphp
             <div class="flex flex-col items-end gap-1">
-              <span class="px-2.5 py-0.5 rounded-full text-[10px] border {{ $gradeColor }}" title="Grade Kualitas Sinyal (A+/A/B/C)">
-                GRADE {{ strtoupper($trade->signal_quality ?? 'N/A') }}
-              </span>
+              <x-ui.badge>GRADE {{ strtoupper($trade->signal_quality ?? 'N/A') }}</x-ui.badge>
+              <span class="max-w-24 text-right text-[10px] text-slate-400">skor lama, bukan bukti untung</span>
               @if(!empty($snap['vol_ratio_ma20']) || !empty($snap['rsi_14']))
                 <span class="text-[10px] text-slate-500 font-mono">
                   @if(!empty($snap['rsi_14'])) RSI: {{ round($snap['rsi_14']) }} @endif

@@ -86,7 +86,7 @@ class TradeChartDetailTest extends TestCase
             'entry_date' => $baseDate->copy()->addDays(30)->toDateString(),
         ]);
 
-        $this->actingAs($user)
+        $response = $this->actingAs($user)
             ->get("/trades/{$trade->id}")
             ->assertOk()
             ->assertSee('BRPT')
@@ -94,7 +94,10 @@ class TradeChartDetailTest extends TestCase
             ->assertSee('MACD (12, 26, 9)')
             ->assertSee('Hard Stop Loss')
             ->assertSee('Fokus trade')
-            ->assertSee('Layar penuh');
+            ->assertSee('Layar penuh')
+            ->assertSeeText('GRADE A+')
+            ->assertSeeText('skor lama, bukan bukti untung');
+        $this->assertMatchesRegularExpression('/data-ui-variant="netral"[^>]*>GRADE A\+<\/span>/', $response->getContent());
 
         $resp = $this->actingAs($user)->getJson("/trades/{$trade->id}/chart-data?tf=1d");
         $resp->assertOk()

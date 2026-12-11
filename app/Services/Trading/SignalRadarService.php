@@ -43,10 +43,8 @@ class SignalRadarService
     // 11-18 Agu, TIDAK backdate jadi alert Telegram + trade palsu). Radar ikut nambah 4 ticker
     // ini SEKARANG karena scan resminya SUDAH benar-benar mencakup mereka mulai hari ini.
     //
-    // Fase DU: INET ditambahkan -- screening lanjutan pick "Paper To Billion" (Fase DR/DS/DU),
-    // n=21 episode, win rate 47.6%, avg +1.89%, konsisten discovery/holdout, lolos filter
-    // Fase EY: TINS dipindahkan ke strategi khusus BOTTOM-TO-TOP SWING karena strategi GABUNGAN
-    // kaku terbukti rugi (-11.75%) di TINS, sedangkan Bottom-to-Top untung besar (+84.66%).
+    // Fase DU: INET ditambahkan setelah screening "Paper To Billion" (Fase DR/DS/DU).
+    // Fase EY: TINS dipindahkan ke pemantauan BOTTOM-TO-TOP SWING.
     private const GABUNGAN_TICKERS = ['BUMI', 'DEWA', 'BRPT', 'SMGR', 'ESSA', 'UNVR', 'PTRO', 'ENRG', 'RAJA', 'INET'];
 
     private const MOMENTUM_TICKERS = ['BUMI', 'DEWA', 'BRPT', 'DSSA'];
@@ -223,7 +221,7 @@ class SignalRadarService
     {
         $cacheStore = app()->environment('testing') ? 'array' : 'file';
 
-        return Cache::store($cacheStore)->remember('trades:radar-ihsg-regime:v1', now()->addMinutes(15), function () {
+        return Cache::store($cacheStore)->remember('trades:radar-ihsg-regime:v2', now()->addMinutes(15), function () {
             $closes = [];
             try {
                 $resp = Http::withHeaders(['User-Agent' => 'Mozilla/5.0'])
@@ -285,16 +283,16 @@ class SignalRadarService
 
             if ($isCrashGuard) {
                 $status = 'CASH_IS_KING';
-                $label = '⛔ CASH IS KING / DEFENSIF';
-                $advice = 'IHSG sedang koreksi tajam / di bawah MA20 dengan streak merah. DILARANG all-in Drawdown Bounce Hari-1; tunggu konfirmasi candle hijau atau Day-2 Morning Flush.';
+                $label = 'IHSG dalam koreksi';
+                $advice = 'IHSG turun tajam hari ini atau mencatat sedikitnya tiga hari turun berturut-turut di bawah MA20.';
             } elseif ($isBelowMa20) {
                 $status = 'DEFENSIVE';
-                $label = '⚠️ DEFENSIF / SELEKTIF';
-                $advice = 'IHSG di bawah MA20. Batasi alokasi 25–30% kas hanya pada sinyal Grade A+/A dengan Lower Wick >= 1,0% & tanpa Hard Risk berita.';
+                $label = 'IHSG di bawah MA20';
+                $advice = null;
             } else {
                 $status = 'BULLISH';
-                $label = '🟢 REZIM AMAN (DI ATAS MA20)';
-                $advice = 'IHSG berdiri di atas MA20. Eksekusi penuh sesuai Grade A+/A & disiplin 3-Lapis Proteksi.';
+                $label = 'IHSG pada atau di atas MA20';
+                $advice = null;
             }
 
             return [
@@ -389,20 +387,17 @@ class SignalRadarService
             'entry_date' => $scanDate->toDateString(),
             'trailing_start_at' => $trailingStartDate->format('Y-m-d 09:30'),
             'entry_plan' => sprintf(
-                'Sinyal masuk %s; entry %s dekat close; trailing stop 1%% aktif %s WIB',
-                $scanDate->toDateString(),
+                'Tanggal observasi %s. Awal trailing stop simulasi %s WIB.',
                 $scanDate->toDateString(),
                 $trailingStartDate->format('Y-m-d 09:30'),
             ),
-            'status' => $triggered ? 'BUY SORE INI (EXPERIMENTAL)' : 'WAIT',
+            'status' => $triggered ? 'Kriteria eksperimen terpenuhi' : 'Kriteria eksperimen belum terpenuhi',
             'quality' => [
                 'grade' => $gradeResult['grade'],
                 'score' => $gradeResult['quality_score'],
                 'status' => $gradeResult['dss_status'],
                 'recommended_sizing_pct' => $gradeResult['recommended_sizing_pct'],
-                'action_advice' => $triggered
-                    ? '⚡ Overnight Continuation: Masuk Pukul 15:40 - 15:45 WIB'
-                    : '⏳ Menunggu Kriteria RSI & Ret5d Terpenuhi',
+                'action_advice' => null,
                 'ticker_tier' => $gradeResult['snapshot']['ticker_tier'] ?? 'TIER_B',
                 'vol_ratio' => $gradeResult['snapshot']['vol_ratio_ma20'] ?? null,
                 'lower_wick' => $gradeResult['snapshot']['lower_wick_pct'] ?? null,
@@ -573,13 +568,6 @@ class SignalRadarService
             ])
         );
 
-        $actionAdvice = match ($gradeResult['grade']) {
-            'A+' => '🚀 Setup Sempurna (WR 72.6%): Beli Penuh 100% Pre-Closing (15:50 WIB)',
-            'A' => '✅ Setup Kuat (WR 59.7%): Beli Standar 100% Pre-Closing (15:50 WIB)',
-            'B' => '⚠️ Setup Moderat: Alokasi Dibatasi 50% / Tunggu Lonjakan Volume',
-            default => '⛔ Rawan False Bounce (Dead Low): DILARANG Beli Hari-1! Tunggu Day-2 Morning Flush',
-        };
-
         return [
             'ticker' => $ticker,
             'strategy' => 'GABUNGAN',
@@ -597,7 +585,7 @@ class SignalRadarService
                 'score' => $gradeResult['quality_score'],
                 'status' => $gradeResult['dss_status'],
                 'recommended_sizing_pct' => $gradeResult['recommended_sizing_pct'],
-                'action_advice' => $actionAdvice,
+                'action_advice' => null,
                 'ticker_tier' => $gradeResult['snapshot']['ticker_tier'] ?? 'TIER_B',
                 'vol_ratio' => $gradeResult['snapshot']['vol_ratio_ma20'] ?? null,
                 'lower_wick' => $gradeResult['snapshot']['lower_wick_pct'] ?? null,
@@ -623,13 +611,6 @@ class SignalRadarService
             ])
         );
 
-        $actionAdvice = match ($gradeResult['grade']) {
-            'A+' => '🚀 Momentum Sempurna: Beli Penuh 100% Pre-Closing',
-            'A' => '✅ Momentum Kuat: Beli Standar 100%',
-            'B' => '⚠️ Momentum Moderat: Porsi 50%',
-            default => '⛔ Evaluasi Volatilitas / Tunggu Konfirmasi',
-        };
-
         return [
             'ticker' => $ticker,
             'strategy' => 'MOMENTUM',
@@ -643,7 +624,7 @@ class SignalRadarService
                 'score' => $gradeResult['quality_score'],
                 'status' => $gradeResult['dss_status'],
                 'recommended_sizing_pct' => $gradeResult['recommended_sizing_pct'],
-                'action_advice' => $actionAdvice,
+                'action_advice' => null,
                 'ticker_tier' => $gradeResult['snapshot']['ticker_tier'] ?? 'TIER_B',
                 'vol_ratio' => $gradeResult['snapshot']['vol_ratio_ma20'] ?? null,
                 'lower_wick' => $gradeResult['snapshot']['lower_wick_pct'] ?? null,
@@ -701,8 +682,8 @@ class SignalRadarService
                 'status' => $gradeResult['dss_status'],
                 'recommended_sizing_pct' => $gradeResult['recommended_sizing_pct'],
                 'action_advice' => $triggeredToday
-                    ? '🎯 Cross Baru Hari Ini: Beli Dekat Closing Sesi 2'
-                    : '⏸️ Belum Memenuhi Syarat Rebound Baru',
+                    ? 'Persilangan baru terdeteksi hari ini'
+                    : 'Belum ada persilangan baru',
                 'ticker_tier' => $gradeResult['snapshot']['ticker_tier'] ?? 'TIER_B',
                 'vol_ratio' => $gradeResult['snapshot']['vol_ratio_ma20'] ?? null,
                 'lower_wick' => $gradeResult['snapshot']['lower_wick_pct'] ?? null,
@@ -962,7 +943,7 @@ class SignalRadarService
     }
 
     /**
-     * Fase EY: Estimasi Live Radar TINS Bottom-to-Top Swing (Ambil di Dasar, Jual di Pucuk).
+     * Fase EY: Estimasi Live Radar TINS Bottom-to-Top Swing.
      */
     private function buildTinsBottomToTopRow(?Stock $stock): ?array
     {
@@ -1032,13 +1013,13 @@ class SignalRadarService
         $triggered = $condDip && $isGreen;
 
         if ($triggered) {
-            $status = 'BUY SEKARANG (BOTTOM REBOUND)';
+            $status = 'Kriteria pantulan terpenuhi';
         } elseif ($condDip && ! $isGreen) {
-            $status = 'DISKON SIKLUS (TUNGGU LILIN HIJAU)';
+            $status = 'DISKON SIKLUS · candle hijau belum terbentuk';
         } elseif ($stochK > 75 || $bbPctB > 0.85 || ($rsiNow !== null && $rsiNow > 65)) {
-            $status = 'OVERBOUGHT (AREA PUCUK - JANGAN FOMO)';
+            $status = 'OVERBOUGHT · di atas ambang indikator';
         } else {
-            $status = 'WAIT (MENUNGGU SIKLUS DISKON)';
+            $status = 'Kriteria pantulan belum terpenuhi';
         }
 
         $slPrice = round($livePrice * 0.97, 0);
@@ -1065,15 +1046,13 @@ class SignalRadarService
             'sl_price' => $slPrice,
             'triggered' => $triggered,
             'status' => $status,
-            'notes' => 'Validasi Kuantitatif: 12 trade, Win Rate 66.7%, Modal Rp10jt jadi Rp18.46M (+84.66%). Auto Cut Loss 3.0%, Kunci Cuan Trailing 2.5% dari Puncak.',
+            'notes' => null,
             'quality' => [
                 'grade' => $triggered ? 'A+' : ($condDip ? 'B' : 'C'),
                 'score' => $triggered ? 88 : ($condDip ? 65 : 45),
                 'status' => $triggered ? 'HIGH_CONVICTION_BUY' : 'WAIT_SIGNAL',
                 'recommended_sizing_pct' => $triggered ? 100 : 0,
-                'action_advice' => $triggered
-                    ? '🚀 Rebound Siklus Terkonfirmasi: Beli Pre-Closing (SL -3%, Trailing 2.5%)'
-                    : ($condDip ? '⏳ Diskon Siklus: Tunggu Lilin Hijau di Sesi 2' : '⏸️ Area Netral / Pucuk: Jangan FOMO'),
+                'action_advice' => null,
                 'ticker_tier' => 'TIER_S',
                 'vol_ratio' => null,
                 'lower_wick' => null,
@@ -1177,7 +1156,7 @@ class SignalRadarService
 
         return [
             'stage' => $stage,
-            'stage_label' => $stage === 'early' ? 'Radar Pantau Dini (15:00 WIB)' : 'Konfirmasi Beli (15:35 WIB)',
+            'stage_label' => $stage === 'early' ? 'Radar Pantau Dini (15:00 WIB)' : 'Pemindaian akhir (15:35 WIB)',
             'trade_date' => $latestDate,
             'trade_date_formatted' => Carbon::parse($latestDate)->locale('id')->isoFormat('D MMM Y'),
             'is_today' => $isToday,
@@ -1216,9 +1195,7 @@ class SignalRadarService
                         'score' => $qualityScore,
                         'status' => $qualityGrade === 'A+' ? 'HIGH_CONVICTION_BSJP' : ($qualityGrade === 'A' ? 'STANDARD_BSJP' : 'SELECTIVE_BSJP'),
                         'recommended_sizing_pct' => $qualityGrade === 'B' ? 50 : 100,
-                        'action_advice' => $isRocket
-                            ? '🚀 Super Rocket: Potensi gap-up tinggi, batasi lot agar terhindar dari guyuran'
-                            : '🎯 Sweetspot BSJP: Likuiditas melimpah, antre beli pre-closing 15:50 WIB',
+                        'action_advice' => null,
                         'ticker_tier' => 'TIER_A',
                         'vol_ratio' => round((float) $r->volume_ratio, 1),
                         'lower_wick' => null,

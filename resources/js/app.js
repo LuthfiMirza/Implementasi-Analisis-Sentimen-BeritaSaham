@@ -571,14 +571,6 @@ document.addEventListener('alpine:init', () => {
             if (this.gradeFilter === 'all') return rows;
             return rows.filter((r) => r?.quality?.grade === this.gradeFilter);
         },
-        gradeBadgeClass(grade) {
-            return {
-                'A+': 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50 shadow-emerald-500/20',
-                'A': 'bg-blue-500/20 text-blue-300 border-blue-500/50 shadow-blue-500/20',
-                'B': 'bg-amber-500/20 text-amber-300 border-amber-500/50 shadow-amber-500/20',
-                'C': 'bg-rose-500/20 text-rose-300 border-rose-500/50 shadow-rose-500/20',
-            }[grade] || 'bg-slate-800 text-slate-300 border-slate-700';
-        },
         filteredBsjpCandidates() {
             const list = this.radar?.bsjp_momentum?.candidates || [];
             let result = list;

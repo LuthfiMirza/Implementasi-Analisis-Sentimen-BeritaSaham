@@ -13,7 +13,7 @@ use Tests\TestCase;
 /**
  * Kontrak invarian angka untuk UI1 Fase F2.
  * Ditulis dan diverifikasi hijau SEBELUM tampilan Dashboard dan Trade Journal diubah,
- * lalu dijalankan ulang setelah penerapan komponen <x-ui.*> untuk memastikan angka tidak berubah.
+ * lalu dijalankan ulang setelah penerapan komponen <x-ui.*>. Kartu forward paper memakai angka F2b.
  */
 class F2DashboardAndTradeJournalParityTest extends TestCase
 {
@@ -156,7 +156,7 @@ class F2DashboardAndTradeJournalParityTest extends TestCase
         $response->assertSeeText('+2.00%');
     }
 
-    public function test_trade_journal_displayed_numbers_and_bs8_box_remain_identical(): void
+    public function test_trade_journal_shows_honest_cards_and_preserves_operational_numbers_and_bs8(): void
     {
         $user = $this->user();
         $bbca = $this->seedStock('BBCA', ['company_name' => 'Bank Central Asia Tbk', 'sector' => 'Keuangan']);
@@ -165,7 +165,7 @@ class F2DashboardAndTradeJournalParityTest extends TestCase
         SystemSetting::updateOrCreate(['key' => 'position_sizing_capital'], ['value' => ['value' => 30_000_000]]);
         SystemSetting::updateOrCreate(['key' => 'position_sizing_risk_pct'], ['value' => ['value' => 1.5]]);
 
-        // 3 trade closed gabungan -> 2 episode independen (jeda > 15 hari), 2W 1L, WR 66.7%, Total PnL +Rp1.500.000
+        // 3 trade forward paper: PnL jujur -400.000 + 200.000 - 100.000, 1 menang dari 3 trade, 0 dari 2 episode.
         Trade::factory()->closeState()->create([
             'user_id' => $user->id,
             'stock_id' => $bbca->id,
@@ -175,6 +175,10 @@ class F2DashboardAndTradeJournalParityTest extends TestCase
             'entry_date' => '2026-09-01',
             'exit_date' => '2026-09-05',
             'pnl_total' => 1_200_000,
+            'position_value' => 10_000_000,
+            'honest_method' => 'exit_engine_v1_15m',
+            'honest_fee_pct' => 0.8,
+            'honest_pnl_percent_net' => -4.0,
             'pnl_percent' => 12.0,
         ]);
         Trade::factory()->closeState()->create([
@@ -186,6 +190,10 @@ class F2DashboardAndTradeJournalParityTest extends TestCase
             'entry_date' => '2026-09-04',
             'exit_date' => '2026-09-08',
             'pnl_total' => 600_000,
+            'position_value' => 20_000_000,
+            'honest_method' => 'exit_engine_v1_15m',
+            'honest_fee_pct' => 0.8,
+            'honest_pnl_percent_net' => 1.0,
             'pnl_percent' => 6.0,
         ]);
         Trade::factory()->closeState()->create([
@@ -197,16 +205,41 @@ class F2DashboardAndTradeJournalParityTest extends TestCase
             'entry_date' => '2026-10-05',
             'exit_date' => '2026-10-10',
             'pnl_total' => -300_000,
+            'position_value' => 5_000_000,
+            'honest_method' => 'exit_engine_v1_15m',
+            'honest_fee_pct' => 0.8,
+            'honest_pnl_percent_net' => -2.0,
             'pnl_percent' => -3.0,
         ]);
+
+        $otherClosed = [
+            'user_id' => $user->id,
+            'stock_id' => $bbca->id,
+            'ticker' => 'BBCA',
+            'strategy_label' => 'gabungan',
+            'is_real' => false,
+            'entry_date' => '2026-08-05',
+            'exit_date' => '2026-08-06',
+            'pnl_total' => 9_000_000,
+            'pnl_percent' => 90.0,
+        ];
+        Trade::factory()->closeState()->create($otherClosed + [
+            'notes' => 'SIMULASI backtest lama',
+            'honest_method' => 'exit_engine_v1_15m',
+            'honest_pnl_percent_net' => 89.2,
+        ]);
+        Trade::factory()->closeState()->create($otherClosed + ['honest_method' => 'no_15m_data']);
+        Trade::factory()->closeState()->create($otherClosed);
 
         // 1 closed real trade: +Rp750.000 (1W 0L, WR 100%)
         Trade::factory()->closeState()->create([
             'user_id' => $user->id,
             'stock_id' => $dssa->id,
             'ticker' => 'DSSA',
-            'strategy_label' => 'manual_discretionary',
+            'strategy_label' => 'gabungan',
             'is_real' => true,
+            'honest_method' => 'exit_engine_v1_15m',
+            'honest_pnl_percent_net' => 6.7,
             'entry_date' => '2026-11-01',
             'exit_date' => '2026-11-05',
             'pnl_total' => 750_000,
@@ -271,13 +304,25 @@ class F2DashboardAndTradeJournalParityTest extends TestCase
 
             $response->assertOk();
 
-            // 3 kartu preview GABUNGAN
-            $response->assertSeeText('+Rp1.500.000');
-            $response->assertSeeText('Realized • 3 trade');
-            $response->assertSeeText('66.7%');
-            $response->assertSeeText('2W');
-            $response->assertSeeText('1L');
-            $response->assertSeeText('50% WR • dari 3 trade mentah');
+            $response->assertSeeTextInOrder([
+                'setelah biaya 0,8%',
+                'n = 3',
+                'Total PnL (GABUNGAN)',
+                '−Rp300.000',
+                'hitungan lama (menggelembung): +Rp1.500.000',
+                'Win Rate',
+                '33,3%',
+                '1W',
+                '2L',
+                'hitungan lama (menggelembung): 66,7%',
+                'Episode Independen',
+                '2',
+                'WR episode 0%',
+                'hitungan lama (menggelembung): WR episode 50%',
+                'SIMULASI backtest tidak dihitung: 1',
+                'Forward paper belum punya hitungan jujur: 2',
+            ]);
+            $response->assertDontSeeText('Realized •');
 
             // Kartu Transaksi Riil
             $response->assertSeeText('Transaksi Riil (dieksekusi di broker)');
@@ -316,6 +361,8 @@ class F2DashboardAndTradeJournalParityTest extends TestCase
             $response->assertSeeText('78/100');
             $response->assertSeeText('1:2');
             $response->assertSeeText('GRADE A');
+            $this->assertMatchesRegularExpression('/data-ui-variant="netral"[^>]*>GRADE A<\/span>/', $response->getContent());
+            $response->assertSeeText('skor lama, bukan bukti untung');
             $response->assertSeeText('GRADE B');
             $response->assertSeeText('RIIL');
             $response->assertSeeText('PAPER');
@@ -323,6 +370,30 @@ class F2DashboardAndTradeJournalParityTest extends TestCase
         } finally {
             @unlink($bs8Path);
         }
+    }
+
+    public function test_trade_journal_does_not_fall_back_to_old_totals_without_honest_results(): void
+    {
+        $user = $this->user();
+        $stock = $this->seedStock('BBCA');
+        Trade::factory()->closeState()->create([
+            'user_id' => $user->id,
+            'stock_id' => $stock->id,
+            'ticker' => 'BBCA',
+            'strategy_label' => 'gabungan',
+            'is_real' => false,
+            'pnl_total' => 1_234_567,
+            'honest_method' => null,
+            'honest_pnl_percent_net' => null,
+        ]);
+
+        $response = $this->actingAs($user)->get('/trades')
+            ->assertOk()
+            ->assertSeeText('Forward paper belum punya hitungan jujur: 1')
+            ->assertDontSeeText('hitungan lama (menggelembung)')
+            ->assertDontSeeText('Rp1.234.567');
+
+        $this->assertSame(3, substr_count($response->getContent(), 'belum ada hitungan jujur'));
     }
 
     public function test_trade_journal_empty_state_renders_for_user_without_trades(): void

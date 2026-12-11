@@ -41,31 +41,21 @@ class TradeController extends Controller
         $open = $trades->where('status', 'open');
 
         $officialClosed = $closed->where('strategy_label', 'gabungan');
-        $winners = $officialClosed->where('pnl_total', '>', 0);
-        $losers = $officialClosed->where('pnl_total', '<=', 0);
+        $honestCardSummary = $this->buildHonestCardSummary($officialClosed);
+        [$simulated, $forwardPaper] = $officialClosed->where('is_real', false)
+            ->partition(fn (Trade $trade) => str_starts_with((string) $trade->notes, 'SIMULASI'));
+        $simulatedCount = $simulated->count();
+        $unrestatedCount = $forwardPaper->count() - $honestCardSummary['n_restated'];
 
-        // Fase CO: kartu preview di halaman operasional diganti dari "Trade Closed" (292, angka
-        // paling tidak informatif) ke Episode Independen -- lebih jujur menggambarkan performa,
-        // sama protokol groupIntoEpisodes() yang dipakai laporan() penuh.
-        $episodes = $this->groupIntoEpisodes($officialClosed);
-        $episodeWins = collect($episodes)->filter(fn ($ep) => collect($ep)->avg('pnl_total') > 0);
+        $oldEpisodeWinRate = null;
+        if ($honestCardSummary['has_honest']) {
+            $restated = $forwardPaper->filter(fn (Trade $trade) => $trade->honest_method === 'exit_engine_v1_15m' && $trade->honest_pnl_percent_net !== null);
+            $episodes = $this->groupIntoEpisodes($restated);
+            $oldEpisodeWins = collect($episodes)->filter(fn ($episode) => collect($episode)->avg('pnl_total') > 0);
+            $oldEpisodeWinRate = round($oldEpisodeWins->count() / count($episodes) * 100, 1);
+        }
 
-        $preview = [
-            'total_pnl' => $officialClosed->sum('pnl_total'),
-            'win_rate' => $officialClosed->count() > 0
-                ? round($winners->count() / $officialClosed->count() * 100, 1)
-                : 0,
-            'win' => $winners->count(),
-            'loss' => $losers->count(),
-            'closed' => $officialClosed->count(),
-            'episode_count' => count($episodes),
-            'episode_win_rate' => count($episodes) > 0
-                ? round($episodeWins->count() / count($episodes) * 100, 1)
-                : 0,
-        ];
-
-        // Fase DP: ringkasan transaksi RIIL (is_real=true) -- terpisah total dari angka paper/
-        // backtest di atas, supaya pertumbuhan modal sungguhan tidak tercampur simulasi.
+        // Ringkasan transaksi riil.
         $realClosed = $closed->where('is_real', true);
         $realWins = $realClosed->where('pnl_total', '>', 0)->count();
         $realSummary = [
@@ -101,7 +91,7 @@ class TradeController extends Controller
 
         $stopTest = app(ForwardStopTestService::class)->view();
 
-        return view('trades.index', compact('trades', 'open', 'stocks', 'live', 'preview', 'realSummary', 'sizing', 'exposure', 'stockSectors', 'markLevels', 'stopTest'));
+        return view('trades.index', compact('trades', 'open', 'stocks', 'live', 'honestCardSummary', 'simulatedCount', 'unrestatedCount', 'oldEpisodeWinRate', 'realSummary', 'sizing', 'exposure', 'stockSectors', 'markLevels', 'stopTest'));
     }
 
     // Ambang persentase exposure/konsentrasi -- dipakai server-side (kartu ringkasan) DAN
