@@ -784,3 +784,6 @@ Sejak ±7 Des seluruh idx.co.id (termasuk beranda) membalas 403 `cf-mitigated: c
 ## SC3 — Efek berita /berita-efek (2026-12-08)
 - Event study 3.632 kejadian: 0 efek pasca-berita terbukti; hasil sesudah berita positif tidak lebih baik dari tanggal acak. Harga cenderung sudah naik 3 hari sebelum berita positif (+1,44%, belum diuji dengan placebo).
 - Bug bootstrap (selang lebar 0) diperbaiki sebelum dilaporkan. Jadwal mingguan belum dipasang.
+
+### OD1 — dibanting saat buka lalu jual sore (11 Des 2026): TIDAK LAYAK
+6 varian dikunci dulu, data 1/5 menit dan harian 5 tahun. Antre -2%/-3% dari harga buka rugi bahkan sebelum biaya (BUMI -2%: 454 kejadian, -0,78% kotor, menang 22%). Rincian: `quant/research_od1/LAPORAN.md`.
