@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Stock;
 use App\Services\Prediction\ResearchRankingService;
+use App\Services\Stocks\StockTerminalService;
 use App\Services\WatchlistService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -25,6 +26,7 @@ class WatchlistController extends Controller
                 $haystack = strtolower($stock->code.' '.$stock->company_name);
                 return str_contains($haystack, strtolower($search));
             }))
+            ->sortBy(fn ($item) => $item['stock']->code)
             ->values();
         $stocks = Stock::orderBy('code')->get();
         $rankingCodes = $items->map(fn ($item) => $item['stock']->code)->all();
@@ -36,6 +38,7 @@ class WatchlistController extends Controller
 
         return view('watchlist.index', [
             'items' => $items,
+            'metrics' => app(StockTerminalService::class)->marketMetrics($items->map(fn ($item) => $item['stock'])),
             'stocks' => $stocks,
             'search' => $search,
             'technicalRanking' => $technicalRanking,

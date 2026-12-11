@@ -799,3 +799,6 @@ Selesai. `/stocks/{code}` kini layar tiga kolom; rincian di bagian Log `docs/UI1
 
 ### UI1 R1 — Papan Uji Maju (11 Des 2026)
 Selesai. Halaman `/uji-maju`; aturan uji tidak berubah. Rincian di bagian Log `docs/UI1_PLAN_tampilan_terminal_trading.md`.
+
+### UI1 F4 — watchlist tabel (11 Des 2026)
+Selesai. Rincian di bagian Log `docs/UI1_PLAN_tampilan_terminal_trading.md`.

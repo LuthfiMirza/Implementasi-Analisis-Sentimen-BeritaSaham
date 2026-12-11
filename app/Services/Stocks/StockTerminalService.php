@@ -159,32 +159,59 @@ class StockTerminalService
     }
 
     /**
-     * Watchlist ringkas dengan dua close terakhir. Satu query harga untuk semua saham.
+     * Angka pasar per saham untuk daftar (watchlist). Satu query harga dan satu query berita untuk semua saham.
      *
-     * @return Collection<int, array{id: int, code: string, close: ?float, change_pct: ?float}>
+     * @param  Collection<int, Stock>  $stocks
+     * @return Collection<int, array<string, mixed>> kunci = stock_id
      */
-    private function watchlist(User $user): Collection
+    public function marketMetrics(Collection $stocks): Collection
     {
-        $stocks = $user->watchlistStocks()->get();
-        $prices = StockPrice::whereIn('stock_id', $stocks->pluck('id'))
+        $ids = $stocks->pluck('id');
+        $prices = StockPrice::whereIn('stock_id', $ids)
             ->where('interval_type', '1d')
-            ->where('price_date', '>=', now()->subDays(30))
+            ->where('price_date', '>=', now()->subDays(60))
             ->where('volume', '>', 0)
             ->get()
             ->groupBy('stock_id');
+        $news = NewsArticle::whereIn('stock_id', $ids)
+            ->where('published_at', '>=', now()->subDays(3))
+            ->get(['stock_id', 'sentiment_label'])
+            ->groupBy('stock_id');
 
-        return $stocks->map(function (Stock $stock) use ($prices): array {
+        return $stocks->mapWithKeys(function (Stock $stock) use ($prices, $news): array {
             $bars = StockPrice::canonicalize($prices->get($stock->id, collect())->sortBy('price_date')->values());
             $last = $bars->last();
             $prev = $bars->count() > 1 ? $bars[$bars->count() - 2] : null;
+            $prior = $bars->slice(0, -1)->take(-20);
+            $average = $prior->count() === 20 ? $prior->avg(fn (StockPrice $p) => (float) $p->volume) : null;
+            $labels = $news->get($stock->id, collect())->countBy('sentiment_label');
 
-            return [
-                'id' => $stock->id,
-                'code' => $stock->code,
+            return [$stock->id => [
+                'date' => $last ? Carbon::parse($last->price_date) : null,
                 'close' => $last ? (float) $last->close : null,
                 'change_pct' => $last && $prev && (float) $prev->close > 0
                     ? round(((float) $last->close / (float) $prev->close - 1) * 100, 2) : null,
-            ];
-        })->values();
+                'volume_ratio' => $last && $average ? (float) $last->volume / $average : null,
+                'value' => $last ? (float) $last->close * (float) $last->volume : null,
+                'spark' => $bars->take(-20)->map(fn (StockPrice $p) => (float) $p->close)->values()->all(),
+                'positive' => (int) ($labels['positive'] ?? 0),
+                'negative' => (int) ($labels['negative'] ?? 0),
+                'neutral' => (int) ($labels['neutral'] ?? 0),
+            ]];
+        });
+    }
+
+    /** @return Collection<int, array{id: int, code: string, close: ?float, change_pct: ?float}> */
+    private function watchlist(User $user): Collection
+    {
+        $stocks = $user->watchlistStocks()->get();
+        $metrics = $this->marketMetrics($stocks);
+
+        return $stocks->map(fn (Stock $stock): array => [
+            'id' => $stock->id,
+            'code' => $stock->code,
+            'close' => $metrics[$stock->id]['close'],
+            'change_pct' => $metrics[$stock->id]['change_pct'],
+        ])->values();
     }
 }
