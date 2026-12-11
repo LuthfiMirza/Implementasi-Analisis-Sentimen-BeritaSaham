@@ -13,7 +13,7 @@ class SidebarNavigationTest extends TestCase
         $groups = [
             'Pasar' => ['dashboard', 'news.index', 'berita-efek.index', 'market-alerts.index', 'market-intelligence.index'],
             'Saham' => ['screener.index', 'skor-saham.index', 'radar-ara.index', 'jejak-dana.index', 'rapor.index', 'watchlist.index', 'analytics.index'],
-            'Trading' => ['rencana-trade.index', 'trades.index', 'trades.live', 'trades.radar', 'trades.radar-log', 'trades.bsjp-tracker'],
+            'Trading' => ['rencana-trade.index', 'uji-maju.index', 'trades.index', 'trades.live', 'trades.radar', 'trades.radar-log', 'trades.bsjp-tracker'],
             'Riset' => ['pola.index', 'backtest.index', 'evaluasi.index', 'evaluasi.sentimen'],
             'Bantuan' => ['glosarium.index'],
         ];

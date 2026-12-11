@@ -18,6 +18,7 @@
         ],
         'Trading' => [
             ['Rencana Trade', 'rencana-trade.index', 'clipboard-document-list'],
+            ['Uji Maju', 'uji-maju.index', 'eye'],
             ['Trade Journal', 'trades.index', 'book-open', ['trades.index', 'trades.show', 'trades.laporan', 'trades.portfolio', 'trades.portofolio', 'trade-journal.*']],
             ['Live Monitor', 'trades.live', 'bolt'],
             ['Signal Radar', 'trades.radar', 'signal'],

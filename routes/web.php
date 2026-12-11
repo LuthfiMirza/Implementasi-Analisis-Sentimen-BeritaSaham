@@ -13,6 +13,7 @@ use App\Http\Controllers\BsjpTradeController;
 use App\Http\Controllers\ChartAnnotationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EvaluasiController;
+use App\Http\Controllers\ForwardBoardController;
 use App\Http\Controllers\FootprintController;
 use App\Http\Controllers\GlossaryController;
 use App\Http\Controllers\HealthController;
@@ -95,6 +96,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/trades/{trade}/chart-data', [TradeController::class, 'chartData'])->whereNumber('trade')->name('trades.chart-data');
     Route::post('/trades/{trade}/close', [TradeController::class, 'close'])->name('trades.close');
     Route::patch('/trades/{trade}/real', [TradeController::class, 'toggleReal'])->whereNumber('trade')->name('trades.toggle-real');
+    Route::get('/uji-maju', [ForwardBoardController::class, 'index'])->name('uji-maju.index');
     Route::get('/rencana-trade', [RencanaTradeController::class, 'index'])->name('rencana-trade.index');
     Route::post('/rencana-trade', [RencanaTradeController::class, 'store'])->name('rencana-trade.store');
     Route::get('/pola', [PatternLabController::class, 'index'])->name('pola.index');
