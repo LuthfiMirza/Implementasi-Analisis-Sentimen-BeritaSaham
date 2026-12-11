@@ -793,3 +793,6 @@ Sejak ±7 Des seluruh idx.co.id (termasuk beranda) membalas 403 `cf-mitigated: c
 
 ### UI1 F2b — klaim lama dan ajakan beli dibersihkan (11 Des 2026)
 Selesai (Codex, dicek Claude). Rincian di bagian Log `docs/UI1_PLAN_tampilan_terminal_trading.md`.
+
+### UI1 F3 — halaman satu saham (11 Des 2026)
+Selesai. `/stocks/{code}` kini layar tiga kolom; rincian di bagian Log `docs/UI1_PLAN_tampilan_terminal_trading.md`.

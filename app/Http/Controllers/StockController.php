@@ -3,25 +3,20 @@
 namespace App\Http\Controllers;
 
 use App\Models\Stock;
-use App\Services\Stocks\StockDashboardService;
+use App\Services\Stocks\StockTerminalService;
+use App\Services\Trading\TradeChartService;
 use Illuminate\Http\Request;
 
 class StockController extends Controller
 {
-    public function __construct(protected StockDashboardService $dashboardService)
+    public function show(string $code, Request $request, StockTerminalService $terminal, TradeChartService $charts)
     {
-    }
+        $stock = Stock::where('code', strtoupper($code))->firstOrFail();
 
-    public function show(string $code, Request $request)
-    {
-        $interval = $request->query('interval', '1d');
-        $data = $this->dashboardService->getDashboardData($code, $request->user(), $interval);
-        $stocks = Stock::where('is_active', true)->orderBy('code')->get();
-
-        return view('dashboard.index', [
-            ...$data,
-            'stocks' => $stocks,
-            'interval' => $interval,
+        return view('stocks.show', [
+            ...$terminal->build($stock, $request->user()),
+            'stock' => $stock,
+            'initialChart' => $charts->buildStockPayload($stock, '1d'),
         ]);
     }
 
