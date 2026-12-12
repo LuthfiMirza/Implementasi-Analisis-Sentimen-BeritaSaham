@@ -1,5 +1,5 @@
 <x-app-layout>
-<div class="space-y-6">
+<div x-data="{ tab: 'kejujuran' }" x-init="const h = location.hash.slice(1); if (['kejujuran', 'portofolio', 'ringkasan', 'pola', 'riwayat'].includes(h)) tab = h" class="space-y-6">
 
   {{-- ── HEADER ── --}}
   {{-- Bug SAMA seperti toggle Rupiah/vs IHSG di bawah (ditemukan bareng, akar sebabnya sama):
@@ -43,6 +43,19 @@
     </div>
   </div>
 
+  <div data-tab-bar role="tablist" class="flex flex-wrap gap-1 border-b border-slate-800 pb-2">
+    <button type="button" role="tab" @click="tab = 'kejujuran'; history.replaceState(null, '', '#kejujuran')" :aria-selected="tab === 'kejujuran'"
+            class="rounded-lg px-3 py-1.5 text-xs" :class="tab === 'kejujuran' ? 'bg-sky-500/20 text-sky-300' : 'text-slate-400 hover:text-slate-200'">Kejujuran angka</button>
+    <button type="button" role="tab" @click="tab = 'portofolio'; history.replaceState(null, '', '#portofolio')" :aria-selected="tab === 'portofolio'"
+            class="rounded-lg px-3 py-1.5 text-xs" :class="tab === 'portofolio' ? 'bg-sky-500/20 text-sky-300' : 'text-slate-400 hover:text-slate-200'">Portofolio</button>
+    <button type="button" role="tab" @click="tab = 'ringkasan'; history.replaceState(null, '', '#ringkasan')" :aria-selected="tab === 'ringkasan'"
+            class="rounded-lg px-3 py-1.5 text-xs" :class="tab === 'ringkasan' ? 'bg-sky-500/20 text-sky-300' : 'text-slate-400 hover:text-slate-200'">Ringkasan dan episode</button>
+    <button type="button" role="tab" @click="tab = 'pola'; history.replaceState(null, '', '#pola')" :aria-selected="tab === 'pola'"
+            class="rounded-lg px-3 py-1.5 text-xs" :class="tab === 'pola' ? 'bg-sky-500/20 text-sky-300' : 'text-slate-400 hover:text-slate-200'">Pola dan sinyal</button>
+    <button type="button" role="tab" @click="tab = 'riwayat'; history.replaceState(null, '', '#riwayat')" :aria-selected="tab === 'riwayat'"
+            class="rounded-lg px-3 py-1.5 text-xs" :class="tab === 'riwayat' ? 'bg-sky-500/20 text-sky-300' : 'text-slate-400 hover:text-slate-200'">Riwayat trade</button>
+  </div>
+  <div x-show="tab === 'kejujuran'" x-cloak class="space-y-6" data-tab-panel="kejujuran">
   {{-- ── BANNER RESTATEMENT P&L JUJUR (Fase R2-B, overflow fix Fase R3-1) ── --}}
   <div class="rounded-2xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-200 flex items-start gap-2.5 overflow-hidden">
     <x-heroicon-o-exclamation-triangle class="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
@@ -131,7 +144,9 @@
     </div>
   </div>
   @endif
+  </div>
 
+  <div x-show="tab === 'portofolio'" x-cloak class="space-y-6" data-tab-panel="portofolio">
   {{-- ── LAPORAN PORTOFOLIO ala StockBit (Fase CU rework Fase CX) ── --}}
   {{-- Fase CX: sekarang IKUT toggle scope (GABUNGAN vs Semua Strategi) -- dikonfirmasi user via
        AskUserQuestion (2026-08-23). Sebelumnya (Fase CU) selalu GABUNGAN, tapi user minta bisa
@@ -415,7 +430,9 @@
     </div>
     @endif
   </div>
+  </div>
 
+  <div x-show="tab === 'ringkasan'" x-cloak class="space-y-6" data-tab-panel="ringkasan">
   {{-- ── STATS CARDS ── --}}
   <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
 
@@ -627,7 +644,9 @@
     </div>
   </div>
   @endif
+  </div>
 
+  <div x-show="tab === 'pola'" x-cloak class="space-y-6" data-tab-panel="pola">
   {{-- ── EVALUASI POLA & KUALITAS SINYAL (Fase FD) ── --}}
   @if(!empty($patternAnalytics))
   <div class="space-y-4" x-data="{ tab: 'grade' }">
@@ -916,7 +935,9 @@
       </div>
     @endif
   </div>
+  </div>
 
+  <div x-show="tab === 'riwayat'" x-cloak class="space-y-6" data-tab-panel="riwayat">
   {{-- ── CLOSED TRADES ── --}}
   <div>
     <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
@@ -1167,6 +1188,7 @@
       </p>
     </div>
     @endif
+  </div>
   </div>
 
 </div>
