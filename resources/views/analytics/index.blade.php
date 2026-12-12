@@ -64,7 +64,7 @@
         </x-panel>
 
         <div class="grid grid-cols-12 gap-6">
-            <div class="col-span-12 xl:col-span-8 space-y-5">
+            <div x-data="{ tab: 'harga' }" x-init="const h = location.hash.slice(1); if (['harga', 'prediksi', 'sentimen'].includes(h)) tab = h" class="col-span-12 xl:col-span-8 space-y-5">
                 <x-panel padding="p-6">
                     <div class="flex items-center justify-between mb-3">
                         <div>
@@ -80,6 +80,15 @@
                     @endif
                 </x-panel>
 
+                <div data-tab-bar role="tablist" class="flex flex-wrap gap-1 border-b border-slate-800 pb-2">
+                  <button type="button" role="tab" @click="tab = 'harga'; history.replaceState(null, '', '#harga')" :aria-selected="tab === 'harga'"
+                          class="rounded-lg px-3 py-1.5 text-xs" :class="tab === 'harga' ? 'bg-sky-500/20 text-sky-300' : 'text-slate-400 hover:text-slate-200'">Harga dan sinyal</button>
+                  <button type="button" role="tab" @click="tab = 'prediksi'; history.replaceState(null, '', '#prediksi')" :aria-selected="tab === 'prediksi'"
+                          class="rounded-lg px-3 py-1.5 text-xs" :class="tab === 'prediksi' ? 'bg-sky-500/20 text-sky-300' : 'text-slate-400 hover:text-slate-200'">Prediksi model</button>
+                  <button type="button" role="tab" @click="tab = 'sentimen'; history.replaceState(null, '', '#sentimen')" :aria-selected="tab === 'sentimen'"
+                          class="rounded-lg px-3 py-1.5 text-xs" :class="tab === 'sentimen' ? 'bg-sky-500/20 text-sky-300' : 'text-slate-400 hover:text-slate-200'">Sentimen dan skenario</button>
+                </div>
+                <div x-show="tab === 'harga'" x-cloak class="space-y-5" data-tab-panel="harga">
                 <x-panel padding="p-6">
                     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-3">
                         <div>
@@ -799,7 +808,9 @@
                         </div>
                     </div>
                 </x-panel>
+                </div>
 
+                <div x-show="tab === 'prediksi'" x-cloak class="space-y-5" data-tab-panel="prediksi">
                 <x-panel padding="p-6" class="border-sky-500/30 bg-sky-500/5">
                     <div class="text-sm text-sky-100 leading-relaxed">
                         Model prediksi diuji dengan walk-forward validation (akurasi arah sekitar 40% untuk tiga kelas, sedikit di atas tebakan acak). Status evaluasi ulang terbaru setiap model dibaca langsung dari <code>retrain_history.jsonl</code> pada tiap kartu di bawah. Untuk BUMI/DEWA, model khusus per-saham tidak digabung dengan V6A/V6B. Output ini bersifat estimasi indikatif untuk decision support, bukan saran beli/jual atau jaminan hasil.
@@ -1055,7 +1066,9 @@
                         </div>
                     </x-panel>
                 @endif
+                </div>
 
+                <div x-show="tab === 'sentimen'" x-cloak class="space-y-5" data-tab-panel="sentimen">
                 <x-panel padding="p-6">
                     <div class="flex items-center justify-between mb-3">
                         <div>
@@ -1156,6 +1169,7 @@
                         </div>
                     </div>
                 </x-panel>
+                </div>
             </div>
 
             <div class="col-span-12 xl:col-span-4 space-y-5">
