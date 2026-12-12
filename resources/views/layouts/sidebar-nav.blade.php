@@ -26,6 +26,7 @@
             ['BSJP Tracker', 'trades.bsjp-tracker', 'clock'],
         ],
         'Riset' => [
+            ['Arsip Riset', 'arsip-riset.index', 'archive-box'],
             ['Lab Pola', 'pola.index', 'beaker', 'pola.*'],
             ['Backtest DSS', 'backtest.index', 'calculator', 'backtest.*'],
             ['Evaluasi Model', 'evaluasi.index', 'scale', ['evaluasi.index', 'evaluasi.show']],
