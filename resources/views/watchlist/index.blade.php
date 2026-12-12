@@ -144,9 +144,5 @@
             }
         </script>
         @endif
-
-        <div class="mt-4">
-            @include('watchlist.partials.technical-ranking', ['technicalRanking' => $technicalRanking ?? []])
-        </div>
     </x-panel>
 </x-app-layout>
