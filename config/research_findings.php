@@ -104,14 +104,6 @@ return [
         'sources' => ['docs/research/POST_CRASH_SUPPORT_PROTOCOL.md', 'plan.md'],
     ],
     [
-        'id' => 'forward-pnl-bug', 'date' => '2026-11-30', 'verdict' => 'temuan', 'tags' => ['audit', 'bug', 'trade'],
-        'title' => 'P&L forward lama menggelembung (bug cara keluar)',
-        'tested' => 'Penghitungan ulang trade forward dengan mesin keluar yang benar di data 15 menit.',
-        'numbers' => 'GABUNGAN jujurnya sekitar −0,74%/trade setelah biaya. Per 5 Des, 207 trade paper yang dihitung ulang: lama +Rp49,8 jt, jujur −Rp15,3 jt.',
-        'lesson' => 'Selalu pakai kolom honest_* untuk angka performa.',
-        'sources' => ['reports/audit_r1_dan_pnl_forward_20261130.md'],
-    ],
-    [
         'id' => 'r7', 'date' => '2026-12-01', 'verdict' => 'gagal', 'tags' => ['keranjang', 'risiko'],
         'title' => 'Rem risiko untuk keranjang momentum (R7)',
         'tested' => 'Varian rem cepat, bobot 1/volatilitas, stop per saham; dipilih di 2004–2012.',
@@ -158,6 +150,14 @@ return [
         'numbers' => 'Lebih baik dari beli acak sekitar 2–5 poin di tiga periode, tetapi hasil absolut mengikuti arah pasar (2025–2026 −3,5% dan −6,8%). Pola diambil setelah kejadian, jadi bisa terlalu optimis.',
         'lesson' => 'Uji maju tanpa uang berjalan sejak 1 Des 2026.',
         'sources' => ['docs/research/FORWARD_PATTERNS_PROTOCOL.md'],
+    ],
+    [
+        'id' => 'forward-pnl-bug', 'date' => '2026-11-30', 'verdict' => 'temuan', 'tags' => ['audit', 'bug', 'trade'],
+        'title' => 'P&L forward lama menggelembung (bug cara keluar)',
+        'tested' => 'Penghitungan ulang trade forward dengan mesin keluar yang benar di data 15 menit.',
+        'numbers' => 'GABUNGAN jujurnya sekitar −0,74%/trade setelah biaya. Per 5 Des, 207 trade paper yang dihitung ulang: lama +Rp49,8 jt, jujur −Rp15,3 jt.',
+        'lesson' => 'Selalu pakai kolom honest_* untuk angka performa.',
+        'sources' => ['reports/audit_r1_dan_pnl_forward_20261130.md'],
     ],
     [
         'id' => 'r4', 'date' => '2026-11-30', 'verdict' => 'gagal', 'tags' => ['momentum', 'harian'],
