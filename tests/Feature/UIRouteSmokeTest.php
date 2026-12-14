@@ -37,7 +37,7 @@ class UIRouteSmokeTest extends TestCase
         $this->seedArticle($stock);
 
         // Brand/market summary copy confirms the dashboard view rendered, not just status code.
-        $this->actingAsUser()->get('/dashboard')->assertOk()->assertSee('Sentimena', false);
+        $this->actingAsUser()->get('/dashboard')->assertOk()->assertSee('KeySignal', false);
     }
 
     public function test_news_page_contains_seeded_article_listing(): void

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ config('app.name', 'Sentimena') }}</title>
+    <title>KeySignal</title>
 
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700&family=DM+Mono:wght@400;500&display=swap">
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -21,11 +21,10 @@
         <aside class="app-sidebar hidden lg:flex lg:flex-col fixed inset-y-0" :class="desktopSidebarOpen ? 'app-sidebar-expanded' : 'app-sidebar-collapsed'">
             <div class="app-sidebar-brand">
                 <div class="app-logo-mark h-10 w-10 flex items-center justify-center">
-                    SI
+                    KS
                 </div>
                 <div class="app-sidebar-brand-copy" x-show="desktopSidebarOpen" x-transition.opacity.duration.150ms>
-                    <div class="app-brand-kicker">Sentimena</div>
-                    <div class="app-brand-title">IDX Sentiment</div>
+                    <div class="app-brand-title">KeySignal</div>
                 </div>
             </div>
             @include('layouts.sidebar-nav', ['compact' => true])
@@ -62,11 +61,10 @@
             <div class="px-4 py-4 flex items-center justify-between border-b border-white/10">
                 <div class="flex items-center gap-3">
                     <div class="app-logo-mark h-10 w-10 flex items-center justify-center">
-                        SI
+                        KS
                     </div>
                     <div>
-                        <div class="app-brand-kicker">Sentimena</div>
-                        <div class="app-brand-title">IDX Sentiment</div>
+                        <div class="app-brand-title">KeySignal</div>
                     </div>
                 </div>
                 <button aria-label="Tutup menu" x-on:click="mobileSidebarOpen = false" class="text-slate-400 hover:text-slate-100">
