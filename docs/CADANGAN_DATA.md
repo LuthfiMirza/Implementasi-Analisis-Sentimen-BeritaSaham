@@ -34,3 +34,5 @@ mkdir -p /tmp/pulih && tar -xzf ~/Backups/KeySignal/<tanggal_jam>/storage-app.ta
 ```
 
 Uji pemulihan terakhir: 14 Des 2026 — 31 tabel, jumlah baris tabel utama sama persis.
+
+> 14 Des 2026: user memilih cadangan **tetap lokal** (tidak ke iCloud/awan). Jangan diarahkan ke penyimpanan awan tanpa diminta.
