@@ -104,6 +104,7 @@ class RencanaTradeController extends Controller
         return view('rencana-trade.index', [
             'form' => $request->only(['ticker', 'entry', 'stop', 'target', 'days', 'capital', 'max_loss', 'strategy']),
             'stocks' => Stock::query()->where('is_active', true)->orderBy('code')->pluck('code'),
+            'stockIds' => Stock::query()->where('is_active', true)->pluck('id', 'code'),
             'strategies' => $this->profiles->all(),
             'result' => $result,
             'error' => $error,

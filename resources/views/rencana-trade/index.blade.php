@@ -1,4 +1,16 @@
 @php
+    // Membuka form "Catat Trade Baru" di /trades dengan angka rencana; tidak ada yang tersimpan sebelum dikonfirmasi.
+    $catatUrl = function (string $ticker, $entry, $stop, $target, $lots, string $date) use ($stockIds): ?string {
+        if (! isset($stockIds[$ticker]) || $lots < 1) {
+            return null;
+        }
+
+        return route('trades.index', [
+            'dari' => 'rencana', 'stock_id' => $stockIds[$ticker], 'entry_price' => $entry, 'stop_loss' => $stop,
+            'target_1' => $target, 'lot' => $lots, 'rr_ratio' => $entry > $stop ? round(($target - $entry) / ($entry - $stop), 1) : null,
+            'notes' => 'Dari Rencana Trade '.$date,
+        ]);
+    };
     $rp = fn ($x) => ($x < 0 ? '-' : '').'Rp'.number_format(abs($x), 0, ',', '.');
     $num = fn ($x) => number_format($x, 0, ',', '.');
     $pct = fn ($x, $d = 1) => ($x > 0 ? '+' : '').number_format($x * 100, $d, ',', '.').'%';
@@ -118,6 +130,14 @@
                     </div>
                 @endforeach
             </div>
+            @if ($url = $catatUrl($input['ticker'], $size['entry'], $size['stop'], $size['target'], $size['lots'], now('Asia/Jakarta')->toDateString()))
+                <div class="mt-4 flex flex-wrap items-center gap-3">
+                    <a href="{{ $url }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-sky-500/40 text-sky-300 hover:bg-sky-500/10 font-semibold text-sm">
+                        <x-heroicon-o-pencil-square class="w-4 h-4" /> Catat sebagai trade
+                    </a>
+                    <span class="text-xs text-slate-500">Tekan setelah benar-benar membeli. Cek lagi harga dan lot sebelum menyimpan.</span>
+                </div>
+            @endif
         </div>
 
         <div class="glass-card rounded-2xl p-5">
@@ -176,7 +196,7 @@
             <div class="overflow-x-auto">
                 <table class="w-full text-sm [&_td]:px-2 [&_th]:px-2">
                     <thead class="text-xs text-slate-500 text-right">
-                        <tr><th class="text-left py-1">Dicatat</th><th class="text-left">Saham</th><th>Beli</th><th>Stop</th><th>Target</th><th>Hari</th><th>Lot</th><th class="text-left pl-4">Hasil kemudian</th><th>Bersih</th></tr>
+                        <tr><th class="text-left py-1">Dicatat</th><th class="text-left">Saham</th><th>Beli</th><th>Stop</th><th>Target</th><th>Hari</th><th>Lot</th><th class="text-left pl-4">Hasil kemudian</th><th>Bersih</th><th><span class="sr-only">Aksi</span></th></tr>
                     </thead>
                     <tbody class="font-mono text-slate-300 text-right whitespace-nowrap">
                         @foreach ($history as $row)
@@ -191,6 +211,11 @@
                                 <td>{{ $num($row['lots']) }}</td>
                                 <td class="text-left pl-4">{{ $o ? ($statusLabel[$o['status']] ?? $o['status']) : 'Tidak bisa dibaca' }}</td>
                                 <td>{{ isset($o['net']) ? $pct($o['net'], 2) : '-' }}</td>
+                                <td>
+                                    @if ($url = $catatUrl($row['ticker'], $row['entry'], $row['stop'], $row['target'], $row['lots'], $row['date']))
+                                        <a href="{{ $url }}" class="font-sans text-xs text-sky-400 hover:text-sky-300">Catat</a>
+                                    @endif
+                                </td>
                             </tr>
                         @endforeach
                     </tbody>

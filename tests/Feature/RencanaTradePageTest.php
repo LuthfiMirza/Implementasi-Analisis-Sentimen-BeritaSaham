@@ -149,4 +149,27 @@ PHP);
         }
         $this->assertStringNotContainsString('Likuiditas rendah', $text);
     }
+
+    public function test_plan_result_links_to_prefilled_trade_form(): void
+    {
+        $user = $this->user();
+        $stockId = Stock::where('code', 'BUMI')->value('id');
+
+        $html = $this->actingAs($user)->post('/rencana-trade', $this->plan())
+            ->assertOk()->assertSee('Catat sebagai trade')->getContent();
+
+        preg_match('/href="([^"]*dari=rencana[^"]*)"/', $html, $m);
+        $url = html_entity_decode($m[1] ?? '');
+        parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
+        $this->assertEquals(
+            ['stock_id' => $stockId, 'entry_price' => 150, 'stop_loss' => 140, 'target_1' => 165, 'lot' => 321],
+            array_intersect_key($query, array_flip(['stock_id', 'entry_price', 'stop_loss', 'target_1', 'lot']))
+        );
+
+        $this->actingAs($user)->get($url)->assertOk()
+            ->assertSee('Diisi dari Rencana Trade')
+            ->assertSee('value="321"', false)
+            ->assertDontSee('(zone:');
+        $this->assertDatabaseCount('trades', 0);
+    }
 }

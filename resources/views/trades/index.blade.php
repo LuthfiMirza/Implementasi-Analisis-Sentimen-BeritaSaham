@@ -542,7 +542,7 @@
         <h2 class="font-bold text-slate-100 flex items-center gap-1.5">
           <x-heroicon-o-pencil-square class="w-4 h-4" /> Catat Trade Baru
         </h2>
-        <p class="text-xs text-slate-500 mt-0.5">Data pre-filled dari sinyal DSS</p>
+        <p class="text-xs text-slate-500 mt-0.5">{{ request('dari') === 'rencana' ? 'Diisi dari Rencana Trade. Cocokkan harga dan lot dengan yang benar-benar terbeli.' : 'Data pre-filled dari sinyal DSS' }}</p>
       </div>
       <button onclick="document.getElementById('addTradeModal').classList.add('hidden')"
               class="text-slate-500 hover:text-slate-300 transition text-xl leading-none">✕</button>
@@ -580,9 +580,9 @@
         <div>
           <label class="block text-xs text-slate-400 font-medium mb-1.5">
             Entry Price
-            <span class="text-sky-400 ml-1">
-              (zone: {{ request('entry_zone_low') }}–{{ request('entry_zone_high') }})
-            </span>
+            @if(request('entry_zone_low'))
+              <span class="text-sky-400 ml-1">(zone: {{ request('entry_zone_low') }}–{{ request('entry_zone_high') }})</span>
+            @endif
           </label>
           <input type="number" name="entry_price" required step="1" id="tradeEntryPriceInput"
                  value="{{ request('entry_price') }}" oninput="updateSuggestedLot(); updateExposureWarning();"
@@ -710,7 +710,7 @@
         <textarea name="notes" rows="2" placeholder="Alasan entry, kondisi market, dll..."
                   class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5
                          text-sm text-slate-200 focus:border-sky-500 focus:outline-none
-                         resize-none"></textarea>
+                         resize-none">{{ request('notes') }}</textarea>
       </div>
 
       {{-- Fase DP: pisahkan transaksi riil dari paper trading --}}
