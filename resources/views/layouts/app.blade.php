@@ -9,6 +9,10 @@
 
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700&family=DM+Mono:wght@400;500&display=swap">
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        // Mode padat (UI1 F6): diterapkan sebelum halaman digambar supaya tidak berkedip.
+        try { if (localStorage.getItem('keysignal_density') === 'compact') document.documentElement.classList.add('density-compact'); } catch (e) {}
+    </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="trade-dark-ui" x-data="appShell()" x-init="$store.universalSearch.init()">
@@ -228,6 +232,11 @@
                             Market: <span class="font-semibold" :class="statusClass" x-text="statusLabel"></span>
                         </div>
                         <span class="topbar-chip">Harga tertunda</span>
+                        <button type="button" class="topbar-chip" title="Tampilan padat / normal" aria-label="Ganti kepadatan tampilan"
+                                x-data="{ compact: document.documentElement.classList.contains('density-compact') }" :aria-pressed="compact"
+                                @click="compact = !compact; document.documentElement.classList.toggle('density-compact', compact); localStorage.setItem('keysignal_density', compact ? 'compact' : 'normal'); window.dispatchEvent(new Event('resize'))">
+                            <x-heroicon-o-bars-4 class="h-4 w-4" />
+                        </button>
                         <div class="topbar-chip topbar-chip-mono" x-text="timeText + ' WIB'"></div>
                     </div>
                     <div class="relative" x-data="{ open: false }">

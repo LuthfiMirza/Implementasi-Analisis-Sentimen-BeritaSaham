@@ -2355,3 +2355,6 @@
         }
     }
 }
+
+/* Mode tampilan padat (UI1 F6): seluruh ukuran berbasis rem mengecil. */
+html.density-compact { font-size: 87.5%; }
