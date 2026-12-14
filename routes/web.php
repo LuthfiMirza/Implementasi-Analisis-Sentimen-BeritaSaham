@@ -12,6 +12,7 @@ use App\Http\Controllers\BacktestController;
 use App\Http\Controllers\BsjpTradeController;
 use App\Http\Controllers\ChartAnnotationController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DisciplineController;
 use App\Http\Controllers\EvaluasiController;
 use App\Http\Controllers\ForwardBoardController;
 use App\Http\Controllers\FootprintController;
@@ -99,6 +100,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('/trades/{trade}/real', [TradeController::class, 'toggleReal'])->whereNumber('trade')->name('trades.toggle-real');
     Route::get('/uji-maju', [ForwardBoardController::class, 'index'])->name('uji-maju.index');
     Route::get('/arsip-riset', [ResearchArchiveController::class, 'index'])->name('arsip-riset.index');
+    Route::get('/disiplin', [DisciplineController::class, 'index'])->name('disiplin.index');
     Route::get('/rencana-trade', [RencanaTradeController::class, 'index'])->name('rencana-trade.index');
     Route::post('/rencana-trade', [RencanaTradeController::class, 'store'])->name('rencana-trade.store');
     Route::get('/pola', [PatternLabController::class, 'index'])->name('pola.index');
