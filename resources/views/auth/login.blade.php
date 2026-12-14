@@ -23,7 +23,8 @@
                 <button type="button" class="absolute inset-y-0 right-0 px-3 text-slate-300"
                     aria-label="Tampilkan kata sandi" aria-controls="password"
                     :aria-label="visible ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'" @click="visible = !visible">
-                    <x-heroicon-o-eye class="h-5 w-5" aria-hidden="true" />
+                    <x-heroicon-o-eye class="h-5 w-5" aria-hidden="true" x-show="!visible" />
+                    <x-heroicon-o-eye-slash class="h-5 w-5" aria-hidden="true" x-show="visible" x-cloak />
                 </button>
             </div>
 
