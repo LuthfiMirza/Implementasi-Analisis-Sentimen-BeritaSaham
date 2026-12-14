@@ -548,3 +548,11 @@ Schedule::command('stocks:sc1-fundamentals --write')
     ->runInBackground()
     ->withoutOverlapping(120)
     ->appendOutputTo(storage_path('logs/scheduler.log'));
+
+// CADANGAN DATA: database + storage/app, sekali sehari. Dicek tiap jam supaya menyusul bila laptop mati.
+// Tujuan dan cara memulihkan: docs/CADANGAN_DATA.md.
+Schedule::command('backup:data --if-stale')
+    ->hourlyAt(10)
+    ->runInBackground()
+    ->withoutOverlapping(60)
+    ->appendOutputTo(storage_path('logs/scheduler.log'));
