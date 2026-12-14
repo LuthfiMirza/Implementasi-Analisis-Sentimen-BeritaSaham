@@ -281,6 +281,7 @@
                     {{ $slot }}
                 </div>
             </main>
+            <x-ui.toast />
         </div>
     </div>
     <script>

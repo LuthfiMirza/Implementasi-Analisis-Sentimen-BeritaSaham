@@ -146,11 +146,6 @@
   {{-- Modal trading + risk% per trade, dipakai kalkulator "lot disarankan" di modal Catat Trade
        Baru. Disimpan di system_settings (global, app ini single-trader) -- diletakkan di halaman
        operasional (bukan Admin) supaya gampang diubah kapan saja modal berubah. --}}
-  @if(session('status'))
-    <div class="rounded-xl border border-green-500/30 bg-green-500/10 text-green-300 text-sm px-4 py-2.5">
-      ✓ {{ session('status') }}
-    </div>
-  @endif
   <x-ui.card x-data="{ editing: {{ $sizing['capital'] === null ? 'true' : 'false' }} }">
     <x-ui.section-header
       title="Position Sizing"

@@ -3,11 +3,6 @@
         $currentProvider = $settings['news_provider']->value['value'] ?? config('dashboard.news_provider');
         $currentChartMode = $settings['stock_chart_mode']->value['value'] ?? config('dashboard.stock_chart_mode');
     @endphp
-    @if(session('status'))
-        <div class="mb-4 rounded-lg border border-sky-500/40 bg-sky-500/10 px-4 py-3 text-sm text-sky-200 break-words">
-            {{ session('status') }}
-        </div>
-    @endif
 
     <x-panel padding="p-6" class="mb-4">
         <div class="flex items-center justify-between mb-1">

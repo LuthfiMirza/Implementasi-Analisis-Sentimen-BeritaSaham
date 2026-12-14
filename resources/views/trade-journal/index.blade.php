@@ -8,12 +8,6 @@
             <a href="{{ route('trade-journal.create') }}" class="px-4 py-2 rounded-lg bg-sky-500 text-slate-900 font-semibold">Tambah Trade</a>
         </div>
 
-        @if (session('status'))
-            <div class="text-green-400 text-sm">{{ session('status') }}</div>
-        @endif
-        @if (session('error'))
-            <div class="text-rose-400 text-sm">{{ session('error') }}</div>
-        @endif
 
         <div class="overflow-hidden rounded-xl border border-slate-800">
             <table class="min-w-full divide-y divide-slate-800 text-sm">

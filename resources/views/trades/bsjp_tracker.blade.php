@@ -99,12 +99,6 @@
   </x-ui.page-explainer>
 
   {{-- ── FLASH STATUS ── --}}
-  @if(session('status'))
-    <div class="glass-card border border-emerald-500/40 bg-emerald-500/[0.06] rounded-2xl px-4 py-3 text-sm text-emerald-300 flex items-center gap-2 shadow-sm">
-      <x-heroicon-o-check-circle class="w-5 h-5 shrink-0 text-emerald-400" />
-      <span>{{ session('status') }}</span>
-    </div>
-  @endif
 
   {{-- ── METRIC CARDS ── --}}
   <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3.5">

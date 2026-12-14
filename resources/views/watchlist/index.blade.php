@@ -30,9 +30,6 @@
             </div>
         </div>
 
-        @if (session('status'))
-            <div class="mb-4 text-sm text-green-400">{{ session('status') }}</div>
-        @endif
 
         @if($items->isEmpty())
             <p class="text-sm text-slate-400">Watchlist kosong. Tambahkan saham untuk mulai memantau.</p>

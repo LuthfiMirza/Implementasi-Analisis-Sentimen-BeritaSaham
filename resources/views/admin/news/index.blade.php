@@ -1,9 +1,6 @@
 <x-app-layout>
     <div class="glass-card p-6 space-y-4">
         <h1 class="text-2xl font-bold">Admin News</h1>
-        @if (session('status'))
-            <div class="text-green-400 text-sm">{{ session('status') }}</div>
-        @endif
         <div class="overflow-hidden rounded-xl border border-slate-800">
             <table class="min-w-full divide-y divide-slate-800 text-sm">
                 <thead class="bg-slate-900/70 text-slate-400 uppercase">

@@ -5,9 +5,6 @@
             <h1 class="text-2xl font-bold">Kelola User</h1>
         </div>
 
-        @if (session('status'))
-            <div class="text-green-400 text-sm">{{ session('status') }}</div>
-        @endif
 
         <div class="overflow-hidden rounded-xl border border-slate-800">
             <table class="min-w-full divide-y divide-slate-800 text-sm">

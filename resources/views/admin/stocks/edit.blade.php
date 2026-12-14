@@ -1,11 +1,6 @@
 <x-app-layout>
     <div class="glass-card p-6">
         <h1 class="text-2xl font-bold mb-4">Edit Saham {{ $stock->code }}</h1>
-        @if(session('status'))
-            <div class="mb-4 rounded-lg border border-green-500/30 bg-green-500/10 px-4 py-3 text-sm text-green-300">
-                {{ session('status') }}
-            </div>
-        @endif
         <form action="{{ route('admin.stocks.update', $stock) }}" method="POST" class="space-y-4">
             @csrf
             @method('PUT')

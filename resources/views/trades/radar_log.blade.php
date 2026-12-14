@@ -29,14 +29,6 @@
   </x-ui.page-explainer>
 
   {{-- ── FLASH STATUS ── --}}
-  @if(session('status'))
-    <div class="glass-card border border-emerald-500/40 bg-emerald-500/[0.06] rounded-2xl px-4 py-3 text-sm text-emerald-300 flex items-center gap-2">
-      <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-      </svg>
-      {{ session('status') }}
-    </div>
-  @endif
 
   {{-- ── KARTU RINGKASAN METRIK (MODAL RP 10 JUTA PER TRADE) ── --}}
   <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">

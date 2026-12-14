@@ -8,9 +8,6 @@
             <a href="{{ route('admin.stocks.create') }}" class="px-4 py-2 rounded-lg bg-sky-500 text-slate-900 font-semibold">Tambah</a>
         </div>
 
-        @if (session('status'))
-            <div class="mb-3 text-green-400 text-sm">{{ session('status') }}</div>
-        @endif
 
         <div class="overflow-hidden rounded-xl border border-slate-800">
             <table class="min-w-full divide-y divide-slate-800 text-sm">
