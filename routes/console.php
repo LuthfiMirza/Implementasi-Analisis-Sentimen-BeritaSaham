@@ -314,6 +314,16 @@ Schedule::command('trades:alert-forward-marks')
     ->withoutOverlapping()
     ->appendOutputTo(storage_path('logs/scheduler.log'));
 
+// Posisi RIIL yang terbuka: pesan Telegram saat harga menyentuh stop atau target yang dicatat di trade. Sekali per
+// tingkat harga, tidak menutup trade. Pagi berikutnya ikut memeriksa sentuhan yang terlewat saat laptop tidur.
+Schedule::command('trades:alert-real-positions')
+    ->weekdays()
+    ->everyFiveMinutes()
+    ->between('09:00', '16:30')
+    ->timezone('Asia/Jakarta')
+    ->withoutOverlapping()
+    ->appendOutputTo(storage_path('logs/scheduler.log'));
+
 // Polling perintah Telegram (/open, /close, /status) supaya user bisa kelola posisi yang dipantau
 // trailing-stop langsung dari HP kapan saja -- dicek tiap 1 menit, 08.00-20.00
 // WIB (jam wajar orang aktif trading/ngecek HP), bukan cuma jam bursa (posisi bisa ditutup di luar

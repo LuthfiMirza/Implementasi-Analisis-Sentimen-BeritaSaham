@@ -805,3 +805,7 @@ Selesai. Rincian di bagian Log `docs/UI1_PLAN_tampilan_terminal_trading.md`.
 
 ### UI1 F6 dan penutupan rencana UI (14 Des 2026)
 F0–F6, R1, R2 selesai. Rincian di bagian Log `docs/UI1_PLAN_tampilan_terminal_trading.md`.
+
+### Entri trade: catat dari rencana dan peringatan stop/target (14 Des 2026)
+- `/rencana-trade` punya tombol "Catat sebagai trade" (hasil dan riwayat) yang membuka form `/trades` terisi. Tidak menyimpan sendiri.
+- `trades:alert-real-positions` (tiap 5 menit, 09.00–16.30 hari kerja): pesan Telegram saat posisi riil terbuka menyentuh `stop_loss`/`target_1` trade, sekali per tingkat harga. Hanya bar 5 menit sesudah trade dicatat; tidak menutup trade dan tidak mengirim order. Harga Yahoo tertunda; bila laptop mati, pesan menyusul saat menyala.
