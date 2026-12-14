@@ -3,11 +3,12 @@
 namespace Tests\Feature;
 
 use App\Models\SystemSetting;
+use App\Services\RencanaTrade\PlanSizingService;
 use Tests\TestCase;
 
 // Fase DD: Position Sizing Calculator -- modal trading + risk% (system_settings) dipakai
 // kalkulator "lot disarankan" di modal Catat Trade Baru (/trades). Formula: risk_amount =
-// capital * risk_pct/100; suggested_shares = floor(risk_amount / (entry-sl) / 100) * 100
+// capital * risk_pct/100; lot dihitung sama seperti Rencana Trade (termasuk biaya 0,8%).
 // (dibulatkan KE BAWAH ke kelipatan 100 lembar -- 1 lot IDX -- supaya risk aktual tidak pernah
 // melebihi target). Kalkulator sendiri jalan client-side (JS di index.blade.php) -- test di sini
 // fokus ke server-side: settings tersimpan benar & halaman render angka yg konsisten dgn formula.
@@ -91,22 +92,17 @@ class PositionSizingTest extends TestCase
             ->assertSee('Rp200.000', false);
     }
 
-    public function test_suggested_lot_calculation_rounds_down_to_nearest_100_shares(): void
+    public function test_form_calculator_uses_the_same_rule_as_trade_plan(): void
     {
-        // Verifikasi manual formula yg dipakai JS (updateSuggestedLot() di index.blade.php) --
-        // dicek di sini sbg dokumentasi kontrak angka, bukan eksekusi JS beneran (JS tidak
-        // dieksekusi di PHPUnit). Kalkulator client-side WAJIB match perhitungan ini.
-        $capital = 30_000_000;
-        $riskPct = 1.0;
-        $entry = 1000;
-        $stopLoss = 980;
+        // JS tidak dieksekusi PHPUnit: yang dikunci di sini angka acuannya (service Rencana Trade) dan bahwa form
+        // memakai biaya yang sama. updateSuggestedLot() di trades/index.blade.php harus memberi hasil ini.
+        $plan = (new PlanSizingService)->size(1000, 950, 1100, 10_000_000, 200_000);
+        $this->assertSame(34, $plan['lots']);
+        $this->assertEqualsWithDelta(197_200, $plan['loss_at_stop'], 0.001);
 
-        $riskAmount = $capital * $riskPct / 100; // Rp300.000
-        $slDistance = $entry - $stopLoss; // Rp20/lembar
-        $suggestedShares = floor($riskAmount / $slDistance / 100) * 100; // floor(15000/100)*100
-
-        $this->assertSame(300_000.0, $riskAmount);
-        $this->assertSame(15_000.0, $suggestedShares); // 150 lot, TIDAK ada sisa desimal ganjil
-        $this->assertSame(0.0, fmod($suggestedShares, 100)); // selalu kelipatan 100 lembar (1 lot)
+        SystemSetting::updateOrCreate(['key' => 'position_sizing_capital'], ['value' => ['value' => 10_000_000]]);
+        $this->actingAs($this->user())->get('/trades')->assertOk()
+            ->assertSee('const SIZING_FEE = '.PlanSizingService::FEE.';', false)
+            ->assertSee('rugi kalau kena stop, termasuk biaya', false);
     }
 }

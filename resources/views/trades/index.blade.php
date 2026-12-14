@@ -847,12 +847,15 @@ function updateLotHelper() {
 // diatur -- box "Lot Disarankan" tidak dirender sama sekali di kasus itu, lihat kondisi Blade
 // di atas, jadi function ini aman dipanggil kapan saja tanpa null-check berulang di tiap caller).
 //
-// Formula: risk_amount = capital * risk_pct / 100 (maks Rupiah yg boleh hilang kalau kena SL).
-// sl_distance = entry_price - stop_loss (per lembar, HARUS > 0 -- entry di atas SL, posisi long).
-// suggested_shares = floor(risk_amount / sl_distance / 100) * 100 -- dibulatkan KE BAWAH ke
-// kelipatan 100 lembar (1 lot IDX = 100 lembar), supaya risk aktual TIDAK PERNAH melebihi target
-// (round-down, bukan round-nearest -- lebih aman utk risk management drpd presisi).
+// Rumus SAMA dengan Rencana Trade (PlanSizingService::size) -- kalau diubah, ubah keduanya.
+// risiko/lembar = (entry - stop) + biaya 0,8% x entry; stop dibulatkan ke bawah ke fraksi harga IDX.
+// lot = minimum dari (batas rugi) dan (batas modal), selalu dibulatkan ke bawah.
 const POSITION_SIZING = @json($sizing['capital'] !== null ? $sizing : null);
+const SIZING_FEE = {{ \App\Services\RencanaTrade\PlanSizingService::FEE }};
+
+function idxTick(price) {
+    return price < 200 ? 1 : price < 500 ? 2 : price < 2000 ? 5 : price < 5000 ? 10 : 25;
+}
 
 function updateSuggestedLot() {
     if (!POSITION_SIZING) return;
@@ -861,26 +864,30 @@ function updateSuggestedLot() {
     if (!box || !text) return;
 
     const entry = parseFloat(document.getElementById('tradeEntryPriceInput').value) || 0;
-    const sl = parseFloat(document.getElementById('tradeStopLossInput').value) || 0;
-    const slDistance = entry - sl;
+    const rawStop = parseFloat(document.getElementById('tradeStopLossInput').value) || 0;
+    const stop = Math.floor(rawStop / idxTick(rawStop) + 1e-9) * idxTick(rawStop);
 
-    if (entry <= 0 || sl <= 0 || slDistance <= 0) {
+    if (entry <= 0 || stop <= 0 || entry - stop <= 0) {
         box.classList.add('hidden');
         return;
     }
 
     const riskAmount = POSITION_SIZING.capital * POSITION_SIZING.risk_pct / 100;
-    const suggestedShares = Math.floor(riskAmount / slDistance / 100) * 100;
-    const suggestedLot = suggestedShares / 100;
-    const positionValue = suggestedShares * entry;
+    const riskPerShare = (entry - stop) + SIZING_FEE * entry;
+    const lotsByRisk = Math.floor(riskAmount / (riskPerShare * 100));
+    const lotsByCash = Math.floor(POSITION_SIZING.capital / (entry * 100 * (1 + SIZING_FEE / 2)));
+    const lot = Math.max(0, Math.min(lotsByRisk, lotsByCash));
+    const shares = lot * 100;
+    const rp = (v) => 'Rp' + Math.round(v).toLocaleString('id-ID');
 
     box.classList.remove('hidden');
-    if (suggestedLot < 1) {
-        text.textContent = `Terlalu kecil (SL jauh dari entry) -- risk Rp${Math.round(riskAmount).toLocaleString('id-ID')} tidak cukup utk 1 lot (100 lembar) di jarak SL ini.`;
+    if (lot < 1) {
+        text.textContent = `Terlalu kecil -- batas rugi ${rp(riskAmount)} atau modal tidak cukup untuk 1 lot (100 lembar).`;
         box.dataset.lot = '';
     } else {
-        text.textContent = `${suggestedLot.toLocaleString('id-ID')} lot (${suggestedShares.toLocaleString('id-ID')} lembar) ≈ Rp${Math.round(positionValue).toLocaleString('id-ID')} -- rugi maks kalau kena SL: Rp${Math.round(suggestedShares * slDistance).toLocaleString('id-ID')}`;
-        box.dataset.lot = suggestedLot;
+        const tickNote = stop !== rawStop ? ` (stop dibulatkan ke fraksi IDX: ${stop.toLocaleString('id-ID')})` : '';
+        text.textContent = `${lot.toLocaleString('id-ID')} lot (${shares.toLocaleString('id-ID')} lembar) ≈ ${rp(shares * entry)} -- rugi kalau kena stop, termasuk biaya: ${rp(shares * riskPerShare)}${tickNote}`;
+        box.dataset.lot = lot;
     }
 }
 
