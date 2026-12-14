@@ -39,17 +39,17 @@
                         @endif
                         <form method="POST" action="{{ route('logout') }}" class="inline">
                             @csrf
-                            <button type="submit" class="app-link-danger">Logout</button>
+                            <button type="submit" class="app-link-danger">Keluar</button>
                         </form>
                     </div>
                 </div>
                 <button type="button"
                         class="app-sidebar-toggle"
                         x-on:click="toggleDesktopSidebar()"
-                        :aria-label="desktopSidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'"
-                        :title="desktopSidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'">
+                        :aria-label="desktopSidebarOpen ? 'Ciutkan menu' : 'Lebarkan menu'"
+                        :title="desktopSidebarOpen ? 'Ciutkan menu' : 'Lebarkan menu'">
                     <x-heroicon-o-chevron-left class="h-4 w-4 transition-transform duration-200" ::class="desktopSidebarOpen ? '' : 'rotate-180'" />
-                    <span class="app-sidebar-toggle-label" x-show="desktopSidebarOpen" x-transition.opacity.duration.150ms>Collapse</span>
+                    <span class="app-sidebar-toggle-label" x-show="desktopSidebarOpen" x-transition.opacity.duration.150ms>Ciutkan</span>
                 </button>
             </div>
         </aside>
@@ -255,7 +255,7 @@
                             @endif
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
-                                <button type="submit" class="w-full text-left px-4 py-2 text-sm">Logout</button>
+                                <button type="submit" class="w-full text-left px-4 py-2 text-sm">Keluar</button>
                             </form>
                         </div>
                     </div>
@@ -281,7 +281,7 @@
                         <button type="button"
                                 class="content-sidebar-expand"
                                 x-on:click="toggleDesktopSidebar(true)"
-                                aria-label="Expand sidebar">
+                                aria-label="Lebarkan menu">
                             <x-heroicon-o-chevron-right class="h-4 w-4" />
                         </button>
                     </div>
