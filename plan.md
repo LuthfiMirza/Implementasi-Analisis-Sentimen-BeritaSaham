@@ -802,3 +802,6 @@ Selesai. Halaman `/uji-maju`; aturan uji tidak berubah. Rincian di bagian Log `d
 
 ### UI1 F4 — watchlist tabel (11 Des 2026)
 Selesai. Rincian di bagian Log `docs/UI1_PLAN_tampilan_terminal_trading.md`.
+
+### UI1 F6 dan penutupan rencana UI (14 Des 2026)
+F0–F6, R1, R2 selesai. Rincian di bagian Log `docs/UI1_PLAN_tampilan_terminal_trading.md`.
