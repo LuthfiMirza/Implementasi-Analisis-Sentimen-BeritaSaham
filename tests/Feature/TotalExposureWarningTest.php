@@ -82,4 +82,26 @@ class TotalExposureWarningTest extends TestCase
         $totalPct = round($totalValue / $capital * 100, 1);
         $this->assertSame(132.3, $totalPct);
     }
+
+    public function test_single_small_position_is_judged_against_capital_not_total_exposure(): void
+    {
+        $user = $this->user();
+        $bbca = $this->seedStock('BBCA', ['sector' => 'Keuangan']);
+        Trade::factory()->create(['user_id' => $user->id, 'stock_id' => $bbca->id, 'ticker' => 'BBCA', 'status' => 'open', 'position_value' => 5_000_000, 'entry_date' => now()]);
+
+        $status = fn () => $this->actingAs($user)->get('/trades')->assertOk()->viewData('exposure')['by_sector'][0];
+
+        // Modal belum diisi: tidak ada dasar penilaian.
+        $this->assertSame('safe', $status()['status']);
+
+        SystemSetting::updateOrCreate(['key' => 'position_sizing_capital'], ['value' => ['value' => 100_000_000]]);
+        $this->assertSame('safe', $status()['status']);
+        $this->assertEquals(100.0, $status()['pct_of_exposure']);
+
+        SystemSetting::updateOrCreate(['key' => 'position_sizing_capital'], ['value' => ['value' => 12_000_000]]);
+        $this->assertSame('warning', $status()['status']);
+
+        SystemSetting::updateOrCreate(['key' => 'position_sizing_capital'], ['value' => ['value' => 8_000_000]]);
+        $this->assertSame('danger', $status()['status']);
+    }
 }

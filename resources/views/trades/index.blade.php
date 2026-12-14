@@ -233,7 +233,7 @@
 
     @if(!empty($exposure['by_sector']))
     <div class="space-y-2">
-      <p class="text-[10px] text-slate-500 uppercase font-medium">Konsentrasi per Sektor</p>
+      <p class="text-[10px] text-slate-500 uppercase font-medium">Porsi per Sektor (dari total posisi; warna menurut porsi dari modal)</p>
       @foreach($exposure['by_sector'] as $s)
         <div>
           <div class="flex justify-between text-[11px] mb-0.5">
@@ -934,13 +934,15 @@ function updateExposureWarning() {
 
     const newTotal = EXPOSURE_STATE.totalValue + newValue;
     const newSectorValue = (EXPOSURE_STATE.bySector[sector] || 0) + newValue;
-    const sectorPct = newTotal > 0 ? (newSectorValue / newTotal * 100) : 0;
+    // Terhadap modal, bukan total posisi: dengan satu posisi porsi dari total selalu 100%.
+    const sectorPct = EXPOSURE_STATE.capital ? (newSectorValue / EXPOSURE_STATE.capital * 100) : null;
     const totalPct = EXPOSURE_STATE.capital ? (newTotal / EXPOSURE_STATE.capital * 100) : null;
 
     const totalStatus = totalPct === null ? 'unknown'
         : totalPct >= EXPOSURE_DANGER_PCT ? 'danger'
         : totalPct >= EXPOSURE_WARNING_PCT ? 'warning' : 'safe';
-    const sectorStatus = sectorPct >= CONCENTRATION_DANGER_PCT ? 'danger'
+    const sectorStatus = sectorPct === null ? 'unknown'
+        : sectorPct >= CONCENTRATION_DANGER_PCT ? 'danger'
         : sectorPct >= CONCENTRATION_WARNING_PCT ? 'warning' : 'safe';
 
     // Level tertinggi dari kedua status yg dipakai buat warna box (danger > warning > safe).
@@ -969,7 +971,9 @@ function updateExposureWarning() {
     if (totalPct !== null) {
         lines.push(`Total exposure jadi Rp${Math.round(newTotal).toLocaleString('id-ID')} (${totalPct.toFixed(1)}% dari modal)`);
     }
-    lines.push(`${sector}: ${sectorPct.toFixed(1)}% dari total exposure kalau posisi ini ditambahkan`);
+    if (sectorPct !== null) {
+        lines.push(`${sector}: ${sectorPct.toFixed(1)}% dari modal kalau posisi ini ditambahkan`);
+    }
     textEl.className = `text-sm font-mono mt-0.5 ${s.text}`;
     textEl.textContent = lines.join(' • ');
 }

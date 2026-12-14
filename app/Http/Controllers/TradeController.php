@@ -107,8 +107,8 @@ class TradeController extends Controller
 
     /**
      * Fase DE: ringkasan exposure -- total modal terpakai vs capital, plus breakdown per-sektor
-     * & per-ticker (persentase DARI TOTAL EXPOSURE, bukan dari capital -- supaya "BUMI 75% dari
-     * exposure" tetap kebaca benar walau capital belum diisi/exposure jauh di atas capital).
+     * & per-ticker. `pct_of_exposure` = komposisi posisi terbuka; warna/status dinilai terhadap MODAL, karena dengan
+     * satu posisi komposisinya selalu 100%. Modal belum diisi = tidak dinilai.
      *
      * @return array{total_value: float, total_pct: float|null, status: string, by_sector: array, by_ticker: array}
      */
@@ -124,7 +124,7 @@ class TradeController extends Controller
         };
 
         $bySector = $open->groupBy(fn ($t) => $t->stock->sector ?? 'Lainnya')
-            ->map(function ($rows, $sector) use ($totalValue) {
+            ->map(function ($rows, $sector) use ($totalValue, $capital) {
                 $value = (float) $rows->sum(fn ($t) => (float) ($t->position_value ?? 0));
                 $pct = $totalValue > 0 ? round($value / $totalValue * 100, 1) : 0;
 
@@ -133,17 +133,13 @@ class TradeController extends Controller
                     'value' => $value,
                     'pct_of_exposure' => $pct,
                     'tickers' => $rows->pluck('ticker')->unique()->values()->all(),
-                    'status' => match (true) {
-                        $pct >= self::CONCENTRATION_DANGER_PCT => 'danger',
-                        $pct >= self::CONCENTRATION_WARNING_PCT => 'warning',
-                        default => 'safe',
-                    },
+                    'status' => $this->concentrationStatus($value, $capital),
                 ];
             })
             ->sortByDesc('value')->values()->all();
 
         $byTicker = $open->groupBy('ticker')
-            ->map(function ($rows, $ticker) use ($totalValue) {
+            ->map(function ($rows, $ticker) use ($totalValue, $capital) {
                 $value = (float) $rows->sum(fn ($t) => (float) ($t->position_value ?? 0));
                 $pct = $totalValue > 0 ? round($value / $totalValue * 100, 1) : 0;
 
@@ -152,11 +148,7 @@ class TradeController extends Controller
                     'value' => $value,
                     'pct_of_exposure' => $pct,
                     'positions' => $rows->count(),
-                    'status' => match (true) {
-                        $pct >= self::CONCENTRATION_DANGER_PCT => 'danger',
-                        $pct >= self::CONCENTRATION_WARNING_PCT => 'warning',
-                        default => 'safe',
-                    },
+                    'status' => $this->concentrationStatus($value, $capital),
                 ];
             })
             ->sortByDesc('value')->values()->all();
@@ -168,6 +160,20 @@ class TradeController extends Controller
             'by_sector' => $bySector,
             'by_ticker' => $byTicker,
         ];
+    }
+
+    private function concentrationStatus(float $value, ?float $capital): string
+    {
+        if ($capital === null || $capital <= 0) {
+            return 'safe';
+        }
+        $pct = $value / $capital * 100;
+
+        return match (true) {
+            $pct >= self::CONCENTRATION_DANGER_PCT => 'danger',
+            $pct >= self::CONCENTRATION_WARNING_PCT => 'warning',
+            default => 'safe',
+        };
     }
 
     /**
