@@ -29,6 +29,9 @@
                     @php $quote = $liveQuote ?? null; @endphp
                     <div class="flex flex-wrap items-center gap-4 text-sm text-slate-400">
                         <span>Harga: {{ $quote['last'] ?? ($latestPrice?->close ? number_format($latestPrice->close, 2) : '-') }}</span>
+                        @if($latestPrice?->price_date)
+                            <span class="text-[11px] text-slate-500">Data harian per {{ \Illuminate\Support\Carbon::parse($latestPrice->price_date)->format('d/m/Y') }}</span>
+                        @endif
                         <span class="{{ ($priceChange ?? 0) >=0 ? 'text-green-400' : 'text-rose-400' }}">Δ {{ $priceChange ? number_format($priceChange, 2) : '0.00' }}%</span>
                         <span>Sentimen rata-rata: {{ $analytics['average_sentiment'] }}</span>
                         <span>Artikel valid: {{ $summary['total'] }}</span>

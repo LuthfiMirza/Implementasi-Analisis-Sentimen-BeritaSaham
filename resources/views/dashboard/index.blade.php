@@ -173,7 +173,7 @@
                                         {{ $price_change_pct ? number_format($price_change_pct, 2).'%' : '0.00%' }}
                                     </div>
                                     <div class="quote-caption leading-snug">
-                                        <span x-text="'Sumber kartu: ' + (quote.source ?? 'backend') + ' • ' + (quote.fetched_at ?? 'baru')"></span>
+                                        <span x-text="'Sumber kartu: ' + (quote.source ?? 'backend') + ' • data per ' + (quote.fetched_at ? new Date(quote.fetched_at).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' WIB' : 'sekarang')"></span>
                                     </div>
                                     @if($chart_mode === 'tradingview')
                                         <div class="quote-source-note leading-snug">Harga acuan live: TradingView (chart di bawah).</div>
