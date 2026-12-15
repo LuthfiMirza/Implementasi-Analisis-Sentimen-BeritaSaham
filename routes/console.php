@@ -262,6 +262,16 @@ Schedule::command('research:forward-reversal')
     ->withoutOverlapping()
     ->appendOutputTo(storage_path('logs/scheduler.log'));
 
+// POST-MARKET: 16.50 WIB (15 Des 2026)
+// Paper forward test RB2: gap turun >=3%, beli 09.15, jual penutupan hari bursa berikutnya
+// (docs/research/FORWARD_GAP_REVERSAL_PROTOCOL.md, mulai 16 Des 2026). PAPER: tanpa trades/order/Telegram.
+Schedule::command('research:forward-gap-reversal')
+    ->weekdays()
+    ->dailyAt('16:50')
+    ->timezone('Asia/Jakarta')
+    ->withoutOverlapping()
+    ->appendOutputTo(storage_path('logs/scheduler.log'));
+
 // POST-MARKET: 16.40 & 18.45 WIB
 // Tanda Beli uji maju (chart_annotations, protokol docs/research/MANUAL_MARKS_TS_PROTOCOL.md) dicerminkan ke /trades
 // sebagai PAPER (is_real=false, label tanda_manual_maju). Trade dibuat setelah harga tanda terbukti terisi di data

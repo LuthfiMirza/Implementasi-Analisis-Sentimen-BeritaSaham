@@ -23,6 +23,7 @@ class ForwardBoardService
             $this->basket('FWD-R6', 'Keranjang R6', 'Keranjang momentum 10 saham dengan filter tren IHSG.'),
             $this->basket('FWD-R6A', 'Keranjang R6 + rem', 'R6 ditambah porsi 50% saat IHSG di bawah rata-rata 50 hari.'),
             $this->reversal(),
+            $this->gapReversal(),
             $this->manualMarks($user),
         ];
     }
@@ -97,6 +98,28 @@ class ForwardBoardService
             'docs/research/FORWARD_REVERSAL_BAR1_PROTOCOL.md', '2026-12-16', '2027-06-30', count($days), 60,
             'hari tercatat', '10 saham per hari', $latest['data_date'] ?? null,
             fn () => 'Per hari setelah biaya: '.$this->pct($this->average($net)).', selisih vs rata-rata pasar '.$this->pct($this->average($excess)));
+    }
+
+    /** @return array<string, mixed> */
+    private function gapReversal(): array
+    {
+        $days = [];
+        $trades = [];
+        foreach ($this->log('forward_gap_reversal') as $row) {
+            if (($row['ticker'] ?? null) === null) {
+                continue;
+            }
+            $days[$row['date']][] = (float) $row['net_pct'];
+            $trades[] = (float) $row['net_pct'];
+        }
+        $net = array_map(fn ($v) => array_sum($v) / count($v), $days);
+        $latest = $this->latest('forward_gap_reversal');
+        $pending = count($latest['pending'] ?? []);
+
+        return $this->row('RB2 — Gap turun ≥3%', 'Saham yang gap turun ≥3% saat buka: beli 09:15, jual penutupan hari bursa berikutnya (maks. 10 per hari).',
+            'docs/research/FORWARD_GAP_REVERSAL_PROTOCOL.md', '2026-12-16', '2027-06-30', count($days), 30,
+            'hari ber-trade', $pending.' posisi menunggu penutupan besok', $latest['data_date'] ?? null,
+            fn () => 'Per hari setelah biaya: '.$this->pct($this->average($net)).' ('.count($trades).' trade)');
     }
 
     /** @return array<string, mixed> */
