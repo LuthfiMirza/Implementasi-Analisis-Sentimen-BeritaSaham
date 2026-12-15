@@ -272,6 +272,16 @@ Schedule::command('research:forward-gap-reversal')
     ->withoutOverlapping()
     ->appendOutputTo(storage_path('logs/scheduler.log'));
 
+// POST-MARKET: 17.00 WIB (15 Des 2026)
+// Paper forward test RB3: turun tajam + berita positif, beli open besok, TP +5% / SL -3,5% / maks 10 hari
+// (docs/research/FORWARD_NEWS_DIP_PROTOCOL.md, mulai 16 Des 2026). PAPER: tanpa trades/order/Telegram.
+Schedule::command('research:forward-news-dip')
+    ->weekdays()
+    ->dailyAt('17:00')
+    ->timezone('Asia/Jakarta')
+    ->withoutOverlapping()
+    ->appendOutputTo(storage_path('logs/scheduler.log'));
+
 // POST-MARKET: 16.40 & 18.45 WIB
 // Tanda Beli uji maju (chart_annotations, protokol docs/research/MANUAL_MARKS_TS_PROTOCOL.md) dicerminkan ke /trades
 // sebagai PAPER (is_real=false, label tanda_manual_maju). Trade dibuat setelah harga tanda terbukti terisi di data

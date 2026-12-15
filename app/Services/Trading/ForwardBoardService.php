@@ -24,6 +24,7 @@ class ForwardBoardService
             $this->basket('FWD-R6A', 'Keranjang R6 + rem', 'R6 ditambah porsi 50% saat IHSG di bawah rata-rata 50 hari.'),
             $this->reversal(),
             $this->gapReversal(),
+            $this->newsDip(),
             $this->manualMarks($user),
         ];
     }
@@ -120,6 +121,24 @@ class ForwardBoardService
             'docs/research/FORWARD_GAP_REVERSAL_PROTOCOL.md', '2026-12-16', '2027-06-30', count($days), 30,
             'hari ber-trade', $pending.' posisi menunggu penutupan besok', $latest['data_date'] ?? null,
             fn () => 'Per hari setelah biaya: '.$this->pct($this->average($net)).' ('.count($trades).' trade)');
+    }
+
+    /** @return array<string, mixed> */
+    private function newsDip(): array
+    {
+        $trades = [];
+        foreach ($this->log('forward_news_dip') as $row) {
+            if (isset($row['net_pct'])) {
+                $trades[] = (float) $row['net_pct'];
+            }
+        }
+        $latest = $this->latest('forward_news_dip');
+        $pending = count($latest['pending'] ?? []);
+
+        return $this->row('RB3 — Turun tajam + berita positif', 'Saham turun tajam lalu ada berita positif: beli open besok, target +5%, stop −3,5%, maksimal 10 hari.',
+            'docs/research/FORWARD_NEWS_DIP_PROTOCOL.md', '2026-12-16', '2027-06-30', count($trades), 30,
+            'trade selesai', $pending.' posisi menunggu', $latest['data_date'] ?? null,
+            fn () => 'Per trade setelah biaya: '.$this->pct($this->average($trades)).' ('.count($trades).' trade)');
     }
 
     /** @return array<string, mixed> */
