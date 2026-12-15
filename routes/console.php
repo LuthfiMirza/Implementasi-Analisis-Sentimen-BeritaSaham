@@ -238,6 +238,29 @@ Schedule::command('stocks:archive-intraday --days=5 --interval=5m')
     ->withoutOverlapping()
     ->appendOutputTo(storage_path('logs/scheduler.log'));
 
+// POST-MARKET: perbaikan cakupan bar intraday (15 Des 2026). Cakupan 15m turun dari 126 ke 72 saham karena
+// 20 permintaan Yahoo sekaligus kena throttle tanpa percobaan ulang. Run utama (16:15/16:25) sekarang paralel 5
+// + ulang otomatis; --repair hanya mengambil saham yang barnya masih bolong di jendela 5 hari. Bar 1 menit
+// (Yahoo hanya menyimpan 7 hari) mulai dikumpulkan sendiri: data riset, bukan fitur produksi.
+Schedule::command('stocks:archive-intraday --days=5 --repair')
+    ->weekdays()->dailyAt('17:10')->timezone('Asia/Jakarta')->withoutOverlapping()
+    ->appendOutputTo(storage_path('logs/scheduler.log'));
+Schedule::command('stocks:archive-intraday --days=5 --interval=5m --repair')
+    ->weekdays()->dailyAt('17:20')->timezone('Asia/Jakarta')->withoutOverlapping()
+    ->appendOutputTo(storage_path('logs/scheduler.log'));
+Schedule::command('stocks:archive-intraday --days=7 --interval=1m')
+    ->weekdays()->dailyAt('16:35')->timezone('Asia/Jakarta')->withoutOverlapping()
+    ->appendOutputTo(storage_path('logs/scheduler.log'));
+Schedule::command('stocks:archive-intraday --days=7 --interval=1m --repair')
+    ->weekdays()->dailyAt('17:30')->timezone('Asia/Jakarta')->withoutOverlapping()
+    ->appendOutputTo(storage_path('logs/scheduler.log'));
+Schedule::command('stocks:archive-intraday --days=5 --repair')
+    ->weekdays()->dailyAt('20:00')->timezone('Asia/Jakarta')->withoutOverlapping()
+    ->appendOutputTo(storage_path('logs/scheduler.log'));
+Schedule::command('stocks:archive-intraday --days=5 --interval=5m --repair')
+    ->weekdays()->dailyAt('20:10')->timezone('Asia/Jakarta')->withoutOverlapping()
+    ->appendOutputTo(storage_path('logs/scheduler.log'));
+
 // POST-MARKET: 18.30 WIB (digeser dari 17.15 pada 2 Des 2026. Koreksi 3 Des: job 17.15 pada 2 Des TIDAK berjalan karena Mac
 // tidur 14.31-18.23, bukan karena data Yahoo belum final; pergeseran ini hanya jadwal, aturan protokol tidak berubah.)
 // Paper forward test keranjang momentum R6 & R6+A (protokol terkunci docs/research/FORWARD_BASKET_PROTOCOL.md,

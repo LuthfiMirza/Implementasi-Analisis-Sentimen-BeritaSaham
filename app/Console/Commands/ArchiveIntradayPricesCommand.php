@@ -22,7 +22,10 @@ class ArchiveIntradayPricesCommand extends Command
         {--days=10 : Jendela hari kalender ke belakang (maks 60, batas Yahoo untuk 5m/15m)}
         {--interval=15m : Interval bar Yahoo (5m/15m/30m/60m)}
         {--stock=* : Batasi ke kode saham tertentu}
-        {--no-index : Jangan ikut arsipkan IHSG (^JKSE, disimpan sebagai COMPOSITE)}';
+        {--no-index : Jangan ikut arsipkan IHSG (^JKSE, disimpan sebagai COMPOSITE)}
+        {--concurrency=5 : Jumlah permintaan Yahoo paralel (20 sebelumnya sering kena throttle)}
+        {--retries=3 : Ulangi saham yang gagal sampai sekian putaran (jeda membesar, paralel dikecilkan)}
+        {--repair : Hanya ambil saham yang barnya tidak lengkap di hari-hari jendela ini}';
 
     protected $description = 'Arsipkan bar intraday (default 15 menit) semua saham aktif + IHSG ke tabel intraday_prices';
 
@@ -34,8 +37,11 @@ class ArchiveIntradayPricesCommand extends Command
             return self::FAILURE;
         }
 
-        $days = min(60, max(1, (int) $this->option('days')));
         $interval = (string) $this->option('interval');
+        // Batas riwayat Yahoo: 1m hanya 7 hari, 5m/15m/30m 60 hari.
+        $days = min($interval === '1m' ? 7 : 60, max(1, (int) $this->option('days')));
+        $concurrency = max(1, min(20, (int) $this->option('concurrency')));
+        $retries = max(0, (int) $this->option('retries'));
         $codes = collect((array) $this->option('stock'))
             ->map(fn ($c) => strtoupper(trim((string) $c)))
             ->filter()
@@ -53,48 +59,77 @@ class ArchiveIntradayPricesCommand extends Command
             $symbols['COMPOSITE'] = '^JKSE';
         }
 
-        $totalBars = 0;
-        $failed = [];
+        if ($this->option('repair')) {
+            $symbols = $this->onlyIncomplete($symbols, $interval, $days);
+            if ($symbols === []) {
+                $this->info("Repair {$interval}: semua saham lengkap di jendela {$days} hari, tidak ada yang diambil.");
 
-        foreach (array_chunk($symbols, 20, true) as $chunk) {
-            $responses = Http::pool(fn ($pool) => collect($chunk)->map(
-                fn ($symbol, $code) => $pool->as($code)
-                    ->withHeaders(['User-Agent' => 'Mozilla/5.0'])
-                    ->timeout(15)
-                    ->get('https://query1.finance.yahoo.com/v8/finance/chart/'.rawurlencode($symbol), [
-                        'interval' => $interval,
-                        'range' => $days.'d',
-                    ])
-            )->values()->all());
-
-            foreach ($chunk as $code => $symbol) {
-                $res = $responses[$code] ?? null;
-                if (! $res instanceof Response || ! $res->successful()) {
-                    $failed[] = $code;
-
-                    continue;
-                }
-
-                $rows = $this->parseBars($res->json(), $code, $interval);
-                foreach (array_chunk($rows, 500) as $part) {
-                    DB::table('intraday_prices')->upsert(
-                        $part,
-                        ['stock_code', 'interval', 'bar_time'],
-                        ['open', 'high', 'low', 'close', 'volume', 'source', 'updated_at']
-                    );
-                }
-                $totalBars += count($rows);
+                return self::SUCCESS;
             }
         }
 
+        $total = count($symbols);
+        $totalBars = 0;
+        $pending = $symbols;
+        $round = 0;
+
+        while ($pending !== [] && $round <= $retries) {
+            if ($round > 0) {
+                $this->warn('Putaran ulang '.$round.': '.count($pending).' simbol gagal, jeda '.(2 ** $round).' dtk, paralel '.max(1, intdiv($concurrency, $round + 1)));
+                sleep(2 ** $round);
+            }
+            $width = $round === 0 ? $concurrency : max(1, intdiv($concurrency, $round + 1));
+            $failed = [];
+
+            foreach (array_chunk($pending, $width, true) as $chunk) {
+                $responses = Http::pool(fn ($pool) => collect($chunk)->map(
+                    fn ($symbol, $code) => $pool->as($code)
+                        ->withHeaders(['User-Agent' => 'Mozilla/5.0'])
+                        ->timeout(20)
+                        ->get('https://query1.finance.yahoo.com/v8/finance/chart/'.rawurlencode($symbol), [
+                            'interval' => $interval,
+                            'range' => $days.'d',
+                        ])
+                )->values()->all());
+
+                foreach ($chunk as $code => $symbol) {
+                    $res = $responses[$code] ?? null;
+                    if (! $res instanceof Response || ! $res->successful()) {
+                        $failed[$code] = $symbol;
+
+                        continue;
+                    }
+
+                    $rows = $this->parseBars($res->json(), $code, $interval);
+                    foreach (array_chunk($rows, 500) as $part) {
+                        DB::table('intraday_prices')->upsert(
+                            $part,
+                            ['stock_code', 'interval', 'bar_time'],
+                            ['open', 'high', 'low', 'close', 'volume', 'source', 'updated_at']
+                        );
+                    }
+                    $totalBars += count($rows);
+                }
+                usleep(250_000);   // napas antar kelompok supaya tidak dianggap burst
+            }
+
+            $pending = $failed;
+            $round++;
+        }
+
+        $ok = $total - count($pending);
         $this->info(sprintf(
             'Arsip intraday %s selesai: %d bar dari %d simbol (jendela %d hari).%s',
             $interval,
             $totalBars,
-            count($symbols) - count($failed),
+            $ok,
             $days,
-            $failed ? ' Gagal: '.implode(', ', $failed) : ''
+            $pending ? ' Gagal: '.implode(', ', array_keys($pending)) : ''
         ));
+        if ($total > 0 && $ok / $total < 0.9) {
+            $this->warn(sprintf('PERINGATAN cakupan %s %.0f%% (<90%%): %d dari %d simbol gagal.', $interval, 100 * $ok / $total, count($pending), $total));
+            \Log::warning('stocks:archive-intraday cakupan rendah', ['interval' => $interval, 'ok' => $ok, 'total' => $total]);
+        }
 
         return self::SUCCESS;
     }
@@ -143,6 +178,43 @@ class ArchiveIntradayPricesCommand extends Command
         }
 
         return $rows;
+    }
+
+    /**
+     * Mode --repair: simbol yang punya bar kurang dari ambang pada salah satu hari bursa di jendela.
+     * Hari bursa = tanggal yang barnya ada di >=50% simbol aktif; ambang = ~80% jumlah bar penuh sehari.
+     *
+     * @param  array<string, string>  $symbols
+     * @return array<string, string>
+     */
+    private function onlyIncomplete(array $symbols, string $interval, int $days): array
+    {
+        $perDay = match ($interval) {
+            '1m' => 280, '5m' => 60, '15m' => 20, '30m' => 10, default => 4,
+        };
+        $since = now('Asia/Jakarta')->subDays($days)->startOfDay()->toDateTimeString();
+        $rows = DB::table('intraday_prices')
+            ->where('interval', $interval)->where('bar_time', '>=', $since)
+            ->selectRaw('stock_code, DATE(bar_time) as d, COUNT(*) as n')->groupBy('stock_code', 'd')->get();
+
+        $perDate = [];
+        foreach ($rows as $r) {
+            $perDate[$r->d][$r->stock_code] = (int) $r->n;
+        }
+        $tradingDays = array_keys(array_filter($perDate, fn ($stocks) => count($stocks) >= max(1, count($symbols)) * 0.5));
+        if ($tradingDays === []) {
+            return $symbols;
+        }
+
+        return array_filter($symbols, function ($symbol, $code) use ($tradingDays, $perDate, $perDay) {
+            foreach ($tradingDays as $d) {
+                if (($perDate[$d][$code] ?? 0) < $perDay) {
+                    return true;
+                }
+            }
+
+            return false;
+        }, ARRAY_FILTER_USE_BOTH);
     }
 
     private function intervalSeconds(string $interval): int
