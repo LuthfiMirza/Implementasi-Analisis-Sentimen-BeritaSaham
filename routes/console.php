@@ -538,6 +538,22 @@ Schedule::command('idx:fetch-daily-summary --recover')
     ->withoutOverlapping()
     ->appendOutputTo(storage_path('logs/scheduler.log'));
 
+// HARGA HARIAN SEMUA SAHAM (15 Des 2026): stock_prices hanya disegarkan Yahoo untuk ~130 saham aktif, sisanya (~780)
+// berhenti 7 Des. Isi dari idx_daily_summaries setelah fetch IDX (18:35 / recover 08:30). Hanya menambah tanggal
+// baru, tidak menimpa; kode dengan selisih close >2% (kemungkinan split) dan karantina SC0 dilewati.
+Schedule::command('prices:sync-idx-summary --write')
+    ->weekdays()
+    ->dailyAt('18:50')
+    ->timezone('Asia/Jakarta')
+    ->withoutOverlapping()
+    ->appendOutputTo(storage_path('logs/scheduler.log'));
+Schedule::command('prices:sync-idx-summary --write')
+    ->weekdays()
+    ->dailyAt('08:40')
+    ->timezone('Asia/Jakarta')
+    ->withoutOverlapping()
+    ->appendOutputTo(storage_path('logs/scheduler.log'));
+
 // KSEI OWNERSHIP -- komposisi kepemilikan asing/lokal bulanan. KSEI rilis awal bulan untuk data
 // bulan sebelumnya; coba tiap hari tanggal 1-10 jam 09:00 (command idempotent, skip kalau sudah ada).
 Schedule::command('ksei:fetch-ownership')
