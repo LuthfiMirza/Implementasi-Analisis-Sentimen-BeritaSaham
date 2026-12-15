@@ -1,0 +1,34 @@
+VONIS: TIDAK LAYAK
+
+== P1 2004-01-01 .. 2012-12-31 ==
+  main    n=  284 rata=+0.10% median=-1.97% menang=33% PF=1.03 tahan=11h tanpa3terbaik=-0.32% CI95=[-1.30%,+1.56%] 5terbaik=18% untung
+  raw     n= 3068 rata=+1.32% median=-1.59% menang=39% PF=1.38 tahan=15h tanpa3terbaik=+1.14% CI95=[+0.15%,+2.63%] 5terbaik=6% untung
+  stop15  n=  284 rata=+0.11% median=-1.97% menang=33% PF=1.04 tahan=11h tanpa3terbaik=-0.31% CI95=[-1.30%,+1.52%] 5terbaik=18% untung
+  hold20  n=  238 rata=+1.80% median=-0.03% menang=50% PF=1.47 tahan=20h tanpa3terbaik=+1.20% CI95=[-0.61%,+4.25%] 5terbaik=17% untung
+  biaya 0.2%/sisi: rata=+0.50% PF=1.18
+  biaya 0.6%/sisi: rata=-0.30% PF=0.91
+  KA: rata acak=+1.95% p75=+2.67% persentil sinyal=0
+  KB: rata acak=+0.98% p75=+1.34% persentil sinyal=8
+  saham berbeda=44 gate={'G1': True, 'G2': False, 'G3': False, 'G4': False, 'G5': True}
+
+== P2 2013-01-01 .. 2020-12-31 ==
+  main    n=  360 rata=-0.18% median=-2.36% menang=30% PF=0.94 tahan=11h tanpa3terbaik=-0.97% CI95=[-1.39%,+1.22%] 5terbaik=37% untung
+  raw     n= 3879 rata=-0.13% median=-2.41% menang=32% PF=0.97 tahan=14h tanpa3terbaik=-0.27% CI95=[-0.93%,+0.68%] 5terbaik=6% untung
+  stop15  n=  360 rata=-0.20% median=-2.36% menang=30% PF=0.93 tahan=10h tanpa3terbaik=-0.99% CI95=[-1.45%,+1.14%] 5terbaik=37% untung
+  hold20  n=  307 rata=+0.36% median=-1.36% menang=42% PF=1.10 tahan=20h tanpa3terbaik=-0.36% CI95=[-1.05%,+1.80%] 5terbaik=26% untung
+  biaya 0.2%/sisi: rata=+0.22% PF=1.08
+  biaya 0.6%/sisi: rata=-0.58% PF=0.82
+  KA: rata acak=+0.05% p75=+0.47% persentil sinyal=38
+  KB: rata acak=-0.07% p75=+0.33% persentil sinyal=44
+  saham berbeda=50 gate={'G1': False, 'G2': False, 'G3': False, 'G4': False, 'G5': True}
+
+== P3 2021-09-02 .. 2026-11-30 ==
+  main    n=  220 rata=+0.23% median=-2.61% menang=35% PF=1.04 tahan=11h tanpa3terbaik=-0.87% CI95=[-2.73%,+3.27%] 5terbaik=33% untung
+  raw     n= 3332 rata=+3.07% median=-2.60% menang=35% PF=1.65 tahan=15h tanpa3terbaik=+2.49% CI95=[+0.95%,+5.47%] 5terbaik=10% untung
+  stop15  n=  220 rata=+0.64% median=-2.61% menang=35% PF=1.14 tahan=11h tanpa3terbaik=-0.45% CI95=[-2.09%,+3.49%] 5terbaik=33% untung
+  hold20  n=  197 rata=-0.30% median=-2.67% menang=37% PF=0.96 tahan=20h tanpa3terbaik=-1.72% CI95=[-4.42%,+3.56%] 5terbaik=28% untung
+  biaya 0.2%/sisi: rata=+0.63% PF=1.13
+  biaya 0.6%/sisi: rata=-0.17% PF=0.97
+  KA: rata acak=+1.06% p75=+2.06% persentil sinyal=34
+  KB: rata acak=+1.68% p75=+2.80% persentil sinyal=21
+  saham berbeda=79 gate={'G1': True, 'G2': False, 'G3': False, 'G4': False, 'G5': True}
