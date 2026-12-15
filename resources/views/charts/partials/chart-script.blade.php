@@ -49,7 +49,8 @@ function tradeDetailChart(cfg) {
     hover: null,
     stockMode: !!cfg.stockMode,
     activeRange: cfg.stockMode ? '3M' : 'trade',
-    showPatterns: (() => { try { return localStorage.getItem('chart.patterns') === '1'; } catch (e) { return false; } })(),
+    showDayExtremes: (() => { try { return localStorage.getItem('chart.dayExtremes') === '1'; } catch (e) { return false; } })(),
+showPatterns: (() => { try { return localStorage.getItem('chart.patterns') === '1'; } catch (e) { return false; } })(),
     showShapes: (() => { try { return localStorage.getItem('chart.shapes') === '1'; } catch (e) { return false; } })(),
     patternGuide: @js(\App\Services\Trading\ChartPatternGuide::all()),
     showShapeHistory: false,
@@ -792,7 +793,7 @@ function tradeDetailChart(cfg) {
         mine.push({ time: x.time, position: 'aboveBar', color: '#fb923c', shape: 'arrowDown',
           text: 'TS ' + this.formatNum(x.price) + (x.n > 1 ? ' ×' + x.n : (this.focusBuyId ? ' (' + (x.pct >= 0 ? '+' : '') + x.pct.toFixed(1) + '%)' : '')) });
       }
-      const all = [...(this.baseMarkers || []), ...this.patternMarkers(), ...this.shapeMarkers(), ...mine].sort((x, y) => (x.time < y.time ? -1 : x.time > y.time ? 1 : 0));
+      const all = [...(this.baseMarkers || []), ...this.patternMarkers(), ...this.shapeMarkers(), ...this.dayExtremeMarkers(), ...mine].sort((x, y) => (x.time < y.time ? -1 : x.time > y.time ? 1 : 0));
       this.candleSeries.setMarkers(all);
       this.drawTrailLines();
       this.drawShapes();
@@ -1503,6 +1504,31 @@ function tradeDetailChart(cfg) {
         macd: find(this.payload.macd?.macd),
         news: this.newsByTime?.get(key) || null,
       };
+    },
+
+    // ── Low/High harian (keterangan, bukan sinyal): hanya timeframe intraday ──
+    toggleDayExtremes() {
+      this.showDayExtremes = !this.showDayExtremes;
+      try { localStorage.setItem('chart.dayExtremes', this.showDayExtremes ? '1' : '0'); } catch (e) { /* opsional */ }
+      this.applyMarkers();
+    },
+
+    dayExtremeMarkers() {
+      if (!this.showDayExtremes || !this.isIntraday) return [];
+      const days = new Map();
+      for (const c of (this.payload.candles || [])) {
+        const d = Math.floor(Number(c.time) / 86400);
+        const g = days.get(d) || { lo: c, hi: c };
+        if (c.low < g.lo.low) g.lo = c;
+        if (c.high > g.hi.high) g.hi = c;
+        days.set(d, g);
+      }
+      const out = [];
+      for (const g of days.values()) {
+        out.push({ time: g.lo.time, position: 'belowBar', color: '#94a3b8', shape: 'circle', size: 0.5, text: 'L ' + this.formatNum(g.lo.low) });
+        out.push({ time: g.hi.time, position: 'aboveBar', color: '#94a3b8', shape: 'circle', size: 0.5, text: 'H ' + this.formatNum(g.hi.high) });
+      }
+      return out;
     },
 
     // ── Pola otomatis (keterangan, bukan sinyal) ──────────────────────────────

@@ -86,6 +86,12 @@
                   title="Pola candle, garis support/resisten, dan tanda tembus otomatis. Hanya keterangan, bukan sinyal.">
             <x-heroicon-o-eye class="w-3.5 h-3.5" /> Pola
           </button>
+          <button type="button" x-show="isIntraday" x-cloak @click="toggleDayExtremes()" :aria-pressed="showDayExtremes ? 'true' : 'false'"
+                  :class="showDayExtremes ? 'bg-slate-500/25 border-slate-400/70 text-slate-100' : 'border-slate-700 text-slate-300 hover:bg-slate-800'"
+                  class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border font-medium transition"
+                  title="Tandai bar low dan high tiap hari (hanya timeframe 5m/15m/1J). Dilihat setelah hari berjalan, jadi hanya keterangan, bukan sinyal beli.">
+            <x-heroicon-o-arrows-up-down class="w-3.5 h-3.5" /> Low/High
+          </button>
           <button type="button" @click="toggleShapes()" :aria-pressed="showShapes ? 'true' : 'false'"
                   :class="showShapes ? 'bg-fuchsia-500/20 border-fuchsia-400/70 text-fuchsia-100' : 'border-slate-700 text-slate-300 hover:bg-slate-800'"
                   class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border font-medium transition"
