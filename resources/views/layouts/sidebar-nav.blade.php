@@ -9,6 +9,7 @@
         ],
         'Saham' => [
             ['Screener', 'screener.index', 'funnel'],
+            ['Chart Saham', 'pola.index', 'chart-bar-square', 'pola.show'],
             ['Skor Saham', 'skor-saham.index', 'trophy'],
             ['Radar ARA', 'radar-ara.index', 'signal'],
             ['Jejak Dana Besar', 'jejak-dana.index', 'banknotes'],
@@ -28,7 +29,7 @@
         ],
         'Riset' => [
             ['Arsip Riset', 'arsip-riset.index', 'archive-box'],
-            ['Lab Pola', 'pola.index', 'beaker', 'pola.*'],
+            ['Lab Pola', 'pola.index', 'beaker', 'pola.index'],
             ['Backtest DSS', 'backtest.index', 'calculator', 'backtest.*'],
             ['Evaluasi Model', 'evaluasi.index', 'scale', ['evaluasi.index', 'evaluasi.show']],
             ['Audit Sentimen', 'evaluasi.sentimen', 'magnifying-glass-circle'],

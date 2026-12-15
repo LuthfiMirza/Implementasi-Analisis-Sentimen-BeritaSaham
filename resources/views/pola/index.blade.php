@@ -9,7 +9,7 @@
     </div>
     <form onsubmit="event.preventDefault(); const v=this.code.value.trim().toUpperCase(); if(v) location.href='{{ url('/pola') }}/'+encodeURIComponent(v);"
           class="flex items-center gap-2">
-      <input name="code" list="polaStocks" placeholder="ketik kode saham, mis. DEWA" autocomplete="off"
+      <input name="code" list="polaStocks" autofocus placeholder="ketik kode saham, mis. DEWA" autocomplete="off"
              class="rounded-lg border border-slate-700 px-3 py-2 text-sm" style="width:240px;background:#0b1120;color:#e2e8f0">
       <button class="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-cyan-500/50 text-cyan-200 hover:bg-cyan-500/10 text-sm">
         <x-heroicon-o-magnifying-glass class="w-4 h-4" /> Buka chart
