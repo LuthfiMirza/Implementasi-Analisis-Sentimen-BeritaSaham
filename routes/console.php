@@ -35,6 +35,17 @@ Schedule::command('news:fetch --limit=40 --provider=rss_local')
     ->withoutOverlapping()
     ->appendOutputTo(storage_path('logs/scheduler.log'));
 
+// BERITA RSS TIAP JAM (16 Des 2026): dulu tiap saham mengunduh ulang semua feed (~130 x 15 request, banyak time-out,
+// hanya 4-12 saham selesai per run). Sekarang tiap feed diunduh sekali per run (memo di RssLocalFetcher): 132 saham
+// selesai ~25 detik, jadi aman dijalankan tiap jam, termasuk akhir pekan (berita tetap terbit).
+// Idempotent: artikel yang sama dideduplikasi.
+Schedule::command('news:fetch --limit=40 --provider=rss_local')
+    ->hourlyAt(20)
+    ->between('07:00', '22:00')
+    ->timezone('Asia/Jakarta')
+    ->withoutOverlapping()
+    ->appendOutputTo(storage_path('logs/scheduler.log'));
+
 // PRE-MARKET BSJP EXIT REMINDER: 08.52 WIB
 // Pengingat pasang order jual pembukaan 09:00 WIB untuk saham BSJP kemarin sore
 Schedule::command('trade:scan-bsjp --stage=reminder --send')

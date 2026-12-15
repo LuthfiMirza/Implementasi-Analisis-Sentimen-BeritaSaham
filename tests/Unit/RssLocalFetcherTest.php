@@ -36,6 +36,51 @@ class RssLocalFetcherTest extends TestCase
         $this->assertNotContains('https://investor.id/rss', $feeds);
     }
 
+    public function test_new_business_feeds_are_included_and_blocked_ones_are_not(): void
+    {
+        $fetcher = new class extends RssLocalFetcher
+        {
+            public function exposedFeeds(): array
+            {
+                return $this->feeds();
+            }
+        };
+        $feeds = $fetcher->exposedFeeds();
+
+        $this->assertContains('https://investasi.kontan.co.id/rss', $feeds);
+        $this->assertContains('https://feed.liputan6.com/rss/saham', $feeds);
+        $this->assertNotContains('https://www.bisnis.com/rss', $feeds);   // 403 untuk klien otomatis
+    }
+
+    public function test_each_feed_is_downloaded_once_per_run_for_many_stocks(): void
+    {
+        Log::shouldReceive('warning')->byDefault();
+        RssLocalFetcher::flushMemo();
+        $a = Stock::factory()->create(['code' => 'BBCA', 'company_name' => 'Bank Central Asia']);
+        $b = Stock::factory()->create(['code' => 'BMRI', 'company_name' => 'Bank Mandiri']);
+        $rss = '<rss version="2.0"><channel><item><title>Bank Central Asia dan Bank Mandiri</title><link>https://e.com/a</link>'
+            .'<description>BBCA BMRI</description><pubDate>Mon, 01 Apr 2024 10:00:00 +0700</pubDate></item></channel></rss>';
+        Http::fake(['*' => Http::response($rss, 200, ['Content-Type' => 'application/rss+xml'])]);
+
+        $fetcher = new class extends RssLocalFetcher
+        {
+            protected function feeds(): array
+            {
+                return ['https://example.com/rss'];
+            }
+
+            protected function memoOn(): bool
+            {
+                return true;
+            }
+        };
+        $fetcher->fetchForStock($a);
+        $fetcher->fetchForStock($b);
+
+        Http::assertSentCount(1);
+        RssLocalFetcher::flushMemo();
+    }
+
     public function test_parses_valid_rss(): void
     {
         Log::shouldReceive('warning')->byDefault();

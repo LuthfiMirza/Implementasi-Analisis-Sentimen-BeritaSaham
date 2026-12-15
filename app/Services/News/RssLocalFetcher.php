@@ -37,7 +37,36 @@ class RssLocalFetcher implements NewsFetcherInterface
         'https://rss.tempo.co/bisnis',
         // Republika Ekonomi adds another independent macro/regulatory news source.
         'https://www.republika.co.id/rss/ekonomi',
+        // Ditambah 16 Des 2026 setelah dicek langsung (HTTP 200, XML valid, item <3 jam): media bisnis yang
+        // sebelumnya tidak terpantau. Bisnis.com, Media Indonesia, RM.id memblokir klien otomatis (403): tidak dipakai.
+        'https://investasi.kontan.co.id/rss',
+        'https://keuangan.kontan.co.id/rss',
+        'https://industri.kontan.co.id/rss',
+        'https://insight.kontan.co.id/rss',
+        'https://finance.detik.com/rss',
+        'https://finance.detik.com/industri/rss',
+        'https://sindikasi.okezone.com/index.php/rss/11/RSS2.0',
+        'https://sindikasi.okezone.com/index.php/rss/12/RSS2.0',
+        'https://ekbis.sindonews.com/rss',
+        'https://feed.liputan6.com/rss/saham',
+        'https://feed.liputan6.com/rss/bisnis',
+        'https://wartaekonomi.co.id/rss',
     ];
+
+    /** Memo per proses: news:fetch memanggil fetchForStock untuk ~130 saham, dulu tiap saham mengunduh ulang SEMUA feed. */
+    private const MEMO_TTL = 600;
+    private const MEMO_FAIL_TTL = 180;
+    private static array $memo = [];
+
+    public static function flushMemo(): void
+    {
+        self::$memo = [];
+    }
+
+    protected function memoOn(): bool
+    {
+        return ! app()->runningUnitTests();
+    }
 
     public function __construct(protected StockKeywordMapper $mapper = new StockKeywordMapper())
     {
@@ -55,41 +84,8 @@ class RssLocalFetcher implements NewsFetcherInterface
         $userAgent = config('news.rss_user_agent', env('NEWS_RSS_USER_AGENT', 'SentimenaBot/1.0 (+https://sentimena.app)'));
 
         foreach ($feeds as $feedUrl) {
-            try {
-                $resp = Http::withHeaders([
-                    'User-Agent' => $userAgent,
-                    'Accept' => 'application/rss+xml, application/xml;q=0.9, text/xml;q=0.8, */*;q=0.1',
-                ])->timeout($timeout)->get($feedUrl);
-            } catch (\Throwable $e) {
-                // One slow/unreachable feed (of ~16) must not abort every other feed for this
-                // stock -- an uncaught exception here bubbles all the way up through
-                // NewsAggregationService::refreshFromProvider() and kills every OTHER provider's
-                // results for this stock too, not just rss_local's. Confirmed live: rss.tempo.co
-                // timing out silently discarded a full multi-provider fetch for BBCA and TLKM.
-                Log::warning('RSS request exception', ['feed' => $feedUrl, 'error' => $e->getMessage()]);
-                continue;
-            }
-
-            if (! $resp->successful()) {
-                Log::warning('RSS fetch failed', ['feed' => $feedUrl, 'status' => $resp->status()]);
-                continue;
-            }
-
-            $body = trim($resp->body());
-            if ($body === '') {
-                Log::warning('RSS empty body', ['feed' => $feedUrl]);
-                continue;
-            }
-
-            $contentType = strtolower($resp->header('Content-Type') ?? '');
-            if (str_contains($contentType, 'html') || stripos($body, '<html') !== false) {
-                Log::warning('RSS returned HTML, skipped', ['feed' => $feedUrl]);
-                continue;
-            }
-
-            $items = $this->parseFeedItems($body, $feedUrl);
-            if (! count($items)) {
-                Log::warning('RSS parsed 0 items', ['feed' => $feedUrl]);
+            $items = $this->loadItems($feedUrl, $timeout, $userAgent);
+            if ($items === []) {
                 continue;
             }
 
@@ -127,6 +123,65 @@ class RssLocalFetcher implements NewsFetcherInterface
         }
 
         return $articles->sortByDesc('published_at')->take($limit)->values()->all();
+    }
+
+    /** @return list<array<string,mixed>> item feed (kosong bila gagal); hasil di-memo per proses supaya tiap feed diunduh sekali per run. */
+    private function loadItems(string $feedUrl, $timeout, string $userAgent): array
+    {
+        $memo = $this->memoOn();
+        if ($memo && isset(self::$memo[$feedUrl]) && self::$memo[$feedUrl]['until'] > time()) {
+            return self::$memo[$feedUrl]['items'];
+        }
+
+        $items = $this->downloadItems($feedUrl, $timeout, $userAgent);
+        if ($memo) {
+            self::$memo[$feedUrl] = ['items' => $items, 'until' => time() + ($items === [] ? self::MEMO_FAIL_TTL : self::MEMO_TTL)];
+        }
+
+        return $items;
+    }
+
+    /** @return list<array<string,mixed>> */
+    private function downloadItems(string $feedUrl, $timeout, string $userAgent): array
+    {
+        try {
+            $resp = Http::withHeaders([
+                'User-Agent' => $userAgent,
+                'Accept' => 'application/rss+xml, application/xml;q=0.9, text/xml;q=0.8, */*;q=0.1',
+            ])->timeout($timeout)->get($feedUrl);
+        } catch (\Throwable $e) {
+            // Satu feed lambat/mati tidak boleh membatalkan feed lain (lihat catatan rss.tempo.co time-out).
+            Log::warning('RSS request exception', ['feed' => $feedUrl, 'error' => $e->getMessage()]);
+
+            return [];
+        }
+
+        if (! $resp->successful()) {
+            Log::warning('RSS fetch failed', ['feed' => $feedUrl, 'status' => $resp->status()]);
+
+            return [];
+        }
+
+        $body = trim($resp->body());
+        if ($body === '') {
+            Log::warning('RSS empty body', ['feed' => $feedUrl]);
+
+            return [];
+        }
+
+        $contentType = strtolower($resp->header('Content-Type') ?? '');
+        if (str_contains($contentType, 'html') || stripos($body, '<html') !== false) {
+            Log::warning('RSS returned HTML, skipped', ['feed' => $feedUrl]);
+
+            return [];
+        }
+
+        $items = $this->parseFeedItems($body, $feedUrl);
+        if (! count($items)) {
+            Log::warning('RSS parsed 0 items', ['feed' => $feedUrl]);
+        }
+
+        return $items;
     }
 
     protected function feeds(): array
