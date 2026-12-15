@@ -22,6 +22,7 @@ class ForwardBoardService
             $this->stopVariant(),
             $this->basket('FWD-R6', 'Keranjang R6', 'Keranjang momentum 10 saham dengan filter tren IHSG.'),
             $this->basket('FWD-R6A', 'Keranjang R6 + rem', 'R6 ditambah porsi 50% saat IHSG di bawah rata-rata 50 hari.'),
+            $this->reversal(),
             $this->manualMarks($user),
         ];
     }
@@ -78,6 +79,24 @@ class ForwardBoardService
             'bulan berjalan', $state, $latest['data_date'] ?? null,
             fn () => $p ? 'Return sejak mulai '.$this->pct(((float) $p['return_since_start']) * 100)
                 .', turun terdalam '.$this->pct(((float) $p['max_drawdown']) * 100) : 'Belum ada catatan.');
+    }
+
+    /** @return array<string, mixed> */
+    private function reversal(): array
+    {
+        $days = [];
+        foreach ($this->log('forward_reversal') as $row) {
+            $days[$row['date']]['net'][] = (float) $row['net_pct'];
+            $days[$row['date']]['mkt'] = (float) $row['universe_gross'];
+        }
+        $net = array_map(fn ($d) => array_sum($d['net']) / count($d['net']), $days);
+        $excess = array_map(fn ($d) => array_sum($d['net']) / count($d['net']) + 0.8 - $d['mkt'], $days);
+        $latest = $this->latest('forward_reversal');
+
+        return $this->row('RB1 — Reversal bar pertama', 'Tiap hari beli 10 saham paling turun di bar 15 menit pertama (09:15), jual penutupan.',
+            'docs/research/FORWARD_REVERSAL_BAR1_PROTOCOL.md', '2026-12-16', '2027-06-30', count($days), 60,
+            'hari tercatat', '10 saham per hari', $latest['data_date'] ?? null,
+            fn () => 'Per hari setelah biaya: '.$this->pct($this->average($net)).', selisih vs rata-rata pasar '.$this->pct($this->average($excess)));
     }
 
     /** @return array<string, mixed> */

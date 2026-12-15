@@ -252,6 +252,16 @@ Schedule::command('research:forward-basket')
     ->withoutOverlapping()
     ->appendOutputTo(storage_path('logs/scheduler.log'));
 
+// POST-MARKET: 16.45 WIB (15 Des 2026)
+// Paper forward test RB1: beli 10 saham paling turun di bar 15 menit pertama (docs/research/FORWARD_REVERSAL_BAR1_PROTOCOL.md,
+// mulai 16 Des 2026). Setelah arsip 15 menit 16.15; menambal hari yang terlewat. PAPER: tanpa trades/order/Telegram.
+Schedule::command('research:forward-reversal')
+    ->weekdays()
+    ->dailyAt('16:45')
+    ->timezone('Asia/Jakarta')
+    ->withoutOverlapping()
+    ->appendOutputTo(storage_path('logs/scheduler.log'));
+
 // POST-MARKET: 16.40 & 18.45 WIB
 // Tanda Beli uji maju (chart_annotations, protokol docs/research/MANUAL_MARKS_TS_PROTOCOL.md) dicerminkan ke /trades
 // sebagai PAPER (is_real=false, label tanda_manual_maju). Trade dibuat setelah harga tanda terbukti terisi di data
