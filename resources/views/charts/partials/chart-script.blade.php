@@ -49,7 +49,8 @@ function tradeDetailChart(cfg) {
     hover: null,
     stockMode: !!cfg.stockMode,
     activeRange: cfg.stockMode ? '3M' : 'trade',
-    showDayExtremes: (() => { try { return localStorage.getItem('chart.dayExtremes') === '1'; } catch (e) { return false; } })(),
+    showSwings: (() => { try { return localStorage.getItem('chart.swings') === '1'; } catch (e) { return false; } })(),
+showDayExtremes: (() => { try { return localStorage.getItem('chart.dayExtremes') === '1'; } catch (e) { return false; } })(),
 showPatterns: (() => { try { return localStorage.getItem('chart.patterns') === '1'; } catch (e) { return false; } })(),
     showShapes: (() => { try { return localStorage.getItem('chart.shapes') === '1'; } catch (e) { return false; } })(),
     patternGuide: @js(\App\Services\Trading\ChartPatternGuide::all()),
@@ -793,7 +794,7 @@ showPatterns: (() => { try { return localStorage.getItem('chart.patterns') === '
         mine.push({ time: x.time, position: 'aboveBar', color: '#fb923c', shape: 'arrowDown',
           text: 'TS ' + this.formatNum(x.price) + (x.n > 1 ? ' ×' + x.n : (this.focusBuyId ? ' (' + (x.pct >= 0 ? '+' : '') + x.pct.toFixed(1) + '%)' : '')) });
       }
-      const all = [...(this.baseMarkers || []), ...this.patternMarkers(), ...this.shapeMarkers(), ...this.dayExtremeMarkers(), ...mine].sort((x, y) => (x.time < y.time ? -1 : x.time > y.time ? 1 : 0));
+      const all = [...(this.baseMarkers || []), ...this.patternMarkers(), ...this.shapeMarkers(), ...this.dayExtremeMarkers(), ...this.swingMarkers(), ...mine].sort((x, y) => (x.time < y.time ? -1 : x.time > y.time ? 1 : 0));
       this.candleSeries.setMarkers(all);
       this.drawTrailLines();
       this.drawShapes();
@@ -1511,6 +1512,46 @@ showPatterns: (() => { try { return localStorage.getItem('chart.patterns') === '
       this.showDayExtremes = !this.showDayExtremes;
       try { localStorage.setItem('chart.dayExtremes', this.showDayExtremes ? '1' : '0'); } catch (e) { /* opsional */ }
       this.applyMarkers();
+    },
+
+    // ── Kenaikan >=5% (zigzag harga tutup; dihitung setelah kejadian, BUKAN sinyal beli) ──
+    toggleSwings() {
+      this.showSwings = !this.showSwings;
+      try { localStorage.setItem('chart.swings', this.showSwings ? '1' : '0'); } catch (e) { /* opsional */ }
+      this.applyMarkers();
+    },
+
+    swingLegs(th = 0.05) {
+      const c = this.payload.candles || [];
+      if (c.length < 2) return [];
+      const legs = [];
+      let lo = c[0].close, il = 0, hi = c[0].close, ih = 0, dir = 0;
+      for (let i = 1; i < c.length; i++) {
+        const p = c[i].close;
+        if (dir >= 0) {
+          if (p > hi) { hi = p; ih = i; }
+          if (dir === 0 && hi >= lo * (1 + th)) dir = 1;
+          if (dir === 1 && p <= hi * (1 - th)) { legs.push([il, ih]); dir = -1; lo = p; il = i; }
+          else if (dir === 0 && p < lo) { lo = p; il = i; }
+        } else {
+          if (p < lo) { lo = p; il = i; }
+          if (p >= lo * (1 + th)) { dir = 1; hi = p; ih = i; }
+        }
+      }
+      if (dir === 1) legs.push([il, ih]);
+      return legs.filter(([a, b]) => c[b].close >= c[a].close * (1 + th));
+    },
+
+    swingMarkers() {
+      if (!this.showSwings) return [];
+      const c = this.payload.candles || [];
+      const out = [];
+      for (const [a, b] of this.swingLegs()) {
+        const pct = (c[b].close / c[a].close - 1) * 100;
+        out.push({ time: c[a].time, position: 'belowBar', color: '#a3e635', shape: 'arrowUp', size: 0.8, text: 'mulai' });
+        out.push({ time: c[b].time, position: 'aboveBar', color: '#a3e635', shape: 'circle', size: 0.6, text: '+' + pct.toFixed(1).replace('.', ',') + '%' });
+      }
+      return out;
     },
 
     dayExtremeMarkers() {

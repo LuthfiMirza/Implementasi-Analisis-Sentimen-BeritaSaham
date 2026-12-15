@@ -86,6 +86,12 @@
                   title="Pola candle, garis support/resisten, dan tanda tembus otomatis. Hanya keterangan, bukan sinyal.">
             <x-heroicon-o-eye class="w-3.5 h-3.5" /> Pola
           </button>
+          <button type="button" @click="toggleSwings()" :aria-pressed="showSwings ? 'true' : 'false'"
+                  :class="showSwings ? 'bg-lime-500/20 border-lime-400/70 text-lime-100' : 'border-slate-700 text-slate-300 hover:bg-slate-800'"
+                  class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border font-medium transition"
+                  title="Tandai tiap kenaikan 5% atau lebih (dari lembah ke puncak, puncak dianggap selesai setelah turun 5%). Dihitung setelah kejadian, jadi hanya keterangan, bukan sinyal beli.">
+            <x-heroicon-o-arrow-trending-up class="w-3.5 h-3.5" /> Naik ≥5%
+          </button>
           <button type="button" x-show="isIntraday" x-cloak @click="toggleDayExtremes()" :aria-pressed="showDayExtremes ? 'true' : 'false'"
                   :class="showDayExtremes ? 'bg-slate-500/25 border-slate-400/70 text-slate-100' : 'border-slate-700 text-slate-300 hover:bg-slate-800'"
                   class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border font-medium transition"
