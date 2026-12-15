@@ -24,7 +24,8 @@ class FetchIdxDailySummaryCommand extends Command
         {--recover : Self-heal: fetch any of the last few trading days (before today) missing from the table.}
         {--recover-days=5 : How many trading days back --recover looks.}
         {--file= : Parse a locally saved JSON file (or every *.json in a folder) instead of scraping (manual fallback).}
-        {--force : Re-fetch dates already present in the table.}';
+        {--force : Re-fetch dates already present in the table.}
+        {--inbox-only : Only load files waiting in the inbox folder; no scraping.}';
 
     protected $description = 'Ingest the IDX end-of-day stock summary (volume, price, foreign flow) for the Market Alerts page';
 
@@ -36,6 +37,10 @@ class FetchIdxDailySummaryCommand extends Command
 
         if ($file === null) {
             $this->ingestInbox();
+        }
+
+        if ($this->option('inbox-only')) {
+            return self::SUCCESS;
         }
 
         if ($this->option('recover')) {
@@ -268,6 +273,7 @@ class FetchIdxDailySummaryCommand extends Command
         $this->line('Jalur manual: buka tiap tautan di browser, simpan halamannya sebagai <YYYYMMDD>.json ke');
         $this->line("  {$dir}/");
         $this->line('  lalu jalankan: php artisan idx:fetch-daily-summary --recover (atau tunggu job 08:30).');
+        $this->line('  Atau simpan dengan Cmd+S di folder Downloads (nama bebas), lalu jalankan: php artisan idx:import-downloads');
         foreach ($dates as $d) {
             $this->line('  https://www.idx.co.id/primary/TradingSummary/GetStockSummary?length=9999&start=0&date='.$d->format('Ymd'));
         }
