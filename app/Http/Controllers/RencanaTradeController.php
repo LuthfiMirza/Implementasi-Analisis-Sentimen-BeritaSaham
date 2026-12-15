@@ -7,7 +7,9 @@ use App\Services\RencanaTrade\PlanDataService;
 use App\Services\RencanaTrade\PlanLogService;
 use App\Services\RencanaTrade\PlanSizingService;
 use App\Services\RencanaTrade\PlanWarningService;
+use App\Services\RencanaTrade\RiskLimitService;
 use App\Services\RencanaTrade\StrategyProfileService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -25,6 +27,7 @@ class RencanaTradeController extends Controller
         private readonly PlanSizingService $sizing,
         private readonly PlanWarningService $warnings,
         private readonly StrategyProfileService $profiles,
+        private readonly RiskLimitService $limits,
     ) {}
 
     public function index(Request $request): View
@@ -86,9 +89,30 @@ class RencanaTradeController extends Controller
             'input' => $input,
             'size' => $size,
             'data' => $data,
-            'warnings' => $this->warnings->warnings($data, $size, $this->log->countOn($userId, $today->toDateString()), $today),
+            'warnings' => array_merge(
+                $this->warnings->warnings($data, $size, $this->log->countOn($userId, $today->toDateString()), $today),
+                $this->limits->warnings($this->limits->status($request->user(), $today), (float) $size['loss_at_stop']),
+            ),
             'profile' => $this->profiles->all()[$input['strategy'] ?? ''] ?? null,
         ]);
+    }
+
+    public function updateLimits(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'max_positions' => ['nullable', 'integer', 'min:1', 'max:50'],
+            'weekly_loss' => ['nullable', 'numeric', 'min:1000'],
+        ], [
+            'max_positions.min' => 'Batas posisi minimal 1.',
+            'weekly_loss.min' => 'Batas rugi per pekan minimal Rp1.000.',
+        ]);
+        $this->limits->save(
+            $request->user(),
+            isset($data['max_positions']) ? (int) $data['max_positions'] : null,
+            isset($data['weekly_loss']) ? (float) $data['weekly_loss'] : null,
+        );
+
+        return redirect()->route('rencana-trade.index')->with('status', 'Batas risiko disimpan.');
     }
 
     private function page(Request $request, ?array $result = null, ?string $error = null): View
@@ -110,6 +134,7 @@ class RencanaTradeController extends Controller
             'error' => $error,
             'history' => $history,
             'outcomes' => $outcomes,
+            'riskLimit' => $this->limits->status($request->user()),
             'triedToday' => $this->log->countOn($userId, now('Asia/Jakarta')->toDateString()),
         ]);
     }

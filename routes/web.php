@@ -103,6 +103,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/disiplin', [DisciplineController::class, 'index'])->name('disiplin.index');
     Route::get('/rencana-trade', [RencanaTradeController::class, 'index'])->name('rencana-trade.index');
     Route::post('/rencana-trade', [RencanaTradeController::class, 'store'])->name('rencana-trade.store');
+    Route::post('/rencana-trade/batas', [RencanaTradeController::class, 'updateLimits'])->name('rencana-trade.limits');
     Route::get('/pola', [PatternLabController::class, 'index'])->name('pola.index');
     Route::get('/pola/{code}', [PatternLabController::class, 'show'])->where('code', '[A-Za-z0-9]{2,8}')->name('pola.show');
     Route::get('/pola/{code}/chart-data', [PatternLabController::class, 'chartData'])->where('code', '[A-Za-z0-9]{2,8}')->name('pola.chart-data');

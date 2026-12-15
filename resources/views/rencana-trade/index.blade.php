@@ -95,6 +95,61 @@
         @endif
     </form>
 
+    @php
+        $lim = $riskLimit['limits'];
+        $limitSet = $lim['max_positions'] !== null || $lim['weekly_loss'] !== null;
+        $weeklyUsed = $riskLimit['realized_loss'] + $riskLimit['open_risk'];
+    @endphp
+    <div class="glass-card rounded-2xl p-5 {{ $riskLimit['halted'] ? 'border border-rose-500/40' : '' }}">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 class="text-sm font-semibold text-slate-200 flex items-center gap-1.5">
+                <x-heroicon-o-shield-check class="w-4 h-4" /> Batas risiko gabungan
+            </h2>
+            <span class="text-xs text-slate-500">Pekan sejak {{ \Illuminate\Support\Carbon::parse($riskLimit['week_start'])->format('d/m/Y') }}, hanya trade riil</span>
+        </div>
+        <p class="text-xs text-slate-500 mt-1">Batas yang kamu tetapkan sendiri untuk semua posisi sekaligus. Hanya memberi peringatan; tidak memblokir apa pun.</p>
+
+        @if ($riskLimit['halted'])
+            <p class="mt-3 text-sm text-rose-300 flex items-start gap-2">
+                <x-heroicon-o-hand-raised class="w-4 h-4 shrink-0 mt-0.5" />
+                <span>Batas rugi pekan ini tercapai. Menurut aturanmu sendiri, berhenti dulu sampai pekan depan.</span>
+            </p>
+        @endif
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
+            @foreach ([
+                ['Posisi riil terbuka', $num($riskLimit['open_count']).($lim['max_positions'] !== null ? ' / '.$num($lim['max_positions']) : ''), $lim['max_positions'] === null ? 'batas belum diatur' : 'batas jumlah posisi'],
+                ['Rugi terealisasi pekan ini', $rp($riskLimit['realized_loss']), $riskLimit['realized_net'] > 0 ? 'pekan ini masih untung '.$rp($riskLimit['realized_net']) : 'sesudah biaya'],
+                ['Rugi bila semua kena stop', $rp($riskLimit['open_risk']), 'posisi terbuka; tanpa stop dihitung rugi penuh'],
+                ['Batas rugi pekan', $lim['weekly_loss'] === null ? 'Belum diatur' : $rp($lim['weekly_loss']), $lim['weekly_loss'] === null ? '' : 'terpakai '.$rp($weeklyUsed).' ('.number_format($weeklyUsed / $lim['weekly_loss'] * 100, 0).'%)'],
+            ] as [$label, $value, $note])
+                <div class="rounded-xl bg-slate-900/60 border border-slate-800 p-3">
+                    <div class="text-[11px] uppercase tracking-wider text-slate-500">{{ $label }}</div>
+                    <div class="text-lg font-semibold font-mono text-slate-100">{{ $value }}</div>
+                    <div class="text-[11px] text-slate-500">{{ $note }}</div>
+                </div>
+            @endforeach
+        </div>
+
+        <form method="POST" action="{{ route('rencana-trade.limits') }}" class="mt-4 flex flex-wrap items-end gap-3">
+            @csrf
+            <label class="block">
+                <span class="block text-xs text-slate-400 mb-1">Maksimal posisi terbuka</span>
+                <input type="number" name="max_positions" min="1" max="50" value="{{ old('max_positions', $lim['max_positions']) }}" placeholder="mis. 3" class="{{ $field }} w-40">
+            </label>
+            <label class="block">
+                <span class="block text-xs text-slate-400 mb-1">Batas rugi per pekan (Rp)</span>
+                <input type="number" name="weekly_loss" min="1000" step="1000" value="{{ old('weekly_loss', $lim['weekly_loss'] !== null ? (int) $lim['weekly_loss'] : null) }}" placeholder="mis. 500000" class="{{ $field }} w-52">
+            </label>
+            <button class="px-4 py-2 rounded-lg border border-slate-600 text-slate-200 hover:bg-slate-800 text-sm font-semibold">Simpan batas</button>
+            @if ($limitSet)
+                <span class="text-xs text-slate-500">Kosongkan keduanya lalu simpan untuk menghapus batas.</span>
+            @endif
+        </form>
+        @error('max_positions') <p class="mt-2 text-sm text-rose-400">{{ $message }}</p> @enderror
+        @error('weekly_loss') <p class="mt-2 text-sm text-rose-400">{{ $message }}</p> @enderror
+    </div>
+
     @if ($result)
         @php $size = $result['size']; $data = $result['data']; $input = $result['input']; @endphp
 
