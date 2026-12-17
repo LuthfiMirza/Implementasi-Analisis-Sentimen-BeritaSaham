@@ -1,113 +1,88 @@
 #!/bin/bash
 # ============================================================
-# WATCHDOG SENTIMENA — Self-Healing Daemon Monitor
-# Mengecek 5 layanan setiap kali dipanggil, dan menyalakan kembali
-# otomatis jika ada layanan yang mati/terhenti.
+# WATCHDOG SENTIMENA - pemantau 5 layanan (versi dirapikan 17 Des 2026)
+#
+#   bash scripts/watchdog_sentimena.sh --status   hanya tampilkan status
+#   bash scripts/watchdog_sentimena.sh            cek, perbaiki yang aman, catat ke log
+#
+# Pembagian tugas (sesuai cara layanan dijalankan sekarang):
+#   - MySQL (MariaDB)   : dijaga LaunchAgent com.luthfimirza.mariadb.autostart.
+#                         Watchdog TIDAK menyalakan sendiri (hindari instance ganda), hanya melapor.
+#   - Sentiment/Pred API: dijaga LaunchAgent com.sentimena.*. Kalau mati, watchdog memintanya
+#                         dinyalakan lewat launchctl kickstart (bukan proses liar).
+#   - Web :8000         : sengaja dinyalakan manual lewat `bash start.sh`. Hanya melapor.
+#   - Scheduler         : crontab menjalankan `schedule:run` tiap menit. Watchdog TIDAK menyalakan
+#                         schedule:work (akan membuat jadwal jalan dobel), hanya memeriksa cron.log masih baru.
 # ============================================================
 
 BASE_DIR="/Applications/XAMPP/xamppfiles/htdocs/Implementasi AnalisisSentimenBerita"
 LARAVEL_DIR="$BASE_DIR/laravel-app"
 LOG_DIR="/tmp/sentimena_logs"
+CRON_LOG="$LARAVEL_DIR/storage/logs/cron.log"
+UID_NUM=$(id -u)
 mkdir -p "$LOG_DIR"
 TIMESTAMP=$(date "+%Y-%m-%d %H:%M:%S")
 
 STATUS_MODE=0
-if [ "$1" == "--status" ]; then
-    STATUS_MODE=1
-fi
+[ "$1" == "--status" ] && STATUS_MODE=1
 
 REVIVED=0
+log() { echo "[$TIMESTAMP] $*" >> "$LOG_DIR/watchdog.log"; }
 
-# 1. Cek MySQL
+# 1. MySQL: hanya lapor
 MYSQL_STATUS="DOWN"
-if /Applications/XAMPP/xamppfiles/bin/mysqladmin --socket=/Applications/XAMPP/xamppfiles/var/mysql/mysql.sock ping &>/dev/null; then
+if nc -z 127.0.0.1 3306 2>/dev/null; then
     MYSQL_STATUS="OK"
-else
+elif [ $STATUS_MODE -eq 0 ]; then
+    log "MySQL mati. Dijaga LaunchAgent; coba: launchctl kickstart -k gui/$UID_NUM/com.luthfimirza.mariadb.autostart (cek 'pgrep -fl mysqld' dulu agar tidak ganda)."
+fi
+
+# 2 & 3. API Python: nyalakan lewat LaunchAgent masing-masing
+check_api() { # $1 port  $2 label LaunchAgent  $3 nama
+    if nc -z 127.0.0.1 "$1" 2>/dev/null; then
+        echo "OK"
+        return
+    fi
     if [ $STATUS_MODE -eq 0 ]; then
-        echo "[$TIMESTAMP] ⚠️ MySQL mati. Menghidupkan kembali..." >> "$LOG_DIR/watchdog.log"
-        /Applications/XAMPP/xamppfiles/bin/mysql.server start 2>&1 >> "$LOG_DIR/watchdog.log"
-        sleep 2
-        if /Applications/XAMPP/xamppfiles/bin/mysqladmin --socket=/Applications/XAMPP/xamppfiles/var/mysql/mysql.sock ping &>/dev/null; then
-            MYSQL_STATUS="REVIVED"
-            REVIVED=$((REVIVED + 1))
+        log "$3 ($1) mati. Meminta LaunchAgent $2 menyalakan ulang."
+        if launchctl kickstart "gui/$UID_NUM/$2" >/dev/null 2>&1; then
+            echo "REVIVED"
+            return
         fi
+        log "$3: kickstart gagal (LaunchAgent belum terpasang?)."
     fi
-fi
+    echo "DOWN"
+}
+SENTIMENT_STATUS=$(check_api 8002 com.sentimena.sentiment-api "Sentiment API")
+PRED_STATUS=$(check_api 8001 com.sentimena.prediction-api "Prediction API")
+[ "$SENTIMENT_STATUS" == "REVIVED" ] && REVIVED=$((REVIVED + 1))
+[ "$PRED_STATUS" == "REVIVED" ] && REVIVED=$((REVIVED + 1))
 
-# 2. Cek Sentiment API (8002)
-SENTIMENT_STATUS="DOWN"
-if nc -z 127.0.0.1 8002 2>/dev/null; then
-    SENTIMENT_STATUS="OK"
-else
-    if [ $STATUS_MODE -eq 0 ]; then
-        echo "[$TIMESTAMP] ⚠️ Sentiment API (8002) mati. Menghidupkan kembali..." >> "$LOG_DIR/watchdog.log"
-        cd "$LARAVEL_DIR"
-        nohup "$LARAVEL_DIR/quant/.venv-sentiment/bin/python3" -m uvicorn quant.sentiment_api:app --host 127.0.0.1 --port 8002 < /dev/null > "$LOG_DIR/sentiment_api.log" 2>&1 &
-        disown $! 2>/dev/null || true
-        SENTIMENT_STATUS="REVIVED"
-        REVIVED=$((REVIVED + 1))
-    fi
-fi
+# 4. Web Laravel: hanya lapor (sengaja manual)
+LARAVEL_STATUS="OFF"
+nc -z 127.0.0.1 8000 2>/dev/null && LARAVEL_STATUS="OK"
 
-# 3. Cek Prediction API (8001)
-PRED_STATUS="DOWN"
-if nc -z 127.0.0.1 8001 2>/dev/null; then
-    PRED_STATUS="OK"
-else
-    if [ $STATUS_MODE -eq 0 ]; then
-        echo "[$TIMESTAMP] ⚠️ Prediction API (8001) mati. Menghidupkan kembali..." >> "$LOG_DIR/watchdog.log"
-        cd "$LARAVEL_DIR"
-        nohup python3 -m uvicorn quant.prediction_api:app --host 127.0.0.1 --port 8001 < /dev/null > "$LOG_DIR/prediction_api.log" 2>&1 &
-        disown $! 2>/dev/null || true
-        PRED_STATUS="REVIVED"
-        REVIVED=$((REVIVED + 1))
-    fi
-fi
-
-# 4. Cek Laravel Web Server (8000)
-LARAVEL_STATUS="DOWN"
-if nc -z 127.0.0.1 8000 2>/dev/null; then
-    LARAVEL_STATUS="OK"
-else
-    if [ $STATUS_MODE -eq 0 ]; then
-        echo "[$TIMESTAMP] ⚠️ Laravel Web Server (8000) mati. Menghidupkan kembali..." >> "$LOG_DIR/watchdog.log"
-        cd "$LARAVEL_DIR/public"
-        PHP_CLI_SERVER_WORKERS=4 nohup php -S 127.0.0.1:8000 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php > "$LOG_DIR/laravel.log" 2>&1 &
-        disown $! 2>/dev/null || true
-        cd "$LARAVEL_DIR"
-        LARAVEL_STATUS="REVIVED"
-        REVIVED=$((REVIVED + 1))
-    fi
-fi
-
-# 5. Cek Scheduler (php artisan schedule:work)
+# 5. Scheduler (cron): cron.log harus diperbarui dalam 3 menit terakhir
 SCHEDULER_STATUS="DOWN"
-if pgrep -f "artisan schedule:work" > /dev/null; then
-    SCHEDULER_STATUS="OK"
-else
-    if [ $STATUS_MODE -eq 0 ]; then
-        echo "[$TIMESTAMP] ⚠️ Scheduler mati. Menghidupkan kembali..." >> "$LOG_DIR/watchdog.log"
-        cd "$LARAVEL_DIR"
-        nohup php artisan schedule:work < /dev/null > "$LOG_DIR/scheduler.log" 2>&1 &
-        disown $! 2>/dev/null || true
-        SCHEDULER_STATUS="REVIVED"
-        REVIVED=$((REVIVED + 1))
-    fi
+if [ -f "$CRON_LOG" ]; then
+    AGE=$(( $(date +%s) - $(stat -f %m "$CRON_LOG") ))
+    [ "$AGE" -le 180 ] && SCHEDULER_STATUS="OK"
+fi
+if [ "$SCHEDULER_STATUS" == "DOWN" ] && [ $STATUS_MODE -eq 0 ]; then
+    log "Scheduler tampak berhenti: cron.log tidak berubah >3 menit. Cek 'crontab -l' dan izin cron."
 fi
 
-# Output / Log Heartbeat
 if [ $STATUS_MODE -eq 1 ]; then
     echo "============================================================"
-    echo "🛡️ SENTIMENA SERVICE WATCHDOG STATUS ($TIMESTAMP)"
-    echo "   1. MySQL Database : $MYSQL_STATUS"
+    echo "SENTIMENA SERVICE WATCHDOG STATUS ($TIMESTAMP)"
+    echo "   1. MySQL          : $MYSQL_STATUS (port 3306)"
     echo "   2. Sentiment API  : $SENTIMENT_STATUS (port 8002)"
     echo "   3. Prediction API : $PRED_STATUS (port 8001)"
-    echo "   4. Laravel Web    : $LARAVEL_STATUS (port 8000)"
-    echo "   5. Cron Scheduler : $SCHEDULER_STATUS"
+    echo "   4. Laravel Web    : $LARAVEL_STATUS (port 8000, manual: bash start.sh)"
+    echo "   5. Scheduler cron : $SCHEDULER_STATUS"
     echo "============================================================"
 else
-    echo "[$TIMESTAMP] Heartbeat: MySQL=$MYSQL_STATUS, Sentiment=$SENTIMENT_STATUS, Pred=$PRED_STATUS, Web=$LARAVEL_STATUS, Cron=$SCHEDULER_STATUS (Revived: $REVIVED)" >> "$LOG_DIR/watchdog.log"
-    # Batasi ukuran log watchdog ke 5000 baris agar tidak membengkak
+    log "Heartbeat: MySQL=$MYSQL_STATUS, Sentiment=$SENTIMENT_STATUS, Pred=$PRED_STATUS, Web=$LARAVEL_STATUS, Cron=$SCHEDULER_STATUS (Revived: $REVIVED)"
     if [ -f "$LOG_DIR/watchdog.log" ]; then
         tail -n 5000 "$LOG_DIR/watchdog.log" > "$LOG_DIR/watchdog.log.tmp" && mv "$LOG_DIR/watchdog.log.tmp" "$LOG_DIR/watchdog.log"
     fi
