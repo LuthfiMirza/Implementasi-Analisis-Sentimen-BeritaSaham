@@ -39,7 +39,8 @@ Schedule::command('news:fetch --limit=40 --provider=rss_local')
 // hanya 4-12 saham selesai per run). Sekarang tiap feed diunduh sekali per run (memo di RssLocalFetcher): 132 saham
 // selesai ~25 detik, jadi aman dijalankan tiap jam, termasuk akhir pekan (berita tetap terbit).
 // Idempotent: artikel yang sama dideduplikasi.
-Schedule::command('news:fetch --limit=40 --provider=rss_local')
+// --extra=120: ikut memantau 120 saham likuid di luar daftar aktif (pemetaan ketat, lihat StockKeywordMapper::strictHits).
+Schedule::command('news:fetch --limit=40 --provider=rss_local --extra=120')
     ->hourlyAt(20)
     ->between('07:00', '22:00')
     ->timezone('Asia/Jakarta')

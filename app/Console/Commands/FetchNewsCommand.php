@@ -8,7 +8,7 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
-#[Signature('news:fetch {--limit=20} {--stock=} {--provider=} {--debug}')]
+#[Signature('news:fetch {--limit=20} {--stock=} {--provider=} {--debug} {--extra=0 : Tambahkan N saham likuid di luar daftar aktif (hanya cocok lewat pemetaan ketat)}')]
 #[Description('Ambil berita terbaru untuk semua saham aktif atau 1 saham')]
 class FetchNewsCommand extends Command
 {
@@ -25,6 +25,10 @@ class FetchNewsCommand extends Command
         $stocks = $single
             ? Stock::where('code', strtoupper($single))->get()
             : Stock::where('is_active', true)->get();
+        $extra = (int) $this->option('extra');
+        if ($extra > 0 && ! $single) {
+            $stocks = $stocks->concat($this->liquidInactiveStocks($extra));
+        }
 
         $provider = $providerOverride[0] ?? config('services.news.provider', env('NEWS_PROVIDER', 'mock'));
         $errors = 0;
@@ -150,5 +154,21 @@ class FetchNewsCommand extends Command
         foreach ($aggregate['by_provider'] as $prov => $count) {
             $this->line("- {$prov}: {$count}");
         }
+    }
+
+    /**
+     * Saham di luar daftar aktif dengan nilai transaksi harian rata-rata tertinggi (60 hari bursa terakhir).
+     *
+     * @return \Illuminate\Support\Collection<int, Stock>
+     */
+    private function liquidInactiveStocks(int $limit)
+    {
+        $ids = \Illuminate\Support\Facades\DB::table('stock_prices as sp')
+            ->join('stocks as s', 's.id', '=', 'sp.stock_id')
+            ->where('s.is_active', false)->where('sp.interval_type', '1d')->where('sp.source', '!=', 'seed')
+            ->where('sp.volume', '>', 0)->where('sp.price_date', '>=', now()->subDays(60)->toDateString())
+            ->groupBy('s.id')->orderByRaw('AVG(sp.close * sp.volume) DESC')->limit($limit)->pluck('s.id');
+
+        return Stock::whereIn('id', $ids)->get();
     }
 }

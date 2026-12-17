@@ -308,7 +308,76 @@ class StockKeywordMapper
 
     public function directHits(Stock $stock, ?string $text): array
     {
+        // Saham di luar daftar aktif (perluasan berita 17 Des 2026) tidak punya alias/override terkurasi, jadi
+        // dipetakan dengan aturan KETAT: nama emiten lengkap, alias merek terkurasi, atau kode saham dengan konteks.
+        if (! $stock->is_active) {
+            return $this->strictHits($stock, (string) $text);
+        }
+
         return $this->matchKeywords($text, $this->keywords($stock));
+    }
+
+    /**
+     * Alias merek yang aman untuk saham likuid di luar daftar aktif. Hanya nama khas (bukan kata umum).
+     *
+     * @var array<string, list<string>>
+     */
+    protected array $extendedAliases = [
+        'BRIS' => ['Bank Syariah Indonesia', 'BSI'],
+        'AMRT' => ['Alfamart', 'Sumber Alfaria Trijaya'],
+        'PGAS' => ['PGN', 'Perusahaan Gas Negara'],
+        'EXCL' => ['XLSmart', 'XL Axiata'],
+        'HMSP' => ['Sampoerna'],
+        'MEDC' => ['Medco Energi', 'MedcoEnergi'],
+        'ITMG' => ['Indo Tambangraya'],
+        'AALI' => ['Astra Agro Lestari'],
+        'JPFA' => ['Japfa'],
+        'MYOR' => ['Mayora'],
+        'INTP' => ['Indocement'],
+        'BNGA' => ['CIMB Niaga'],
+        'BDMN' => ['Bank Danamon', 'Danamon'],
+        'ERAA' => ['Erajaya'],
+        'JSMR' => ['Jasa Marga'],
+        'TOWR' => ['Sarana Menara Nusantara'],
+        'MTEL' => ['Mitratel', 'Dayamitra Telekomunikasi'],
+        'AKRA' => ['AKR Corporindo'],
+        'INKP' => ['Indah Kiat'],
+        'CTRA' => ['Ciputra Development'],
+        'PGEO' => ['Pertamina Geothermal'],
+    ];
+
+    /** @return list<string> label kata kunci yang cocok (kosong = tidak terkait) */
+    public function strictHits(Stock $stock, string $text): array
+    {
+        if ($text === '') {
+            return [];
+        }
+        $hits = [];
+        $clean = trim((string) Str::of($stock->company_name ?? '')
+            ->replace(['Tbk', 'tbk.', 'TBK', '.', ',', '(Persero)', '(persero)'], ' ')->squish());
+        $words = array_values(array_filter(explode(' ', $clean)));
+        $names = [];
+        if (count($words) >= 2) {
+            // Hanya nama lengkap. Awalan 3 kata ditolak: "Bank Pembangunan Daerah" (BJTM) ikut menautkan Bank Jateng.
+            $names[] = $clean;
+        }
+        foreach (array_merge($names, $this->extendedAliases[$stock->code] ?? []) as $name) {
+            $isCode = mb_strtoupper($name) === $name && ! str_contains($name, ' ');
+            $matched = $isCode
+                ? (bool) preg_match('/(?<![A-Za-z0-9])'.preg_quote($name, '/').'(?![A-Za-z0-9])/u', $text)   // singkatan: huruf besar persis
+                : str_contains(mb_strtolower($text), mb_strtolower($name));
+            if ($matched) {
+                $hits[] = $name;
+            }
+        }
+
+        // Kode saham: huruf besar persis + konteks pasar modal, supaya kode yang kebetulan kata biasa tidak ikut.
+        $c = preg_quote($stock->code, '/');
+        if (preg_match('/\((?:IDX:\s*)?'.$c.'\)|\b'.$c.'\.JK\b|\bIDX:\s*'.$c.'\b|\b(?i:saham|emiten|kode|ticker)\s+(?:PT\s+)?'.$c.'(?![A-Za-z0-9])/u', $text)) {
+            $hits[] = $stock->code;
+        }
+
+        return array_values(array_unique($hits));
     }
 
     public function competingIssuerHits(Stock $stock, ?string $text): array
