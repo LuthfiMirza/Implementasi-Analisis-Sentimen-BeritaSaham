@@ -1,0 +1,97 @@
+{
+    "data_date": "2026-12-22",
+    "generated_at": "2026-12-22T16:45:03+07:00",
+    "days_logged": 4,
+    "picks": [
+        {
+            "ticker": "BKSL",
+            "rank": 1,
+            "bar1_ret": -5.714,
+            "entry": 33,
+            "exit": 33,
+            "gross_pct": 0,
+            "net_pct": -0.8
+        },
+        {
+            "ticker": "CYBR",
+            "rank": 2,
+            "bar1_ret": -3.191,
+            "entry": 364,
+            "exit": 368,
+            "gross_pct": 1.099,
+            "net_pct": 0.299
+        },
+        {
+            "ticker": "BREN",
+            "rank": 3,
+            "bar1_ret": -2.448,
+            "entry": 2790,
+            "exit": 2920,
+            "gross_pct": 4.659,
+            "net_pct": 3.859
+        },
+        {
+            "ticker": "BNBR",
+            "rank": 4,
+            "bar1_ret": -2.439,
+            "entry": 40,
+            "exit": 40,
+            "gross_pct": 0,
+            "net_pct": -0.8
+        },
+        {
+            "ticker": "KOTA",
+            "rank": 5,
+            "bar1_ret": -1.695,
+            "entry": 58,
+            "exit": 56,
+            "gross_pct": -3.448,
+            "net_pct": -4.248
+        },
+        {
+            "ticker": "BSDE",
+            "rank": 6,
+            "bar1_ret": -1.554,
+            "entry": 382,
+            "exit": 376,
+            "gross_pct": -1.571,
+            "net_pct": -2.371
+        },
+        {
+            "ticker": "DSFI",
+            "rank": 7,
+            "bar1_ret": -1.471,
+            "entry": 67,
+            "exit": 65,
+            "gross_pct": -2.985,
+            "net_pct": -3.785
+        },
+        {
+            "ticker": "MGLV",
+            "rank": 8,
+            "bar1_ret": -1.158,
+            "entry": 6350,
+            "exit": 6475,
+            "gross_pct": 1.969,
+            "net_pct": 1.169
+        },
+        {
+            "ticker": "GDST",
+            "rank": 9,
+            "bar1_ret": -1.136,
+            "entry": 87,
+            "exit": 87,
+            "gross_pct": 0,
+            "net_pct": -0.8
+        },
+        {
+            "ticker": "BACH",
+            "rank": 10,
+            "bar1_ret": -0.971,
+            "entry": 204,
+            "exit": 202,
+            "gross_pct": -0.98,
+            "net_pct": -1.78
+        }
+    ]
+}
