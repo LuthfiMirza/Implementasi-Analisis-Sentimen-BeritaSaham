@@ -1,1 +1,196 @@
-[]
+[
+    {
+        "ticker": "ADRO",
+        "entry_date": "2026-12-02",
+        "entry_price": 2600,
+        "alerted_pullback_pct": null,
+        "strategy": "POLA_HIJAU_KUAT"
+    },
+    {
+        "ticker": "BREN",
+        "entry_date": "2026-12-02",
+        "entry_price": 2930,
+        "alerted_pullback_pct": null,
+        "strategy": "POLA_HIJAU_KUAT"
+    },
+    {
+        "ticker": "BRMS",
+        "entry_date": "2026-12-02",
+        "entry_price": 314,
+        "alerted_pullback_pct": null,
+        "strategy": "POLA_HIJAU_KUAT"
+    },
+    {
+        "ticker": "BULL",
+        "entry_date": "2026-12-02",
+        "entry_price": 260,
+        "alerted_pullback_pct": 0.022388059701492536,
+        "strategy": "POLA_HIJAU_KUAT",
+        "alerted_pullback_at_peak": 268
+    },
+    {
+        "ticker": "INCO",
+        "entry_date": "2026-12-02",
+        "entry_price": 3820,
+        "alerted_pullback_pct": null,
+        "strategy": "POLA_HIJAU_KUAT"
+    },
+    {
+        "ticker": "MBMA",
+        "entry_date": "2026-12-02",
+        "entry_price": 400,
+        "alerted_pullback_pct": null,
+        "strategy": "POLA_HIJAU_KUAT"
+    },
+    {
+        "ticker": "KOTA",
+        "entry_date": "2026-12-03",
+        "entry_price": 72,
+        "alerted_pullback_pct": null,
+        "strategy": "POLA_HIJAU_KUAT"
+    },
+    {
+        "ticker": "EMAS",
+        "entry_date": "2026-12-04",
+        "entry_price": 4780,
+        "alerted_pullback_pct": null,
+        "strategy": "POLA_HIJAU_KUAT"
+    },
+    {
+        "ticker": "BRPT",
+        "entry_date": "2026-12-08",
+        "entry_price": 695,
+        "alerted_pullback_pct": null,
+        "strategy": "GABUNGAN",
+        "signal_type": "ret2d",
+        "alerted_sl_initial": true
+    },
+    {
+        "ticker": "DEWA",
+        "entry_date": "2026-12-09",
+        "entry_price": 266,
+        "alerted_pullback_pct": null,
+        "strategy": "POLA_HIJAU_KUAT"
+    },
+    {
+        "ticker": "INET",
+        "entry_date": "2026-12-10",
+        "entry_price": 167,
+        "alerted_pullback_pct": null,
+        "strategy": "GABUNGAN",
+        "signal_type": "ret2d",
+        "alerted_sl_initial": true
+    },
+    {
+        "ticker": "DSSA",
+        "entry_date": "2026-12-16",
+        "entry_price": 492,
+        "alerted_pullback_pct": null,
+        "strategy": "POLA_JENUH_JUAL"
+    },
+    {
+        "ticker": "INET",
+        "entry_date": "2026-12-17",
+        "entry_price": 147,
+        "alerted_pullback_pct": null,
+        "strategy": "POLA_JENUH_JUAL"
+    },
+    {
+        "ticker": "RAJA",
+        "entry_date": "2026-12-02",
+        "entry_price": 488,
+        "alerted_pullback_pct": null,
+        "strategy": "POLA_HIJAU_KUAT"
+    },
+    {
+        "ticker": "BRMS",
+        "entry_date": "2026-12-18",
+        "entry_price": 232,
+        "alerted_pullback_pct": null,
+        "strategy": "POLA_JENUH_JUAL"
+    },
+    {
+        "ticker": "SINI",
+        "entry_date": "2026-12-21",
+        "entry_price": 7875,
+        "alerted_pullback_pct": null,
+        "strategy": "POLA_JENUH_JUAL"
+    },
+    {
+        "ticker": "VKTR",
+        "entry_date": "2026-12-21",
+        "entry_price": 226,
+        "alerted_pullback_pct": null,
+        "strategy": "POLA_JENUH_JUAL"
+    },
+    {
+        "ticker": "BBCA",
+        "entry_date": "2026-12-21",
+        "entry_price": 5975,
+        "alerted_pullback_pct": null,
+        "strategy": "POLA_HIJAU_KUAT"
+    },
+    {
+        "ticker": "BBRI",
+        "entry_date": "2026-12-21",
+        "entry_price": 3000,
+        "alerted_pullback_pct": null,
+        "strategy": "POLA_HIJAU_KUAT"
+    },
+    {
+        "ticker": "BUVA",
+        "entry_date": "2026-12-21",
+        "entry_price": 312,
+        "alerted_pullback_pct": null,
+        "strategy": "POLA_HIJAU_KUAT"
+    },
+    {
+        "ticker": "RAJA",
+        "entry_date": "2026-12-21",
+        "entry_price": 464,
+        "alerted_pullback_pct": null,
+        "strategy": "POLA_HIJAU_KUAT"
+    },
+    {
+        "ticker": "BBCA",
+        "entry_date": "2026-12-21",
+        "entry_price": 5975,
+        "alerted_pullback_pct": null,
+        "strategy": "GABUNGAN"
+    },
+    {
+        "ticker": "BBRI",
+        "entry_date": "2026-12-21",
+        "entry_price": 3000,
+        "alerted_pullback_pct": null,
+        "strategy": "GABUNGAN"
+    },
+    {
+        "ticker": "BREN",
+        "entry_date": "2026-12-22",
+        "entry_price": 2920,
+        "alerted_pullback_pct": null,
+        "strategy": "POLA_HIJAU_KUAT"
+    },
+    {
+        "ticker": "UNTR",
+        "entry_date": "2026-12-22",
+        "entry_price": 25025,
+        "alerted_pullback_pct": null,
+        "strategy": "POLA_HIJAU_KUAT"
+    },
+    {
+        "ticker": "PTRO",
+        "entry_date": "2026-12-23",
+        "entry_price": 2500,
+        "alerted_pullback_pct": null,
+        "strategy": "POLA_HIJAU_KUAT"
+    },
+    {
+        "ticker": "RATU",
+        "entry_date": "2026-12-23",
+        "entry_price": 3750,
+        "alerted_pullback_pct": null,
+        "strategy": "POLA_HIJAU_KUAT"
+    }
+]

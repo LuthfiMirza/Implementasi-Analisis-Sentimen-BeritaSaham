@@ -1,5 +1,20 @@
 {
-    "data_date": "2026-12-15",
-    "generated_at": "2026-12-15T23:33:53+07:00",
-    "pending": []
+    "data_date": "2026-12-23",
+    "generated_at": "2026-12-23T17:00:02+07:00",
+    "pending": [
+        {
+            "ticker": "BBNI",
+            "date": "2026-12-17",
+            "z5": -1.659,
+            "news_pos": 1,
+            "status": "posisi terbuka"
+        },
+        {
+            "ticker": "PSAB",
+            "date": "2026-12-17",
+            "z5": -1.826,
+            "news_pos": 1,
+            "status": "posisi terbuka"
+        }
+    ]
 }
