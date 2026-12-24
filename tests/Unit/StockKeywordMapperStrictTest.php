@@ -39,4 +39,14 @@ class StockKeywordMapperStrictTest extends TestCase
         $stock = new Stock(['code' => 'BBCA', 'company_name' => 'Bank Central Asia Tbk.', 'is_active' => true]);
         $this->assertNotEmpty((new StockKeywordMapper())->directHits($stock, 'Bank BCA umumkan dividen'));
     }
+
+    public function test_codes_that_are_common_words_require_uppercase(): void
+    {
+        $stock = new Stock(['code' => 'PADA', 'company_name' => 'Personel Alih Daya Tbk.', 'is_active' => true]);
+        $mapper = new StockKeywordMapper();
+
+        $this->assertSame([], $mapper->directHits($stock, 'Prospek pasar kripto pada 2027'));
+        $this->assertNotEmpty($mapper->directHits($stock, 'Saham PADA naik 10%'));
+        $this->assertNotEmpty($mapper->directHits($stock, 'Personel Alih Daya bagikan dividen'));
+    }
 }

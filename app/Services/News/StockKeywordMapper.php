@@ -432,7 +432,13 @@ class StockKeywordMapper
      * atau berita geografi/sains yang menyebut "Bumi". Untuk kode-kode ini, bare code wajib cocok
      * case-sensitive dan sebagai kata utuh (bukan bagian dari kata lain).
      */
-    protected array $ambiguousCommonWordCodes = ['BUMI', 'DEWA'];
+    protected array $ambiguousCommonWordCodes = [
+        'BUMI', 'DEWA',
+        // 25 Des 2026: kode yang juga kata/nama biasa. Cocok huruf kecil menautkan 2.794 dari 12.502 berita ke saham
+        // yang salah (PADA 1.258, EMAS 523, KOTA 178, ...). Hanya "PADA" huruf besar persis yang dihitung.
+        'PADA', 'EMAS', 'KOTA', 'RAJA', 'CUAN', 'BAIK', 'AGAR', 'SINI', 'BAJA', 'IKAN', 'GULA', 'AUTO',
+        'RATU', 'PADI', 'ASLI', 'WIFI', 'BULL', 'JELI', 'FAST', 'IDEA', 'BACH', 'MINA', 'PACK',
+    ];
 
     /**
      * Whether a single keyword matches inside the ORIGINAL-case text. Ambiguous common-word codes

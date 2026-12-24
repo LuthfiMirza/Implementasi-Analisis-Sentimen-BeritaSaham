@@ -56,3 +56,10 @@ batas Jun 2027.
 ## Amandemen
 
 (belum ada)
+
+## Amandemen 25 Des 2026 — tautan berita salah
+
+Kode saham yang juga kata biasa (PADA, EMAS, KOTA, CUAN, dll.) dulu cocok dengan huruf kecil, sehingga sekitar 22%
+berita tersimpan tertaut ke saham yang salah. Pencocokan diperbaiki untuk berita **baru**; baris lama belum diubah.
+Aturan RB3 tidak diubah. Sinyal pada kode-kode itu sebelum tanggal ini harus dibaca dengan curiga.
+
