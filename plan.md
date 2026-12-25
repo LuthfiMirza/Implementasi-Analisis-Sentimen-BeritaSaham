@@ -815,3 +815,7 @@ F0–F6, R1, R2 selesai. Rincian di bagian Log `docs/UI1_PLAN_tampilan_terminal_
 ### MACD1 — uji SUPER MACD IDX Swing harian (15 Des 2026): TIDAK LAYAK
 Aturan dikunci sebelum uji (`quant/research_macd1/ATURAN_TERKUNCI.md`). Tanda BUY lalu keluar di EXIT, biaya 0,8%: P1 +0,10% (n=284), P2 -0,18% (n=360, PF 0,94), P3 +0,23% (n=220); menang 30-35%, median -2..-2,6%; kalah dari masuk acak (persentil 34-38). V-RAW tampak positif tetapi bias penyintas, bukan temuan. Rincian `quant/research_macd1/LAPORAN.md`.
 - `php artisan idx:import-downloads` (15 Des 2026): file ringkasan IDX yang disimpan dari browser (Cmd+S, nama bebas) di ~/Downloads dikenali dari isinya, dinamai YYYYMMDD.json di inbox, dimuat ke database, dan dihapus dari Downloads. Unduhan tetap manual karena Cloudflare; file lain tidak disentuh.
+
+## 25 Des 2026 — Berita salah tautan & uji NA1
+Kode kata biasa (PADA, EMAS, KOTA, ...) dulu menautkan ~22% berita ke saham salah; pencocokan diperbaiki, baris lama
+belum diubah. NA1 (lonjakan / positif / negatif, hold 5 hari) TIDAK LULUS. Rincian: `reports/research_news_20261225.md`.
